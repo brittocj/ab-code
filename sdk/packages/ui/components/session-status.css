@@ -1,0 +1,19 @@
+.ab-code-ui-session-status {
+	--ab-code-ui-session-status-color: var(--neutral-a4);
+}
+
+.ab-code-ui-session-status__dot {
+	background: var(--ab-code-ui-session-status-color);
+}
+
+.ab-code-ui-session-status--neutral .ab-code-ui-session-status__dot {
+	visibility: hidden;
+}
+
+.ab-code-ui-session-status--running {
+	--ab-code-ui-session-status-color: var(--primary);
+}
+
+.ab-code-ui-session-status--error {
+	--ab-code-ui-session-status-color: var(--error-text);
+}

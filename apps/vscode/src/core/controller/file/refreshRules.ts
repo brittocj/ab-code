@@ -1,0 +1,48 @@
+import { refreshClineRulesToggles } from "@core/context/instructions/user-instructions/ab-code-rules";
+import { refreshExternalRulesToggles } from "@core/context/instructions/user-instructions/external-rules";
+import { refreshWorkflowToggles } from "@core/context/instructions/user-instructions/workflows";
+import type { EmptyRequest } from "@shared/proto/ab-code/common";
+import { RefreshedRules } from "@shared/proto/ab-code/file";
+import { Logger } from "@/shared/services/Logger";
+import { getCwd, getDesktopDir } from "@/utils/path";
+import type { Controller } from "../index";
+
+/**
+ * Refreshes all rule toggles (AB Code, External, and Workflows)
+ * @param controller The controller instance
+ * @param _request The empty request
+ * @returns RefreshedRules containing updated toggles for all rule types
+ */
+export async function refreshRules(
+	controller: Controller,
+	_request: EmptyRequest,
+): Promise<RefreshedRules> {
+	try {
+		const cwd = await getCwd(getDesktopDir());
+		const { globalToggles, localToggles } = await refreshClineRulesToggles(
+			controller,
+			cwd,
+		);
+		const { cursorLocalToggles, windsurfLocalToggles, agentsLocalToggles } =
+			await refreshExternalRulesToggles(controller, cwd);
+		const { localWorkflowToggles, globalWorkflowToggles } =
+			await refreshWorkflowToggles(controller, cwd);
+
+		return RefreshedRules.create({
+			globalClineRulesToggles: { toggles: globalToggles },
+			localClineRulesToggles: { toggles: localToggles },
+			localCursorRulesToggles: { toggles: cursorLocalToggles },
+			localWindsurfRulesToggles: { toggles: windsurfLocalToggles },
+			localAgentsRulesToggles: { toggles: agentsLocalToggles },
+			localWorkflowToggles: { toggles: localWorkflowToggles },
+			globalWorkflowToggles: { toggles: globalWorkflowToggles },
+		});
+	} catch (error) {
+		Logger.error("Failed to refresh rules:", error);
+		throw error;
+	}
+}
+		Logger.error("Failed to refresh rules:", error);
+		throw error;
+	}
+}

@@ -1,0 +1,12 @@
+{
+	"extends": "./tsconfig.json",
+	"compilerOptions": {
+		"baseUrl": ".",
+		"rootDir": "..",
+		"paths": {
+			"@ab-code/agents": ["../agents/src/index.ts"],
+			"@ab-code/shared": ["../shared/src/index.ts"],
+			"@ab-code/shared/*": ["../shared/src/*", "../shared/src/*/index.ts"]
+		}
+	}
+}

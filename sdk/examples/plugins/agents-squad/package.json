@@ -1,0 +1,39 @@
+{
+	"name": "ab-code-agent-squad-plugin",
+	"version": "0.1.0",
+	"private": true,
+	"description": "Background Subagents Plugin for AB Code",
+	"type": "module",
+	"scripts": {
+		"typecheck": "tsc --noEmit",
+		"clean": "rm -rf node_modules dist"
+	},
+	"exports": {
+		".": "./index.ts"
+	},
+	"ab-code": {
+		"plugins": [
+			{
+				"paths": [
+					"./index.ts"
+				],
+				"capabilities": [
+					"hooks",
+					"tools"
+				]
+			}
+		]
+	},
+	"peerDependencies": {
+		"@ab-code/core": "*"
+	},
+	"peerDependenciesMeta": {
+		"@ab-code/core": {
+			"optional": true
+		}
+	},
+	"dependencies": {
+		"yaml": "^2.8.1",
+		"zod": "^4.1.5"
+	}
+}

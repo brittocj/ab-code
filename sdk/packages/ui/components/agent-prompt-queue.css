@@ -1,0 +1,20 @@
+.ab-code-ui-agent-prompt-queue__toggle,
+.ab-code-ui-agent-prompt-queue__editor {
+	box-sizing: border-box;
+	font-family: inherit;
+	font-style: inherit;
+	font-variant: inherit;
+}
+
+.ab-code-ui-agent-prompt-queue__action {
+	font: inherit;
+}
+
+.ab-code-ui-agent-prompt-queue__editor {
+	border-style: solid;
+	font-weight: inherit;
+}
+
+.ab-code-ui-agent-prompt-queue__items[hidden] {
+	display: none;
+}

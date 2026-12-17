@@ -1,0 +1,31 @@
+{
+	"compilerOptions": {
+		"paths": {
+			"@ab-code/agents": ["../sdk/packages/agents/src/index.ts"],
+			"@ab-code/agents/*": [
+				"../sdk/packages/agents/src/*",
+				"../sdk/packages/agents/src/*/index.ts"
+			],
+			"@ab-code/ab-code-hub": ["./ab-code-hub/src/server.ts"],
+			"@ab-code/core": ["../sdk/packages/core/src/index.ts"],
+			"@ab-code/core/hub/daemon-entry": [
+				"../sdk/packages/core/src/hub/daemon/entry.ts"
+			],
+			"@ab-code/core/*": [
+				"../sdk/packages/core/src/*",
+				"../sdk/packages/core/src/*/index.ts"
+			],
+			"@ab-code/core/telemetry": [
+				"../sdk/packages/core/src/services/telemetry/index.ts"
+			],
+			"@ab-code/llms": ["../sdk/packages/llms/src/index.ts"],
+			"@ab-code/shared": ["../sdk/packages/shared/src/index.ts"],
+			"@ab-code/shared/storage": ["../sdk/packages/shared/src/storage/index.ts"],
+			"@ab-code/shared/db": ["../sdk/packages/shared/src/db/index.ts"],
+			"@ab-code/shared/*": [
+				"../sdk/packages/shared/src/*",
+				"../sdk/packages/shared/src/*/index.ts"
+			]
+		}
+	}
+}

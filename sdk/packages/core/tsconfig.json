@@ -1,0 +1,22 @@
+{
+	"extends": "../tsconfig.base.json",
+	"compilerOptions": {
+		"rootDir": "..",
+		"noEmit": true,
+		"paths": {
+			"@ab-code/agents": ["../agents/src/index.ts"],
+			"@ab-code/agents/*": ["../agents/src/*", "../agents/src/*/index.ts"],
+			"@ab-code/llms": ["../llms/src/index.ts"],
+			"@ab-code/llms/browser": ["../llms/src/index.browser.ts"],
+			"@ab-code/shared": ["../shared/src/index.ts"],
+			"@ab-code/shared/automation": ["../shared/src/automation/index.ts"],
+			"@ab-code/shared/browser": ["../shared/src/index.browser.ts"],
+			"@ab-code/shared/db": ["../shared/src/db/index.ts"],
+			"@ab-code/shared/storage": ["../shared/src/storage/index.ts"],
+			"@ab-code/shared/types": ["../shared/src/types/index.ts"],
+			"@ab-code/shared/*": ["../shared/src/*", "../shared/src/*/index.ts"]
+		}
+	},
+	"include": ["src/**/*"],
+	"exclude": ["node_modules", "dist", "fixtures"]
+}

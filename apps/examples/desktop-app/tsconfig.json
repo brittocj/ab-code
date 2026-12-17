@@ -1,0 +1,49 @@
+{
+	"compilerOptions": {
+		"lib": ["dom", "dom.iterable", "esnext"],
+		"allowJs": true,
+		"target": "ES6",
+		"skipLibCheck": true,
+		"strict": true,
+		"noEmit": true,
+		"esModuleInterop": true,
+		"module": "esnext",
+		"moduleResolution": "bundler",
+		"resolveJsonModule": true,
+		"isolatedModules": true,
+		"jsx": "react-jsx",
+		"incremental": true,
+		"plugins": [
+			{
+				"name": "next"
+			}
+		],
+		"paths": {
+			"@/*": ["./*"],
+			"@ab-code/agents": ["../../../sdk/packages/agents/src/index.ts"],
+			"@ab-code/core": ["../../../sdk/packages/core/src/index.ts"],
+			"@ab-code/core/cloud": ["../../../sdk/packages/core/src/cloud/index.ts"],
+			"@ab-code/core/hub": ["../../../sdk/packages/core/src/hub/index.ts"],
+			"@ab-code/core/hub/daemon-entry": [
+				"../../../sdk/packages/core/src/hub/daemon/entry.ts"
+			],
+			"@ab-code/llms": ["../../../sdk/packages/llms/src/index.ts"],
+			"@ab-code/shared": ["../../../sdk/packages/shared/src/index.ts"],
+			"@ab-code/shared/storage": [
+				"../../../sdk/packages/shared/src/storage/index.ts"
+			],
+			"@ab-code/shared/db": ["../../../sdk/packages/shared/src/db/index.ts"],
+			"@ab-code/shared/*": [
+				"../../../sdk/packages/shared/src/*",
+				"../../../sdk/packages/shared/src/*/index.ts"
+			]
+		}
+	},
+	"include": [
+		"**/*.ts",
+		"**/*.tsx",
+		".next/types/**/*.ts",
+		".next/dev/types/**/*.ts"
+	],
+	"exclude": ["node_modules"]
+}

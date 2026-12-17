@@ -1,0 +1,28 @@
+import type { EmptyRequest } from "@shared/proto/ab-code/common";
+import { OpenRouterCompatibleModelInfo } from "@shared/proto/ab-code/models";
+import { toProtobufModels } from "@/shared/proto-conversions/models/typeConversion";
+import {
+	type ProviderCatalogController,
+	resolveProviderModelsRecord,
+} from "./providerCatalogShared";
+
+/**
+ * Refreshes the Requesty models and returns the updated model list.
+ *
+ * Model catalogs are consolidated in the SDK: this resolves through the
+ * models.dev-backed catalog (bundled + live refresh) via
+ * `resolveProviderConfig`, the same source the CLI uses.
+ */
+export async function refreshRequestyModels(
+	controller: ProviderCatalogController,
+	_request: EmptyRequest,
+): Promise<OpenRouterCompatibleModelInfo> {
+	const models = await resolveProviderModelsRecord(controller, "requesty");
+	return OpenRouterCompatibleModelInfo.create({
+		models: toProtobufModels(models),
+	});
+}
+	return OpenRouterCompatibleModelInfo.create({
+		models: toProtobufModels(models),
+	});
+}

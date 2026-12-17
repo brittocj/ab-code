@@ -1,0 +1,19 @@
+import { Empty, type StringRequest } from "@shared/proto/ab-code/common";
+import { openMention as coreOpenMention } from "../../mentions";
+import type { Controller } from "..";
+
+/**
+ * Opens a mention (file path, problem, terminal, or URL)
+ * @param controller The controller instance
+ * @param request The string request containing the mention text
+ * @returns Empty response
+ */
+export async function openMention(
+	_controller: Controller,
+	request: StringRequest,
+): Promise<Empty> {
+	coreOpenMention(request.value);
+	return Empty.create();
+}
+	return Empty.create();
+}

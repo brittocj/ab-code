@@ -1,0 +1,13 @@
+{
+	"extends": "./tsconfig.json",
+	"compilerOptions": {
+		"baseUrl": ".",
+		"rootDir": "..",
+		"noUnusedLocals": false,
+		"noUnusedParameters": false,
+		"paths": {
+			"@ab-code/shared": ["../shared/src/index.ts"],
+			"@ab-code/shared/*": ["../shared/src/*", "../shared/src/*/index.ts"]
+		}
+	}
+}

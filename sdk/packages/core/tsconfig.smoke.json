@@ -1,0 +1,18 @@
+{
+	"extends": "../tsconfig.base.json",
+	"compilerOptions": {
+		"baseUrl": ".",
+		"rootDir": "..",
+		"noEmit": true,
+		"noUnusedLocals": false,
+		"noUnusedParameters": false,
+		"paths": {
+			"@ab-code/agents": ["../agents/src/index.ts"],
+			"@ab-code/agents/*": ["../agents/src/*", "../agents/src/*/index.ts"],
+			"@ab-code/llms": ["../llms/src/index.ts"],
+			"@ab-code/shared": ["../shared/src/index.ts"],
+			"@ab-code/shared/*": ["../shared/src/*", "../shared/src/*/index.ts"]
+		}
+	},
+	"include": ["scripts/**/*", "src/**/*"]
+}

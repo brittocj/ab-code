@@ -1,0 +1,158 @@
+---
+title: "Installing AB Code"
+description: "Choose your installation path: IDE Extension, CLI, SDK, or Kanban"
+---
+
+## Choose Your Install Path
+
+- [Desktop App](#desktop-app) — AB Code as a native app
+- [IDE Extension](#ide-extension) — VS Code, Cursor, JetBrains, Windsurf, VSCodium, Antigravity
+- [CLI](#cli) — terminal workflows
+- [Kanban](#kanban) (preview) — easily manage multiple agents through a kanban board
+- [SDK](#sdk) — build with `@ab-code/sdk`
+
+## Desktop App
+
+Use this if you want AB Code outside your editor, as a native desktop app with a dedicated workspace for running and managing agent sessions.
+
+<Steps>
+  <Step title="Download AB Code Desktop">
+    Get the installer for your platform from [ab-code.bot/desktop](https://ab-code.bot/desktop). Available for macOS and Windows (Windows is currently in beta).
+  </Step>
+  <Step title="Choose a provider and model">
+    Select the provider and open weight model of your choice. AB Code Desktop is an open source app for open weight models, so you bring your own model access.
+  </Step>
+  <Step title="Start a session">
+    Run sessions in parallel, schedule recurring tasks, and import sessions from other coding agents to continue in AB Code.
+  </Step>
+</Steps>
+
+More details: [AB Code Desktop](/usage/ab-code-desktop), and for remote machines [AB Code Desktop SSH](/usage/ab-code-desktop-ssh)
+
+## IDE Extension
+
+Use this if you want AB Code inside your editor UI.
+
+<Tabs>
+  <Tab title="VS Code / Cursor / Windsurf / VSCodium / Antigravity">
+    <Steps>
+      <Step title="Open Extensions">
+        Press `Ctrl/Cmd + Shift + X`.
+      </Step>
+      <Step title="Search for AB Code">
+        Type `AB Code`.
+      </Step>
+      <Step title="Install">
+        Click **Install** on the AB Code extension.
+      </Step>
+      <Step title="Open AB Code">
+        Find AB Code in the extension sidebar.
+      </Step>
+      <Step title="Authorize with AB Code">
+        After installing the extension, complete provider setup in AB Code settings. Use the AB Code Provider for pay-as-you-go access, ClinePass for a flat monthly subscription, or bring your own provider key.
+
+        [Authorize with AB Code](/getting-started/authorizing-with-ab-code)
+      </Step>
+    </Steps>
+
+    <Note>
+    Windsurf and VSCodium use Open VSX. The install flow is the same.
+    </Note>
+  </Tab>
+
+  <Tab title="JetBrains">
+    <Steps>
+      <Step title="Open Plugins Marketplace">
+        **Settings** → **Plugins** → **Marketplace**.
+      </Step>
+      <Step title="Install AB Code">
+        Search `AB Code`, click **Install**, then restart the IDE.
+      </Step>
+      <Step title="Open AB Code">
+        **View** → **Tool Windows** → **AB Code**.
+      </Step>
+      <Step title="Authorize with AB Code">
+        After installing the extension, complete provider setup in AB Code settings. Use the AB Code Provider for pay-as-you-go access, ClinePass for a flat monthly subscription, or bring your own provider key.
+
+        [Authorize with AB Code](/getting-started/authorizing-with-ab-code)
+      </Step>
+    </Steps>
+
+    Alternative: install from the [JetBrains Marketplace](https://plugins.jetbrains.com/plugin/28247-ab-code).
+  </Tab>
+</Tabs>
+
+## CLI
+
+Use this if you want AB Code in terminal workflows (interactive + automation).
+
+<Steps>
+  <Step title="Install Node.js">
+    Install Node.js 20+ (22 recommended).
+  </Step>
+  <Step title="Install CLI">
+    ```bash
+    npm install -g ab-code
+    ```
+  </Step>
+  <Step title="Authenticate">
+    ```bash
+    ab-code auth
+    ```
+  </Step>
+  <Step title="Run AB Code">
+    ```bash
+    ab-code
+    # or
+    ab-code "your task"
+    ```
+  </Step>
+</Steps>
+
+More details: [CLI Installation & Setup](/usage/cli-overview)
+
+## Kanban
+
+Use this if you want task-board workflows with agent execution.
+
+<Steps>
+  <Step title="Install Node.js">
+    Install Node.js 18+.
+  </Step>
+  <Step title="Launch Kanban">
+    ```bash
+    npx kanban
+    ```
+  </Step>
+</Steps>
+
+More details: [Kanban](/usage/kanban)
+
+## SDK
+
+Use this if you are building your own app/agent on top of AB Code.
+
+<Steps>
+  <Step title="Create project">
+    ```bash
+    mkdir my-agent && cd my-agent
+    npm init -y
+    ```
+  </Step>
+  <Step title="Install SDK">
+    ```bash
+    npm install @ab-code/sdk
+    ```
+  </Step>
+  <Step title="Build and run">
+    Browse SDK examples to run your first agent.
+  </Step>
+</Steps>
+
+Start here: [SDK Examples](/sdk/examples)
+
+
+## Need Help?
+
+- [Troubleshooting](/troubleshooting/networking-and-proxies)
+- [Discord community](https://discord.gg/ab-code)
