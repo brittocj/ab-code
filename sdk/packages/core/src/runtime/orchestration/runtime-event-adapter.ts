@@ -62,7 +62,7 @@ import type {
 	AgentToolResultPart,
 	AgentUsage,
 	LegacyAgentUsage,
-} from "@cline/shared";
+} from "@ab-code/shared";
 
 // =============================================================================
 // Helpers

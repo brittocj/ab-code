@@ -16,7 +16,3 @@ export async function subscribeToAuthStatusUpdate(
 		requestId,
 	);
 }
-		responseStream,
-		requestId,
-	);
-}

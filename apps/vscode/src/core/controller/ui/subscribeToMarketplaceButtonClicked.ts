@@ -46,9 +46,3 @@ export async function sendMarketplaceButtonClickedEvent(): Promise<void> {
 
 	await Promise.all(promises);
 }
-			}
-		},
-	);
-
-	await Promise.all(promises);
-}

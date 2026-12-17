@@ -30,6 +30,3 @@ export async function getOllamaModels(
 		return StringArray.create({ values: [] });
 	}
 }
-		return StringArray.create({ values: [] });
-	}
-}

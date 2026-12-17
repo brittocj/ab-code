@@ -16,6 +16,3 @@ export async function ocaSubscribeToAuthStatusUpdate(
 		requestId,
 	);
 }
-		requestId,
-	);
-}

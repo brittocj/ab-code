@@ -226,36 +226,3 @@ export class NoOpTelemetryProvider implements ITelemetryProvider {
 		Logger.info(`[NoOpTelemetryProvider] Disposing (optIn=${this.isOptIn})`);
 	}
 }
-	recordCounter(
-		_name: string,
-		_value: number,
-		_attributes?: TelemetryProperties,
-		_description?: string,
-		_required = false,
-	): void {
-		// no-op
-	}
-	recordHistogram(
-		_name: string,
-		_value: number,
-		_attributes?: TelemetryProperties,
-		_description?: string,
-		_required = false,
-	): void {
-		// no-op
-	}
-	recordGauge(
-		_name: string,
-		_value: number | null,
-		_attributes?: TelemetryProperties,
-		_description?: string,
-		_required = false,
-	): void {
-		// no-op
-	}
-
-	async forceFlush() {}
-	async dispose(): Promise<void> {
-		Logger.info(`[NoOpTelemetryProvider] Disposing (optIn=${this.isOptIn})`);
-	}
-}

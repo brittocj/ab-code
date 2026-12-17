@@ -13,7 +13,7 @@
 import {
 	createClineTelemetryServiceConfig,
 	type ITelemetryService,
-} from "@cline/shared";
+} from "@ab-code/shared";
 import {
 	captureExtensionActivated,
 	identifyAccount,

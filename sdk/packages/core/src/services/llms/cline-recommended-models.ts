@@ -126,7 +126,7 @@ function getConfiguredApiBaseUrl(
 	try {
 		const manager =
 			options.providerSettingsManager ?? new ProviderSettingsManager();
-		const settings = manager.getProviderSettings("ab-code");
+		const settings = manager.getProviderSettings("cline");
 		return settings?.baseUrl?.trim() || fallbackBaseUrl;
 	} catch {
 		return fallbackBaseUrl;
@@ -248,9 +248,9 @@ function resolveCatalogDisplayNames(
 
 	return {
 		recommended: withNames(data.recommended, [catalog?.openrouter]),
-		free: withNames(data.free, [catalog?.ab-code, catalog?.openrouter]),
-		clinePass: withNames(data.clinePass, [catalog?.["ab-code-pass"]]),
-		clineCloud: data.clineCloud && withNames(data.clineCloud, [catalog?.ab-code]),
+		free: withNames(data.free, [catalog?.cline, catalog?.openrouter]),
+		clinePass: withNames(data.clinePass, [catalog?.["cline-pass"]]),
+		clineCloud: data.clineCloud && withNames(data.clineCloud, [catalog?.cline]),
 	};
 }
 
@@ -268,7 +268,7 @@ export async function fetchClineRecommendedModels(
 		const fetchImpl = options.fetchImpl ?? fetch;
 		const resp = await fetchWithTimeout(
 			fetchImpl,
-			`${base}/api/v1/ai/ab-code/recommended-models`,
+			`${base}/api/v1/ai/cline/recommended-models`,
 			timeoutMs,
 			buildClineClientHeaders(),
 		);
@@ -355,8 +355,8 @@ export function peekClineRecommendedModels(): ClineRecommendedModelsData {
 }
 
 /**
- * Default model for a AB Code user with no saved choice: the first free model
- * from the live feed, else the first bundled free model, else the AB Code
+ * Default model for a Cline user with no saved choice: the first free model
+ * from the live feed, else the first bundled free model, else the Cline
  * default. The fetch already falls back to the bundled list when offline.
  */
 export async function resolveClineDefaultModelId(
@@ -383,13 +383,13 @@ const FEATURED_TIER_BUCKETS: Record<
 		select: (data: ClineRecommendedModelsData) => ClineRecommendedModel[];
 	}>
 > = {
-	ab-code: [
+	cline: [
 		{ tier: "recommended", select: (data) => data.recommended },
 		{ tier: "free", select: (data) => data.free },
 	],
 	// ClinePass surfaces its subscription models plus the free models (both
-	// ride the same AB Code API; free models bill $0 outside the quota).
-	"ab-code-pass": [
+	// ride the same Cline API; free models bill $0 outside the quota).
+	"cline-pass": [
 		{ tier: "subscribed", select: (data) => data.clinePass },
 		{ tier: "free", select: (data) => data.free },
 	],
@@ -407,7 +407,7 @@ export function idSlug(modelId: string): string {
  * differently from the catalog), with a fallback on the id's slug after "/"
  * when that slug is unambiguous — the feed and the catalog can carry
  * different vendor prefixes for the same model (`kwaipilot/kat-coder-pro`
- * vs `ab-code-free/kat-coder-pro`), most visibly when the bundled fallback
+ * vs `cline-free/kat-coder-pro`), most visibly when the bundled fallback
  * feed is stamped against a live-fetched catalog. Models the feed does not
  * mention are returned unchanged; unknown providers pass through untouched.
  */
@@ -453,7 +453,7 @@ export function applyClineFeaturedModels(
 	// that matched a catalog model exactly (or via alias) is consumed, and a
 	// remaining entry stamps at most one slug-matched model — otherwise a
 	// catalog carrying both spellings (`kwaipilot/x` from OpenRouter plus
-	// `ab-code-free/x` from the free overlay) would render the model twice
+	// `cline-free/x` from the free overlay) would render the model twice
 	// inside its tier.
 	const matchedEntryIds = new Set<string>();
 	for (const model of models) {

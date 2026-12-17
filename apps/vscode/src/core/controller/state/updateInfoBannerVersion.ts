@@ -21,8 +21,3 @@ export async function updateInfoBannerVersion(
 
 	return Empty.create();
 }
-	);
-	await controller.postStateToWebview();
-
-	return Empty.create();
-}

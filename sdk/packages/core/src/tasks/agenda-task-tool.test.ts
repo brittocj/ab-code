@@ -1,4 +1,4 @@
-import type { AgendaTaskRecord } from "@cline/shared";
+import type { AgendaTaskRecord } from "@ab-code/shared";
 import { describe, expect, it, vi } from "vitest";
 import type { AgendaTaskManagerApi } from "./agenda-task-api";
 import {

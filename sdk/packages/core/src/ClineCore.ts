@@ -5,18 +5,18 @@ import {
 	createClineCoreAutomationRuntimeHandlers,
 	normalizeAutomationCronScope,
 	normalizeAutomationOptions,
-} from "./ab-code-core/automation";
+} from "cline-core/automation.ts";
 import {
 	createClineCorePendingPromptsApi,
 	createClineCorePluginCommandsApi,
 	createClineCoreSettingsApi,
 	type RuntimeHostServiceExtensions,
-} from "./ab-code-core/runtime-services";
+} from "cline-core/runtime-services.ts";
 import {
 	normalizeClineCoreStartInput,
 	toClineCoreStartInput,
-} from "./ab-code-core/start-input";
-import { emitSessionStartedTelemetry } from "./ab-code-core/telemetry";
+} from "cline-core/start-input.ts";
+import { emitSessionStartedTelemetry } from "cline-core/telemetry.ts";
 import type {
 	ClineCoreAutomationApi,
 	ClineCoreAutomationOptions,
@@ -29,7 +29,7 @@ import type {
 	RestoreInput,
 	RestoreResult,
 	StartSessionBootstrap,
-} from "./ab-code-core/types";
+} from "cline-core/types.ts";
 import { CronService } from "./cron/service/cron-service";
 import type { RuntimeCapabilities } from "./runtime/capabilities";
 import { normalizeRuntimeCapabilities } from "./runtime/capabilities";
@@ -85,7 +85,7 @@ export type {
 	RestoreResult,
 	RuntimeHostMode,
 	StartSessionBootstrap,
-} from "./ab-code-core/types";
+} from "cline-core/types.ts";
 
 /**
  * The primary entry point for the AB Code Core SDK.

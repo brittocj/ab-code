@@ -53,11 +53,3 @@ export async function switchWorktree(
 		});
 	}
 }
-	} catch (error) {
-		Logger.error(`Error switching worktree: ${JSON.stringify(error)}`);
-		return WorktreeResult.create({
-			success: false,
-			message: error instanceof Error ? error.message : String(error),
-		});
-	}
-}

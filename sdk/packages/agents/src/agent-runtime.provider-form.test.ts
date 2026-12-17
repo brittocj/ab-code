@@ -4,7 +4,7 @@ import type {
 	AgentModelEvent,
 	AgentModelRequest,
 	AgentRuntimeEvent,
-} from "@cline/shared";
+} from "@ab-code/shared";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { AgentRuntime, AgentRuntimeAbortError } from "./agent-runtime";
 import { Agent, createAgent } from "./index";

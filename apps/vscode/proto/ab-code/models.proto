@@ -1,13 +1,13 @@
 syntax = "proto3";
 
-package ab-code;
+package ab_code;
 
 import "ab-code/common.proto";
 import "google/protobuf/field_mask.proto";
 
 option go_package = "github.com/ab-code/grpc-go/ab-code";
 option java_multiple_files = true;
-option java_package = "bot.ab-code.proto";
+option java_package = "bot.ab_code.proto";
 
 // Service for model-related operations
 service ModelsService {

@@ -55,10 +55,3 @@ export async function getWorktreeDefaults(
 		suggestedPath,
 	});
 }
-	);
-
-	return WorktreeDefaults.create({
-		suggestedBranch,
-		suggestedPath,
-	});
-}

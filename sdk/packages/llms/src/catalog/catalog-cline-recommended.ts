@@ -1,5 +1,5 @@
 import { getClineEnvironmentConfig } from "@ab-code/shared";
-import { buildClineClientHeaders } from "../providers/ab-code-client-headers";
+import { buildClineClientHeaders } from "../providers/cline-client-headers";
 import type { ModelInfo } from "./types";
 
 export interface ClineRecommendedModelEntry {

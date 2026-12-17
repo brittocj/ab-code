@@ -12,5 +12,3 @@ export async function getRedirectUrl(
 	const url = (await HostProvider.env.getIdeRedirectUri({})).value;
 	return { value: url };
 }
-	return { value: url };
-}

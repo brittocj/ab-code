@@ -85,8 +85,3 @@ async function openRemoteFile(uri: string): Promise<void> {
 	await writeFile(tempPath, content);
 	await openFileIntegration(tempPath);
 }
-	);
-
-	await writeFile(tempPath, content);
-	await openFileIntegration(tempPath);
-}

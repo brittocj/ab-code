@@ -348,36 +348,3 @@ export class ClineAccountService {
 		return this._authService.getInfo().user;
 	}
 }
-	 */
-	async switchAccount(organizationId?: string | null): Promise<void> {
-		// Call API to switch account
-		try {
-			// make XHR request to switch account
-			const _response = await this.authenticatedRequest<string>(
-				CLINE_API_ENDPOINT.ACTIVE_ACCOUNT,
-				{
-					method: "PUT",
-					headers: {
-						"Content-Type": "application/json",
-					},
-					data: {
-						organizationId: organizationId || null, // Pass organization if provided
-					},
-				},
-			);
-			const activeOrgId = this._authService.getActiveOrganizationId();
-			if (activeOrgId !== organizationId) {
-				// After user switches account, we will force a refresh of the id token by calling this function that restores the refresh token and retrieves new auth info
-				await this._authService.restoreRefreshTokenAndRetrieveAuthInfo();
-			}
-		} catch (error) {
-			Logger.error("Error switching account:", error);
-			await this._authService.restoreRefreshTokenAndRetrieveAuthInfo();
-			throw error;
-		}
-	}
-
-	private getCurrentUser() {
-		return this._authService.getInfo().user;
-	}
-}

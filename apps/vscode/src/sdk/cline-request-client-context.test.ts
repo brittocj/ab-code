@@ -13,7 +13,7 @@ vi.mock("@/hosts/host-provider", () => ({
 	},
 }))
 
-import { resolveClineRequestClientContext } from "./ab-code-session-factory"
+import { resolveClineRequestClientContext } from "cline-session-factory.ts"
 
 describe("resolveClineRequestClientContext", () => {
 	beforeEach(() => {

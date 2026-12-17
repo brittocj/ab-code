@@ -49,8 +49,3 @@ export async function checkoutBranch(
 		});
 	}
 }
-			success: false,
-			message: `Failed to checkout branch: ${errorMessage}`,
-		});
-	}
-}

@@ -26,4 +26,3 @@ export async function dismissBanner(
 	}
 	return {};
 }
-}

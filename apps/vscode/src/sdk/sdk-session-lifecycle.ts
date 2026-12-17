@@ -5,81 +5,69 @@ import type {
 	RestoreInput,
 	RestoreResult,
 	StartSessionResult,
-} from "@ab-code/core";
-import { formatModeSwitchNotice, type ModeSwitchNotice } from "@ab-code/shared";
-import type { Mode } from "@shared/storage/types";
-import { StateManager } from "@/core/storage/StateManager";
-import type { VscodeTerminalManager } from "@/hosts/vscode/terminal/VscodeTerminalManager";
-import type { McpHub } from "@/services/mcp/McpHub";
-import { Logger } from "@/shared/services/Logger";
-import { assertClineProviderAvailable } from "./ab-code-provider-gate";
-import type { ActiveSession } from "./ab-code-session-factory";
-import type { SdkForegroundCommandCoordinator } from "./sdk-foreground-command-coordinator";
-import { buildToolPolicies } from "./sdk-tool-policies";
-import type { SdkSessionHost } from "./session-host";
-import { VscodeSessionHost } from "./vscode-session-host";
+} from "@ab-code/core"
+import { formatModeSwitchNotice, type ModeSwitchNotice } from "@ab-code/shared"
+import type { Mode } from "@shared/storage/types"
+import { StateManager } from "@/core/storage/StateManager"
+import type { VscodeTerminalManager } from "@/hosts/vscode/terminal/VscodeTerminalManager"
+import { McpHub } from "@/services/mcp/McpHub"
+import { Logger } from "@/shared/services/Logger"
+import { assertClineProviderAvailable } from "./cline-provider-gate"
+import type { ActiveSession } from "./cline-session-factory"
+import type { SdkForegroundCommandCoordinator } from "./sdk-foreground-command-coordinator"
+import { buildToolPolicies } from "./sdk-tool-policies"
+import type { SdkSessionHost } from "./session-host"
+import { VscodeSessionHost } from "./vscode-session-host"
 
-type RequestToolApprovalHandler = NonNullable<
-	Parameters<typeof VscodeSessionHost.create>[0]["requestToolApproval"]
->;
-type AskQuestionHandler = NonNullable<
-	Parameters<typeof VscodeSessionHost.create>[0]["askQuestion"]
->;
-type EditorExecutorHandler = NonNullable<
-	Parameters<typeof VscodeSessionHost.create>[0]["editorExecutor"]
->;
-type ApplyPatchExecutorHandler = NonNullable<
-	Parameters<typeof VscodeSessionHost.create>[0]["applyPatchExecutor"]
->;
-type ReadFileExecutorHandler = NonNullable<
-	Parameters<typeof VscodeSessionHost.create>[0]["readFileExecutor"]
->;
+type RequestToolApprovalHandler = NonNullable<Parameters<typeof VscodeSessionHost.create>[0]["requestToolApproval"]>
+type AskQuestionHandler = NonNullable<Parameters<typeof VscodeSessionHost.create>[0]["askQuestion"]>
+type EditorExecutorHandler = NonNullable<Parameters<typeof VscodeSessionHost.create>[0]["editorExecutor"]>
+type ApplyPatchExecutorHandler = NonNullable<Parameters<typeof VscodeSessionHost.create>[0]["applyPatchExecutor"]>
+type ReadFileExecutorHandler = NonNullable<Parameters<typeof VscodeSessionHost.create>[0]["readFileExecutor"]>
 
 export interface SdkSessionLifecycleOptions {
-	mcpHub: McpHub;
-	requestToolApproval: RequestToolApprovalHandler;
-	askQuestion: AskQuestionHandler;
+	mcpHub: McpHub
+	requestToolApproval: RequestToolApprovalHandler
+	askQuestion: AskQuestionHandler
 	/** Custom `editor` executor (diff-view edit pipeline); replaces the SDK's disk writer. */
-	editorExecutor?: EditorExecutorHandler;
+	editorExecutor?: EditorExecutorHandler
 	/** Custom `apply_patch` executor (reverts the diff preview, then applies via the SDK default). */
-	applyPatchExecutor?: ApplyPatchExecutorHandler;
+	applyPatchExecutor?: ApplyPatchExecutorHandler
 	/** Custom `read_files` executor (resolves relative paths against the workspace root). */
-	readFileExecutor?: ReadFileExecutorHandler;
-	onSessionEvent: (event: CoreSessionEvent) => void;
+	readFileExecutor?: ReadFileExecutorHandler
+	onSessionEvent: (event: CoreSessionEvent) => void
 	/** Lazy factory for the VscodeTerminalManager (foreground terminal support). */
-	getTerminalManager?: () => VscodeTerminalManager;
+	getTerminalManager?: () => VscodeTerminalManager
 	/** Registry of in-flight foreground executions for "Proceed While Running". */
-	foregroundCommands?: SdkForegroundCommandCoordinator;
+	foregroundCommands?: SdkForegroundCommandCoordinator
 	/** Resolves once the applicable remote config is ready for a new SDK session. */
-	beforeStartSession?: () => Promise<void>;
+	beforeStartSession?: () => Promise<void>
 	/** Returns the latest prepared remote-config integration, if remote config is active. */
-	getRemoteConfigIntegration?: () =>
-		| PreparedRemoteConfigCoreIntegration
-		| undefined;
+	getRemoteConfigIntegration?: () => PreparedRemoteConfigCoreIntegration | undefined
 	/** Shared SDK telemetry service owned by SdkController. */
-	telemetry?: ITelemetryService;
-	onSendStart?: (sessionId: string) => void;
-	onSendComplete: (sessionId: string) => Promise<void> | void;
-	onSendError: (error: unknown, sessionId: string) => Promise<void> | void;
+	telemetry?: ITelemetryService
+	onSendStart?: (sessionId: string) => void
+	onSendComplete: (sessionId: string) => Promise<void> | void
+	onSendError: (error: unknown, sessionId: string) => Promise<void> | void
 	/**
 	 * Returns (and clears) a pending user-initiated plan/act switch recorded by
 	 * SdkModeCoordinator for this session, so fireAndForgetSend — the single
 	 * funnel for outbound turn sends — can stamp a <mode_notice> onto the next
 	 * message. Consumed exactly once; null when no switch is pending.
 	 */
-	consumeModeSwitchNotice?: (sessionId: string) => ModeSwitchNotice | null;
-	onDidBecomeIdle?: () => void;
+	consumeModeSwitchNotice?: (sessionId: string) => ModeSwitchNotice | null
+	onDidBecomeIdle?: () => void
 }
 
 function toSessionMode(mode: string | undefined): Mode | undefined {
-	return mode === "plan" || mode === "act" ? mode : undefined;
+	return mode === "plan" || mode === "act" ? mode : undefined
 }
 
 export class SdkSessionLifecycle {
-	private activeSession: ActiveSession | undefined;
-	private sharedHost: SdkSessionHost | undefined;
-	private sharedHostPromise: Promise<SdkSessionHost> | undefined;
-	private sharedHostUnsubscribe: (() => void) | undefined;
+	private activeSession: ActiveSession | undefined
+	private sharedHost: SdkSessionHost | undefined
+	private sharedHostPromise: Promise<SdkSessionHost> | undefined
+	private sharedHostUnsubscribe: (() => void) | undefined
 	/**
 	 * Stops still in flight, keyed by sessionId. Mode/MCP rebuilds and
 	 * follow-up resumes reuse the sessionId of the session they replace, and
@@ -88,27 +76,27 @@ export class SdkSessionLifecycle {
 	 * startNewSession consults this map to enforce stop-before-start, the same
 	 * sequencing the CLI uses.
 	 */
-	private readonly pendingStops = new Map<string, Promise<void>>();
+	private readonly pendingStops = new Map<string, Promise<void>>()
 	/**
 	 * Counts turns started on the active session. A send whose promise settles
 	 * after a newer turn began (Core drained a queued prompt) must not mark the
 	 * session idle, or a passive rebuild could replace it mid-turn.
 	 */
-	private turnGeneration = 0;
+	private turnGeneration = 0
 	/**
 	 * Session starts that read the mode setting outside the rebuild lock (new
 	 * task, edited message, checkpoint restore). Until one settles, the session
 	 * it is building is not active yet, so a mode toggle waits for it instead
 	 * of mistaking "no active session" for "nothing to rebuild".
 	 */
-	private readonly pendingStarts = new Set<Promise<void>>();
+	private readonly pendingStarts = new Set<Promise<void>>()
 	/**
 	 * Settles with each session's latest turn send. Core adds the prompt to the
 	 * conversation only when its agent loop picks the turn up, so a turn
 	 * aborted right after its send is missing from the session's messages
 	 * until the send settles.
 	 */
-	private readonly turnSends = new WeakMap<ActiveSession, Promise<void>>();
+	private readonly turnSends = new WeakMap<ActiveSession, Promise<void>>()
 
 	constructor(private readonly options: SdkSessionLifecycleOptions) {}
 
@@ -117,101 +105,92 @@ export class SdkSessionLifecycle {
 	 * session is active and its first turn is sent, as one tracked unit.
 	 */
 	async trackSessionStart<T>(operation: () => Promise<T>): Promise<T> {
-		const run = operation();
+		const run = operation()
 		const settled = run.then(
 			() => undefined,
 			() => undefined,
-		);
-		this.pendingStarts.add(settled);
+		)
+		this.pendingStarts.add(settled)
 		try {
-			return await run;
+			return await run
 		} finally {
-			this.pendingStarts.delete(settled);
+			this.pendingStarts.delete(settled)
 		}
 	}
 
 	/** Resolves once no tracked session start is in flight. */
 	async waitForSessionStarts(): Promise<void> {
 		while (this.pendingStarts.size > 0) {
-			await Promise.all(this.pendingStarts);
+			await Promise.all(this.pendingStarts)
 		}
 	}
 
 	/** Waits for `session`'s latest turn send to settle; false if it is still in flight after `timeoutMs`. */
-	async waitForTurnSend(
-		session: ActiveSession,
-		timeoutMs = 3000,
-	): Promise<boolean> {
-		const send = this.turnSends.get(session);
+	async waitForTurnSend(session: ActiveSession, timeoutMs = 3000): Promise<boolean> {
+		const send = this.turnSends.get(session)
 		if (send && !(await this.waitForStop(send, timeoutMs))) {
-			Logger.warn(
-				`[SdkController] Timed out after ${timeoutMs}ms waiting for the turn of ${session.sessionId} to settle`,
-			);
-			return false;
+			Logger.warn(`[SdkController] Timed out after ${timeoutMs}ms waiting for the turn of ${session.sessionId} to settle`)
+			return false
 		}
-		return true;
+		return true
 	}
 
 	getActiveSession(): ActiveSession | undefined {
-		return this.activeSession;
+		return this.activeSession
 	}
 
 	setRunning(isRunning: boolean): void {
-		const activeSession = this.activeSession;
+		const activeSession = this.activeSession
 		if (!activeSession || activeSession.isRunning === isRunning) {
-			return;
+			return
 		}
-		activeSession.isRunning = isRunning;
+		activeSession.isRunning = isRunning
 		if (isRunning) {
-			this.turnGeneration += 1;
+			this.turnGeneration += 1
 		} else {
-			this.options.onDidBecomeIdle?.();
+			this.options.onDidBecomeIdle?.()
 		}
 	}
 
 	/** Records Core's queue length for the active session; see ActiveSession.queuedPromptCount. */
 	setQueuedPromptCount(count: number): void {
-		const activeSession = this.activeSession;
+		const activeSession = this.activeSession
 		if (!activeSession || activeSession.queuedPromptCount === count) {
-			return;
+			return
 		}
-		activeSession.queuedPromptCount = count;
+		activeSession.queuedPromptCount = count
 		if (count === 0 && !activeSession.isRunning) {
-			this.options.onDidBecomeIdle?.();
+			this.options.onDidBecomeIdle?.()
 		}
 	}
 
 	private clearActiveSessionReference(): ActiveSession | undefined {
-		const activeSession = this.activeSession;
-		this.activeSession = undefined;
-		return activeSession;
+		const activeSession = this.activeSession
+		this.activeSession = undefined
+		return activeSession
 	}
 
 	async endActiveSession(
 		reason: string,
 		options: { awaitStop?: boolean; timeoutMs?: number } = {},
 	): Promise<ActiveSession | undefined> {
-		const activeSession = this.clearActiveSessionReference();
+		const activeSession = this.clearActiveSessionReference()
 		if (!activeSession) {
-			return undefined;
+			return undefined
 		}
 
-		this.safeUnsubscribe(activeSession, reason);
-		const stopPromise = this.trackSessionStop(
-			activeSession.sdkHost,
-			activeSession.sessionId,
-			reason,
-		);
+		this.safeUnsubscribe(activeSession, reason)
+		const stopPromise = this.trackSessionStop(activeSession.sdkHost, activeSession.sessionId, reason)
 		if (options.awaitStop) {
-			const timeoutMs = options.timeoutMs ?? 3000;
-			const stopped = await this.waitForStop(stopPromise, timeoutMs);
+			const timeoutMs = options.timeoutMs ?? 3000
+			const stopped = await this.waitForStop(stopPromise, timeoutMs)
 			if (!stopped) {
 				Logger.warn(
 					`[SdkController] Timed out stopping SDK session ${activeSession.sessionId} after ${timeoutMs}ms (${reason})`,
-				);
+				)
 			}
 		}
-		return activeSession;
+		return activeSession
 	}
 
 	/**
@@ -220,26 +199,21 @@ export class SdkSessionLifecycle {
 	 * wait here first, or the old session's late cleanup tears down the new one.
 	 */
 	async waitForPendingStop(sessionId: string): Promise<void> {
-		const pendingStop = this.pendingStops.get(sessionId);
+		const pendingStop = this.pendingStops.get(sessionId)
 		if (pendingStop) {
-			Logger.log(
-				`[SdkController] Waiting for session ${sessionId} to stop before restarting it`,
-			);
-			await pendingStop;
+			Logger.log(`[SdkController] Waiting for session ${sessionId} to stop before restarting it`)
+			await pendingStop
 		}
 	}
 
 	async updateActiveSessionModel(modelId: string): Promise<boolean> {
-		const activeSession = this.activeSession;
+		const activeSession = this.activeSession
 		if (!activeSession?.sdkHost.updateSessionModel) {
-			return false;
+			return false
 		}
 
-		await activeSession.sdkHost.updateSessionModel(
-			activeSession.sessionId,
-			modelId,
-		);
-		return true;
+		await activeSession.sdkHost.updateSessionModel(activeSession.sessionId, modelId)
+		return true
 	}
 
 	async startNewSession(
@@ -254,46 +228,42 @@ export class SdkSessionLifecycle {
 		shouldContinue: () => boolean = () => true,
 	): Promise<{ startResult: StartSessionResult; sdkHost: SdkSessionHost }> {
 		if (!shouldContinue()) {
-			throw new SessionStartSupersededError();
+			throw new SessionStartSupersededError()
 		}
 		// Cloud hosts use their own managed model; local starts cover new, resumed, edited, and restored tasks.
 		if (!hostOverride) {
-			assertClineProviderAvailable(startInput.config?.providerId);
+			assertClineProviderAvailable(startInput.config?.providerId)
 		}
 		if (this.activeSession) {
-			await this.endActiveSession("startNewSession");
+			await this.endActiveSession("startNewSession")
 		}
 
 		// Same-id starts must wait for the previous session's stop to finish;
 		// see pendingStops. A fresh id cannot conflict, so it never waits.
-		const requestedSessionId = startInput.config?.sessionId?.trim();
+		const requestedSessionId = startInput.config?.sessionId?.trim()
 		if (requestedSessionId) {
-			await this.waitForPendingStop(requestedSessionId);
+			await this.waitForPendingStop(requestedSessionId)
 		}
 		if (!shouldContinue()) {
-			throw new SessionStartSupersededError();
+			throw new SessionStartSupersededError()
 		}
 
-		const autoApprovalSettings = StateManager.get().getGlobalSettingsKey(
-			"autoApprovalSettings",
-		);
+		const autoApprovalSettings = StateManager.get().getGlobalSettingsKey("autoApprovalSettings")
 		const toolPolicies =
-			!hostOverride && autoApprovalSettings
-				? buildToolPolicies(autoApprovalSettings, this.options.mcpHub)
-				: undefined;
+			!hostOverride && autoApprovalSettings ? buildToolPolicies(autoApprovalSettings, this.options.mcpHub) : undefined
 
-		const sdkHost = hostOverride ?? (await this.getOrCreateSharedHost());
+		const sdkHost = hostOverride ?? (await this.getOrCreateSharedHost())
 		if (!shouldContinue()) {
-			throw new SessionStartSupersededError();
+			throw new SessionStartSupersededError()
 		}
 
 		const startResult = await sdkHost.start({
 			...startInput,
 			...(toolPolicies ? { toolPolicies } : {}),
-		});
+		})
 		if (!shouldContinue()) {
-			await sdkHost.stop(startResult.sessionId);
-			throw new SessionStartSupersededError();
+			await sdkHost.stop(startResult.sessionId)
+			throw new SessionStartSupersededError()
 		}
 		this.activeSession = {
 			sessionId: startResult.sessionId,
@@ -305,15 +275,13 @@ export class SdkSessionLifecycle {
 				: undefined,
 			mode: toSessionMode(startInput.config?.mode),
 			sdkHost,
-			unsubscribe: hostOverride
-				? this.subscribeSessionHost(hostOverride)
-				: () => {},
+			unsubscribe: hostOverride ? this.subscribeSessionHost(hostOverride) : () => {},
 			startResult,
 			isRunning: true,
 			queuedPromptCount: 0,
-		};
+		}
 
-		return { startResult, sdkHost };
+		return { startResult, sdkHost }
 	}
 
 	/**
@@ -323,20 +291,20 @@ export class SdkSessionLifecycle {
 	 * session is ended; the host itself is not stopped when it is.
 	 */
 	async attachExistingSession(input: {
-		sdkHost: SdkSessionHost;
-		sessionId: string;
-		startConfig?: ActiveSession["startConfig"];
-		isRunning: boolean;
-		shouldContinue?: () => boolean;
+		sdkHost: SdkSessionHost
+		sessionId: string
+		startConfig?: ActiveSession["startConfig"]
+		isRunning: boolean
+		shouldContinue?: () => boolean
 	}): Promise<ActiveSession> {
 		if (input.shouldContinue?.() === false) {
-			throw new SessionStartSupersededError();
+			throw new SessionStartSupersededError()
 		}
 		if (this.activeSession) {
-			await this.endActiveSession("attachExistingSession");
+			await this.endActiveSession("attachExistingSession")
 		}
 		if (input.shouldContinue?.() === false) {
-			throw new SessionStartSupersededError();
+			throw new SessionStartSupersededError()
 		}
 		const session: ActiveSession = {
 			sessionId: input.sessionId,
@@ -345,80 +313,66 @@ export class SdkSessionLifecycle {
 			unsubscribe: this.subscribeSessionHost(input.sdkHost),
 			isRunning: input.isRunning,
 			queuedPromptCount: 0,
-		};
-		this.activeSession = session;
-		return session;
+		}
+		this.activeSession = session
+		return session
 	}
 
-	async endActiveSessionIfHost(
-		host: SdkSessionHost,
-		reason: string,
-	): Promise<void> {
+	async endActiveSessionIfHost(host: SdkSessionHost, reason: string): Promise<void> {
 		if (this.activeSession?.sdkHost === host) {
-			await this.endActiveSession(reason);
+			await this.endActiveSession(reason)
 		}
 	}
 
 	private subscribeSessionHost(sdkHost: SdkSessionHost): () => void {
-		return this.createSafeUnsubscribe(
-			sdkHost.subscribe(this.options.onSessionEvent),
-			"session-host",
-		);
+		return this.createSafeUnsubscribe(sdkHost.subscribe(this.options.onSessionEvent), "session-host")
 	}
 
 	async replaceActiveSession(options: {
-		expectedSession: ActiveSession;
-		startInput: Parameters<VscodeSessionHost["start"]>[0];
-		initialMessages?: Parameters<
-			VscodeSessionHost["start"]
-		>[0]["initialMessages"];
-		disposeReason: string;
+		expectedSession: ActiveSession
+		startInput: Parameters<VscodeSessionHost["start"]>[0]
+		initialMessages?: Parameters<VscodeSessionHost["start"]>[0]["initialMessages"]
+		disposeReason: string
 	}): Promise<
 		| {
-				oldSessionId: string;
-				startResult: StartSessionResult;
-				sdkHost: SdkSessionHost;
+				oldSessionId: string
+				startResult: StartSessionResult
+				sdkHost: SdkSessionHost
 		  }
 		| undefined
 	> {
-		const oldSession = this.activeSession;
-		if (
-			!oldSession ||
-			oldSession !== options.expectedSession ||
-			oldSession.isRunning
-		) {
-			return undefined;
+		const oldSession = this.activeSession
+		if (!oldSession || oldSession !== options.expectedSession || oldSession.isRunning) {
+			return undefined
 		}
 
-		const { sessionId: oldSessionId } = oldSession;
+		const { sessionId: oldSessionId } = oldSession
 		// Check before teardown, so a blocked rebuild keeps the live session.
-		assertClineProviderAvailable(options.startInput.config?.providerId);
+		assertClineProviderAvailable(options.startInput.config?.providerId)
 
 		// No need to await the stop here: callers reuse oldSessionId in the
 		// startInput, and startNewSession waits on the pending stop for it.
-		await this.endActiveSession(options.disposeReason);
+		await this.endActiveSession(options.disposeReason)
 
 		const { startResult, sdkHost } = await this.startNewSession({
 			...options.startInput,
-			...(options.initialMessages
-				? { initialMessages: options.initialMessages }
-				: {}),
-		});
-		this.setRunning(false);
+			...(options.initialMessages ? { initialMessages: options.initialMessages } : {}),
+		})
+		this.setRunning(false)
 
-		return { oldSessionId, startResult, sdkHost };
+		return { oldSessionId, startResult, sdkHost }
 	}
 
 	async restoreActiveSession(input: RestoreInput): Promise<RestoreResult> {
-		const activeSession = this.activeSession;
+		const activeSession = this.activeSession
 		if (!activeSession) {
-			throw new Error("No active SDK session to restore");
+			throw new Error("No active SDK session to restore")
 		}
 
-		const sourceSessionId = activeSession.sessionId;
-		const restored = await activeSession.sdkHost.restore(input);
+		const sourceSessionId = activeSession.sessionId
+		const restored = await activeSession.sdkHost.restore(input)
 		if (!restored.startResult || !restored.sessionId) {
-			return restored;
+			return restored
 		}
 
 		this.activeSession = {
@@ -434,133 +388,99 @@ export class SdkSessionLifecycle {
 			startResult: restored.startResult,
 			isRunning: false,
 			queuedPromptCount: 0,
-		};
-
-		if (restored.sessionId !== sourceSessionId) {
-			const stopPromise = this.trackSessionStop(
-				activeSession.sdkHost,
-				sourceSessionId,
-				"restoreActiveSession",
-			);
-			stopPromise.catch((error) => {
-				Logger.warn(
-					`[SdkController] Failed to stop source session after checkpoint restore: ${sourceSessionId}`,
-					error,
-				);
-			});
 		}
 
-		return restored;
+		if (restored.sessionId !== sourceSessionId) {
+			const stopPromise = this.trackSessionStop(activeSession.sdkHost, sourceSessionId, "restoreActiveSession")
+			stopPromise.catch((error) => {
+				Logger.warn(`[SdkController] Failed to stop source session after checkpoint restore: ${sourceSessionId}`, error)
+			})
+		}
+
+		return restored
 	}
 
 	async dispose(reason = "SdkSessionLifecycle.dispose"): Promise<void> {
-		await this.endActiveSession(reason, { awaitStop: true });
+		await this.endActiveSession(reason, { awaitStop: true })
 
-		const sharedHost =
-			this.sharedHost ?? (await this.sharedHostPromise?.catch(() => undefined));
-		this.sharedHost = undefined;
-		this.sharedHostPromise = undefined;
-		this.sharedHostUnsubscribe?.();
-		this.sharedHostUnsubscribe = undefined;
-		await sharedHost?.dispose(reason);
+		const sharedHost = this.sharedHost ?? (await this.sharedHostPromise?.catch(() => undefined))
+		this.sharedHost = undefined
+		this.sharedHostPromise = undefined
+		this.sharedHostUnsubscribe?.()
+		this.sharedHostUnsubscribe = undefined
+		await sharedHost?.dispose(reason)
 	}
 
-	private createSafeUnsubscribe(
-		unsubscribe: () => void,
-		label: string,
-	): () => void {
-		let unsubscribed = false;
+	private createSafeUnsubscribe(unsubscribe: () => void, label: string): () => void {
+		let unsubscribed = false
 		return () => {
 			if (unsubscribed) {
-				return;
+				return
 			}
-			unsubscribed = true;
+			unsubscribed = true
 			try {
-				unsubscribe();
+				unsubscribe()
 			} catch (error) {
-				Logger.warn(
-					`[SdkController] Failed to unsubscribe SDK session listener (${label}):`,
-					error,
-				);
+				Logger.warn(`[SdkController] Failed to unsubscribe SDK session listener (${label}):`, error)
 			}
-		};
+		}
 	}
 
 	private safeUnsubscribe(activeSession: ActiveSession, reason: string): void {
-		activeSession.unsubscribe();
-		Logger.debug(
-			`[SdkController] Unsubscribed SDK session listener: ${activeSession.sessionId} (${reason})`,
-		);
+		activeSession.unsubscribe()
+		Logger.debug(`[SdkController] Unsubscribed SDK session listener: ${activeSession.sessionId} (${reason})`)
 	}
 
 	private ensureSharedHostSubscription(sdkHost: SdkSessionHost): void {
 		if (this.sharedHostUnsubscribe) {
-			return;
+			return
 		}
-		this.sharedHostUnsubscribe = this.createSafeUnsubscribe(
-			sdkHost.subscribe(this.options.onSessionEvent),
-			"shared-host",
-		);
+		this.sharedHostUnsubscribe = this.createSafeUnsubscribe(sdkHost.subscribe(this.options.onSessionEvent), "shared-host")
 	}
 
 	/**
 	 * Starts the session's stop and records it in pendingStops until it
 	 * settles. The returned promise never rejects.
 	 */
-	private trackSessionStop(
-		sdkHost: SdkSessionHost,
-		sessionId: string,
-		reason: string,
-	): Promise<void> {
-		const startedAt = Date.now();
+	private trackSessionStop(sdkHost: SdkSessionHost, sessionId: string, reason: string): Promise<void> {
+		const startedAt = Date.now()
 		const stopPromise = sdkHost
 			.stop(sessionId)
 			.then(() => {
-				const elapsed = Date.now() - startedAt;
+				const elapsed = Date.now() - startedAt
 				if (elapsed > 250) {
-					Logger.log(
-						`[SdkController] SDK session ${sessionId} stopped in ${elapsed}ms (${reason})`,
-					);
+					Logger.log(`[SdkController] SDK session ${sessionId} stopped in ${elapsed}ms (${reason})`)
 				}
 			})
 			.catch((error: unknown) => {
-				Logger.warn(
-					`[SdkController] Failed to stop SDK session ${sessionId} (${reason}):`,
-					error,
-				);
+				Logger.warn(`[SdkController] Failed to stop SDK session ${sessionId} (${reason}):`, error)
 			})
 			.finally(() => {
 				if (this.pendingStops.get(sessionId) === stopPromise) {
-					this.pendingStops.delete(sessionId);
+					this.pendingStops.delete(sessionId)
 				}
-			});
-		this.pendingStops.set(sessionId, stopPromise);
-		return stopPromise;
+			})
+		this.pendingStops.set(sessionId, stopPromise)
+		return stopPromise
 	}
 
-	private async waitForStop(
-		stopPromise: Promise<void>,
-		timeoutMs: number,
-	): Promise<boolean> {
-		let timeoutHandle: ReturnType<typeof setTimeout> | undefined;
+	private async waitForStop(stopPromise: Promise<void>, timeoutMs: number): Promise<boolean> {
+		let timeoutHandle: ReturnType<typeof setTimeout> | undefined
 		try {
 			const timeout = new Promise<"timeout">((resolve) => {
-				timeoutHandle = setTimeout(() => resolve("timeout"), timeoutMs);
-			});
-			const result = await Promise.race([
-				stopPromise.then(() => "stopped" as const),
-				timeout,
-			]);
-			return result === "stopped";
+				timeoutHandle = setTimeout(() => resolve("timeout"), timeoutMs)
+			})
+			const result = await Promise.race([stopPromise.then(() => "stopped" as const), timeout])
+			return result === "stopped"
 		} finally {
-			clearTimeout(timeoutHandle);
+			clearTimeout(timeoutHandle)
 		}
 	}
 
 	private async getOrCreateSharedHost(): Promise<SdkSessionHost> {
 		if (this.sharedHost) {
-			this.ensureSharedHostSubscription(this.sharedHost);
-			return this.sharedHost;
+			this.ensureSharedHostSubscription(this.sharedHost)
+			return this.sharedHost
 		}
 		if (!this.sharedHostPromise) {
 			// Host-lifetime dependencies only. Anything task/session-specific must be
@@ -579,15 +499,15 @@ export class SdkSessionLifecycle {
 				telemetry: this.options.telemetry,
 			})
 				.then((sdkHost) => {
-					this.ensureSharedHostSubscription(sdkHost);
-					this.sharedHost = sdkHost;
-					return sdkHost;
+					this.ensureSharedHostSubscription(sdkHost)
+					this.sharedHost = sdkHost
+					return sdkHost
 				})
 				.finally(() => {
-					this.sharedHostPromise = undefined;
-				});
+					this.sharedHostPromise = undefined
+				})
 		}
-		return this.sharedHostPromise;
+		return this.sharedHostPromise
 	}
 
 	fireAndForgetSend(
@@ -607,38 +527,31 @@ export class SdkSessionLifecycle {
 		// treat the new turn's completion as a cancelled-turn straggler). The
 		// same applies within one session when Core drains a queued prompt into
 		// a new turn before this send's promise settles.
-		const sessionAtSend = this.activeSession;
-		const turnAtSend = this.turnGeneration;
+		const sessionAtSend = this.activeSession
+		const turnAtSend = this.turnGeneration
 		const isSuperseded = (label: string): boolean => {
-			if (
-				this.activeSession === sessionAtSend &&
-				this.turnGeneration === turnAtSend
-			) {
-				return false;
+			if (this.activeSession === sessionAtSend && this.turnGeneration === turnAtSend) {
+				return false
 			}
-			Logger.debug(
-				`[SdkController] Ignoring ${label} of superseded send for session: ${sessionId}`,
-			);
-			return true;
-		};
+			Logger.debug(`[SdkController] Ignoring ${label} of superseded send for session: ${sessionId}`)
+			return true
+		}
 		// Mark a preceding user-initiated mode switch on this message so the model
 		// sees exactly when the rules changed, instead of only inferring it from
 		// the user_input mode attribute flipping (mirrors the CLI's
 		// run-interactive stamping). The notice survives prepareTurnInput's
 		// normalizeUserInput sanitize and is hidden from display surfaces by
 		// stripModeNotices.
-		const notice = this.options.consumeModeSwitchNotice?.(sessionId);
-		const noticedPrompt = notice
-			? `${formatModeSwitchNotice(notice.from, notice.to)}\n${prompt}`
-			: prompt;
-		this.options.onSendStart?.(sessionId);
+		const notice = this.options.consumeModeSwitchNotice?.(sessionId)
+		const noticedPrompt = notice ? `${formatModeSwitchNotice(notice.from, notice.to)}\n${prompt}` : prompt
+		this.options.onSendStart?.(sessionId)
 		const send = sdkHost.send({
 			sessionId,
 			prompt: noticedPrompt,
 			userImages: images,
 			userFiles: files,
 			delivery,
-		});
+		})
 		if (sessionAtSend && delivery !== "queue" && delivery !== "steer") {
 			this.turnSends.set(
 				sessionAtSend,
@@ -646,152 +559,44 @@ export class SdkSessionLifecycle {
 					() => undefined,
 					() => undefined,
 				),
-			);
+			)
 		}
-		send
-			.then(async () => {
-				if (delivery === "queue" || delivery === "steer") {
-					Logger.log(
-						`[SdkController] Message queued for session: ${sessionId}`,
-					);
-					return;
-				}
-				if (isSuperseded("completion")) {
-					return;
-				}
-				Logger.log(
-					`[SdkController] Agent turn completed for session: ${sessionId}`,
-				);
-				this.setRunning(false);
-				await this.options.onSendComplete(sessionId);
-			})
-			.catch(async (error: unknown) => {
-				if (isAbortError(error)) {
-					Logger.debug(
-						`[SdkController] Agent turn aborted (expected): ${sessionId}`,
-					);
-					return;
-				}
-				if (isSuperseded("failure")) {
-					return;
-				}
-				Logger.error("[SdkController] Agent turn failed:", error);
-				this.setRunning(false);
-				await this.options.onSendError(error, sessionId);
-			});
-	}
-}
-
-export class SessionStartSupersededError extends Error {
-	constructor() {
-		super("Session start was superseded");
-		this.name = "SessionStartSupersededError";
-	}
-}
-
-export function isAbortError(error: unknown): boolean {
-	if (error instanceof Error) {
-		return (
-			error.name === "AbortError" ||
-			error.message.toLowerCase().includes("aborted")
-		);
-	}
-	return false;
-}
-		// session was replaced by the time the send settles, the settle callbacks
-		// must not run bookkeeping against the successor (e.g. flipping a live
-		// auto-continued run to isRunning=false, which makes the event coordinator
-		// treat the new turn's completion as a cancelled-turn straggler). The
-		// same applies within one session when Core drains a queued prompt into
-		// a new turn before this send's promise settles.
-		const sessionAtSend = this.activeSession;
-		const turnAtSend = this.turnGeneration;
-		const isSuperseded = (label: string): boolean => {
-			if (
-				this.activeSession === sessionAtSend &&
-				this.turnGeneration === turnAtSend
-			) {
-				return false;
+		send.then(async () => {
+			if (delivery === "queue" || delivery === "steer") {
+				Logger.log(`[SdkController] Message queued for session: ${sessionId}`)
+				return
 			}
-			Logger.debug(
-				`[SdkController] Ignoring ${label} of superseded send for session: ${sessionId}`,
-			);
-			return true;
-		};
-		// Mark a preceding user-initiated mode switch on this message so the model
-		// sees exactly when the rules changed, instead of only inferring it from
-		// the user_input mode attribute flipping (mirrors the CLI's
-		// run-interactive stamping). The notice survives prepareTurnInput's
-		// normalizeUserInput sanitize and is hidden from display surfaces by
-		// stripModeNotices.
-		const notice = this.options.consumeModeSwitchNotice?.(sessionId);
-		const noticedPrompt = notice
-			? `${formatModeSwitchNotice(notice.from, notice.to)}\n${prompt}`
-			: prompt;
-		this.options.onSendStart?.(sessionId);
-		const send = sdkHost.send({
-			sessionId,
-			prompt: noticedPrompt,
-			userImages: images,
-			userFiles: files,
-			delivery,
-		});
-		if (sessionAtSend && delivery !== "queue" && delivery !== "steer") {
-			this.turnSends.set(
-				sessionAtSend,
-				send.then(
-					() => undefined,
-					() => undefined,
-				),
-			);
-		}
-		send
-			.then(async () => {
-				if (delivery === "queue" || delivery === "steer") {
-					Logger.log(
-						`[SdkController] Message queued for session: ${sessionId}`,
-					);
-					return;
-				}
-				if (isSuperseded("completion")) {
-					return;
-				}
-				Logger.log(
-					`[SdkController] Agent turn completed for session: ${sessionId}`,
-				);
-				this.setRunning(false);
-				await this.options.onSendComplete(sessionId);
-			})
-			.catch(async (error: unknown) => {
-				if (isAbortError(error)) {
-					Logger.debug(
-						`[SdkController] Agent turn aborted (expected): ${sessionId}`,
-					);
-					return;
-				}
-				if (isSuperseded("failure")) {
-					return;
-				}
-				Logger.error("[SdkController] Agent turn failed:", error);
-				this.setRunning(false);
-				await this.options.onSendError(error, sessionId);
-			});
+			if (isSuperseded("completion")) {
+				return
+			}
+			Logger.log(`[SdkController] Agent turn completed for session: ${sessionId}`)
+			this.setRunning(false)
+			await this.options.onSendComplete(sessionId)
+		}).catch(async (error: unknown) => {
+			if (isAbortError(error)) {
+				Logger.debug(`[SdkController] Agent turn aborted (expected): ${sessionId}`)
+				return
+			}
+			if (isSuperseded("failure")) {
+				return
+			}
+			Logger.error("[SdkController] Agent turn failed:", error)
+			this.setRunning(false)
+			await this.options.onSendError(error, sessionId)
+		})
 	}
 }
 
 export class SessionStartSupersededError extends Error {
 	constructor() {
-		super("Session start was superseded");
-		this.name = "SessionStartSupersededError";
+		super("Session start was superseded")
+		this.name = "SessionStartSupersededError"
 	}
 }
 
 export function isAbortError(error: unknown): boolean {
 	if (error instanceof Error) {
-		return (
-			error.name === "AbortError" ||
-			error.message.toLowerCase().includes("aborted")
-		);
+		return error.name === "AbortError" || error.message.toLowerCase().includes("aborted")
 	}
-	return false;
+	return false
 }

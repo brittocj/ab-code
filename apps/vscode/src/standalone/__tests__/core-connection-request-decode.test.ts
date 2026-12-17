@@ -1,7 +1,7 @@
 import { describe, expect, it } from "bun:test"
 import { serviceHandlers, serviceRequestDecoders } from "@generated/hosts/vscode/protobus-services"
-import { ModelsApiConfiguration, OpenRouterModelInfo, UpdateApiConfigurationRequest } from "@shared/proto/cline/models"
-import { PlanActMode, TogglePlanActModeRequest } from "@shared/proto/cline/state"
+import { ModelsApiConfiguration, OpenRouterModelInfo, UpdateApiConfigurationRequest } from "@shared/proto/ab-code/models"
+import { PlanActMode, TogglePlanActModeRequest } from "@shared/proto/ab-code/state"
 import { fromProtobufModelInfo } from "@shared/proto-conversions/models/typeConversion"
 import { decodeCoreConnectionRequestMessage } from "../core-connection-dispatcher"
 

@@ -10,7 +10,7 @@ import type {
 	RuntimeConfigExtensionKind,
 	ToolApprovalRequest,
 	ToolApprovalResult,
-} from "@cline/shared";
+} from "@ab-code/shared";
 import type {
 	AgentPluginPackageMcpServer,
 	AgentPluginPackageSkill,

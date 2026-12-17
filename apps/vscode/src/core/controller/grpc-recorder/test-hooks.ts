@@ -38,4 +38,3 @@ export function testHooks(controller: Controller): GrpcPostRecordHook[] {
 		},
 	];
 }
-}

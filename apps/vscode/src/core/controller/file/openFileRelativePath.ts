@@ -40,8 +40,3 @@ export async function openFileRelativePath(
 
 	return Empty.create();
 }
-		openFileIntegration(absolutePath);
-	}
-
-	return Empty.create();
-}

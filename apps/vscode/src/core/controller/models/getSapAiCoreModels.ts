@@ -166,19 +166,3 @@ export async function getSapAiCoreModels(
 		});
 	}
 }
-				});
-			})
-			.sort((a, b) => a.modelName.localeCompare(b.modelName));
-
-		return SapAiCoreModelsResponse.create({
-			deployments: modelDeployments,
-			orchestrationAvailable,
-		});
-	} catch (error) {
-		Logger.error("Error fetching SAP AI Core models:", error);
-		return SapAiCoreModelsResponse.create({
-			deployments: [],
-			orchestrationAvailable: false,
-		});
-	}
-}

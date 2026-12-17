@@ -1,14 +1,14 @@
-import * as proto from "@/shared/proto";
-import { getAvailableTerminalProfiles as getTerminalProfilesFromShell } from "../../../utils/shell";
-import type { Controller } from "../index";
+import * as proto from "@/shared/proto"
+import { getAvailableTerminalProfiles as getTerminalProfilesFromShell } from "../../../utils/shell"
+import { Controller } from "../index"
 
 export async function getAvailableTerminalProfiles(
 	_controller: Controller,
-	_request: proto.ab-code.EmptyRequest,
-): Promise<proto.ab-code.TerminalProfiles> {
+	_request: proto.cline.EmptyRequest,
+): Promise<proto.cline.TerminalProfiles> {
 	const profiles = getTerminalProfilesFromShell()
 
-	return proto.ab-code.TerminalProfiles.create({
+	return proto.cline.TerminalProfiles.create({
 		profiles: profiles.map((profile) => ({
 			id: profile.id,
 			name: profile.name,

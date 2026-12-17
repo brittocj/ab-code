@@ -49,12 +49,3 @@ export async function toggleFavoriteModel(
 		throw error;
 	}
 }
-		return Empty.create();
-	} catch (error) {
-		Logger.error(
-			`Failed to toggle favorite status for model ${request.value}:`,
-			error,
-		);
-		throw error;
-	}
-}

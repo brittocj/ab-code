@@ -62,7 +62,7 @@ const apiKeyFields: Partial<Record<string, keyof ApiConfiguration>> = {
 	"vercel-ai-gateway": "vercelAiGatewayApiKey",
 	wandb: "wandbApiKey",
 	oca: "ocaApiKey",
-	ab-code: "clineApiKey",
+	cline: "clineApiKey",
 }
 
 const baseUrlFields: Partial<Record<string, keyof ApiConfiguration>> = {
@@ -267,7 +267,7 @@ function readStateExtras(provider: string, config: ApiConfiguration): ExtrasConf
 }
 
 function readStateAuth(provider: string, config: ApiConfiguration): AuthConfig | undefined {
-	if (provider !== "ab-code") {
+	if (provider !== "cline") {
 		return undefined
 	}
 

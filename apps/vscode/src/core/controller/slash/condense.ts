@@ -17,5 +17,3 @@ export async function condense(
 	await controller.compactTask();
 	return Empty.create();
 }
-	return Empty.create();
-}

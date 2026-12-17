@@ -347,7 +347,7 @@ class NightlyPublisher {
 	updatePackageJson() {
 		// Replace any occurrences ab-code. or claude-dev with nightly name
 		const rawContent = fs.readFileSync(config.packageJsonPath, "utf-8")
-		const content = rawContent.replaceAll("claude-dev", config.nightlyName).replaceAll('"ab-code.', `"${config.nightlyName}.`)
+		const content = rawContent.replaceAll("claude-dev", config.nightlyName).replaceAll('"ab_code.', `"${config.nightlyName}.`)
 
 		const pkg = JSON.parse(content)
 		const currentVersion = pkg.version

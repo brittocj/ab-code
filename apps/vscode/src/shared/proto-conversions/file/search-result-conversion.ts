@@ -18,7 +18,3 @@ export function convertSearchResultsToProtoFileInfos(
 		workspaceName: result.workspaceName,
 	}));
 }
-		label: result.label,
-		workspaceName: result.workspaceName,
-	}));
-}

@@ -39,7 +39,3 @@ export async function executeQuickWin(
 		throw error;
 	}
 }
-		Logger.error("Failed to execute quick win:", error);
-		throw error;
-	}
-}

@@ -1,85 +1,65 @@
-import { spyOn } from "bun:test";
-import * as fs from "fs/promises";
-import * as os from "os";
-import * as path from "path";
-import should from "should";
-import sinon from "sinon";
-import { HostProvider } from "../../../hosts/host-provider";
-import type { HookOutput } from "../../../shared/proto/ab-code/hooks";
-import {
-	setVscodeHostProviderMock,
-	stubWorkspacePaths,
-} from "../../../test/host-provider-test-utils";
-import * as diskModule from "../../storage/disk";
-import { HookDiscoveryCache } from "../HookDiscoveryCache";
-import { HookFactory, type Hooks, type NamedHookInput } from "../hook-factory";
+import { spyOn } from "bun:test"
+import * as fs from "fs/promises"
+import * as os from "os"
+import * as path from "path"
+import should from "should"
+import sinon from "sinon"
+import { HostProvider } from "../../../hosts/host-provider"
+import { HookOutput } from "../../../shared/proto/cline/hooks"
+import { setVscodeHostProviderMock, stubWorkspacePaths } from "../../../test/host-provider-test-utils"
+import * as diskModule from "../../storage/disk"
+import { HookDiscoveryCache } from "../HookDiscoveryCache"
+import { HookFactory, Hooks, NamedHookInput } from "../hook-factory"
 
 // Define HookName locally since it's not exported from hook-factory
-type HookName = keyof Hooks;
+type HookName = keyof Hooks
 
 export type HookTestEnv = {
-	tempDir: string;
-	hooksDir: string;
-	sandbox: sinon.SinonSandbox;
-	cleanup: () => Promise<void>;
-};
+	tempDir: string
+	hooksDir: string
+	sandbox: sinon.SinonSandbox
+	cleanup: () => Promise<void>
+}
 
 async function removeTempDirWithRetry(tempDir: string): Promise<void> {
-	const maxAttempts = process.platform === "win32" ? 5 : 1;
+	const maxAttempts = process.platform === "win32" ? 5 : 1
 	for (let attempt = 1; attempt <= maxAttempts; attempt++) {
 		try {
-			await fs.rm(tempDir, { recursive: true, force: true });
-			return;
+			await fs.rm(tempDir, { recursive: true, force: true })
+			return
 		} catch (error) {
-			const nodeError = error as NodeJS.ErrnoException;
-			const isRetryableWindowsLock =
-				process.platform === "win32" && nodeError?.code === "EBUSY";
+			const nodeError = error as NodeJS.ErrnoException
+			const isRetryableWindowsLock = process.platform === "win32" && nodeError?.code === "EBUSY"
 			if (!isRetryableWindowsLock || attempt === maxAttempts) {
-				throw error;
+				throw error
 			}
 
 			// Give Windows a brief moment to release file handles from child processes.
-			await new Promise((resolve) => setTimeout(resolve, 100 * attempt));
+			await new Promise((resolve) => setTimeout(resolve, 100 * attempt))
 		}
 	}
 }
 
 export function resetHookCache(): void {
-	HookDiscoveryCache.resetForTesting();
+	HookDiscoveryCache.resetForTesting()
 }
 
-export async function withPlatform<T>(
-	platform: NodeJS.Platform,
-	fn: () => Promise<T> | T,
-): Promise<T> {
-	const originalPlatform = process.platform;
-	Object.defineProperty(process, "platform", {
-		value: platform,
-		configurable: true,
-	});
+export async function withPlatform<T>(platform: NodeJS.Platform, fn: () => Promise<T> | T): Promise<T> {
+	const originalPlatform = process.platform
+	Object.defineProperty(process, "platform", { value: platform, configurable: true })
 	try {
-		return await fn();
+		return await fn()
 	} finally {
-		Object.defineProperty(process, "platform", {
-			value: originalPlatform,
-			configurable: true,
-		});
+		Object.defineProperty(process, "platform", { value: originalPlatform, configurable: true })
 	}
 }
 
-export function hookFileName(
-	hookName: string,
-	platform: NodeJS.Platform = process.platform,
-): string {
-	return platform === "win32" ? `${hookName}.ps1` : hookName;
+export function hookFileName(hookName: string, platform: NodeJS.Platform = process.platform): string {
+	return platform === "win32" ? `${hookName}.ps1` : hookName
 }
 
-export function hookPath(
-	hooksDir: string,
-	hookName: string,
-	platform: NodeJS.Platform = process.platform,
-): string {
-	return path.join(hooksDir, hookFileName(hookName, platform));
+export function hookPath(hooksDir: string, hookName: string, platform: NodeJS.Platform = process.platform): string {
+	return path.join(hooksDir, hookFileName(hookName, platform))
 }
 
 // bun loads real ESM, so sinon cannot stub the `getAllHooksDirs` namespace
@@ -87,22 +67,19 @@ export function hookPath(
 // ESM namespace bindings in place. The spy is tracked module-locally so the
 // per-env cleanup can restore it (the sandbox arg is retained for call-site
 // compatibility but is unused for this export).
-let hooksDirsSpy: ReturnType<typeof spyOn> | undefined;
+let hooksDirsSpy: ReturnType<typeof spyOn> | undefined
 
-export function stubHookDirs(
-	_sandbox: sinon.SinonSandbox,
-	dirs: string[],
-): ReturnType<typeof spyOn> {
+export function stubHookDirs(_sandbox: sinon.SinonSandbox, dirs: string[]): ReturnType<typeof spyOn> {
 	if (!hooksDirsSpy) {
-		hooksDirsSpy = spyOn(diskModule, "getAllHooksDirs");
+		hooksDirsSpy = spyOn(diskModule, "getAllHooksDirs")
 	}
-	hooksDirsSpy.mockImplementation(async () => dirs);
-	return hooksDirsSpy;
+	hooksDirsSpy.mockImplementation(async () => dirs)
+	return hooksDirsSpy
 }
 
 function restoreHookDirsSpy(): void {
-	hooksDirsSpy?.mockRestore();
-	hooksDirsSpy = undefined;
+	hooksDirsSpy?.mockRestore()
+	hooksDirsSpy = undefined
 }
 
 export async function createHookTestEnv(): Promise<HookTestEnv> {
@@ -112,29 +89,29 @@ export async function createHookTestEnv(): Promise<HookTestEnv> {
 	// not, so initialize it here (idempotent) to keep the telemetry path from
 	// throwing "HostProvider not setup".
 	if (!HostProvider.isInitialized()) {
-		setVscodeHostProviderMock();
+		setVscodeHostProviderMock()
 	}
 
-	const sandbox = sinon.createSandbox();
-	const tempDir = await fs.mkdtemp(path.join(os.tmpdir(), "hook-test-"));
-	const hooksDir = await createHooksDirectory(tempDir);
+	const sandbox = sinon.createSandbox()
+	const tempDir = await fs.mkdtemp(path.join(os.tmpdir(), "hook-test-"))
+	const hooksDir = await createHooksDirectory(tempDir)
 
-	stubWorkspacePaths(sandbox, [tempDir]);
+	stubWorkspacePaths(sandbox, [tempDir])
 
-	resetHookCache();
-	stubHookDirs(sandbox, [hooksDir]);
+	resetHookCache()
+	stubHookDirs(sandbox, [hooksDir])
 
 	return {
 		tempDir,
 		hooksDir,
 		sandbox,
 		cleanup: async () => {
-			sandbox.restore();
-			restoreHookDirsSpy();
-			resetHookCache();
-			await removeTempDirWithRetry(tempDir);
+			sandbox.restore()
+			restoreHookDirsSpy()
+			resetHookCache()
+			await removeTempDirWithRetry(tempDir)
 		},
-	};
+	}
 }
 
 /**
@@ -148,9 +125,9 @@ export async function createHookTestEnv(): Promise<HookTestEnv> {
  * // Returns: "/tmp/test/.clinerules/hooks"
  */
 export async function createHooksDirectory(baseDir: string): Promise<string> {
-	const hooksDir = path.join(baseDir, ".clinerules", "hooks");
-	await fs.mkdir(hooksDir, { recursive: true });
-	return hooksDir;
+	const hooksDir = path.join(baseDir, ".clinerules", "hooks")
+	await fs.mkdir(hooksDir, { recursive: true })
+	return hooksDir
 }
 
 /**
@@ -199,18 +176,18 @@ export async function createTestHook(
 	hookName: string,
 	output: Partial<HookOutput>,
 	options: {
-		delay?: number;
-		exitCode?: number;
-		malformedJson?: boolean;
-		customNodeCode?: string;
-		exitWithoutOutput?: boolean;
+		delay?: number
+		exitCode?: number
+		malformedJson?: boolean
+		customNodeCode?: string
+		exitWithoutOutput?: boolean
 	} = {},
 ): Promise<string> {
-	const hooksDir = await createHooksDirectory(baseDir);
-	const scriptContent = generateHookScript(output, options);
+	const hooksDir = await createHooksDirectory(baseDir)
+	const scriptContent = generateHookScript(output, options)
 
 	// Create hook scripts compatible with the active platform/runtime.
-	return writeShellHook(hooksDir, hookName, scriptContent);
+	return writeShellHook(hooksDir, hookName, scriptContent)
 }
 
 /**
@@ -219,28 +196,22 @@ export async function createTestHook(
  * - Unix/macOS: writes executable extensionless script directly
  * - Windows: writes `<HookName>.ps1` + `<HookName>.js` companion script
  */
-export async function writeHookScriptForPlatform(
-	hookPath: string,
-	nodeScript: string,
-): Promise<void> {
+export async function writeHookScriptForPlatform(hookPath: string, nodeScript: string): Promise<void> {
 	if (process.platform === "win32") {
-		const jsPath = `${hookPath}.js`;
-		const ps1Path = `${hookPath}.ps1`;
-		const psBridge = buildPowerShellNodeBridge(
-			resolveNodeExecutableForBridge(),
-			path.basename(jsPath),
-		);
+		const jsPath = `${hookPath}.js`
+		const ps1Path = `${hookPath}.ps1`
+		const psBridge = buildPowerShellNodeBridge(resolveNodeExecutableForBridge(), path.basename(jsPath))
 
-		await fs.writeFile(jsPath, nodeScript);
-		await fs.writeFile(ps1Path, psBridge);
-		return;
+		await fs.writeFile(jsPath, nodeScript)
+		await fs.writeFile(ps1Path, psBridge)
+		return
 	}
 
-	await fs.writeFile(hookPath, nodeScript);
-	await fs.chmod(hookPath, 0o755);
+	await fs.writeFile(hookPath, nodeScript)
+	await fs.chmod(hookPath, 0o755)
 }
 
-let cachedBridgeNodePath: string | undefined;
+let cachedBridgeNodePath: string | undefined
 
 // Under `bun test`, process.execPath is bun.exe. Prefer a real node executable
 // for the companion script: bun.exe on Windows intermittently dropped piped
@@ -251,17 +222,14 @@ let cachedBridgeNodePath: string | undefined;
 // missing from PATH entirely.
 function resolveNodeExecutableForBridge(): string {
 	if (!cachedBridgeNodePath) {
-		cachedBridgeNodePath = Bun.which("node") ?? process.execPath;
+		cachedBridgeNodePath = Bun.which("node") ?? process.execPath
 	}
-	return cachedBridgeNodePath;
+	return cachedBridgeNodePath
 }
 
-function buildPowerShellNodeBridge(
-	nodePath: string,
-	jsFileName: string,
-): string {
-	const escapedNodePath = nodePath.replace(/'/g, "''");
-	const escapedJsFileName = jsFileName.replace(/'/g, "''");
+function buildPowerShellNodeBridge(nodePath: string, jsFileName: string): string {
+	const escapedNodePath = nodePath.replace(/'/g, "''")
+	const escapedJsFileName = jsFileName.replace(/'/g, "''")
 
 	// Launch node without PowerShell pipeline plumbing: the child inherits this
 	// powershell process's own stdin/stdout/stderr pipes, so the hook input JSON
@@ -277,7 +245,7 @@ function buildPowerShellNodeBridge(
 		`& '${escapedNodePath}' $scriptPath`,
 		`if ($null -ne $LASTEXITCODE) { exit $LASTEXITCODE }`,
 		`exit 0`,
-	].join("\n");
+	].join("\n")
 }
 
 /**
@@ -286,44 +254,44 @@ function buildPowerShellNodeBridge(
 function generateHookScript(
 	output: Partial<HookOutput>,
 	options: {
-		delay?: number;
-		exitCode?: number;
-		malformedJson?: boolean;
-		customNodeCode?: string;
-		exitWithoutOutput?: boolean;
+		delay?: number
+		exitCode?: number
+		malformedJson?: boolean
+		customNodeCode?: string
+		exitWithoutOutput?: boolean
 	},
 ): string {
-	let script = "#!/usr/bin/env node\n";
+	let script = "#!/usr/bin/env node\n"
 
 	// If custom Node.js code is provided, use it directly
 	if (options.customNodeCode) {
-		return script + options.customNodeCode;
+		return script + options.customNodeCode
 	}
 
 	// If exitWithoutOutput is true, just exit
 	if (options.exitWithoutOutput) {
-		return `${script}process.exit(0);\n`;
+		return `${script}process.exit(0);\n`
 	}
 
 	if (options.delay) {
-		script += `setTimeout(() => {\n`;
+		script += `setTimeout(() => {\n`
 	}
 
 	if (options.malformedJson) {
-		script += `  console.log("not valid json");\n`;
+		script += `  console.log("not valid json");\n`
 	} else {
-		script += `  console.log(JSON.stringify(${JSON.stringify(output)}));\n`;
+		script += `  console.log(JSON.stringify(${JSON.stringify(output)}));\n`
 	}
 
 	if (options.exitCode !== undefined) {
-		script += `  process.exit(${options.exitCode});\n`;
+		script += `  process.exit(${options.exitCode});\n`
 	}
 
 	if (options.delay) {
-		script += `}, ${options.delay});\n`;
+		script += `}, ${options.delay});\n`
 	}
 
-	return script;
+	return script
 }
 
 /**
@@ -332,14 +300,10 @@ function generateHookScript(
  * Unix: writes executable script directly.
  * Windows: writes a PowerShell bridge that pipes stdin to a Node companion script.
  */
-async function writeShellHook(
-	hooksDir: string,
-	hookName: string,
-	scriptContent: string,
-): Promise<string> {
-	const scriptPath = path.join(hooksDir, hookName);
-	await writeHookScriptForPlatform(scriptPath, scriptContent);
-	return process.platform === "win32" ? `${scriptPath}.ps1` : scriptPath;
+async function writeShellHook(hooksDir: string, hookName: string, scriptContent: string): Promise<string> {
+	const scriptPath = path.join(hooksDir, hookName)
+	await writeHookScriptForPlatform(scriptPath, scriptContent)
+	return process.platform === "win32" ? `${scriptPath}.ps1` : scriptPath
 }
 
 /**
@@ -355,9 +319,9 @@ async function writeShellHook(
  * })
  */
 export function buildPreToolUseInput(params: {
-	toolName: string;
-	parameters?: Record<string, any>;
-	taskId?: string;
+	toolName: string
+	parameters?: Record<string, any>
+	taskId?: string
 }): NamedHookInput<"PreToolUse"> {
 	return {
 		taskId: params.taskId || "test-task-id",
@@ -365,7 +329,7 @@ export function buildPreToolUseInput(params: {
 			toolName: params.toolName,
 			parameters: params.parameters || {},
 		},
-	};
+	}
 }
 
 /**
@@ -382,12 +346,12 @@ export function buildPreToolUseInput(params: {
  * })
  */
 export function buildPostToolUseInput(params: {
-	toolName: string;
-	parameters?: Record<string, any>;
-	result?: string;
-	success?: boolean;
-	executionTimeMs?: number;
-	taskId?: string;
+	toolName: string
+	parameters?: Record<string, any>
+	result?: string
+	success?: boolean
+	executionTimeMs?: number
+	taskId?: string
 }): NamedHookInput<"PostToolUse"> {
 	return {
 		taskId: params.taskId || "test-task-id",
@@ -398,7 +362,7 @@ export function buildPostToolUseInput(params: {
 			success: params.success ?? true,
 			executionTimeMs: params.executionTimeMs ?? 100,
 		},
-	};
+	}
 }
 
 /**
@@ -414,10 +378,7 @@ export function buildPostToolUseInput(params: {
  *   contextModification: "Expected context"
  * })
  */
-export function assertHookOutput(
-	actual: HookOutput,
-	expected: Partial<HookOutput>,
-): void {
+export function assertHookOutput(actual: HookOutput, expected: Partial<HookOutput>): void {
 	if (expected.cancel !== undefined) {
 		if (actual.cancel !== expected.cancel) {
 			throw new Error(
@@ -425,7 +386,7 @@ export function assertHookOutput(
 					`  Expected: ${expected.cancel}\n` +
 					`  Received: ${actual.cancel}\n` +
 					`  Full output: ${JSON.stringify(actual, null, 2)}`,
-			);
+			)
 		}
 	}
 
@@ -436,7 +397,7 @@ export function assertHookOutput(
 					`  Expected: "${expected.contextModification}"\n` +
 					`  Received: "${actual.contextModification}"\n` +
 					`  Full output: ${JSON.stringify(actual, null, 2)}`,
-			);
+			)
 		}
 	}
 
@@ -447,7 +408,7 @@ export function assertHookOutput(
 					`  Expected: "${expected.errorMessage}"\n` +
 					`  Received: "${actual.errorMessage}"\n` +
 					`  Full output: ${JSON.stringify(actual, null, 2)}`,
-			);
+			)
 		}
 	}
 }
@@ -458,34 +419,30 @@ export function assertHookOutput(
  */
 function isSerializable(value: any): boolean {
 	if (value === null || value === undefined) {
-		return true;
+		return true
 	}
 
-	const type = typeof value;
+	const type = typeof value
 	if (type === "string" || type === "number" || type === "boolean") {
-		return true;
+		return true
 	}
 
 	if (type === "object") {
 		// Check for non-serializable types
-		if (
-			value instanceof Function ||
-			value instanceof RegExp ||
-			value instanceof Error
-		) {
-			return false;
+		if (value instanceof Function || value instanceof RegExp || value instanceof Error) {
+			return false
 		}
 
 		// Check if it's an array or plain object
 		if (Array.isArray(value)) {
-			return value.every(isSerializable);
+			return value.every(isSerializable)
 		}
 
 		// For objects, check all values
-		return Object.values(value).every(isSerializable);
+		return Object.values(value).every(isSerializable)
 	}
 
-	return false;
+	return false
 }
 
 /**
@@ -505,15 +462,12 @@ export class MockHookRunner<Name extends HookName> {
 		cancel: false,
 		contextModification: "",
 		errorMessage: "",
-	};
-	public executionLog: Array<{
-		input: NamedHookInput<Name>;
-		timestamp: number;
-	}> = [];
-	public readonly hookName: Name;
+	}
+	public executionLog: Array<{ input: NamedHookInput<Name>; timestamp: number }> = []
+	public readonly hookName: Name
 
 	constructor(hookName: Name) {
-		this.hookName = hookName;
+		this.hookName = hookName
 	}
 
 	/**
@@ -526,7 +480,7 @@ export class MockHookRunner<Name extends HookName> {
 			cancel: output.cancel ?? false,
 			contextModification: output.contextModification ?? "",
 			errorMessage: output.errorMessage ?? "",
-		};
+		}
 	}
 
 	/**
@@ -539,28 +493,28 @@ export class MockHookRunner<Name extends HookName> {
 			throw new Error(
 				`MockHookRunner: Cannot clone non-serializable input. ` +
 					`Ensure all input values are primitive types, arrays, or plain objects.`,
-			);
+			)
 		}
 
 		// Use structuredClone for deep copy (Node 17+)
 		// Falls back to JSON stringify/parse for older Node versions
-		let clonedInput: NamedHookInput<Name>;
+		let clonedInput: NamedHookInput<Name>
 		try {
-			clonedInput = structuredClone(params);
+			clonedInput = structuredClone(params)
 		} catch {
 			// Fallback for older Node versions
-			clonedInput = JSON.parse(JSON.stringify(params));
+			clonedInput = JSON.parse(JSON.stringify(params))
 		}
 
 		this.executionLog.push({
 			input: clonedInput,
 			timestamp: Date.now(),
-		});
+		})
 
 		// Simulate async execution
-		await new Promise((resolve) => setTimeout(resolve, 1));
+		await new Promise((resolve) => setTimeout(resolve, 1))
 
-		return this.response;
+		return this.response
 	}
 
 	/**
@@ -575,7 +529,7 @@ export class MockHookRunner<Name extends HookName> {
 					`  Expected: ${times} calls\n` +
 					`  Received: ${this.executionLog.length} calls\n` +
 					`  Execution log:\n${JSON.stringify(this.executionLog, null, 2)}`,
-			);
+			)
 		}
 	}
 
@@ -590,24 +544,24 @@ export class MockHookRunner<Name extends HookName> {
 	assertCalledWith(matcher: Partial<NamedHookInput<Name>>): void {
 		const matchingCalls = this.executionLog.filter((log) => {
 			return Object.keys(matcher).every((key) => {
-				const matcherValue = (matcher as any)[key];
-				const logValue = (log.input as any)[key];
+				const matcherValue = (matcher as any)[key]
+				const logValue = (log.input as any)[key]
 				// Use should.js's eql() for deep equality (handles property ordering)
 				try {
-					should(logValue).eql(matcherValue);
-					return true;
+					should(logValue).eql(matcherValue)
+					return true
 				} catch {
-					return false;
+					return false
 				}
-			});
-		});
+			})
+		})
 
 		if (matchingCalls.length === 0) {
 			throw new Error(
 				`MockHookRunner input assertion failed - no calls matched the expected input:\n` +
 					`  Expected input (partial): ${JSON.stringify(matcher, null, 2)}\n` +
 					`  Actual calls: ${JSON.stringify(this.executionLog, null, 2)}`,
-			);
+			)
 		}
 	}
 
@@ -615,12 +569,12 @@ export class MockHookRunner<Name extends HookName> {
 	 * Reset all recorded calls and responses.
 	 */
 	reset(): void {
-		this.executionLog = [];
+		this.executionLog = []
 		this.response = {
 			cancel: false,
 			contextModification: "",
 			errorMessage: "",
-		};
+		}
 	}
 }
 
@@ -634,32 +588,26 @@ export class MockHookRunner<Name extends HookName> {
  * await loadFixture("hooks/pretooluse/success", tempDir)
  * // Hook is now available at tempDir/.clinerules/hooks/PreToolUse
  */
-export async function loadFixture(
-	fixtureName: string,
-	destDir: string,
-): Promise<void> {
-	const fixturesDir = path.join(__dirname, "fixtures");
-	const sourcePath = path.join(fixturesDir, fixtureName);
-	const destHooksDir = await createHooksDirectory(destDir);
+export async function loadFixture(fixtureName: string, destDir: string): Promise<void> {
+	const fixturesDir = path.join(__dirname, "fixtures")
+	const sourcePath = path.join(fixturesDir, fixtureName)
+	const destHooksDir = await createHooksDirectory(destDir)
 
 	// Copy all files from the fixture directory to the destination
-	const files = await fs.readdir(sourcePath);
+	const files = await fs.readdir(sourcePath)
 	for (const file of files) {
-		const sourceFile = path.join(sourcePath, file);
+		const sourceFile = path.join(sourcePath, file)
 
 		if (process.platform === "win32") {
-			const sourceContent = await fs.readFile(sourceFile, "utf-8");
-			await writeHookScriptForPlatform(
-				path.join(destHooksDir, file),
-				sourceContent,
-			);
+			const sourceContent = await fs.readFile(sourceFile, "utf-8")
+			await writeHookScriptForPlatform(path.join(destHooksDir, file), sourceContent)
 		} else {
-			const destFile = path.join(destHooksDir, file);
-			await fs.copyFile(sourceFile, destFile);
+			const destFile = path.join(destHooksDir, file)
+			await fs.copyFile(sourceFile, destFile)
 
 			// Set executable permission (not needed on Windows)
-			const stats = await fs.stat(sourceFile);
-			await fs.chmod(destFile, stats.mode);
+			const stats = await fs.stat(sourceFile)
+			await fs.chmod(destFile, stats.mode)
 		}
 	}
 }
@@ -675,116 +623,37 @@ export async function loadFixture(
 export async function withFixtureRunner<Name extends HookName, TResult>(
 	hookName: Name,
 	fixtureName: string,
-	callback: (
-		runner: Awaited<ReturnType<HookFactory["create"]>>,
-		env: HookTestEnv,
-	) => Promise<TResult>,
-): Promise<TResult>;
+	callback: (runner: Awaited<ReturnType<HookFactory["create"]>>, env: HookTestEnv) => Promise<TResult>,
+): Promise<TResult>
 export async function withFixtureRunner<Name extends HookName, TResult>(
 	hookName: Name,
 	fixtureName: string,
 	env: HookTestEnv,
-	callback: (
-		runner: Awaited<ReturnType<HookFactory["create"]>>,
-		env: HookTestEnv,
-	) => Promise<TResult>,
-): Promise<TResult>;
+	callback: (runner: Awaited<ReturnType<HookFactory["create"]>>, env: HookTestEnv) => Promise<TResult>,
+): Promise<TResult>
 export async function withFixtureRunner<Name extends HookName, TResult>(
 	hookName: Name,
 	fixtureName: string,
-	envOrCallback:
-		| HookTestEnv
-		| ((
-				runner: Awaited<ReturnType<HookFactory["create"]>>,
-				env: HookTestEnv,
-		  ) => Promise<TResult>),
-	maybeCallback?: (
-		runner: Awaited<ReturnType<HookFactory["create"]>>,
-		env: HookTestEnv,
-	) => Promise<TResult>,
+	envOrCallback: HookTestEnv | ((runner: Awaited<ReturnType<HookFactory["create"]>>, env: HookTestEnv) => Promise<TResult>),
+	maybeCallback?: (runner: Awaited<ReturnType<HookFactory["create"]>>, env: HookTestEnv) => Promise<TResult>,
 ): Promise<TResult> {
-	const usingExistingEnv = typeof envOrCallback !== "function";
-	const env = usingExistingEnv ? envOrCallback : await createHookTestEnv();
-	const runCallback = usingExistingEnv ? maybeCallback : envOrCallback;
+	const usingExistingEnv = typeof envOrCallback !== "function"
+	const env = usingExistingEnv ? envOrCallback : await createHookTestEnv()
+	const runCallback = usingExistingEnv ? maybeCallback : envOrCallback
 	if (!runCallback) {
-		throw new Error("withFixtureRunner requires a callback");
+		throw new Error("withFixtureRunner requires a callback")
 	}
 	try {
-		await fs.rm(env.hooksDir, { recursive: true, force: true });
-		await createHooksDirectory(env.tempDir);
-		resetHookCache();
-		await loadFixture(fixtureName, env.tempDir);
-		const factory = new HookFactory();
-		const runner = await factory.create(hookName);
-		return await runCallback(runner, env);
+		await fs.rm(env.hooksDir, { recursive: true, force: true })
+		await createHooksDirectory(env.tempDir)
+		resetHookCache()
+		await loadFixture(fixtureName, env.tempDir)
+		const factory = new HookFactory()
+		const runner = await factory.create(hookName)
+		return await runCallback(runner, env)
 	} finally {
 		if (!usingExistingEnv) {
-			await env.cleanup();
-		}
-	}
-}
-			const stats = await fs.stat(sourceFile);
-			await fs.chmod(destFile, stats.mode);
-		}
-	}
-}
-
-/**
- * Creates an isolated hook test environment, loads a fixture into it, creates a runner,
- * and guarantees cleanup once the callback completes.
- *
- * This is useful for fixture suites that want to iterate through multiple scenarios
- * without sharing hook directories, discovery cache state, or filesystem artifacts
- * between scenarios.
- */
-export async function withFixtureRunner<Name extends HookName, TResult>(
-	hookName: Name,
-	fixtureName: string,
-	callback: (
-		runner: Awaited<ReturnType<HookFactory["create"]>>,
-		env: HookTestEnv,
-	) => Promise<TResult>,
-): Promise<TResult>;
-export async function withFixtureRunner<Name extends HookName, TResult>(
-	hookName: Name,
-	fixtureName: string,
-	env: HookTestEnv,
-	callback: (
-		runner: Awaited<ReturnType<HookFactory["create"]>>,
-		env: HookTestEnv,
-	) => Promise<TResult>,
-): Promise<TResult>;
-export async function withFixtureRunner<Name extends HookName, TResult>(
-	hookName: Name,
-	fixtureName: string,
-	envOrCallback:
-		| HookTestEnv
-		| ((
-				runner: Awaited<ReturnType<HookFactory["create"]>>,
-				env: HookTestEnv,
-		  ) => Promise<TResult>),
-	maybeCallback?: (
-		runner: Awaited<ReturnType<HookFactory["create"]>>,
-		env: HookTestEnv,
-	) => Promise<TResult>,
-): Promise<TResult> {
-	const usingExistingEnv = typeof envOrCallback !== "function";
-	const env = usingExistingEnv ? envOrCallback : await createHookTestEnv();
-	const runCallback = usingExistingEnv ? maybeCallback : envOrCallback;
-	if (!runCallback) {
-		throw new Error("withFixtureRunner requires a callback");
-	}
-	try {
-		await fs.rm(env.hooksDir, { recursive: true, force: true });
-		await createHooksDirectory(env.tempDir);
-		resetHookCache();
-		await loadFixture(fixtureName, env.tempDir);
-		const factory = new HookFactory();
-		const runner = await factory.create(hookName);
-		return await runCallback(runner, env);
-	} finally {
-		if (!usingExistingEnv) {
-			await env.cleanup();
+			await env.cleanup()
 		}
 	}
 }

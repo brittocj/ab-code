@@ -1,13 +1,13 @@
 syntax = "proto3";
 
-package ab-code;
+package ab_code;
 
 import "ab-code/common.proto";
 import "ab-code/state.proto";
 
 option go_package = "github.com/ab-code/grpc-go/ab-code";
 option java_multiple_files = true;
-option java_package = "bot.ab-code.proto";
+option java_package = "bot.ab_code.proto";
 
 service TaskService {
   // Cancels the currently running task

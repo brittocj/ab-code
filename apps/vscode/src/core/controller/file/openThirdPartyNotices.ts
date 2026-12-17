@@ -17,11 +17,3 @@ export async function openThirdPartyNotices(
 	);
 	return Empty.create();
 }
-		path.join(
-			HostProvider.get().extensionFsPath,
-			"dist",
-			"THIRD_PARTY_NOTICES.txt",
-		),
-	);
-	return Empty.create();
-}

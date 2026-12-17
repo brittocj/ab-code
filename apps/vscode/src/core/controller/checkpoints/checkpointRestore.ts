@@ -27,8 +27,3 @@ export async function checkpointRestore(
 
 	return Empty.create({});
 }
-		return Empty.create({});
-	}
-
-	return Empty.create({});
-}

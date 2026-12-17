@@ -14,8 +14,3 @@ export async function listProviders(
 		providers: providers.map(toProviderListingProto),
 	});
 }
-	const providers = await controller.getProviderCatalog().listProviders();
-	return ProviderListingsResponse.create({
-		providers: providers.map(toProviderListingProto),
-	});
-}

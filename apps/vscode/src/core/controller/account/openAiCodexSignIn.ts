@@ -51,8 +51,3 @@ export async function openAiCodexSignIn(
 
 	return {};
 }
-		throw error;
-	}
-
-	return {};
-}

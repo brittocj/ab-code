@@ -66,14 +66,3 @@ export async function sendHistoryButtonClickedEvent(): Promise<void> {
 
 	await Promise.all(promises);
 }
-				);
-			} catch (error) {
-				Logger.error("Error sending history button clicked event:", error);
-				// Remove the subscription if there was an error
-				activeHistoryButtonClickedSubscriptions.delete(responseStream);
-			}
-		},
-	);
-
-	await Promise.all(promises);
-}

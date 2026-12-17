@@ -1,4 +1,4 @@
-import type { AgentEvent } from "@cline/shared";
+import type { AgentEvent } from "@ab-code/shared";
 import { describe, expect, it, vi } from "vitest";
 import type { TeamEvent } from "../../../extensions/tools/team";
 import type { CoreSessionConfig } from "../../../types/config";

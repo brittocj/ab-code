@@ -30,7 +30,7 @@ const KNOWN_API_PROVIDERS = {
 	doubao: true,
 	mistral: true,
 	"vscode-lm": true,
-	ab-code: true,
+	"ab-code": true,
 	litellm: true,
 	moonshot: true,
 	nebius: true,

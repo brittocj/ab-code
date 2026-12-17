@@ -17,5 +17,3 @@ export async function openImage(
 	}
 	return Empty.create();
 }
-	return Empty.create();
-}

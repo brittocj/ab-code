@@ -22,7 +22,3 @@ export async function refreshHuggingFaceModels(
 		models: toProtobufModels(models),
 	});
 }
-	return OpenRouterCompatibleModelInfo.create({
-		models: toProtobufModels(models),
-	});
-}

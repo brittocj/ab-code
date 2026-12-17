@@ -73,17 +73,3 @@ export async function refreshSkills(
 		localSkills,
 	});
 }
-				name: entry.name,
-				description: entry.description,
-				path: `remote:${entry.name}`,
-				enabled,
-				alwaysEnabled: entry.alwaysEnabled,
-			}),
-		);
-	}
-
-	return RefreshedSkills.create({
-		globalSkills,
-		localSkills,
-	});
-}

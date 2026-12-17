@@ -16,5 +16,3 @@ export async function proceedWhileRunningCommand(
 	await controllerWithProceed.proceedWhileRunningCommand();
 	return Empty.create();
 }
-	return Empty.create();
-}

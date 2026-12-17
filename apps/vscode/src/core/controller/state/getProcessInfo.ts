@@ -21,5 +21,3 @@ export async function getProcessInfo(
 		uptimeMs: Math.floor(process.uptime() * 1000), // Convert seconds to milliseconds
 	});
 }
-	});
-}

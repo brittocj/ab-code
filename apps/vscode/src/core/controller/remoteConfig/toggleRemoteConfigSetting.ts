@@ -50,17 +50,3 @@ export async function toggleRemoteConfigSetting(
 
 	return getRemoteConfigSetting(controller, request.type, request.name);
 }
-			`Managed setting is locked and cannot be disabled: ${request.name}`,
-		);
-	}
-
-	const key = toggleKey(request.type);
-	const toggles = controller.stateManager.getGlobalStateKey(key) || {};
-	controller.stateManager.setGlobalState(key, {
-		...toggles,
-		[request.name]: request.enabled,
-	});
-	await controller.rematerializeRemoteConfig();
-
-	return getRemoteConfigSetting(controller, request.type, request.name);
-}

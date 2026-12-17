@@ -204,34 +204,3 @@ export async function searchFiles(
 		};
 	}
 }
-				? "file"
-				: request.selectedType === FileSearchType.FOLDER
-					? "folder"
-					: "folder"; // Default to folder for "all" searches
-
-		const errorType: "ripgrep_spawn_failed" | "permission_denied" | "unknown" =
-			errorReason === ERROR_REASON_RIPGREP_SPAWN_FAILED
-				? "ripgrep_spawn_failed"
-				: error instanceof Error && error.message.includes("permission")
-					? "permission_denied"
-					: "unknown";
-
-		// fsContextPath may be unset if we threw before resolving the workspace;
-		// getFsInfo handles undefined and returns the unknown sentinel.
-		captureWithFsContext(fsContextPath, (fsContext) =>
-			telemetryService.captureMentionFailed(
-				mentionType,
-				errorType,
-				errorMessage,
-				fsContext,
-			),
-		);
-
-		return {
-			results: [],
-			mentionsRequestId: request.mentionsRequestId,
-			errorReason,
-			errorMessage,
-		};
-	}
-}

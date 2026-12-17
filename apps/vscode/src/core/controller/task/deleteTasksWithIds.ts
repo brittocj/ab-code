@@ -64,8 +64,3 @@ async function deleteTaskWithId(
 	// Always update webview state so the history list and recents refresh
 	await controller.postStateToWebview();
 }
-	await controller.deleteTaskFromState(id);
-
-	// Always update webview state so the history list and recents refresh
-	await controller.postStateToWebview();
-}

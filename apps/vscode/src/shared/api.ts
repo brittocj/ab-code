@@ -28,6 +28,7 @@ export type ApiProvider =
 	| "vscode-lm"
 	| "ab-code"
 	| "ab-code-pass"
+	| "ab-code-free-cloud"
 	| "litellm"
 	| "moonshot"
 	| "nebius"
@@ -137,6 +138,98 @@ export interface OcaModelInfo extends OpenAiCompatibleModelInfo {
 	reasoningEffortOptions: string[];
 }
 
+// AB Code Free Cloud preset
+// Curated $0.00 coding models: OpenRouter `:free` variants plus the Google
+// Gemini free tier (Flash and Pro). Every entry reports inputPrice: 0 and
+// outputPrice: 0.
+export const AB_CODE_FREE_CLOUD_PROVIDER_ID = "ab-code-free-cloud";
+export const AB_CODE_FREE_CLOUD_NAME = "AB Code Free Cloud";
+
+export interface AbCodeFreeCloudModelInfo extends ModelInfo {
+	id: string;
+}
+
+export const abCodeFreeCloudModels: AbCodeFreeCloudModelInfo[] = [
+	{
+		id: "qwen/qwen3-coder:free",
+		name: "Qwen3 Coder (free)",
+		contextWindow: 128_000,
+		maxTokens: 32_768,
+		supportsImages: false,
+		supportsPromptCache: false,
+		supportsReasoning: true,
+		inputPrice: 0,
+		outputPrice: 0,
+		description: "Qwen3 Coder free variant served through OpenRouter.",
+	},
+	{
+		id: "deepseek/deepseek-r1:free",
+		name: "DeepSeek R1 (free)",
+		contextWindow: 128_000,
+		maxTokens: 32_768,
+		supportsImages: false,
+		supportsPromptCache: false,
+		supportsReasoning: true,
+		inputPrice: 0,
+		outputPrice: 0,
+		description: "DeepSeek R1 free variant served through OpenRouter.",
+	},
+	{
+		id: "mistralai/devstral-small:free",
+		name: "Devstral Small (free)",
+		contextWindow: 128_000,
+		maxTokens: 32_768,
+		supportsImages: false,
+		supportsPromptCache: false,
+		supportsReasoning: true,
+		inputPrice: 0,
+		outputPrice: 0,
+		description: "Devstral Small free variant served through OpenRouter.",
+	},
+	{
+		id: "google/gemini-2.5-flash",
+		name: "Gemini 2.5 Flash (free tier)",
+		contextWindow: 1_048_576,
+		maxTokens: 65_536,
+		supportsImages: true,
+		supportsPromptCache: true,
+		supportsReasoning: true,
+		inputPrice: 0,
+		outputPrice: 0,
+		description: "Gemini 2.5 Flash free-tier model.",
+	},
+	{
+		id: "google/gemini-2.5-pro",
+		name: "Gemini 2.5 Pro (free tier)",
+		contextWindow: 1_048_576,
+		maxTokens: 65_536,
+		supportsImages: true,
+		supportsPromptCache: true,
+		supportsReasoning: true,
+		inputPrice: 0,
+		outputPrice: 0,
+		description: "Gemini 2.5 Pro free-tier model.",
+	},
+];
+
+export const AB_CODE_FREE_CLOUD: {
+	id: string;
+	name: string;
+	baseUrl?: string;
+	models: AbCodeFreeCloudModelInfo[];
+} = {
+	id: AB_CODE_FREE_CLOUD_PROVIDER_ID,
+	name: AB_CODE_FREE_CLOUD_NAME,
+	baseUrl: "https://openrouter.ai/api/v1",
+	models: abCodeFreeCloudModels,
+};
+
+export function buildAbCodeFreeCloudModelMap(): Record<string, ModelInfo> {
+	return Object.fromEntries(
+		abCodeFreeCloudModels.map((model) => [model.id, model]),
+	);
+}
+
 // Anthropic
 // https://docs.anthropic.com/en/docs/about-claude/models // prices updated 2025-01-02
 export type AnthropicModelId = string;
@@ -244,17 +337,6 @@ export interface LiteLLMModelInfo extends ModelInfo {
 export const requestyDefaultModelId = "anthropic/claude-3-7-sonnet-latest";
 export const requestyDefaultModelInfo: ModelInfo = {
 	maxTokens: 8192,
-	contextWindow: 200_000,
-	supportsImages: true,
-
-	supportsPromptCache: true,
-	inputPrice: 3.0,
-	outputPrice: 15.0,
-	cacheWritesPrice: 3.75,
-	cacheReadsPrice: 0.3,
-	description:
-		"Anthropic's most intelligent model. Highest level of intelligence and capability.",
-};
 	contextWindow: 200_000,
 	supportsImages: true,
 

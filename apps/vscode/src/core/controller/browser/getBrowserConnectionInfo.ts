@@ -49,6 +49,3 @@ export async function getBrowserConnectionInfo(
 		});
 	}
 }
-		});
-	}
-}

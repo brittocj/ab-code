@@ -39,9 +39,3 @@ export async function getLmStudioModels(
 		return StringArray.create({ values: [] });
 	}
 }
-		return StringArray.create({ values: models });
-	} catch (error) {
-		Logger.error("Failed to fetch LM Studio models:", error);
-		return StringArray.create({ values: [] });
-	}
-}

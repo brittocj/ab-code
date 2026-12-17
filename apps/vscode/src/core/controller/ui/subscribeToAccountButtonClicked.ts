@@ -66,14 +66,3 @@ export async function sendAccountButtonClickedEvent(): Promise<void> {
 
 	await Promise.all(promises);
 }
-				);
-			} catch (error) {
-				Logger.error("Error sending accountButtonClicked event:", error);
-				// Remove the subscription if there was an error
-				activeAccountButtonClickedSubscriptions.delete(responseStream);
-			}
-		},
-	);
-
-	await Promise.all(promises);
-}

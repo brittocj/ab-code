@@ -65,12 +65,3 @@ export async function getOrganizationCredits(
 		throw error;
 	}
 }
-						operation: tx.operation,
-					}),
-				) || [],
-		});
-	} catch (error) {
-		Logger.error(`Failed to fetch organization credits data: ${error}`);
-		throw error;
-	}
-}

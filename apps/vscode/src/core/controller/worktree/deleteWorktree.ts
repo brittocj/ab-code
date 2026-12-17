@@ -64,10 +64,3 @@ export async function deleteWorktree(
 		});
 	}
 }
-		Logger.error(`Error deleting worktree: ${JSON.stringify(error)}`);
-		return WorktreeResult.create({
-			success: false,
-			message: error instanceof Error ? error.message : String(error),
-		});
-	}
-}

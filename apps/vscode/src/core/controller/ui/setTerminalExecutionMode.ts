@@ -35,13 +35,3 @@ export async function setTerminalExecutionMode(
 		value: newMode,
 	});
 }
-	controller.handleTerminalExecutionModeChanged(previousMode, newMode);
-
-	// Post updated state to webview
-	await controller.postStateToWebview();
-
-	return KeyValuePair.create({
-		key: "terminalExecutionModeSet",
-		value: newMode,
-	});
-}

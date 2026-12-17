@@ -180,15 +180,3 @@ function pickFromCatalog(
 	}
 	return { modelId, modelInfo, matchedRequested: requestedModelId === modelId };
 }
-	// unrecognized requested id — the user's id is authoritative.
-	if (allowCustomModelIds && requestedModelId && !matchedRequested) {
-		return undefined;
-	}
-
-	const modelId = matchedRequested ? requestedModelId : result.defaultModelId;
-	const modelInfo = modelId ? result.models.get(modelId) : undefined;
-	if (!modelId || !modelInfo) {
-		return undefined;
-	}
-	return { modelId, modelInfo, matchedRequested: requestedModelId === modelId };
-}

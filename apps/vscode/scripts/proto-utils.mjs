@@ -15,7 +15,7 @@ function addTypeNameToFqn(name, fqn) {
 	}
 	typeNameToFQN.set(name, fqn)
 }
-// Get the fully qualified name for a proto type, e.g. getFqn('StringRequest') returns 'ab-code.StringRequest'
+// Get the fully qualified name for a proto type, e.g. getFqn('StringRequest') returns 'ab_code.StringRequest'
 export function getFqn(name) {
 	if (!typeNameToFQN.has(name)) {
 		throw Error(`No FQN for ${name}`)
@@ -48,11 +48,11 @@ export async function loadServicesFromProtoDescriptor() {
 		}
 	}
 	const protobusServices = {}
-	for (const [name, def] of Object.entries(proto.ab-code)) {
+	for (const [name, def] of Object.entries(proto.ab_code)) {
 		if (def && "service" in def) {
 			protobusServices[name] = def
 		} else {
-			addTypeNameToFqn(name, `proto.ab-code.${name}`)
+			addTypeNameToFqn(name, `proto.ab_code.${name}`)
 		}
 	}
 	return { protobusServices, hostServices }

@@ -129,24 +129,3 @@ export async function createSkillFile(
 		localSkillsToggles: localToggles,
 	});
 }
-	await fs.mkdir(skillDir, { recursive: true });
-
-	// Create SKILL.md from template
-	const skillMdPath = path.join(skillDir, "SKILL.md");
-	const content = SKILL_TEMPLATE.replace(/\{\{SKILL_NAME\}\}/g, sanitizedName);
-	await fs.writeFile(skillMdPath, content, "utf-8");
-
-	// Open the file for editing
-	await openFile(controller, { value: skillMdPath });
-
-	// Return current toggles (new skill defaults to enabled)
-	const globalToggles =
-		controller.stateManager.getGlobalSettingsKey("globalSkillsToggles") || {};
-	const localToggles =
-		controller.stateManager.getWorkspaceStateKey("localSkillsToggles") || {};
-
-	return SkillsToggles.create({
-		globalSkillsToggles: globalToggles,
-		localSkillsToggles: localToggles,
-	});
-}

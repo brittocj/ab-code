@@ -15,7 +15,3 @@ export async function checkpointExistsForMessage(
 		value: await controller.hasWorkspaceCheckpointForMessage(request.value),
 	});
 }
-	return Boolean.create({
-		value: await controller.hasWorkspaceCheckpointForMessage(request.value),
-	});
-}

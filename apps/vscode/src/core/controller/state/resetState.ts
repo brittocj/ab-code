@@ -58,8 +58,3 @@ export async function resetState(
 		throw error;
 	}
 }
-			message: `Failed to reset state: ${error instanceof Error ? error.message : String(error)}`,
-		});
-		throw error;
-	}
-}

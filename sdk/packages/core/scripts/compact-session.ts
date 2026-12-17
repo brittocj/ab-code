@@ -3,7 +3,7 @@
 import { readdir, readFile, stat, writeFile } from "node:fs/promises";
 import { extname, join, resolve } from "node:path";
 import { parseArgs } from "node:util";
-import type { MessageWithMetadata } from "@cline/shared";
+import type { MessageWithMetadata } from "@ab-code/shared";
 import { createContextCompactionPrepareTurn } from "../src/extensions/context/compaction";
 import {
 	DEFAULT_SUMMARY_MAX_OUTPUT_TOKENS,

@@ -1,10 +1,10 @@
-import * as proto from "@/shared/proto";
-import type { Controller } from "../index";
+import * as proto from "@/shared/proto"
+import { Controller } from "../index"
 
 export async function updateTerminalReuseEnabled(
 	controller: Controller,
-	request: proto.ab-code.BooleanRequest,
-): Promise<proto.ab-code.Empty> {
+	request: proto.cline.BooleanRequest,
+): Promise<proto.cline.Empty> {
 	const enabled = request.value
 
 	// Update the terminal reuse setting in the state
@@ -13,5 +13,5 @@ export async function updateTerminalReuseEnabled(
 	// Broadcast state update to all webviews
 	await controller.postStateToWebview()
 
-	return proto.ab-code.Empty.create({})
+	return proto.cline.Empty.create({})
 }

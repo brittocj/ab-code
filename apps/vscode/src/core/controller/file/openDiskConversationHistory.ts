@@ -25,10 +25,3 @@ export async function openDiskConversationHistory(
 	}
 	return Empty.create();
 }
-			request.value,
-			"api_conversation_history.json",
-		);
-		await openFileIntegration(taskConversationHistoryPath);
-	}
-	return Empty.create();
-}

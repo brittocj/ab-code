@@ -228,34 +228,3 @@ export async function refreshSdkRemoteConfig(
 		});
 	}
 }
-					controller.setRemoteConfigAvailable(
-						controlPlane.isRemoteConfigAvailable(),
-					);
-					await clearMaterializedRuntimeBestEffort(workspacePath);
-					await clearRemoteConfig();
-					await controller.setRemoteConfigCoreIntegration(undefined);
-					shouldPostState = true;
-					outcome = "cleared";
-				});
-			} else {
-				Logger.error(
-					"[RemoteConfig] Failed to refresh SDK remote config; keeping previous config:",
-					error,
-				);
-				return false;
-			}
-		}
-
-		if (shouldPostState) {
-			await controller.postStateToWebview();
-		}
-		return isCurrent();
-	} finally {
-		void telemetryService.captureRemoteConfigRefresh({
-			outcome,
-			durationMs: Date.now() - startedAt,
-			managed: Boolean(controller.authService.getActiveOrganizationId()),
-			configVersion,
-		});
-	}
-}

@@ -24,7 +24,7 @@ import type {
 	AgentTool,
 	BasicLogger,
 	ITelemetryService,
-} from "@cline/shared";
+} from "@ab-code/shared";
 import { version as clineCoreVersion } from "../../../package.json";
 
 /**

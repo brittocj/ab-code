@@ -26,7 +26,7 @@ import {
 	isClineAccountFeatureEnabled,
 	isClineConnectorsEnabled,
 	isClineConnectorsRemoved,
-} from "./ab-code-account-feature-flags";
+} from "cline-account-feature-flags.ts";
 
 const flag = FeatureFlag.CLINE_COMPOSIO_BETA;
 

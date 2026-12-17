@@ -29,5 +29,3 @@ export async function searchCommits(
 		return GitCommits.create({ commits: [] });
 	}
 }
-	}
-}

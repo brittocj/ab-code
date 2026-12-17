@@ -1,8 +1,8 @@
-import { spawn } from "node:child_process";
-import { createHash } from "node:crypto";
-import { existsSync } from "node:fs";
-import { homedir, platform } from "node:os";
-import { isAbsolute, join, relative, resolve } from "node:path";
+import { spawn } from "node:child_process"
+import { createHash } from "node:crypto"
+import { existsSync } from "node:fs"
+import { homedir, platform } from "node:os"
+import { isAbsolute, join, relative, resolve } from "node:path"
 import {
 	disablePluginMcpServersInSettings,
 	discoverPluginModulePaths,
@@ -21,15 +21,12 @@ import {
 	syncPluginMcpServersToSettings,
 	uninstallMarketplaceEntry as uninstallCoreMarketplaceEntry,
 	uninstallPlugin,
-} from "@ab-code/core";
-import { deleteSkillFile } from "@core/controller/file/deleteSkillFile";
-import { refreshSkills } from "@core/controller/file/refreshSkills";
-import { toggleSkill } from "@core/controller/file/toggleSkill";
-import { resolveActiveModelIdFromApiConfiguration } from "@core/controller/models/taskApiModel";
-import {
-	DeleteSkillRequest,
-	ToggleSkillRequest,
-} from "@shared/proto/ab-code/file";
+} from "@ab-code/core"
+import { deleteSkillFile } from "@core/controller/file/deleteSkillFile"
+import { refreshSkills } from "@core/controller/file/refreshSkills"
+import { toggleSkill } from "@core/controller/file/toggleSkill"
+import { resolveActiveModelIdFromApiConfiguration } from "@core/controller/models/taskApiModel"
+import { DeleteSkillRequest, ToggleSkillRequest } from "@shared/proto/ab-code/file"
 import {
 	MarketplaceCatalog,
 	MarketplaceEntry,
@@ -39,71 +36,58 @@ import {
 	MarketplaceLocalInstalledEntry,
 	type MarketplaceLocalInstalledEntryRequest,
 	type ToggleMarketplaceLocalInstalledEntryRequest,
-} from "@shared/proto/ab-code/marketplace";
-import { HostProvider } from "@/hosts/host-provider";
-import type { Controller } from "../index";
+} from "@shared/proto/ab-code/marketplace"
+import { HostProvider } from "@/hosts/host-provider"
+import type { Controller } from "../index"
 
-type MarketplaceType = "mcp" | "skill" | "plugin";
+type MarketplaceType = "mcp" | "skill" | "plugin"
 
 type SpawnResult = {
-	exitCode: number;
-	stdout: string;
-	stderr: string;
-};
+	exitCode: number
+	stdout: string
+	stderr: string
+}
 
-const MARKETPLACE_CATALOG_URL =
-	"https://ab-code.github.io/marketplace/catalog.json";
-const OFFICIAL_PLUGINS_REPO = "https://github.com/ab-code/plugins.git";
-const INSTALL_COMMAND_TIMEOUT_MS = 120_000;
-const MAX_OUTPUT_CHARS = 12_000;
+const MARKETPLACE_CATALOG_URL = "https://ab-code.github.io/marketplace/catalog.json"
+const OFFICIAL_PLUGINS_REPO = "https://github.com/ab-code/plugins.git"
+const INSTALL_COMMAND_TIMEOUT_MS = 120_000
+const MAX_OUTPUT_CHARS = 12_000
 const SECRET_PATTERN =
-	/(api[_ -]?key|access[_ -]?token|refresh[_ -]?token|auth(?:orization)?[_ -]?token|token|secret|password|authorization|credential)/i;
+	/(api[_ -]?key|access[_ -]?token|refresh[_ -]?token|auth(?:orization)?[_ -]?token|token|secret|password|authorization|credential)/i
 const SECRET_KEY_VALUE_PATTERN =
-	/((?:^|[^\w])(?:[a-z0-9_]*?(?:api[_ -]?key|access[_ -]?token|refresh[_ -]?token|auth(?:orization)?[_ -]?token|token|secret|password|credential)[a-z0-9_]*)\s*[:=]\s*)(.+)$/gi;
-const SECRET_BEARER_VALUE_PATTERN =
-	/((?:^|[^\w])authorization\s*[:=]\s*)bearer\s+([^\s,"'}\]]+)/gi;
-const SECRET_AUTHORIZATION_VALUE_PATTERN =
-	/((?:^|[^\w])authorization\s*[:=])(?!\s*bearer\b)\s*(.+)$/gi;
+	/((?:^|[^\w])(?:[a-z0-9_]*?(?:api[_ -]?key|access[_ -]?token|refresh[_ -]?token|auth(?:orization)?[_ -]?token|token|secret|password|credential)[a-z0-9_]*)\s*[:=]\s*)(.+)$/gi
+const SECRET_BEARER_VALUE_PATTERN = /((?:^|[^\w])authorization\s*[:=]\s*)bearer\s+([^\s,"'}\]]+)/gi
+const SECRET_AUTHORIZATION_VALUE_PATTERN = /((?:^|[^\w])authorization\s*[:=])(?!\s*bearer\b)\s*(.+)$/gi
 
 function isMarketplaceType(value: string): value is MarketplaceType {
-	return value === "mcp" || value === "skill" || value === "plugin";
+	return value === "mcp" || value === "skill" || value === "plugin"
 }
 
 function asStringArray(value: unknown): string[] {
-	return Array.isArray(value)
-		? value.filter((item): item is string => typeof item === "string")
-		: [];
+	return Array.isArray(value) ? value.filter((item): item is string => typeof item === "string") : []
 }
 
 function sanitizeEntry(raw: unknown): MarketplaceEntry | undefined {
-	if (!raw || typeof raw !== "object") return undefined;
-	const record = raw as Record<string, unknown>;
-	const id = typeof record.id === "string" ? record.id.trim() : "";
-	const type = typeof record.type === "string" ? record.type.trim() : "";
-	const name = typeof record.name === "string" ? record.name.trim() : id;
-	if (!id || !isMarketplaceType(type) || !name) return undefined;
-	const install =
-		record.install && typeof record.install === "object"
-			? (record.install as Record<string, unknown>)
-			: undefined;
+	if (!raw || typeof raw !== "object") return undefined
+	const record = raw as Record<string, unknown>
+	const id = typeof record.id === "string" ? record.id.trim() : ""
+	const type = typeof record.type === "string" ? record.type.trim() : ""
+	const name = typeof record.name === "string" ? record.name.trim() : id
+	if (!id || !isMarketplaceType(type) || !name) return undefined
+	const install = record.install && typeof record.install === "object" ? (record.install as Record<string, unknown>) : undefined
 	return MarketplaceEntry.create({
 		id,
 		type,
 		name,
 		tagline: typeof record.tagline === "string" ? record.tagline : undefined,
-		description:
-			typeof record.description === "string" ? record.description : undefined,
+		description: typeof record.description === "string" ? record.description : undefined,
 		tags: asStringArray(record.tags),
 		author: typeof record.author === "string" ? record.author : undefined,
 		// The published catalog uses "repo"/"homepage"; older entries may use
 		// "sourceUrl"/"homepageUrl". Accept both so URL-based enterprise
 		// allowlist ids can be matched against the entry.
 		sourceUrl:
-			typeof record.sourceUrl === "string"
-				? record.sourceUrl
-				: typeof record.repo === "string"
-					? record.repo
-					: undefined,
+			typeof record.sourceUrl === "string" ? record.sourceUrl : typeof record.repo === "string" ? record.repo : undefined,
 		homepageUrl:
 			typeof record.homepageUrl === "string"
 				? record.homepageUrl
@@ -116,66 +100,53 @@ function sanitizeEntry(raw: unknown): MarketplaceEntry | undefined {
 					env: Array.isArray(install.env)
 						? install.env
 								.map((item) => {
-									if (!item || typeof item !== "object") return undefined;
-									const env = item as Record<string, unknown>;
-									if (typeof env.name !== "string") return undefined;
+									if (!item || typeof item !== "object") return undefined
+									const env = item as Record<string, unknown>
+									if (typeof env.name !== "string") return undefined
 									return {
 										name: env.name,
 										required: env.required === true,
-										description:
-											typeof env.description === "string"
-												? env.description
-												: undefined,
+										description: typeof env.description === "string" ? env.description : undefined,
 										url: typeof env.url === "string" ? env.url : undefined,
-									};
+									}
 								})
-								.filter(
-									(item): item is NonNullable<typeof item> =>
-										item !== undefined,
-								)
+								.filter((item): item is NonNullable<typeof item> => item !== undefined)
 						: [],
-					command:
-						typeof install.command === "string" ? install.command : undefined,
+					command: typeof install.command === "string" ? install.command : undefined,
 					notes: typeof install.notes === "string" ? install.notes : undefined,
 				}
 			: undefined,
-	});
+	})
 }
 
 export async function fetchMarketplaceCatalog(): Promise<MarketplaceCatalog> {
 	const response = await fetch(MARKETPLACE_CATALOG_URL, {
 		headers: { Accept: "application/json" },
-	});
+	})
 	if (!response.ok) {
-		throw new Error(
-			`Failed to fetch marketplace catalog: ${response.status} ${response.statusText}`.trim(),
-		);
+		throw new Error(`Failed to fetch marketplace catalog: ${response.status} ${response.statusText}`.trim())
 	}
-	const json = (await response.json()) as Record<string, unknown>;
+	const json = (await response.json()) as Record<string, unknown>
 	const entries = Array.isArray(json.entries)
-		? json.entries
-				.map(sanitizeEntry)
-				.filter((entry): entry is MarketplaceEntry => entry !== undefined)
-		: [];
-	return MarketplaceCatalog.create({ entries });
+		? json.entries.map(sanitizeEntry).filter((entry): entry is MarketplaceEntry => entry !== undefined)
+		: []
+	return MarketplaceCatalog.create({ entries })
 }
 
 function normalizeMatchValue(value: string | undefined): string {
 	return (value ?? "")
 		.toLowerCase()
 		.replace(/[^a-z0-9]+/g, "-")
-		.replace(/^-+|-+$/g, "");
+		.replace(/^-+|-+$/g, "")
 }
 
 function marketplaceKey(entry: MarketplaceEntry): string {
-	return `${entry.type}:${entry.id}`;
+	return `${entry.type}:${entry.id}`
 }
 
 /** Normalizes an allowlist id or entry identifier; legacy allowlist ids may be GitHub repo URLs. */
 function normalizePolicyValue(value: string | undefined): string {
-	return normalizeMatchValue(
-		(value ?? "").replace(/^https?:\/\//i, "").replace(/\/+$/, ""),
-	);
+	return normalizeMatchValue((value ?? "").replace(/^https?:\/\//i, "").replace(/\/+$/, ""))
 }
 
 /**
@@ -187,55 +158,38 @@ function normalizePolicyValue(value: string | undefined): string {
 export function isMcpEntryAllowedByPolicy(
 	entry: MarketplaceEntry,
 	policy: {
-		mcpMarketplaceEnabled?: boolean;
-		allowedMCPServers?: Array<{ id: string }>;
+		mcpMarketplaceEnabled?: boolean
+		allowedMCPServers?: Array<{ id: string }>
 	},
 ): boolean {
-	if (entry.type !== "mcp") return true;
-	if (policy.mcpMarketplaceEnabled === false) return false;
-	if (!policy.allowedMCPServers?.length) return true;
+	if (entry.type !== "mcp") return true
+	if (policy.mcpMarketplaceEnabled === false) return false
+	if (!policy.allowedMCPServers?.length) return true
 	const candidates = new Set(
-		[
-			entry.id,
-			entry.name,
-			getEntryArgs(entry)[0],
-			entry.sourceUrl,
-			entry.homepageUrl,
-		].map(normalizePolicyValue),
-	);
-	candidates.delete("");
-	return policy.allowedMCPServers.some((server) =>
-		candidates.has(normalizePolicyValue(server.id)),
-	);
+		[entry.id, entry.name, getEntryArgs(entry)[0], entry.sourceUrl, entry.homepageUrl].map(normalizePolicyValue),
+	)
+	candidates.delete("")
+	return policy.allowedMCPServers.some((server) => candidates.has(normalizePolicyValue(server.id)))
 }
 
 function getEntryArgs(entry: MarketplaceEntry): string[] {
-	return entry.install?.args ?? [];
+	return entry.install?.args ?? []
 }
 
-function isMcpInstalled(
-	controller: Controller,
-	entry: MarketplaceEntry,
-): boolean {
-	if (entry.type !== "mcp") return false;
-	const [name] = getEntryArgs(entry);
-	const candidates = new Set([
-		normalizeMatchValue(name),
-		normalizeMatchValue(entry.id),
-		normalizeMatchValue(entry.name),
-	]);
-	candidates.delete("");
-	return (controller.mcpHub?.getServers() ?? []).some((server) =>
-		candidates.has(normalizeMatchValue(server.name)),
-	);
+function isMcpInstalled(controller: Controller, entry: MarketplaceEntry): boolean {
+	if (entry.type !== "mcp") return false
+	const [name] = getEntryArgs(entry)
+	const candidates = new Set([normalizeMatchValue(name), normalizeMatchValue(entry.id), normalizeMatchValue(entry.name)])
+	candidates.delete("")
+	return (controller.mcpHub?.getServers() ?? []).some((server) => candidates.has(normalizeMatchValue(server.name)))
 }
 
 function hashSource(source: string): string {
-	return createHash("sha256").update(source).digest("hex").slice(0, 12);
+	return createHash("sha256").update(source).digest("hex").slice(0, 12)
 }
 
 function resolveClineHome(): string {
-	return process.env.CLINE_DIR?.trim() || join(homedir(), ".ab-code");
+	return process.env.CLINE_DIR?.trim() || join(homedir(), ".ab-code")
 }
 
 function sanitizeSegment(value: string): string {
@@ -243,29 +197,28 @@ function sanitizeSegment(value: string): string {
 		.replace(/^@/, "")
 		.replace(/[^a-zA-Z0-9._-]+/g, "-")
 		.replace(/^-+|-+$/g, "")
-		.slice(0, 80);
-	return sanitized || "plugin";
+		.slice(0, 80)
+	return sanitized || "plugin"
 }
 
 function isOfficialPluginInstalled(entry: MarketplaceEntry): boolean {
-	if (entry.type !== "plugin") return false;
-	const [source] = getEntryArgs(entry);
-	if (!source || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(source.trim()))
-		return false;
-	const sourceKey = `official:${OFFICIAL_PLUGINS_REPO}#plugins/${source.trim()}`;
+	if (entry.type !== "plugin") return false
+	const [source] = getEntryArgs(entry)
+	if (!source || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(source.trim())) return false
+	const sourceKey = `official:${OFFICIAL_PLUGINS_REPO}#plugins/${source.trim()}`
 	const installPath = join(
 		resolveClineHome(),
 		"plugins",
 		"_installed",
 		"official",
 		`${sanitizeSegment(source)}-${hashSource(sourceKey)}`,
-	);
-	return existsSync(installPath);
+	)
+	return existsSync(installPath)
 }
 
 function isSkillInstalled(entry: MarketplaceEntry): boolean {
-	if (entry.type !== "skill") return false;
-	return isMarketplaceSkillInstalled(toCoreMarketplaceEntry(entry));
+	if (entry.type !== "skill") return false
+	return isMarketplaceSkillInstalled(toCoreMarketplaceEntry(entry))
 }
 
 export function listInstalledMarketplaceEntries(
@@ -274,219 +227,168 @@ export function listInstalledMarketplaceEntries(
 ): MarketplaceInstalledEntries {
 	return MarketplaceInstalledEntries.create({
 		installedKeys: entries
-			.filter(
-				(entry) =>
-					isMcpInstalled(controller, entry) ||
-					isSkillInstalled(entry) ||
-					isOfficialPluginInstalled(entry),
-			)
+			.filter((entry) => isMcpInstalled(controller, entry) || isSkillInstalled(entry) || isOfficialPluginInstalled(entry))
 			.map(marketplaceKey),
-	});
+	})
 }
 
 function redactOutput(value: string): string {
 	return value
 		.split(/\r?\n/)
 		.map((line) => {
-			if (!SECRET_PATTERN.test(line)) return line;
+			if (!SECRET_PATTERN.test(line)) return line
 			return line
 				.replace(SECRET_KEY_VALUE_PATTERN, "$1[redacted]")
 				.replace(SECRET_BEARER_VALUE_PATTERN, "$1Bearer [redacted]")
-				.replace(
-					/\b(Bearer)\s+(?!\[redacted\])([^\s,"'}\]]+)/gi,
-					"$1 [redacted]",
-				)
+				.replace(/\b(Bearer)\s+(?!\[redacted\])([^\s,"'}\]]+)/gi, "$1 [redacted]")
 				.replace(SECRET_AUTHORIZATION_VALUE_PATTERN, "$1 [redacted]")
 				.replace(
 					/((?:^|[^\w])(?:api\s+key|access\s+token|refresh\s+token|auth(?:orization)?\s+token|secret|password|credential)\s+(?:is\s+)?)(\S+)/gi,
 					"$1[redacted]",
-				);
+				)
 		})
 		.join("\n")
-		.slice(-MAX_OUTPUT_CHARS);
+		.slice(-MAX_OUTPUT_CHARS)
 }
 
 function quoteCommandPart(value: string): string {
-	if (value === "") return '""';
-	if (/^[a-zA-Z0-9_./:=@%+,-]+$/.test(value)) return value;
-	return JSON.stringify(value);
+	if (value === "") return '""'
+	if (/^[a-zA-Z0-9_./:=@%+,-]+$/.test(value)) return value
+	return JSON.stringify(value)
 }
 
 function formatCommand(command: string, args: string[]): string {
-	return [command, ...args]
-		.map((part) => quoteCommandPart(redactOutput(part).trim()))
-		.join(" ");
+	return [command, ...args].map((part) => quoteCommandPart(redactOutput(part).trim())).join(" ")
 }
 
 function extractJsonErrorMessage(value: unknown): string | undefined {
-	if (typeof value === "string") return value.trim() || undefined;
-	if (!value || typeof value !== "object") return undefined;
+	if (typeof value === "string") return value.trim() || undefined
+	if (!value || typeof value !== "object") return undefined
 	if (Array.isArray(value)) {
-		return (
-			value.map(extractJsonErrorMessage).filter(Boolean).join("\n") || undefined
-		);
+		return value.map(extractJsonErrorMessage).filter(Boolean).join("\n") || undefined
 	}
-	const record = value as Record<string, unknown>;
-	for (const key of [
-		"message",
-		"error",
-		"details",
-		"detail",
-		"reason",
-		"stderr",
-		"stdout",
-	]) {
-		const message = extractJsonErrorMessage(record[key]);
-		if (message) return message;
+	const record = value as Record<string, unknown>
+	for (const key of ["message", "error", "details", "detail", "reason", "stderr", "stdout"]) {
+		const message = extractJsonErrorMessage(record[key])
+		if (message) return message
 	}
-	return undefined;
+	return undefined
 }
 
 function parseJsonErrorMessage(output: string): string | undefined {
-	const trimmed = output.trim();
-	if (!trimmed || (!trimmed.startsWith("{") && !trimmed.startsWith("[")))
-		return undefined;
+	const trimmed = output.trim()
+	if (!trimmed || (!trimmed.startsWith("{") && !trimmed.startsWith("["))) return undefined
 	try {
-		return extractJsonErrorMessage(JSON.parse(trimmed));
+		return extractJsonErrorMessage(JSON.parse(trimmed))
 	} catch {
-		return undefined;
+		return undefined
 	}
 }
 
 function commandOutput(result: SpawnResult): string | undefined {
-	const stdout = redactOutput(result.stdout).trim();
-	const stderr = redactOutput(result.stderr).trim();
-	const parsedMessages = [stdout, stderr]
-		.map(parseJsonErrorMessage)
-		.filter((message): message is string => Boolean(message));
-	if (parsedMessages.length > 0) return parsedMessages.join("\n");
-	const parts = [
-		stderr ? `stderr:\n${stderr}` : undefined,
-		stdout ? `stdout:\n${stdout}` : undefined,
-	].filter((part): part is string => Boolean(part));
-	return parts.join("\n\n") || undefined;
+	const stdout = redactOutput(result.stdout).trim()
+	const stderr = redactOutput(result.stderr).trim()
+	const parsedMessages = [stdout, stderr].map(parseJsonErrorMessage).filter((message): message is string => Boolean(message))
+	if (parsedMessages.length > 0) return parsedMessages.join("\n")
+	const parts = [stderr ? `stderr:\n${stderr}` : undefined, stdout ? `stdout:\n${stdout}` : undefined].filter(
+		(part): part is string => Boolean(part),
+	)
+	return parts.join("\n\n") || undefined
 }
 
-async function runCommand(
-	command: string,
-	args: string[],
-): Promise<SpawnResult> {
+async function runCommand(command: string, args: string[]): Promise<SpawnResult> {
 	return new Promise((resolveResult, reject) => {
-		let settled = false;
-		let timedOut = false;
+		let settled = false
+		let timedOut = false
 		const child = spawn(command, args, {
 			env: process.env,
 			shell: platform() === "win32",
 			stdio: ["ignore", "pipe", "pipe"],
 			windowsHide: true,
-		});
-		let stdout = "";
-		let stderr = "";
+		})
+		let stdout = ""
+		let stderr = ""
 		const forceKillTimeout = setTimeout(() => {
-			if (!settled) child.kill("SIGKILL");
-		}, INSTALL_COMMAND_TIMEOUT_MS + 5_000);
+			if (!settled) child.kill("SIGKILL")
+		}, INSTALL_COMMAND_TIMEOUT_MS + 5_000)
 		const timeout = setTimeout(() => {
-			timedOut = true;
-			stderr += `\nTimed out after ${INSTALL_COMMAND_TIMEOUT_MS / 1000}s.`;
-			child.kill("SIGTERM");
-		}, INSTALL_COMMAND_TIMEOUT_MS);
-		forceKillTimeout.unref?.();
-		timeout.unref?.();
+			timedOut = true
+			stderr += `\nTimed out after ${INSTALL_COMMAND_TIMEOUT_MS / 1000}s.`
+			child.kill("SIGTERM")
+		}, INSTALL_COMMAND_TIMEOUT_MS)
+		forceKillTimeout.unref?.()
+		timeout.unref?.()
 		child.stdout?.on("data", (chunk) => {
-			stdout += String(chunk);
-			if (stdout.length > MAX_OUTPUT_CHARS * 2)
-				stdout = stdout.slice(-MAX_OUTPUT_CHARS);
-		});
+			stdout += String(chunk)
+			if (stdout.length > MAX_OUTPUT_CHARS * 2) stdout = stdout.slice(-MAX_OUTPUT_CHARS)
+		})
 		child.stderr?.on("data", (chunk) => {
-			stderr += String(chunk);
-			if (stderr.length > MAX_OUTPUT_CHARS * 2)
-				stderr = stderr.slice(-MAX_OUTPUT_CHARS);
-		});
-		child.once("error", reject);
+			stderr += String(chunk)
+			if (stderr.length > MAX_OUTPUT_CHARS * 2) stderr = stderr.slice(-MAX_OUTPUT_CHARS)
+		})
+		child.once("error", reject)
 		child.once("close", (code, signal) => {
-			settled = true;
-			clearTimeout(timeout);
-			clearTimeout(forceKillTimeout);
+			settled = true
+			clearTimeout(timeout)
+			clearTimeout(forceKillTimeout)
 			resolveResult({
 				exitCode: timedOut ? 124 : (code ?? (signal === "SIGINT" ? 130 : 1)),
 				stdout,
 				stderr,
-			});
-		});
-	});
+			})
+		})
+	})
 }
 
-function installMcpMarketplaceEntry(
-	entry: MarketplaceEntry,
-	args: string[],
-): MarketplaceInstallResult {
-	const parsed = parseMcpInstallArgs(args);
-	const result = installMcpServer(parsed);
+function installMcpMarketplaceEntry(entry: MarketplaceEntry, args: string[]): MarketplaceInstallResult {
+	const parsed = parseMcpInstallArgs(args)
+	const result = installMcpServer(parsed)
 	return MarketplaceInstallResult.create({
 		id: entry.id,
 		type: entry.type,
 		status: "installed",
 		message: `Installed ${entry.name || entry.id}.`,
 		output: result.warnings.join("\n") || undefined,
-	});
+	})
 }
 
-async function installPluginMarketplaceEntry(
-	entry: MarketplaceEntry,
-	args: string[],
-): Promise<MarketplaceInstallResult> {
-	const [source] = args;
-	if (!source)
-		throw new Error(
-			"Marketplace plugin install args must start with a plugin source.",
-		);
-	const result = await installPlugin({ source });
+async function installPluginMarketplaceEntry(entry: MarketplaceEntry, args: string[]): Promise<MarketplaceInstallResult> {
+	const [source] = args
+	if (!source) throw new Error("Marketplace plugin install args must start with a plugin source.")
+	const result = await installPlugin({ source })
 	const warnings = result.mcpSyncFailures.map(
-		(failure) =>
-			`Failed to sync plugin MCP servers for ${failure.pluginName ?? failure.pluginPath}: ${failure.message}`,
-	);
+		(failure) => `Failed to sync plugin MCP servers for ${failure.pluginName ?? failure.pluginPath}: ${failure.message}`,
+	)
 	return MarketplaceInstallResult.create({
 		id: entry.id,
 		type: entry.type,
 		status: "installed",
 		message: `Installed ${entry.name || entry.id}.`,
 		output: [`Path: ${result.installPath}`, ...warnings].join("\n"),
-	});
+	})
 }
 
-async function installSkillMarketplaceEntry(
-	entry: MarketplaceEntry,
-	args: string[],
-): Promise<MarketplaceInstallResult> {
-	const command = "npx";
-	const commandArgs = [
-		"-y",
-		SKILLS_CLI_PACKAGE,
-		"add",
-		...args,
-		"-g",
-		"-a",
-		"ab-code",
-		"-y",
-	];
-	const displayCommand = formatCommand(command, commandArgs);
-	let result: SpawnResult;
+async function installSkillMarketplaceEntry(entry: MarketplaceEntry, args: string[]): Promise<MarketplaceInstallResult> {
+	const command = "npx"
+	const commandArgs = ["-y", SKILLS_CLI_PACKAGE, "add", ...args, "-g", "-a", "ab-code", "-y"]
+	const displayCommand = formatCommand(command, commandArgs)
+	let result: SpawnResult
 	try {
-		result = await runCommand(command, commandArgs);
+		result = await runCommand(command, commandArgs)
 	} catch (error) {
 		throw new Error(
 			`Failed to start ${entry.name || entry.id} install command:\n${displayCommand}\n${
 				error instanceof Error ? error.message : String(error)
 			}`,
-		);
+		)
 	}
-	const output = commandOutput(result);
+	const output = commandOutput(result)
 	if (result.exitCode !== 0) {
 		throw new Error(
 			`${entry.name || entry.id} install failed with exit code ${result.exitCode}.\nCommand:\n${displayCommand}${
 				output ? `\n\n${output}` : ""
 			}`,
-		);
+		)
 	}
 	return MarketplaceInstallResult.create({
 		id: entry.id,
@@ -494,30 +396,20 @@ async function installSkillMarketplaceEntry(
 		status: "installed",
 		message: `Installed ${entry.name || entry.id}.`,
 		output,
-	});
+	})
 }
 
-export async function installMarketplaceEntryFromCatalog(
-	entry: MarketplaceEntry,
-): Promise<MarketplaceInstallResult> {
-	const args = getEntryArgs(entry);
-	if (args.length === 0)
-		throw new Error("Marketplace install args are required.");
-	if (entry.type === "mcp") return installMcpMarketplaceEntry(entry, args);
-	if (entry.type === "plugin")
-		return installPluginMarketplaceEntry(entry, args);
-	return installSkillMarketplaceEntry(entry, args);
+export async function installMarketplaceEntryFromCatalog(entry: MarketplaceEntry): Promise<MarketplaceInstallResult> {
+	const args = getEntryArgs(entry)
+	if (args.length === 0) throw new Error("Marketplace install args are required.")
+	if (entry.type === "mcp") return installMcpMarketplaceEntry(entry, args)
+	if (entry.type === "plugin") return installPluginMarketplaceEntry(entry, args)
+	return installSkillMarketplaceEntry(entry, args)
 }
 
-function toCoreMarketplaceEntry(
-	entry: MarketplaceEntry,
-): MarketplaceEntryInput {
-	if (
-		entry.type !== "mcp" &&
-		entry.type !== "skill" &&
-		entry.type !== "plugin"
-	) {
-		throw new Error(`Unsupported marketplace entry type: ${entry.type}`);
+function toCoreMarketplaceEntry(entry: MarketplaceEntry): MarketplaceEntryInput {
+	if (entry.type !== "mcp" && entry.type !== "skill" && entry.type !== "plugin") {
+		throw new Error(`Unsupported marketplace entry type: ${entry.type}`)
 	}
 	return {
 		id: entry.id,
@@ -526,64 +418,48 @@ function toCoreMarketplaceEntry(
 		install: {
 			args: getEntryArgs(entry),
 		},
-	};
+	}
 }
 
-function toProtoMarketplaceInstallResult(
-	result: MarketplaceActionResult,
-): MarketplaceInstallResult {
+function toProtoMarketplaceInstallResult(result: MarketplaceActionResult): MarketplaceInstallResult {
 	return MarketplaceInstallResult.create({
 		id: result.id,
 		type: result.type,
 		status: result.status,
 		message: result.message,
 		output: result.output,
-	});
+	})
 }
 
 export async function uninstallMarketplaceEntryFromCatalog(
 	controller: Controller,
 	entry: MarketplaceEntry,
 ): Promise<MarketplaceInstallResult> {
-	const workspaceRoot = await getWorkspacePath();
-	const result = await uninstallCoreMarketplaceEntry(
-		toCoreMarketplaceEntry(entry),
-		{
-			deleteMcpServer: async (name) => {
-				await controller.mcpHub?.deleteServerRPC(name);
-			},
-			workspaceRoot,
+	const workspaceRoot = await getWorkspacePath()
+	const result = await uninstallCoreMarketplaceEntry(toCoreMarketplaceEntry(entry), {
+		deleteMcpServer: async (name) => {
+			await controller.mcpHub?.deleteServerRPC(name)
 		},
-	);
-	return toProtoMarketplaceInstallResult(result);
+		workspaceRoot,
+	})
+	return toProtoMarketplaceInstallResult(result)
 }
 
 function isPathWithin(parentPath: string, childPath: string): boolean {
-	const relativePath = relative(resolve(parentPath), resolve(childPath));
-	return (
-		relativePath === "" ||
-		(!relativePath.startsWith("..") && !isAbsolute(relativePath))
-	);
+	const relativePath = relative(resolve(parentPath), resolve(childPath))
+	return relativePath === "" || (!relativePath.startsWith("..") && !isAbsolute(relativePath))
 }
 
 function isGlobalClinePath(filePath: string | undefined): boolean {
-	if (!filePath || filePath.startsWith("remote:")) return false;
-	return [resolveClineHome(), join(homedir(), ".agents", "skills")].some(
-		(root) => isPathWithin(root, filePath),
-	);
+	if (!filePath || filePath.startsWith("remote:")) return false
+	return [resolveClineHome(), join(homedir(), ".agents", "skills")].some((root) => isPathWithin(root, filePath))
 }
 
-async function listPluginLocalEntries(): Promise<
-	MarketplaceLocalInstalledEntry[]
-> {
-	const workspacePath = HostProvider.isInitialized()
-		? (await HostProvider.workspace.getWorkspacePaths({})).paths[0]
-		: undefined;
-	const roots = resolvePluginConfigSearchPaths(workspacePath).filter(
-		(directory) => existsSync(directory),
-	);
-	const disabledPlugins = new Set(readGlobalSettings().disabledPlugins ?? []);
-	const entries: MarketplaceLocalInstalledEntry[] = [];
+async function listPluginLocalEntries(): Promise<MarketplaceLocalInstalledEntry[]> {
+	const workspacePath = HostProvider.isInitialized() ? (await HostProvider.workspace.getWorkspacePaths({})).paths[0] : undefined
+	const roots = resolvePluginConfigSearchPaths(workspacePath).filter((directory) => existsSync(directory))
+	const disabledPlugins = new Set(readGlobalSettings().disabledPlugins ?? [])
+	const entries: MarketplaceLocalInstalledEntry[] = []
 	for (const root of roots) {
 		for (const pluginPath of discoverPluginModulePaths(root)) {
 			entries.push(
@@ -595,15 +471,13 @@ async function listPluginLocalEntries(): Promise<
 					source: isGlobalClinePath(pluginPath) ? "global" : "workspace",
 					enabled: !disabledPlugins.has(pluginPath),
 				}),
-			);
+			)
 		}
 	}
-	return entries;
+	return entries
 }
 
-export async function listLocalMarketplaceInstalledEntries(
-	controller: Controller,
-): Promise<MarketplaceLocalInstalledEntries> {
+export async function listLocalMarketplaceInstalledEntries(controller: Controller): Promise<MarketplaceLocalInstalledEntries> {
 	const mcpEntries = (controller.mcpHub?.getServers() ?? []).map((server) =>
 		MarketplaceLocalInstalledEntry.create({
 			id: server.name,
@@ -612,8 +486,8 @@ export async function listLocalMarketplaceInstalledEntries(
 			description: server.status,
 			enabled: server.disabled !== true,
 		}),
-	);
-	const refreshedSkills = await refreshSkills(controller);
+	)
+	const refreshedSkills = await refreshSkills(controller)
 	const skillEntries = [
 		...refreshedSkills.globalSkills.map((skill) =>
 			MarketplaceLocalInstalledEntry.create({
@@ -637,37 +511,26 @@ export async function listLocalMarketplaceInstalledEntries(
 				enabled: skill.enabled,
 			}),
 		),
-	];
-	const pluginEntries = await listPluginLocalEntries();
+	]
+	const pluginEntries = await listPluginLocalEntries()
 	return MarketplaceLocalInstalledEntries.create({
 		entries: [...mcpEntries, ...skillEntries, ...pluginEntries],
-	});
+	})
 }
 
 async function getWorkspacePath(): Promise<string | undefined> {
-	return HostProvider.isInitialized()
-		? (await HostProvider.workspace.getWorkspacePaths({})).paths[0]
-		: undefined;
+	return HostProvider.isInitialized() ? (await HostProvider.workspace.getWorkspacePaths({})).paths[0] : undefined
 }
 
 function getActiveProviderAndModel(controller: Controller): {
-	providerId?: string;
-	modelId?: string;
+	providerId?: string
+	modelId?: string
 } {
-	const mode =
-		controller.stateManager.getGlobalSettingsKey("mode") === "plan"
-			? "plan"
-			: "act";
-	const apiConfiguration = controller.stateManager.getApiConfiguration();
-	const providerId =
-		mode === "plan"
-			? apiConfiguration.planModeApiProvider
-			: apiConfiguration.actModeApiProvider;
-	const modelId = resolveActiveModelIdFromApiConfiguration(
-		apiConfiguration,
-		mode,
-	);
-	return { providerId, modelId };
+	const mode = controller.stateManager.getGlobalSettingsKey("mode") === "plan" ? "plan" : "act"
+	const apiConfiguration = controller.stateManager.getApiConfiguration()
+	const providerId = mode === "plan" ? apiConfiguration.planModeApiProvider : apiConfiguration.actModeApiProvider
+	const modelId = resolveActiveModelIdFromApiConfiguration(apiConfiguration, mode)
+	return { providerId, modelId }
 }
 
 async function togglePluginLocalEntry(
@@ -675,49 +538,46 @@ async function togglePluginLocalEntry(
 	entry: MarketplaceLocalInstalledEntry,
 	enabled: boolean,
 ): Promise<void> {
-	if (!entry.path) throw new Error("Plugin path is required.");
+	if (!entry.path) throw new Error("Plugin path is required.")
 	if (!enabled) {
-		disablePluginMcpServersInSettings({ pluginPaths: [entry.path] });
-		setDisabledPlugin(entry.path, true);
-		return;
+		disablePluginMcpServersInSettings({ pluginPaths: [entry.path] })
+		setDisabledPlugin(entry.path, true)
+		return
 	}
 
-	const workspacePath = await getWorkspacePath();
-	const { providerId, modelId } = getActiveProviderAndModel(controller);
+	const workspacePath = await getWorkspacePath()
+	const { providerId, modelId } = getActiveProviderAndModel(controller)
 	const ownedMcpMutations = disablePluginMcpServersInSettings({
 		pluginPaths: [entry.path],
-	});
+	})
 	const result = await syncPluginMcpServersToSettings({
 		pluginPaths: [entry.path],
 		cwd: workspacePath,
 		workspacePath,
 		providerId,
 		modelId,
-	});
+	})
 	if (ownedMcpMutations.length > 0 && result.failures.length > 0) {
 		throw new Error(
 			`Failed to sync plugin MCP servers: ${result.failures
-				.map(
-					(failure) =>
-						`${failure.pluginName ?? failure.pluginPath}: ${failure.message}`,
-				)
+				.map((failure) => `${failure.pluginName ?? failure.pluginPath}: ${failure.message}`)
 				.join("; ")}`,
-		);
+		)
 	}
-	setDisabledPlugin(entry.path, false);
+	setDisabledPlugin(entry.path, false)
 }
 
 export async function toggleLocalMarketplaceInstalledEntry(
 	controller: Controller,
 	request: ToggleMarketplaceLocalInstalledEntryRequest,
 ): Promise<MarketplaceLocalInstalledEntries> {
-	const { entry, enabled } = request;
-	if (!entry) throw new Error("Installed marketplace entry is required.");
+	const { entry, enabled } = request
+	if (!entry) throw new Error("Installed marketplace entry is required.")
 	if (entry.type === "mcp") {
-		const name = entry.name || entry.id;
-		if (!name) throw new Error("MCP server name is required.");
-		await controller.mcpHub?.toggleServerDisabledRPC(name, !enabled);
-		return listLocalMarketplaceInstalledEntries(controller);
+		const name = entry.name || entry.id
+		if (!name) throw new Error("MCP server name is required.")
+		await controller.mcpHub?.toggleServerDisabledRPC(name, !enabled)
+		return listLocalMarketplaceInstalledEntries(controller)
 	}
 	if (entry.type === "skill") {
 		await toggleSkill(
@@ -727,101 +587,85 @@ export async function toggleLocalMarketplaceInstalledEntry(
 				isGlobal: entry.source === "global",
 				enabled,
 			}),
-		);
-		return listLocalMarketplaceInstalledEntries(controller);
+		)
+		return listLocalMarketplaceInstalledEntries(controller)
 	}
 	if (entry.type === "plugin") {
-		await togglePluginLocalEntry(controller, entry, enabled);
-		await controller.invalidateUserInstructionService();
-		return listLocalMarketplaceInstalledEntries(controller);
+		await togglePluginLocalEntry(controller, entry, enabled)
+		await controller.invalidateUserInstructionService()
+		return listLocalMarketplaceInstalledEntries(controller)
 	}
-	throw new Error(`Marketplace toggle is not supported for ${entry.type}.`);
+	throw new Error(`Marketplace toggle is not supported for ${entry.type}.`)
 }
 
 export async function uninstallLocalMarketplaceInstalledEntry(
 	controller: Controller,
 	request: MarketplaceLocalInstalledEntryRequest,
 ): Promise<MarketplaceInstallResult> {
-	const { entry } = request;
-	if (!entry) throw new Error("Installed marketplace entry is required.");
-	const name = entry.name || entry.id;
+	const { entry } = request
+	if (!entry) throw new Error("Installed marketplace entry is required.")
+	const name = entry.name || entry.id
 	if (entry.type === "mcp") {
-		if (!name) throw new Error("MCP server name is required.");
-		await controller.mcpHub?.deleteServerRPC(name);
+		if (!name) throw new Error("MCP server name is required.")
+		await controller.mcpHub?.deleteServerRPC(name)
 		return MarketplaceInstallResult.create({
 			id: entry.id,
 			type: entry.type,
 			status: "uninstalled",
 			message: `Uninstalled ${name}.`,
-		});
+		})
 	}
 	if (entry.type === "skill") {
 		if (entry.path?.startsWith("remote:")) {
-			throw new Error(
-				"Remote-managed skills cannot be uninstalled from Customize.",
-			);
+			throw new Error("Remote-managed skills cannot be uninstalled from Customize.")
 		}
-		if (!entry.path) throw new Error("Skill path is required for uninstall.");
+		if (!entry.path) throw new Error("Skill path is required for uninstall.")
 		await deleteSkillFile(
 			controller,
 			DeleteSkillRequest.create({
 				skillPath: entry.path,
 				isGlobal: entry.source === "global",
 			}),
-		);
-		await controller.invalidateUserInstructionService();
+		)
+		await controller.invalidateUserInstructionService()
 		return MarketplaceInstallResult.create({
 			id: entry.id,
 			type: entry.type,
 			status: "uninstalled",
 			message: `Uninstalled ${name || entry.id}.`,
-		});
+		})
 	}
 	if (entry.type === "plugin") {
-		const workspaceRoot = await getWorkspacePath();
+		const workspaceRoot = await getWorkspacePath()
 		const result = await uninstallPlugin({
 			name: entry.path ? undefined : name,
 			path: entry.path,
 			workspaceRoot,
-		});
-		await controller.invalidateUserInstructionService();
+		})
+		await controller.invalidateUserInstructionService()
 		return MarketplaceInstallResult.create({
 			id: entry.id,
 			type: entry.type,
 			status: "uninstalled",
 			message: `Uninstalled ${result.name}.`,
-			output: [
-				`Path: ${result.installPath}`,
-				...result.removedPaths.map((path) => `Removed: ${path}`),
-			].join("\n"),
-		});
+			output: [`Path: ${result.installPath}`, ...result.removedPaths.map((path) => `Removed: ${path}`)].join("\n"),
+		})
 	}
-	throw new Error(`Marketplace uninstall is not supported for ${entry.type}.`);
+	throw new Error(`Marketplace uninstall is not supported for ${entry.type}.`)
 }
 async function getWorkspacePath(): Promise<string | undefined> {
-	return HostProvider.isInitialized()
-		? (await HostProvider.workspace.getWorkspacePaths({})).paths[0]
-		: undefined;
+	return HostProvider.isInitialized() ? (await HostProvider.workspace.getWorkspacePaths({})).paths[0] : undefined
 }
 
 function getActiveProviderAndModel(controller: Controller): {
-	providerId?: string;
-	modelId?: string;
+	providerId?: string
+	modelId?: string
 } {
-	const mode =
-		controller.stateManager.getGlobalSettingsKey("mode") === "plan"
-			? "plan"
-			: "act";
-	const apiConfiguration = controller.stateManager.getApiConfiguration();
-	const providerId =
-		mode === "plan"
-			? apiConfiguration.planModeApiProvider
-			: apiConfiguration.actModeApiProvider;
-	const modelId = resolveActiveModelIdFromApiConfiguration(
-		apiConfiguration,
-		mode,
-	);
-	return { providerId, modelId };
+	const mode = controller.stateManager.getGlobalSettingsKey("mode") === "plan" ? "plan" : "act"
+	const apiConfiguration = controller.stateManager.getApiConfiguration()
+	const providerId = mode === "plan" ? apiConfiguration.planModeApiProvider : apiConfiguration.actModeApiProvider
+	const modelId = resolveActiveModelIdFromApiConfiguration(apiConfiguration, mode)
+	return { providerId, modelId }
 }
 
 async function togglePluginLocalEntry(
@@ -829,49 +673,46 @@ async function togglePluginLocalEntry(
 	entry: MarketplaceLocalInstalledEntry,
 	enabled: boolean,
 ): Promise<void> {
-	if (!entry.path) throw new Error("Plugin path is required.");
+	if (!entry.path) throw new Error("Plugin path is required.")
 	if (!enabled) {
-		disablePluginMcpServersInSettings({ pluginPaths: [entry.path] });
-		setDisabledPlugin(entry.path, true);
-		return;
+		disablePluginMcpServersInSettings({ pluginPaths: [entry.path] })
+		setDisabledPlugin(entry.path, true)
+		return
 	}
 
-	const workspacePath = await getWorkspacePath();
-	const { providerId, modelId } = getActiveProviderAndModel(controller);
+	const workspacePath = await getWorkspacePath()
+	const { providerId, modelId } = getActiveProviderAndModel(controller)
 	const ownedMcpMutations = disablePluginMcpServersInSettings({
 		pluginPaths: [entry.path],
-	});
+	})
 	const result = await syncPluginMcpServersToSettings({
 		pluginPaths: [entry.path],
 		cwd: workspacePath,
 		workspacePath,
 		providerId,
 		modelId,
-	});
+	})
 	if (ownedMcpMutations.length > 0 && result.failures.length > 0) {
 		throw new Error(
 			`Failed to sync plugin MCP servers: ${result.failures
-				.map(
-					(failure) =>
-						`${failure.pluginName ?? failure.pluginPath}: ${failure.message}`,
-				)
+				.map((failure) => `${failure.pluginName ?? failure.pluginPath}: ${failure.message}`)
 				.join("; ")}`,
-		);
+		)
 	}
-	setDisabledPlugin(entry.path, false);
+	setDisabledPlugin(entry.path, false)
 }
 
 export async function toggleLocalMarketplaceInstalledEntry(
 	controller: Controller,
 	request: ToggleMarketplaceLocalInstalledEntryRequest,
 ): Promise<MarketplaceLocalInstalledEntries> {
-	const { entry, enabled } = request;
-	if (!entry) throw new Error("Installed marketplace entry is required.");
+	const { entry, enabled } = request
+	if (!entry) throw new Error("Installed marketplace entry is required.")
 	if (entry.type === "mcp") {
-		const name = entry.name || entry.id;
-		if (!name) throw new Error("MCP server name is required.");
-		await controller.mcpHub?.toggleServerDisabledRPC(name, !enabled);
-		return listLocalMarketplaceInstalledEntries(controller);
+		const name = entry.name || entry.id
+		if (!name) throw new Error("MCP server name is required.")
+		await controller.mcpHub?.toggleServerDisabledRPC(name, !enabled)
+		return listLocalMarketplaceInstalledEntries(controller)
 	}
 	if (entry.type === "skill") {
 		await toggleSkill(
@@ -881,74 +722,69 @@ export async function toggleLocalMarketplaceInstalledEntry(
 				isGlobal: entry.source === "global",
 				enabled,
 			}),
-		);
-		return listLocalMarketplaceInstalledEntries(controller);
+		)
+		return listLocalMarketplaceInstalledEntries(controller)
 	}
 	if (entry.type === "plugin") {
-		await togglePluginLocalEntry(controller, entry, enabled);
-		await controller.invalidateUserInstructionService();
-		return listLocalMarketplaceInstalledEntries(controller);
+		await togglePluginLocalEntry(controller, entry, enabled)
+		await controller.invalidateUserInstructionService()
+		return listLocalMarketplaceInstalledEntries(controller)
 	}
-	throw new Error(`Marketplace toggle is not supported for ${entry.type}.`);
+	throw new Error(`Marketplace toggle is not supported for ${entry.type}.`)
 }
 
 export async function uninstallLocalMarketplaceInstalledEntry(
 	controller: Controller,
 	request: MarketplaceLocalInstalledEntryRequest,
 ): Promise<MarketplaceInstallResult> {
-	const { entry } = request;
-	if (!entry) throw new Error("Installed marketplace entry is required.");
-	const name = entry.name || entry.id;
+	const { entry } = request
+	if (!entry) throw new Error("Installed marketplace entry is required.")
+	const name = entry.name || entry.id
 	if (entry.type === "mcp") {
-		if (!name) throw new Error("MCP server name is required.");
-		await controller.mcpHub?.deleteServerRPC(name);
+		if (!name) throw new Error("MCP server name is required.")
+		await controller.mcpHub?.deleteServerRPC(name)
 		return MarketplaceInstallResult.create({
 			id: entry.id,
 			type: entry.type,
 			status: "uninstalled",
 			message: `Uninstalled ${name}.`,
-		});
+		})
 	}
 	if (entry.type === "skill") {
 		if (entry.path?.startsWith("remote:")) {
-			throw new Error(
-				"Remote-managed skills cannot be uninstalled from Customize.",
-			);
+			throw new Error("Remote-managed skills cannot be uninstalled from Customize.")
 		}
-		if (!entry.path) throw new Error("Skill path is required for uninstall.");
+		if (!entry.path) throw new Error("Skill path is required for uninstall.")
 		await deleteSkillFile(
 			controller,
 			DeleteSkillRequest.create({
 				skillPath: entry.path,
 				isGlobal: entry.source === "global",
 			}),
-		);
-		await controller.invalidateUserInstructionService();
+		)
+		await controller.invalidateUserInstructionService()
 		return MarketplaceInstallResult.create({
 			id: entry.id,
 			type: entry.type,
 			status: "uninstalled",
 			message: `Uninstalled ${name || entry.id}.`,
-		});
+		})
 	}
 	if (entry.type === "plugin") {
-		const workspaceRoot = await getWorkspacePath();
+		const workspaceRoot = await getWorkspacePath()
 		const result = await uninstallPlugin({
 			name: entry.path ? undefined : name,
 			path: entry.path,
 			workspaceRoot,
-		});
-		await controller.invalidateUserInstructionService();
+		})
+		await controller.invalidateUserInstructionService()
 		return MarketplaceInstallResult.create({
 			id: entry.id,
 			type: entry.type,
 			status: "uninstalled",
 			message: `Uninstalled ${result.name}.`,
-			output: [
-				`Path: ${result.installPath}`,
-				...result.removedPaths.map((path) => `Removed: ${path}`),
-			].join("\n"),
-		});
+			output: [`Path: ${result.installPath}`, ...result.removedPaths.map((path) => `Removed: ${path}`)].join("\n"),
+		})
 	}
-	throw new Error(`Marketplace uninstall is not supported for ${entry.type}.`);
+	throw new Error(`Marketplace uninstall is not supported for ${entry.type}.`)
 }

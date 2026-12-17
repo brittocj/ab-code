@@ -82,7 +82,7 @@ async function parseServicesWithFiles(protoDir, protoFiles) {
 	for (const relPath of protoFiles) {
 		const full = path.join(protoDir, relPath)
 		const content = await fs.readFile(full, "utf8")
-		const pkg = relPath.startsWith("host/") ? "host" : "ab-code"
+		const pkg = relPath.startsWith("host/") ? "host" : "ab_code"
 		const moduleBase = path.basename(relPath, ".proto")
 		const serviceRe = /service\s+(\w+Service)\s*\{([\s\S]*?)\}/g
 		for (const m of content.matchAll(serviceRe)) {

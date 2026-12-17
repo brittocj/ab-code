@@ -11,5 +11,3 @@ export async function reportBug(
 	await controller.task?.handleWebviewAskResponse("yesButtonClicked");
 	return Empty.create();
 }
-	return Empty.create();
-}

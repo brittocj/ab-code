@@ -36,5 +36,3 @@ export function convertBannerData(
 		onDismiss: () => onDismiss(banner.id),
 	};
 }
-	};
-}

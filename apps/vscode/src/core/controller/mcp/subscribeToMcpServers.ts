@@ -89,16 +89,3 @@ export async function sendMcpServersUpdate(
 
 	await Promise.all(promises);
 }
-					mcpServers,
-					false, // Not the last message
-				);
-			} catch (error) {
-				Logger.error("Error sending MCP servers update:", error);
-				// Remove the subscription if there was an error
-				activeMcpServersSubscriptions.delete(responseStream);
-			}
-		},
-	);
-
-	await Promise.all(promises);
-}

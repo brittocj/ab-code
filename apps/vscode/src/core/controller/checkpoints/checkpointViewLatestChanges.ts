@@ -20,5 +20,3 @@ export async function checkpointViewLatestChanges(
 	}
 	return Empty.create({});
 }
-	return Empty.create({});
-}

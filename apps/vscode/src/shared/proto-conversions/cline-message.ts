@@ -321,31 +321,3 @@ export function convertProtoToClineMessage(
 
 	return message;
 }
-	}
-	if (protoMessage.isOperationOutsideWorkspace) {
-		message.isOperationOutsideWorkspace =
-			protoMessage.isOperationOutsideWorkspace;
-	}
-	if (protoMessage.conversationHistoryIndex !== 0) {
-		message.conversationHistoryIndex = protoMessage.conversationHistoryIndex;
-	}
-
-	// Convert conversationHistoryDeletedRange from object to tuple
-	if (protoMessage.conversationHistoryDeletedRange) {
-		message.conversationHistoryDeletedRange = [
-			protoMessage.conversationHistoryDeletedRange.startIndex,
-			protoMessage.conversationHistoryDeletedRange.endIndex,
-		];
-	}
-
-	// Convergent-replica fields. 0 means unstamped (classic/legacy path) — leave undefined so
-	// the webview reducer treats such messages as always-applicable rather than epoch 0.
-	if (protoMessage.seq && protoMessage.seq !== 0) {
-		message.seq = protoMessage.seq;
-	}
-	if (protoMessage.epoch && protoMessage.epoch !== 0) {
-		message.epoch = protoMessage.epoch;
-	}
-
-	return message;
-}

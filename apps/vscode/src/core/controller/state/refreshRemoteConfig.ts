@@ -15,5 +15,3 @@ export async function refreshRemoteConfig(
 
 	return Empty.create();
 }
-	return Empty.create();
-}

@@ -18,4 +18,3 @@ export function convertDomainOpenGraphDataToProto(
 		type: ogData.type || "",
 	});
 }
-}

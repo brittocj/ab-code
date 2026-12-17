@@ -233,22 +233,3 @@ export async function mergeWorktree(
 		});
 	}
 }
-			success: true,
-			message: deleteAfterMerge
-				? `Successfully merged '${sourceBranch}' into '${targetBranch}' and removed worktree`
-				: `Successfully merged '${sourceBranch}' into '${targetBranch}'`,
-			hasConflicts: false,
-			conflictingFiles: [],
-			sourceBranch,
-			targetBranch,
-		});
-	} catch (error) {
-		const errorMessage = error instanceof Error ? error.message : String(error);
-		return MergeWorktreeResult.create({
-			success: false,
-			message: `Unexpected error: ${errorMessage}`,
-			hasConflicts: false,
-			conflictingFiles: [],
-		});
-	}
-}

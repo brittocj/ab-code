@@ -18,5 +18,3 @@ export async function openMcpSettings(
 	}
 	return Empty.create();
 }
-	return Empty.create();
-}

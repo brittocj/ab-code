@@ -23,4 +23,3 @@ export function convertVsCodeNativeModelsToProtoModels(
 		id: model.id || "",
 	}));
 }
-}

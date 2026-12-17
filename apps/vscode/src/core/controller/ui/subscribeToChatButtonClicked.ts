@@ -66,14 +66,3 @@ export async function sendChatButtonClickedEvent(): Promise<void> {
 
 	await Promise.all(promises);
 }
-				);
-			} catch (error) {
-				Logger.error("Error sending chatButtonClicked event:", error);
-				// Remove the subscription if there was an error
-				activeChatButtonClickedSubscriptions.delete(responseStream);
-			}
-		},
-	);
-
-	await Promise.all(promises);
-}

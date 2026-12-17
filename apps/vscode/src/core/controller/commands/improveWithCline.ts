@@ -47,5 +47,3 @@ export async function improveWithCline(
 
 	return {};
 }
-	return {};
-}

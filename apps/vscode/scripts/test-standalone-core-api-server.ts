@@ -213,39 +213,3 @@ async function main(): Promise<void> {
 	console.log(`AB Code gRPC Server is running on 127.0.0.1:${PROTOBUS_PORT}`);
 	console.log("Press Ctrl+C to stop");
 }
-
-if (require.main === module) {
-	main().catch((err) => {
-		console.error("Failed to start simple AB Code server:", err);
-		process.exit(1);
-	});
-}
-		} catch (err) {
-			console.warn("Failed to cleanup temp directories:", err);
-		}
-
-		process.exit(0);
-	};
-
-	process.on("SIGINT", shutdown);
-	process.on("SIGTERM", shutdown);
-
-	coreService.on("exit", (code) => {
-		console.log(`Core service exited with code ${code}`);
-		shutdown();
-	});
-	hostbridge.on("exit", (code) => {
-		console.log(`HostBridge exited with code ${code}`);
-		shutdown();
-	});
-
-	console.log(`AB Code gRPC Server is running on 127.0.0.1:${PROTOBUS_PORT}`);
-	console.log("Press Ctrl+C to stop");
-}
-
-if (require.main === module) {
-	main().catch((err) => {
-		console.error("Failed to start simple AB Code server:", err);
-		process.exit(1);
-	});
-}

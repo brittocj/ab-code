@@ -11,7 +11,7 @@ import type {
 	AgentModelEvent,
 	AgentTool,
 	ITelemetryService,
-} from "@cline/shared";
+} from "@ab-code/shared";
 import { describe, expect, it, vi } from "vitest";
 import { version as clineCoreVersion } from "../../../package.json";
 import {

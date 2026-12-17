@@ -7,4 +7,3 @@ export async function clipboardWriteText(
 	await vscode.env.clipboard.writeText(request.value);
 	return Empty.create({});
 }
-}

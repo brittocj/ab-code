@@ -42,7 +42,3 @@ export async function refreshRules(
 		throw error;
 	}
 }
-		Logger.error("Failed to refresh rules:", error);
-		throw error;
-	}
-}

@@ -1,84 +1,74 @@
-import type { Controller } from "@core/controller";
-import type { ClineMessage } from "@shared/ExtensionMessage";
-import type { HistoryItem } from "@shared/HistoryItem";
-import * as fs from "fs/promises";
-import * as path from "path";
-import * as vscode from "vscode";
-import { HostProvider } from "@/hosts/host-provider";
-import { ShowMessageType } from "@/shared/proto/host/window";
-import { Logger } from "@/shared/services/Logger";
+import { Controller } from "@core/controller"
+import { ClineMessage } from "@shared/ExtensionMessage"
+import { HistoryItem } from "@shared/HistoryItem"
+import * as fs from "fs/promises"
+import * as path from "path"
+import * as vscode from "vscode"
+import { HostProvider } from "@/hosts/host-provider"
+import { ShowMessageType } from "@/shared/proto/host/window"
+import { Logger } from "@/shared/services/Logger"
 
 /**
  * Registers development-only commands for task manipulation.
  * These are only activated in development mode.
  */
-export function registerTaskCommands(
-	controller: Controller,
-): vscode.Disposable[] {
+export function registerTaskCommands(controller: Controller): vscode.Disposable[] {
 	return [
-		vscode.commands.registerCommand(
-			"ab-code.dev.expireMcpOAuthTokens",
-			async () => {
-				try {
-					// OAuth tokens live in the shared MCP settings file (per-server
-					// `oauth.tokens`). Invalidate each access_token so the next request
-					// gets a 401 and the MCP SDK exercises the refresh_token flow.
-					const settingsPath = await controller.mcpHub.getMcpSettingsFilePath();
-					const content = JSON.parse(await fs.readFile(settingsPath, "utf-8"));
-					const servers = (content?.mcpServers ?? {}) as Record<
-						string,
-						{ oauth?: { tokens?: { access_token?: string } } }
-					>;
-					let expiredCount = 0;
+		vscode.commands.registerCommand("cline.dev.expireMcpOAuthTokens", async () => {
+			try {
+				// OAuth tokens live in the shared MCP settings file (per-server
+				// `oauth.tokens`). Invalidate each access_token so the next request
+				// gets a 401 and the MCP SDK exercises the refresh_token flow.
+				const settingsPath = await controller.mcpHub.getMcpSettingsFilePath()
+				const content = JSON.parse(await fs.readFile(settingsPath, "utf-8"))
+				const servers = (content?.mcpServers ?? {}) as Record<string, { oauth?: { tokens?: { access_token?: string } } }>
+				let expiredCount = 0
 
-					for (const [name, server] of Object.entries(servers)) {
-						if (server?.oauth?.tokens?.access_token) {
-							server.oauth.tokens.access_token = "expired-by-dev-command";
-							expiredCount++;
-							Logger.log(`[Dev] Invalidated access token for server: ${name}`);
-						}
+				for (const [name, server] of Object.entries(servers)) {
+					if (server?.oauth?.tokens?.access_token) {
+						server.oauth.tokens.access_token = "expired-by-dev-command"
+						expiredCount++
+						Logger.log(`[Dev] Invalidated access token for server: ${name}`)
 					}
-
-					if (expiredCount === 0) {
-						vscode.window.showInformationMessage(
-							"No MCP OAuth tokens found - no servers are authenticated",
-						);
-						return;
-					}
-
-					await fs.writeFile(settingsPath, JSON.stringify(content, null, 2));
-
-					const action = await vscode.window.showInformationMessage(
-						`Expired ${expiredCount} MCP OAuth token(s). Reload window to test token refresh flow.`,
-						"Reload Window",
-						"Cancel",
-					);
-
-					if (action === "Reload Window") {
-						vscode.commands.executeCommand("workbench.action.reloadWindow");
-					}
-				} catch (error) {
-					vscode.window.showErrorMessage(`Failed to expire tokens: ${error}`);
-					Logger.error("[Dev] Error expiring MCP OAuth tokens:", error);
 				}
-			},
-		),
-		vscode.commands.registerCommand("ab-code.dev.createTestTasks", async () => {
+
+				if (expiredCount === 0) {
+					vscode.window.showInformationMessage("No MCP OAuth tokens found - no servers are authenticated")
+					return
+				}
+
+				await fs.writeFile(settingsPath, JSON.stringify(content, null, 2))
+
+				const action = await vscode.window.showInformationMessage(
+					`Expired ${expiredCount} MCP OAuth token(s). Reload window to test token refresh flow.`,
+					"Reload Window",
+					"Cancel",
+				)
+
+				if (action === "Reload Window") {
+					vscode.commands.executeCommand("workbench.action.reloadWindow")
+				}
+			} catch (error) {
+				vscode.window.showErrorMessage(`Failed to expire tokens: ${error}`)
+				Logger.error("[Dev] Error expiring MCP OAuth tokens:", error)
+			}
+		}),
+		vscode.commands.registerCommand("cline.dev.createTestTasks", async () => {
 			const count = (
 				await HostProvider.window.showInputBox({
 					title: "Test Tasks",
 					prompt: "How many test tasks to create?",
 					value: "10",
 				})
-			).response;
+			).response
 
 			if (count === undefined) {
-				return;
+				return
 			}
 
-			const tasksCount = parseInt(count);
-			const globalStoragePath = HostProvider.get().globalStorageFsPath;
-			const tasksDir = path.join(globalStoragePath, "tasks");
+			const tasksCount = parseInt(count)
+			const globalStoragePath = HostProvider.get().globalStorageFsPath
+			const tasksDir = path.join(globalStoragePath, "tasks")
 
 			vscode.window.withProgress(
 				{
@@ -89,21 +79,17 @@ export function registerTaskCommands(
 				async (progress) => {
 					for (let i = 0; i < tasksCount; i++) {
 						// Generate a timestamp to ensure unique IDs
-						const timestamp = Date.now() + i;
-						const taskId = `${timestamp}`;
-						const taskDir = path.join(tasksDir, taskId);
+						const timestamp = Date.now() + i
+						const taskId = `${timestamp}`
+						const taskDir = path.join(tasksDir, taskId)
 
-						await fs.mkdir(taskDir, { recursive: true });
+						await fs.mkdir(taskDir, { recursive: true })
 
 						// Generate a task prompt
-						const taskName = getRandomTaskName(i);
+						const taskName = getRandomTaskName(i)
 
 						// Create realistic message sequence
-						const messages = createRealisticMessageSequence(
-							timestamp,
-							taskName,
-							i,
-						);
+						const messages = createRealisticMessageSequence(timestamp, taskName, i)
 
 						// Create API conversation history file
 						await fs.writeFile(
@@ -112,9 +98,7 @@ export function registerTaskCommands(
 								[
 									{
 										role: "user",
-										content: [
-											{ type: "text", text: `<task>\n${taskName}\n</task>` },
-										],
+										content: [{ type: "text", text: `<task>\n${taskName}\n</task>` }],
 									},
 									{
 										role: "assistant",
@@ -129,13 +113,10 @@ export function registerTaskCommands(
 								null,
 								2,
 							),
-						);
+						)
 
 						// Create UI messages file with realistic message sequence
-						await fs.writeFile(
-							path.join(taskDir, "ui_messages.json"),
-							JSON.stringify(messages, null, 2),
-						);
+						await fs.writeFile(path.join(taskDir, "ui_messages.json"), JSON.stringify(messages, null, 2))
 
 						// Create history item to be shown in the HistoryView
 						const historyItem: HistoryItem = {
@@ -144,56 +125,50 @@ export function registerTaskCommands(
 							task: taskName,
 							tokensIn: Math.floor(100 + Math.random() * 900), // Random token count from 100-1000
 							tokensOut: Math.floor(200 + Math.random() * 1800), // Random token count from 200-2000
-							cacheWrites:
-								i % 3 === 0 ? Math.floor(50 + Math.random() * 150) : undefined, // Only add cache writes to every 3rd task
-							cacheReads:
-								i % 3 === 0 ? Math.floor(20 + Math.random() * 80) : undefined, // Only add cache reads to every 3rd task
+							cacheWrites: i % 3 === 0 ? Math.floor(50 + Math.random() * 150) : undefined, // Only add cache writes to every 3rd task
+							cacheReads: i % 3 === 0 ? Math.floor(20 + Math.random() * 80) : undefined, // Only add cache reads to every 3rd task
 							totalCost: Number((0.0001 + Math.random() * 0.01).toFixed(5)), // Random cost from $0.0001 to $0.0101
 							size: 1024 * 1024, // 1MB
-						};
+						}
 
 						// Update task history in global state
-						await controller.updateTaskHistory(historyItem);
+						await controller.updateTaskHistory(historyItem)
 
-						progress.report({ increment: 100 / tasksCount });
+						progress.report({ increment: 100 / tasksCount })
 					}
 
 					// Update the UI to show the new tasks
-					await controller.postStateToWebview();
+					await controller.postStateToWebview()
 
-					const message = `Created ${tasksCount} test tasks`;
+					const message = `Created ${tasksCount} test tasks`
 					HostProvider.window.showMessage({
 						type: ShowMessageType.INFORMATION,
 						message,
-					});
+					})
 				},
-			);
+			)
 		}),
-	];
+	]
 }
 
 /**
  * Creates a realistic sequence of messages that would occur in a typical task
  */
-function createRealisticMessageSequence(
-	baseTimestamp: number,
-	taskPrompt: string,
-	taskIndex: number,
-): ClineMessage[] {
+function createRealisticMessageSequence(baseTimestamp: number, taskPrompt: string, taskIndex: number): ClineMessage[] {
 	// Use an incrementing timestamp to ensure messages appear in sequence
-	let timestamp = baseTimestamp;
+	let timestamp = baseTimestamp
 	const getNextTimestamp = () => {
-		timestamp += 1000; // Add 1 second between messages
-		return timestamp;
-	};
+		timestamp += 1000 // Add 1 second between messages
+		return timestamp
+	}
 
 	// Variables to make different test tasks look unique
-	const fileName = getRandomFileName(taskIndex);
-	const commitHash = `commit${taskIndex}${Math.floor(Math.random() * 1000000).toString(16)}`;
+	const fileName = getRandomFileName(taskIndex)
+	const commitHash = `commit${taskIndex}${Math.floor(Math.random() * 1000000).toString(16)}`
 
 	// Create a realistic message sequence
 	const messages: ClineMessage[] = [
-		// Initial task message - uses "say" with "text" which is the format used in AB Code.ts
+		// Initial task message - uses "say" with "text" which is the format used in Cline.ts
 		{
 			ts: baseTimestamp,
 			type: "say",
@@ -228,10 +203,10 @@ function createRealisticMessageSequence(
 			say: "text",
 			text: `I'll help you with this task. Let me start by creating the necessary files and implementing the core functionality.`,
 		},
-	];
+	]
 
 	// Add task-specific messages based on index modulo to create variety
-	const messageType = taskIndex % 5;
+	const messageType = taskIndex % 5
 
 	if (messageType === 0 || messageType === 2) {
 		// Tool use - file operations
@@ -244,7 +219,7 @@ function createRealisticMessageSequence(
 				path: fileName,
 				content: `// Sample code for ${taskPrompt}`,
 			}),
-		});
+		})
 	}
 
 	if (messageType === 1 || messageType === 3) {
@@ -262,7 +237,7 @@ function createRealisticMessageSequence(
 				say: "command_output",
 				text: `total 24\ndrwxr-xr-x 3 user staff 96 Mar 10 12:34 .\ndrwxr-xr-x 8 user staff 256 Mar 10 12:30 ..\n-rw-r--r-- 1 user staff 158 Mar 10 12:34 ${fileName}`,
 			},
-		);
+		)
 	}
 
 	if (messageType === 2 || messageType === 4) {
@@ -292,7 +267,7 @@ function createRealisticMessageSequence(
 					action: "close",
 				}),
 			},
-		);
+		)
 	}
 
 	// Add checkpoint
@@ -301,7 +276,7 @@ function createRealisticMessageSequence(
 		type: "say",
 		say: "checkpoint_created",
 		lastCheckpointHash: commitHash,
-	});
+	})
 
 	// Add completion result (all tasks end with this)
 	messages.push({
@@ -310,9 +285,9 @@ function createRealisticMessageSequence(
 		say: "completion_result",
 		text: `I've completed the task to ${taskPrompt.toLowerCase()}. The implementation includes all the required functionality and meets the specifications. ${"x".repeat(1024 * 1024)}`, // 1MB file
 		lastCheckpointHash: commitHash,
-	});
+	})
 
-	return messages;
+	return messages
 }
 
 /**
@@ -335,9 +310,9 @@ function getRandomTaskName(index: number): string {
 		"Implement form validation",
 		"Design a multi-step wizard",
 		"Create a notification system",
-	];
+	]
 
-	return tasks[index % tasks.length] + ` (Test ${index + 1})`;
+	return tasks[index % tasks.length] + ` (Test ${index + 1})`
 }
 
 /**
@@ -355,31 +330,7 @@ function getRandomFileName(index: number): string {
 		"server.js",
 		"data.csv",
 		"README.md",
-	];
+	]
 
-	return files[index % files.length];
-}
-	];
-
-	return tasks[index % tasks.length] + ` (Test ${index + 1})`;
-}
-
-/**
- * Returns a random file name for test data
- */
-function getRandomFileName(index: number): string {
-	const files = [
-		"index.html",
-		"styles.css",
-		"script.js",
-		"app.jsx",
-		"main.ts",
-		"utils.py",
-		"config.json",
-		"server.js",
-		"data.csv",
-		"README.md",
-	];
-
-	return files[index % files.length];
+	return files[index % files.length]
 }

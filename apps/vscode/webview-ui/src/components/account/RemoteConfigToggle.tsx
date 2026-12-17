@@ -43,14 +43,3 @@ export function RemoteConfigToggle({
 		</VSCodeCheckbox>
 	);
 }
-			checked={optOutOfRemoteConfig}
-			onChange={(e: any) => {
-				const isChecked = e.target.checked === true;
-
-				onUpdateToggle(isChecked);
-			}}
-		>
-			Opt out of remote config
-		</VSCodeCheckbox>
-	);
-}

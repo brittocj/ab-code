@@ -30,10 +30,3 @@ export async function relaunchChromeDebugMode(
 		);
 	}
 }
-		return { value: "Chrome relaunch initiated" };
-	} catch (error) {
-		throw new Error(
-			`Error relaunching Chrome: ${error instanceof Error ? error.message : globalThis.String(error)}`,
-		);
-	}
-}

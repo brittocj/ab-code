@@ -25,5 +25,3 @@ export async function editMessageAndRegenerate(
 		throw error;
 	}
 }
-	}
-}

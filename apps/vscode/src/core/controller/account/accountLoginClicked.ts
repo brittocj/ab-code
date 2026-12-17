@@ -16,5 +16,3 @@ export async function accountLoginClicked(
 ): Promise<String> {
 	return await AuthService.getInstance().createAuthRequest();
 }
-	return await AuthService.getInstance().createAuthRequest();
-}

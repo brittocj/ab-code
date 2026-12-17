@@ -14,7 +14,7 @@ import {
 
 const ProviderKeyMap: Partial<Record<ApiProvider, string>> = {
 	openrouter: "OpenRouterModelId",
-	ab-code: "ClineModelId",
+	"ab-code": "ClineModelId",
 	"ab-code-pass": "ClinePassModelId",
 	openai: "OpenAiModelId",
 	ollama: "OllamaModelId",
@@ -97,10 +97,6 @@ export function getProviderDefaultModelId(
 	const override = NON_SDK_PROVIDER_DEFAULTS[legacyProvider];
 	if (override !== undefined) {
 		return override;
-	}
-	const collection = getProviderCollectionSync(toSdkProviderId(provider));
-	return collection?.provider.defaultModelId ?? "";
-}
 	}
 	const collection = getProviderCollectionSync(toSdkProviderId(provider));
 	return collection?.provider.defaultModelId ?? "";

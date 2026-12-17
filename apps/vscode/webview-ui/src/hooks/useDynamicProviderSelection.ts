@@ -32,7 +32,7 @@ export interface DynamicProviderSelection {
 
 const FALLBACK_INFO_BY_PROVIDER: Partial<Record<string, ModelInfo>> = {
 	openrouter: openRouterDefaultModelInfo,
-	ab-code: openRouterDefaultModelInfo,
+	"ab-code": openRouterDefaultModelInfo,
 	"vercel-ai-gateway": openRouterDefaultModelInfo,
 }
 

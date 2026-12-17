@@ -28,5 +28,3 @@ export async function fetchOpenGraphData(
 		return OpenGraphData.create({});
 	}
 }
-	}
-}

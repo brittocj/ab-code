@@ -6,7 +6,7 @@ import {
 	clineProviderStageNotice,
 	clineProviderStageTitle,
 	resolveClineProviderStage,
-} from "./ab-code-provider-stage";
+} from "cline-provider-stage.ts";
 
 const payload = {
 	title: " Title ",

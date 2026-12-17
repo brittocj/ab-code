@@ -9,7 +9,7 @@ import {
 	resolveWritableRuleFile,
 	setRuleDisabledInFrontmatter,
 	syncRuleTogglesFromFrontmatter,
-} from "../ab-code-rules"
+} from "../cline-rules.ts"
 import { parseYamlFrontmatter, readSdkEnabledState } from "../frontmatter"
 
 const temporaryDirectories: string[] = []

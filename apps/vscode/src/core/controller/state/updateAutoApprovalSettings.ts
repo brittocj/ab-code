@@ -52,16 +52,3 @@ export async function updateAutoApprovalSettings(
 
 	return Empty.create();
 }
-		if (controller.task?.taskId) {
-			controller.stateManager.setTaskSettings(
-				controller.task.taskId,
-				"autoApprovalSettings",
-				settings,
-			);
-		}
-
-		await controller.postStateToWebview();
-	}
-
-	return Empty.create();
-}

@@ -84,7 +84,7 @@ export type ParsedPluginSource =
 export type PluginInstallSourceType = "npm" | "git" | "local" | "remote";
 
 interface PluginPackageManifest {
-	ab-code?: {
+	cline?: {
 		plugins?: Array<{ paths?: string[] } | string>;
 	};
 	dependencies?: Record<string, string>;
@@ -96,7 +96,7 @@ interface PluginPackageManifest {
 
 const INSTALLS_DIRECTORY_NAME = "_installed";
 const PACKAGE_DIRECTORY_NAME = "package";
-const OFFICIAL_PLUGINS_REPO = "https://github.com/ab-code/plugins.git";
+const OFFICIAL_PLUGINS_REPO = "https://github.com/cline/plugins.git";
 const REMOTE_PLUGIN_FETCH_TIMEOUT_MS = 30_000;
 const REMOTE_PLUGIN_MAX_BYTES = 10 * 1024 * 1024;
 const HOST_PROVIDED_SDK_PREFIX = "@ab-code/";
@@ -107,9 +107,9 @@ const DEPENDENCY_FIELDS = [
 	"peerDependencies",
 ] as const;
 const WRAPPER_PACKAGE_JSON = {
-	name: "ab-code-installed-plugin",
+	name: "cline-installed-plugin",
 	private: true,
-	ab-code: {
+	cline: {
 		plugins: [] as Array<{ paths: string[] }>,
 	},
 };
@@ -438,7 +438,7 @@ export function parsePluginSource(
 
 function getPluginRoot(cwd: string | undefined): string {
 	return cwd
-		? join(cwd, ".ab-code", "plugins")
+		? join(cwd, ".cline", "plugins")
 		: join(resolveClineDir(), "plugins");
 }
 
@@ -577,7 +577,7 @@ function readPackageManifest(
 }
 
 function getManifestPaths(manifest: PluginPackageManifest | null): string[] {
-	const entries = manifest?.ab-code?.plugins;
+	const entries = manifest?.cline?.plugins;
 	if (!Array.isArray(entries)) {
 		return [];
 	}
@@ -641,7 +641,7 @@ function removeInstalledHostProvidedSdkDependencies(
 	packageRoot: string,
 	preservePackageName?: string,
 ): void {
-	const clineScopeDir = join(packageRoot, "node_modules", "@ab-code");
+	const clineScopeDir = join(packageRoot, "node_modules", "@cline");
 	if (!existsSync(clineScopeDir)) {
 		return;
 	}
@@ -734,7 +734,7 @@ async function writeWrapperManifest(
 			{
 				...WRAPPER_PACKAGE_JSON,
 				name: packageName,
-				ab-code: {
+				cline: {
 					plugins: [{ paths: entryPaths }],
 				},
 			},
@@ -755,7 +755,7 @@ async function installNpmPackage(
 	await mkdir(packageRoot, { recursive: true });
 	await writeFile(
 		join(packageRoot, "package.json"),
-		JSON.stringify({ name: "ab-code-plugin-install", private: true }, null, 2),
+		JSON.stringify({ name: "cline-plugin-install", private: true }, null, 2),
 		"utf8",
 	);
 	await runCommand(npmCommand, [
@@ -852,7 +852,7 @@ async function installOfficialPlugin(
 	const sourceRoot = join(repoRoot, "plugins", parsed.slug);
 	if (!existsSync(sourceRoot) || !statSync(sourceRoot).isDirectory()) {
 		throw new Error(
-			`Official AB Code plugin "${parsed.slug}" was not found at plugins/${parsed.slug} in ${officialPluginsRepo}`,
+			`Official Cline plugin "${parsed.slug}" was not found at plugins/${parsed.slug} in ${officialPluginsRepo}`,
 		);
 	}
 

@@ -92,11 +92,3 @@ async function isExecutable(filePath: string): Promise<boolean> {
 		return false;
 	}
 }
-
-	try {
-		await fs.access(filePath, fs.constants.X_OK);
-		return true;
-	} catch {
-		return false;
-	}
-}

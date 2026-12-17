@@ -63,14 +63,3 @@ export async function toggleWorkflow(
 	// Return the updated toggles
 	return ClineRulesToggles.create({ toggles: toggles });
 }
-			break;
-		}
-		default:
-			throw new Error(`Invalid scope: ${scope}`);
-	}
-
-	await controller.postStateToWebview();
-
-	// Return the updated toggles
-	return ClineRulesToggles.create({ toggles: toggles });
-}

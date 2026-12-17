@@ -5,7 +5,7 @@ import {
 	type GatewayProviderContext,
 } from "@ab-code/shared";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { GENERATED_CLINE_RECOMMENDED_MODELS } from "../catalog/ab-code-recommended.generated";
+import { GENERATED_CLINE_RECOMMENDED_MODELS } from "../catalog/cline-recommended.generated";
 import {
 	BUILTIN_PROVIDER_MANIFESTS_BY_ID,
 	BUILTIN_SPECS,
@@ -76,14 +76,14 @@ describe("ab-code builtin models", () => {
 		free: { id: string }[],
 	): Promise<string | undefined> {
 		vi.resetModules();
-		vi.doMock("../catalog/ab-code-recommended.generated", () => ({
+		vi.doMock("../catalog/cline-recommended.generated", () => ({
 			GENERATED_CLINE_RECOMMENDED_MODELS: { recommended: [], free },
 		}));
 		try {
 			const { BUILTIN_SPECS: specs } = await import("./builtins");
 			return specs.find((s) => s.id === "ab-code")?.defaultModelId;
 		} finally {
-			vi.doUnmock("../catalog/ab-code-recommended.generated");
+			vi.doUnmock("../catalog/cline-recommended.generated");
 			vi.resetModules();
 		}
 	}

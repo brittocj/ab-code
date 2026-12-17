@@ -1,4 +1,4 @@
-import type { TeamRuntimeState, TeamTeammateSpec } from "@cline/shared";
+import type { TeamRuntimeState, TeamTeammateSpec } from "@ab-code/shared";
 import type {
 	TeamEvent,
 	TeamRuntimeStateDelta,

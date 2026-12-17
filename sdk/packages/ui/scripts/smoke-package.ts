@@ -40,26 +40,26 @@ import {
 	SearchCombobox,
 	SessionStatus,
 	Switch,
-} from "@cline/ui";
-import { Conversation, Message } from "@cline/ui/components/agent-chat";
+} from "@ab-code/ui";
+import { Conversation, Message } from "@ab-code/ui/components/agent-chat";
 import {
 	MessageScroller,
 	MessageScrollerProvider,
 	useMessageScrollerVisibility,
-} from "@cline/ui/components/message-scroller";
-import { ToolFileDiff } from "@cline/ui/components/agent-chat/tool-diff";
-import { buildToolSummary } from "@cline/ui/components/agent-chat/tool-summary";
+} from "@ab-code/ui/components/message-scroller";
+import { ToolFileDiff } from "@ab-code/ui/components/agent-chat/tool-diff";
+import { buildToolSummary } from "@ab-code/ui/components/agent-chat/tool-summary";
 import {
 	agentMarkdownControlsWithMermaid,
 	createLazyMermaidPlugin,
 	DIAGRAM_LINK_HREF_ATTRIBUTE,
 	neutralizeDiagramLinks,
-} from "@cline/ui/components/markdown";
-import { createMermaidRenderer } from "@cline/ui/components/mermaid-block";
+} from "@ab-code/ui/components/markdown";
+import { createMermaidRenderer } from "@ab-code/ui/components/mermaid-block";
 import {
 	computePngExportSize,
 	resolveDiagramSlug,
-} from "@cline/ui/components/mermaid-diagram";
+} from "@ab-code/ui/components/mermaid-diagram";
 
 if (
 	[MessageScroller, MessageScrollerProvider, useMessageScrollerVisibility].some(
@@ -240,9 +240,9 @@ async function verifyDeclarations(root: string): Promise<void> {
 	const consumer = join(root, "tool-diff-consumer.ts");
 	writeFileSync(
 		consumer,
-		`import { ToolFileDiff } from "@cline/ui/components/agent-chat/tool-diff";
+		`import { ToolFileDiff } from "@ab-code/ui/components/agent-chat/tool-diff";
 import { createElement, createRef, type ComponentProps } from "react";
-import { Badge, Button, IconButton, Switch, AlertDialog, Banner, DetailList, DetailListItem, Dialog, EmptyState, ItemCard, SectionHeading, type BadgeProps, type InteractiveBadgeProps } from "@cline/ui";
+import { Badge, Button, IconButton, Switch, AlertDialog, Banner, DetailList, DetailListItem, Dialog, EmptyState, ItemCard, SectionHeading, type BadgeProps, type InteractiveBadgeProps } from "@ab-code/ui";
 interface LegacyBadgeWrapperProps extends BadgeProps { hint?: string }
 const spanProps: LegacyBadgeWrapperProps = { title: "Status", onClick(event) { event.currentTarget.dataset.clicked = "true"; } };
 const buttonBadge: InteractiveBadgeProps = { interactive: true, onClick(event) { event.currentTarget.disabled = true; } };
@@ -329,8 +329,8 @@ async function verifyTailwindContract(
 		"tailwind",
 		[
 			'@import "tailwindcss";',
-			'@import "@cline/ui/theme/scoped-tokens.css";',
-			'@import "@cline/ui/components.css";',
+			'@import "@ab-code/ui/theme/scoped-tokens.css";',
+			'@import "@ab-code/ui/components.css";',
 			"@theme inline {",
 			"\t--color-background: var(--host-background);",
 			"\t--radius-lg: var(--host-radius-lg);",
@@ -374,8 +374,8 @@ async function verifyTailwindContract(
 		[
 			"@layer theme, base, components, utilities;",
 			'@import "tailwindcss/theme.css" layer(theme);',
-			'@import "@cline/ui/theme/scoped-tokens.css";',
-			'@import "@cline/ui/components.css";',
+			'@import "@ab-code/ui/theme/scoped-tokens.css";',
+			'@import "@ab-code/ui/components.css";',
 			'@import "tailwindcss/utilities.css" layer(utilities);',
 		],
 		runner,

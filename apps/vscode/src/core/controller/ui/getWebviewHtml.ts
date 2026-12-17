@@ -15,5 +15,3 @@ export async function getWebviewHtml(
 	const webview = WebviewProvider.getInstance();
 	return Promise.resolve(String.create({ value: webview.getHtmlContent() }));
 }
-	return Promise.resolve(String.create({ value: webview.getHtmlContent() }));
-}

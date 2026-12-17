@@ -9,7 +9,7 @@ import {
 } from "@ab-code/shared";
 import { z } from "zod";
 import { getProviderAuthHandler } from "../../../auth/provider-auth-registry";
-import { fetchClineRecommendedModels } from "../../../services/llms/ab-code-recommended-models";
+import { fetchClineRecommendedModels } from "../../../services/llms/cline-recommended-models.ts";
 import { ProviderSettingsSchema } from "../../../services/llms/provider-settings";
 import { clearLegacyProviderCredentials } from "../../../services/providers/legacy-provider-credentials";
 import {

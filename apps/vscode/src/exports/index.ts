@@ -1,7 +1,7 @@
 import type { Controller } from "@core/controller";
 import { sendChatButtonClickedEvent } from "@core/controller/ui/subscribeToChatButtonClicked";
 import { Logger } from "@/shared/services/Logger";
-import type { ClineAPI } from "./ab-code";
+import type { ClineAPI } from "./cline";
 
 export function createClineAPI(sidebarController: Controller): ClineAPI {
 	const api: ClineAPI = {
@@ -41,17 +41,6 @@ export function createClineAPI(sidebarController: Controller): ClineAPI {
 			if (sidebarController.task) {
 				await sidebarController.task.handleWebviewAskResponse(
 					"noButtonClicked",
-					"",
-					[],
-				);
-			} else {
-				Logger.error("No active task to press button for");
-			}
-		},
-	};
-
-	return api;
-}
 					"",
 					[],
 				);

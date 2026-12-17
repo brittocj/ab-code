@@ -53,8 +53,3 @@ export async function testOtelConnection(
 		});
 	}
 }
-			success: false,
-			error: errorMessage,
-		});
-	}
-}

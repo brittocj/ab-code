@@ -6,7 +6,7 @@ import "ab-code/common.proto";
 
 option go_package = "github.com/ab-code/grpc-go/host";
 option java_multiple_files = true;
-option java_package = "bot.ab-code.host.proto";
+option java_package = "bot.ab_code.host.proto";
 
 // Provides methods for working with workspaces/projects.
 service WorkspaceService {
@@ -67,11 +67,11 @@ message SaveOpenDocumentIfDirtyResponse {
 }
 
 message GetDiagnosticsRequest {
-  optional ab-code.Metadata metadata = 1;
+  optional ab_code.Metadata metadata = 1;
 }
 
 message GetDiagnosticsResponse {
-  repeated ab-code.FileDiagnostics file_diagnostics = 1;
+  repeated ab_code.FileDiagnostics file_diagnostics = 1;
 }
 
 // Request for host-side workspace search (files/folders) used by mentions autocomplete

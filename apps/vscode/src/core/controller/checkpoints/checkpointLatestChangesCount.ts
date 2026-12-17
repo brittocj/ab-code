@@ -23,7 +23,3 @@ export async function checkpointLatestChangesCount(
 	}
 	return Int64.create({ value: 0 });
 }
-		});
-	}
-	return Int64.create({ value: 0 });
-}

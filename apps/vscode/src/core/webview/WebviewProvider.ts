@@ -255,26 +255,3 @@ export abstract class WebviewProvider {
 		return this.getWebviewUrl(assetPath);
 	}
 }
-					${reactRefresh}
-					<script type="module" src="${scriptUrl}"></script>
-				</body>
-			</html>
-		`;
-	}
-	/**
-	 * A helper function which will get the webview URL of a given file or resource in the extension directory.
-	 *
-	 * @remarks This URL can be used within a webview's HTML as a link to the
-	 * given file/resource.
-	 *
-	 * @param pathList An array of strings representing the path to a file/resource in the extension directory.
-	 * @returns A URL pointing to the file/resource
-	 */
-	private getExtensionUrl(...pathList: string[]): string {
-		const assetPath = path.resolve(
-			HostProvider.get().extensionFsPath,
-			...pathList,
-		);
-		return this.getWebviewUrl(assetPath);
-	}
-}

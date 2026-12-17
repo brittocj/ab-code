@@ -11,7 +11,7 @@ import {
 import {
 	fetchClineRecommendedModelsPayload,
 	normalizeClineRecommendedProviderModels,
-} from "./catalog-ab-code-recommended";
+} from "./catalog-cline-recommended";
 import {
 	resolveCatalogModelOperation,
 	resolveCatalogModelOperationModes,
@@ -378,20 +378,20 @@ function isDeprecatedModel(model: ModelsDevModel): boolean {
 	return model.status === "deprecated";
 }
 
-// AB Code routing facts models.dev cannot express. Without `interleaved`,
+// Cline routing facts models.dev cannot express. Without `interleaved`,
 // history that lost reasoning (compaction, a model switch) is sent without
 // `reasoning_content` and Beam rejects the whole request. Upstream data wins.
 const INTERLEAVED_REASONING_OVERLAYS: Record<
 	string,
 	Record<string, "reasoning_content">
 > = {
-	// The AB Code API routes both Beam ids through Vercel, including the
+	// The Cline API routes both Beam ids through Vercel, including the
 	// OpenRouter-style id its catalog borrows from OpenRouter.
-	ab-code: {
+	cline: {
 		"reflection/beam-free": "reasoning_content",
 		"reflection/beam-1.0-501b-a23b": "reasoning_content",
 	},
-	"ab-code-pass": {
+	"cline-pass": {
 		"reflection/beam-free": "reasoning_content",
 		"reflection/beam-1.0-501b-a23b": "reasoning_content",
 	},

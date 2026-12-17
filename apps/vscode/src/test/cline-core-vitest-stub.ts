@@ -57,7 +57,7 @@ export function resolveModelsRegistryPath(): string {
 
 export function ensureCustomProvidersLoadedSync(): void {}
 
-export { toClineCoreStartInput } from "../../../../sdk/packages/core/src/ab-code-core/start-input"
+export { toClineCoreStartInput } from "../../../../sdk/packages/core/src/cline-core/start-input.ts"
 export {
 	parseRuleConfigFromMarkdown,
 	parseSkillConfigFromMarkdown,

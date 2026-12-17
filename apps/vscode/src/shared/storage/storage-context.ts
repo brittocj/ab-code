@@ -160,17 +160,3 @@ export function createStorageContext(
 		workspaceStoragePath: workspaceDir,
 	};
 }
-			path.join(dataDir, "secrets.json"),
-			"Secrets",
-			{
-				fileMode: 0o600, // Owner read/write only — protects API keys
-			},
-		),
-		workspaceState: new ClineFileStorage(
-			path.join(workspaceDir, "workspaceState.json"),
-			"WorkspaceState",
-		),
-		dataDir,
-		workspaceStoragePath: workspaceDir,
-	};
-}

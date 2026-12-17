@@ -22,8 +22,3 @@ export async function updateTerminalConnectionTimeout(
 
 	return { timeoutMs };
 }
-	// Broadcast state update to all webviews
-	await controller.postStateToWebview();
-
-	return { timeoutMs };
-}

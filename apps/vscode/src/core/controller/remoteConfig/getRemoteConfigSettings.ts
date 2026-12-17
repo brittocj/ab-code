@@ -14,10 +14,3 @@ export async function getRemoteConfigSettings(
 		settings: getAllRemoteConfigSettings(controller),
 	});
 }
-	_request: Empty,
-): Promise<RemoteConfigSettingsResponse> {
-	await controller.waitForInitialRemoteConfig();
-	return RemoteConfigSettingsResponse.create({
-		settings: getAllRemoteConfigSettings(controller),
-	});
-}

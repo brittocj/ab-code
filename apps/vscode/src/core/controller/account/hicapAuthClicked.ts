@@ -19,5 +19,3 @@ export async function hicapAuthClicked(
 
 	return {};
 }
-	return {};
-}

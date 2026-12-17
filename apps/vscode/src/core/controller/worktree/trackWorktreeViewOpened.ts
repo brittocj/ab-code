@@ -17,5 +17,3 @@ export async function trackWorktreeViewOpened(
 	telemetryService.captureWorktreeViewOpened(source);
 	return Empty.create({});
 }
-	return Empty.create({});
-}

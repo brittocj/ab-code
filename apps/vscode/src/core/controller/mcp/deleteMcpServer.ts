@@ -28,6 +28,3 @@ export async function deleteMcpServer(
 		throw error;
 	}
 }
-		throw error;
-	}
-}

@@ -45,8 +45,3 @@ async function getRelativePath(uriString: string): Promise<string> {
 	}
 	return result;
 }
-	if (await isDirectory(filePath)) {
-		result += "/";
-	}
-	return result;
-}

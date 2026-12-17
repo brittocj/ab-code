@@ -54,12 +54,3 @@ export async function askResponse(
 		throw error;
 	}
 }
-			request.files,
-		);
-
-		return Empty.create();
-	} catch (error) {
-		Logger.error("Error in askResponse handler:", error);
-		throw error;
-	}
-}

@@ -15,5 +15,3 @@ export async function openMention(
 	coreOpenMention(request.value);
 	return Empty.create();
 }
-	return Empty.create();
-}

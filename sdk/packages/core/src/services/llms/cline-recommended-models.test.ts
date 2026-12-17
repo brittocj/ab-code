@@ -14,7 +14,7 @@ import {
 	peekClineRecommendedModels,
 	resetClineRecommendedModelsCacheForTests,
 	resolveClineDefaultModelId,
-} from "./ab-code-recommended-models";
+} from "./cline-recommended-models";
 import type { ModelInfo } from "./provider-settings";
 
 const BASE_URL = "https://api.example.test";
@@ -51,7 +51,7 @@ const ENDPOINT_PAYLOAD = {
 			name: "deepseek-v4-flash",
 			description: "",
 		},
-		{ id: "ab-code-free/glm-5.2", name: "ab-code-free/glm-5.2", description: "" },
+		{ id: "cline-free/glm-5.2", name: "cline-free/glm-5.2", description: "" },
 		{
 			id: "poolside/laguna-s-2.1:free",
 			name: "laguna-s-2.1:free",
@@ -59,8 +59,8 @@ const ENDPOINT_PAYLOAD = {
 		},
 	],
 	clinePass: [
-		{ id: "ab-code-pass/glm-5.2", name: "ab-code-pass/glm-5.2", description: "" },
-		{ id: "ab-code-pass/mystery", name: "ab-code-pass/mystery", description: "" },
+		{ id: "cline-pass/glm-5.2", name: "cline-pass/glm-5.2", description: "" },
+		{ id: "cline-pass/mystery", name: "cline-pass/mystery", description: "" },
 	],
 };
 
@@ -72,19 +72,19 @@ const CATALOG = {
 		),
 		"z-ai/glm-5.2": model("z-ai/glm-5.2", "GLM-5.2"),
 	},
-	ab-code: {
+	cline: {
 		"deepseek/deepseek-v4-flash": model(
 			"deepseek/deepseek-v4-flash",
 			"DeepSeek V4 Flash",
 		),
-		"ab-code-free/glm-5.2": model("ab-code-free/glm-5.2", "GLM-5.2 (free)"),
+		"cline-free/glm-5.2": model("cline-free/glm-5.2", "GLM-5.2 (free)"),
 		"poolside/laguna-s-2.1:free": model(
 			"poolside/laguna-s-2.1:free",
 			"Laguna S 2.1 (free)",
 		),
 	},
-	"ab-code-pass": {
-		"ab-code-pass/glm-5.2": model("ab-code-pass/glm-5.2", "GLM-5.2"),
+	"cline-pass": {
+		"cline-pass/glm-5.2": model("cline-pass/glm-5.2", "GLM-5.2"),
 	},
 };
 
@@ -120,7 +120,7 @@ describe("fetchClineRecommendedModels", () => {
 		// Ids are preserved untouched.
 		expect(data.free.map((m) => m.id)).toEqual([
 			"deepseek/deepseek-v4-flash",
-			"ab-code-free/glm-5.2",
+			"cline-free/glm-5.2",
 			"poolside/laguna-s-2.1:free",
 		]);
 	});
@@ -132,8 +132,8 @@ describe("fetchClineRecommendedModels", () => {
 				...ENDPOINT_PAYLOAD,
 				clineCloud: [
 					{
-						id: "ab-code-cloud/deepseek-v4.1-flash",
-						name: "ab-code-cloud/deepseek-v4.1-flash",
+						id: "cline-cloud/deepseek-v4.1-flash",
+						name: "cline-cloud/deepseek-v4.1-flash",
 						description: "",
 					},
 				],
@@ -143,7 +143,7 @@ describe("fetchClineRecommendedModels", () => {
 
 		expect(data.clineCloud).toEqual([
 			{
-				id: "ab-code-cloud/deepseek-v4.1-flash",
+				id: "cline-cloud/deepseek-v4.1-flash",
 				name: "deepseek-v4.1-flash",
 				description: "",
 				tags: [],
@@ -280,7 +280,7 @@ describe("applyClineFeaturedModels", () => {
 		],
 		clinePass: [
 			{
-				id: "ab-code-pass/kimi-k3",
+				id: "cline-pass/kimi-k3",
 				name: "Kimi K3",
 				description: "Leading open weights model",
 				tags: [],
@@ -288,9 +288,9 @@ describe("applyClineFeaturedModels", () => {
 		],
 	};
 
-	it("stamps recommended and free tiers onto the ab-code model list", () => {
+	it("stamps recommended and free tiers onto the cline model list", () => {
 		const models = applyClineFeaturedModels(
-			"ab-code",
+			"cline",
 			[
 				{ id: "anthropic/claude-opus-5", name: "Claude Opus 5" },
 				{ id: "z-ai/glm-5.2", name: "GLM 5.2" },
@@ -316,11 +316,11 @@ describe("applyClineFeaturedModels", () => {
 		expect(models[3]?.featured).toBeUndefined();
 	});
 
-	it("stamps subscribed and free tiers for ab-code-pass and skips other providers", () => {
+	it("stamps subscribed and free tiers for cline-pass and skips other providers", () => {
 		const models = applyClineFeaturedModels(
-			"ab-code-pass",
+			"cline-pass",
 			[
-				{ id: "ab-code-pass/kimi-k3", name: "Kimi K3" },
+				{ id: "cline-pass/kimi-k3", name: "Kimi K3" },
 				{ id: "deepseek/deepseek-v4-flash", name: "DeepSeek V4 Flash" },
 			],
 			data,
@@ -348,11 +348,11 @@ describe("applyClineFeaturedModels", () => {
 			clinePass: [],
 		};
 
-		// Catalog knows the model only under the ab-code-free prefix: the slug
+		// Catalog knows the model only under the cline-free prefix: the slug
 		// fallback stamps it even though no alias rule covers the prefix.
 		const slugOnly = applyClineFeaturedModels(
-			"ab-code",
-			[{ id: "ab-code-free/kat-coder-pro", name: "Kat Coder Pro" }],
+			"cline",
+			[{ id: "cline-free/kat-coder-pro", name: "Kat Coder Pro" }],
 			fallbackVintage,
 		);
 		expect(slugOnly[0]?.featured?.tier).toBe("free");
@@ -360,10 +360,10 @@ describe("applyClineFeaturedModels", () => {
 		// Catalog carries BOTH spellings: the exact id wins and the slug match
 		// must not stamp the second row, or the tier would render twice.
 		const bothSpellings = applyClineFeaturedModels(
-			"ab-code",
+			"cline",
 			[
 				{ id: "kwaipilot/kat-coder-pro", name: "Kat Coder Pro" },
-				{ id: "ab-code-free/kat-coder-pro", name: "Kat Coder Pro (free)" },
+				{ id: "cline-free/kat-coder-pro", name: "Kat Coder Pro (free)" },
 			],
 			fallbackVintage,
 		);
@@ -372,8 +372,8 @@ describe("applyClineFeaturedModels", () => {
 
 		// An ambiguous slug (two different feed entries) stamps nothing.
 		const ambiguous = applyClineFeaturedModels(
-			"ab-code",
-			[{ id: "ab-code-free/shared-slug", name: "Shared" }],
+			"cline",
+			[{ id: "cline-free/shared-slug", name: "Shared" }],
 			{
 				recommended: [
 					{ id: "vendor-a/shared-slug", name: "A", description: "", tags: [] },
@@ -388,7 +388,7 @@ describe("applyClineFeaturedModels", () => {
 
 	it("keeps the model's own description when the feed entry has none", () => {
 		const models = applyClineFeaturedModels(
-			"ab-code",
+			"cline",
 			[
 				{
 					id: "z-ai/glm-5.2",
@@ -560,18 +560,18 @@ describe("generated offline featured models", () => {
 		);
 		expect(recommended).toBeDefined();
 		expect(recommended?.name).toBe(catalog.openrouter[recommended!.id].name);
-		for (const providerId of ["ab-code", "ab-code-pass"]) {
+		for (const providerId of ["cline", "cline-pass"]) {
 			const featured = applyClineFeaturedModels(
 				providerId,
 				Object.values(
-					providerId === "ab-code"
-						? { ...catalog.openrouter, ...catalog.ab-code }
-						: catalog["ab-code-pass"],
+					providerId === "cline"
+						? { ...catalog.openrouter, ...catalog.cline }
+						: catalog["cline-pass"],
 				).map((entry) => ({ id: entry.id, name: entry.name ?? entry.id })),
 				data,
 			);
 			const tiers =
-				providerId === "ab-code"
+				providerId === "cline"
 					? [
 							{ tier: "recommended", entries: data.recommended },
 							{ tier: "free", entries: data.free },
@@ -613,7 +613,7 @@ describe("resolveClineDefaultModelId", () => {
 		const fetchImpl = vi.fn(
 			async () =>
 				new Response(
-					JSON.stringify({ free: [{ id: "ab-code-free/live" }], recommended: [] }),
+					JSON.stringify({ free: [{ id: "cline-free/live" }], recommended: [] }),
 					{ status: 200 },
 				),
 		) as unknown as typeof fetch;
@@ -622,7 +622,7 @@ describe("resolveClineDefaultModelId", () => {
 				fetchImpl,
 				catalogLoader: async () => ({}),
 			}),
-		).toBe("ab-code-free/live");
+		).toBe("cline-free/live");
 	});
 
 	it("falls back to the first bundled free model when offline", async () => {

@@ -19,7 +19,7 @@ import {
 	resolveAzureProviderConfig,
 	resolveProviderFetch,
 	updateHistoryItem,
-} from "./ab-code-session-factory"
+} from "cline-session-factory.ts"
 import { parseProviderId } from "./model-catalog/provider-id"
 import { createProviderConfigStore } from "./model-catalog/store"
 import { normalizeProviderReasoningSettings } from "./provider-reasoning"

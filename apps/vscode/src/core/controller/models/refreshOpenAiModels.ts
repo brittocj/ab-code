@@ -56,11 +56,3 @@ export async function refreshOpenAiModels(
 		return StringArray.create({ values: [] });
 	}
 }
-		const models = [...new Set<string>(modelsArray)];
-
-		return StringArray.create({ values: models });
-	} catch (error) {
-		Logger.error("Error fetching OpenAI models:", error);
-		return StringArray.create({ values: [] });
-	}
-}

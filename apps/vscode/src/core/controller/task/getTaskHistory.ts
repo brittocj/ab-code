@@ -23,8 +23,3 @@ export async function getTaskHistory(
 		throw error;
 	}
 }
-	} catch (error) {
-		Logger.error("Error in getTaskHistory:", error);
-		throw error;
-	}
-}

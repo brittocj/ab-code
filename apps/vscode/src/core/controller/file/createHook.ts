@@ -72,20 +72,3 @@ export async function createHook(
 	);
 	return CreateHookResponse.create({ hooksToggles });
 }
-
-	// Write file WITHOUT executable permissions (644) so hook is toggled off by default
-	// User can enable it later when they're ready
-	const mode = 0o644;
-	await fs.writeFile(hookPath, templateContent, { mode });
-
-	// Invalidate hook discovery cache
-	await HookDiscoveryCache.getInstance().invalidateAll();
-
-	// Return updated hooks state
-	const hooksToggles = await refreshHooks(
-		controller,
-		undefined,
-		globalHooksDirOverride,
-	);
-	return CreateHookResponse.create({ hooksToggles });
-}

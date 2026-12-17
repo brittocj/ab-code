@@ -23,5 +23,3 @@ export async function openInBrowser(
 		return Empty.create();
 	}
 }
-	}
-}

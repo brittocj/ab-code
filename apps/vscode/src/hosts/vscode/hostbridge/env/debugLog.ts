@@ -16,4 +16,3 @@ export function registerClineOutputChannel(
 	context.subscriptions.push(CLINE_OUTPUT_CHANNEL);
 	return CLINE_OUTPUT_CHANNEL;
 }
-}

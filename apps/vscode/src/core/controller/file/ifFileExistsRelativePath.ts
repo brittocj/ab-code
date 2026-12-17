@@ -46,11 +46,3 @@ export async function ifFileExistsRelativePath(
 		return BooleanResponse.create({ value: false });
 	}
 }
-	try {
-		return BooleanResponse.create({
-			value: fs.statSync(absolutePath).isFile(),
-		});
-	} catch {
-		return BooleanResponse.create({ value: false });
-	}
-}

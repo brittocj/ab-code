@@ -33,9 +33,9 @@ import {
 	type StartSessionResult,
 	type ToolExecutors,
 	toClineCoreStartInput,
-} from "@cline/core"
-import { RUNTIME_CONFIG_EXTENSION_KINDS, type ToolApprovalRequest, type ToolApprovalResult, type ToolPolicy } from "@cline/shared"
-import { isWorkspaceTrusted } from "@cline/shared/storage"
+} from "@ab-code/core"
+import { RUNTIME_CONFIG_EXTENSION_KINDS, type ToolApprovalRequest, type ToolApprovalResult, type ToolPolicy } from "@ab-code/shared"
+import { isWorkspaceTrusted } from "@ab-code/shared/storage"
 import { StateManager } from "@/core/storage/StateManager"
 import type { VscodeTerminalManager } from "@/hosts/vscode/terminal/VscodeTerminalManager"
 import { getDistinctId } from "@/services/logging/distinctId"

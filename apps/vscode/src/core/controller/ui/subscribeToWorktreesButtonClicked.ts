@@ -66,9 +66,3 @@ export async function sendWorktreesButtonClickedEvent(): Promise<void> {
 
 	await Promise.all(promises);
 }
-			}
-		},
-	);
-
-	await Promise.all(promises);
-}

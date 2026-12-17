@@ -1,7 +1,7 @@
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { AgentRuntime } from "@cline/agents";
-import type { AgentModel } from "@cline/shared";
+import { AgentRuntime } from "@ab-code/agents";
+import type { AgentModel } from "@ab-code/shared";
 import { describe, expect, it, vi } from "vitest";
 import { handleCapabilityProgress } from "./handlers/capability-handlers";
 import type { HubTransportContext } from "./handlers/context";

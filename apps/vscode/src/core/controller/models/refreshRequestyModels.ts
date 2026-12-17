@@ -22,7 +22,3 @@ export async function refreshRequestyModels(
 		models: toProtobufModels(models),
 	});
 }
-	return OpenRouterCompatibleModelInfo.create({
-		models: toProtobufModels(models),
-	});
-}

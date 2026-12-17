@@ -80,7 +80,7 @@ const providerConfigStateKeys: Record<ProviderSettingsPatchKey, Partial<Record<s
 		"vercel-ai-gateway": "vercelAiGatewayApiKey",
 		wandb: "wandbApiKey",
 		oca: "ocaApiKey",
-		ab-code: "clineApiKey",
+		cline: "clineApiKey",
 	},
 	baseUrl: {
 		anthropic: "anthropicBaseUrl",
@@ -107,7 +107,7 @@ const providerConfigStateKeys: Record<ProviderSettingsPatchKey, Partial<Record<s
 
 const modelInfoKeysByProvider: Partial<Record<string, ModelInfoKeys>> = {
 	openrouter: { plan: "planModeOpenRouterModelInfo", act: "actModeOpenRouterModelInfo" },
-	ab-code: { plan: "planModeClineModelInfo", act: "actModeClineModelInfo" },
+	cline: { plan: "planModeClineModelInfo", act: "actModeClineModelInfo" },
 	openai: { plan: "planModeOpenAiModelInfo", act: "actModeOpenAiModelInfo" },
 	litellm: { plan: "planModeLiteLlmModelInfo", act: "actModeLiteLlmModelInfo" },
 	requesty: { plan: "planModeRequestyModelInfo", act: "actModeRequestyModelInfo" },
@@ -559,7 +559,7 @@ function writeStateFields(providerId: ProviderId, patch: ProviderConfigPatch): v
 		}
 	}
 
-	if (provider === "ab-code" && "auth" in patch) {
+	if (provider === "cline" && "auth" in patch) {
 		writeStateKey("clineApiKey", patch.auth?.accessToken)
 		writeStateKey("clineAccountId", patch.auth?.accountId)
 	}

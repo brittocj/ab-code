@@ -21,7 +21,7 @@ const GRPC_TOOLS_PROTOC = path.join(GRPC_TOOLS_DIR, "bin", isWindows ? "protoc.e
 // Legacy compatibility: some older/local Windows setups provision protoc into tmp-protoc.
 // Prefer that path when present, but fall back to the grpc-tools bundled binary used by CI/npm installs.
 const LEGACY_WINDOWS_PROTOC = path.resolve("tmp-protoc/bin/protoc.exe")
-const PROTOC = isWindows && fsSync.existsSync(LEGACY_WINDOWS_PROTOC) ? LEGACY_WINDOWS_PROTOC : GRPC_TOOLS_PROTOC
+const PROTOC = process.env.PROTOC_BIN || (isWindows && fsSync.existsSync(LEGACY_WINDOWS_PROTOC) ? LEGACY_WINDOWS_PROTOC : GRPC_TOOLS_PROTOC)
 
 // `bun install` skips grpc-tools' `install` lifecycle script (`node-pre-gyp install`), so the prebuilt
 // protoc is never downloaded into bin/. When it's missing, run that same command here to fetch it.
@@ -235,6 +235,12 @@ async function cleanup() {
 function checkAppleSiliconCompatibility() {
 	// Only run check on macOS
 	if (process.platform !== "darwin") {
+		return
+	}
+
+	// Escape hatch for ARM64 CI/VMs without Rosetta; the bundled protoc is
+	// architecture-matched to the host regardless.
+	if (process.env.AB_CODE_SKIP_ROSETTA_CHECK) {
 		return
 	}
 

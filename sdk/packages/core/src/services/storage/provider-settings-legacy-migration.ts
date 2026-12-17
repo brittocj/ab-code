@@ -131,7 +131,7 @@ interface LegacyGlobalState {
 interface LegacySecrets {
 	apiKey?: string;
 	clineApiKey?: string;
-	"ab-code:clineAccountId"?: string;
+	"cline:clineAccountId"?: string;
 	clineAccountId?: string;
 	openRouterApiKey?: string;
 	awsAccessKey?: string;
@@ -215,7 +215,7 @@ export type LegacyClineUserInfo = {
 };
 
 /**
- * Resolves legacy AB Code account auth data from the raw `ab-code:clineAccountId`
+ * Resolves legacy Cline account auth data from the raw `cline:clineAccountId`
  * secret string into the auth fields used by `ProviderSettings`.
  *
  * Returns `undefined` when the input is missing, empty, whitespace-only, or
@@ -334,7 +334,7 @@ function resolveModelForProvider(
 			: undefined;
 	const providerModelKeyById: Record<string, keyof LegacyGlobalState> = {
 		openrouter: `${modePrefix}OpenRouterModelId` as keyof LegacyGlobalState,
-		ab-code: `${modePrefix}ClineModelId` as keyof LegacyGlobalState,
+		cline: `${modePrefix}ClineModelId` as keyof LegacyGlobalState,
 		openai: `${modePrefix}OpenAiModelId` as keyof LegacyGlobalState,
 		ollama: `${modePrefix}OllamaModelId` as keyof LegacyGlobalState,
 		lmstudio: `${modePrefix}LmStudioModelId` as keyof LegacyGlobalState,
@@ -445,7 +445,7 @@ function getDefaultModelForProvider(providerId: string): string | undefined {
 	const providerCollection = LlmsModels.getProviderCollectionSync(providerId);
 	const defaultModelId = providerCollection?.provider.defaultModelId;
 	// The declared default may live only in the collection's model list (e.g.
-	// AB Code's generated block holds a few free models while its default,
+	// Cline's generated block holds a few free models while its default,
 	// anthropic/claude-sonnet-5, comes from the collection catalog).
 	if (
 		defaultModelId &&
@@ -460,7 +460,7 @@ function getDefaultModelForProvider(providerId: string): string | undefined {
 }
 
 /**
- * AB Code is a fixed-catalog provider: an unknown legacy model id (retired
+ * Cline is a fixed-catalog provider: an unknown legacy model id (retired
  * model, a suffixed variant like `...:1m`, corrupted state) would otherwise
  * be carried into inference requests as-is. Resolve the legacy id against the
  * runtime catalog (the collection model list, which `buildClineModels` in
@@ -473,7 +473,7 @@ function resolveKnownClineModel(
 	providerId: string,
 	modelId: string | undefined,
 ): string | undefined {
-	if (!modelId || providerId !== "ab-code") {
+	if (!modelId || providerId !== "cline") {
 		return modelId;
 	}
 	const catalogModels =
@@ -531,7 +531,7 @@ function buildLegacyProviderSettings(
 
 	const secretByProvider: Record<string, string | undefined> = {
 		anthropic: legacySecrets.apiKey,
-		ab-code: legacySecrets.clineApiKey,
+		cline: legacySecrets.clineApiKey,
 		openai: legacySecrets.openAiApiKey,
 		"openai-native": legacySecrets.openAiNativeApiKey,
 		openrouter: legacySecrets.openRouterApiKey,
@@ -570,10 +570,10 @@ function buildLegacyProviderSettings(
 	if (providerId === "openai-codex") {
 		Object.assign(providerSpecific, resolveLegacyCodexAuth(legacySecrets));
 	}
-	if (providerId === "ab-code") {
+	if (providerId === "cline") {
 		try {
 			const legacyAuthString = trimNonEmpty(
-				legacySecrets["ab-code:clineAccountId"],
+				legacySecrets["cline:clineAccountId"],
 			);
 
 			if (legacyAuthString) {
@@ -583,7 +583,7 @@ function buildLegacyProviderSettings(
 				};
 			}
 		} catch {
-			// Failed to parse stored ab-code auth data
+			// Failed to parse stored cline auth data
 		}
 	}
 	if (
@@ -604,7 +604,7 @@ function buildLegacyProviderSettings(
 		// mirroring how the settings UI displays that state and how the Next
 		// extension resolves it from live settings — otherwise the migrated
 		// entry has no profile and providers.json readers (CLI, desktop) fall
-		// back to the default credential chain (ab-code/ab-code#14095).
+		// back to the default credential chain (cline/cline#14095).
 		const useBedrockProfile =
 			legacyBedrockAuthentication === "profile" ||
 			legacyGlobalState.awsUseProfile === true ||
@@ -857,16 +857,16 @@ function collectCandidateProviderIds(
 	) {
 		candidates.add("vertex");
 	}
-	if (trimNonEmpty(legacySecrets.clineApiKey)) candidates.add("ab-code");
+	if (trimNonEmpty(legacySecrets.clineApiKey)) candidates.add("cline");
 	const legacyClineAuth = resolveLegacyClineAuth(
-		trimNonEmpty(legacySecrets["ab-code:clineAccountId"]),
+		trimNonEmpty(legacySecrets["cline:clineAccountId"]),
 	);
 	if (
 		legacyClineAuth?.accessToken ||
 		legacyClineAuth?.refreshToken ||
 		legacyClineAuth?.accountId
 	) {
-		candidates.add("ab-code");
+		candidates.add("cline");
 	}
 	if (trimNonEmpty(legacySecrets.ocaApiKey)) candidates.add("oca");
 	if (

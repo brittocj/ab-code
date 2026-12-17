@@ -108,16 +108,3 @@ export class ErrorService {
 		await this.provider.dispose();
 	}
 }
-	 * @returns The current error provider
-	 */
-	public getProvider(): IErrorProvider {
-		return this.provider;
-	}
-
-	/**
-	 * Clean up resources when the service is disposed
-	 */
-	public async dispose(): Promise<void> {
-		await this.provider.dispose();
-	}
-}

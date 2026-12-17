@@ -1,5 +1,7 @@
 {
-    "name": "@ab-code/packages",
+    "name": "ab-code",
+    "displayName": "AB Code",
+    "publisher": "brittocj",
     "private": true,
     "workspaces": [
         "sdk/packages/*",

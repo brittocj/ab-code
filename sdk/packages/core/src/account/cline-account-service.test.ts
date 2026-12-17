@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { ClineAccountService } from "./ab-code-account-service";
+import { ClineAccountService } from "cline-account-service.ts";
 
 describe("ClineAccountService", () => {
 	it("fetches current user balance and sends auth header", async () => {

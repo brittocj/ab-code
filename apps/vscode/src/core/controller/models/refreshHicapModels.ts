@@ -23,7 +23,3 @@ export async function refreshHicapModels(
 		models: toProtobufModels(models),
 	});
 }
-	return OpenRouterCompatibleModelInfo.create({
-		models: toProtobufModels(models),
-	});
-}

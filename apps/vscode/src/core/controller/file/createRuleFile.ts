@@ -90,19 +90,3 @@ export async function createRuleFile(
 		alreadyExists: fileExists,
 	});
 }
-
-		await openFile(controller, { value: filePath });
-
-		const message = `Created new ${request.isGlobal ? "global" : "workspace"} ${fileTypeName} file: ${request.filename}`;
-		HostProvider.window.showMessage({
-			type: ShowMessageType.INFORMATION,
-			message,
-		});
-	}
-
-	return RuleFile.create({
-		filePath: filePath,
-		displayName: getWorkspaceBasename(filePath, "Controller.createRuleFile"),
-		alreadyExists: fileExists,
-	});
-}

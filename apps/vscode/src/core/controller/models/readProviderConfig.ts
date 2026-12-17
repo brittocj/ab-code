@@ -14,6 +14,3 @@ export async function readProviderConfig(
 	const store = controller.getProviderConfigStore();
 	return toRedactedProviderConfigResponse(store.read(providerId), store);
 }
-	const store = controller.getProviderConfigStore();
-	return toRedactedProviderConfigResponse(store.read(providerId), store);
-}

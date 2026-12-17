@@ -66,14 +66,3 @@ export async function sendMcpButtonClickedEvent(): Promise<void> {
 
 	await Promise.all(promises);
 }
-				);
-			} catch (error) {
-				Logger.error("Error sending mcpButtonClicked event:", error);
-				// Remove the subscription if there was an error
-				activeMcpButtonClickedSubscriptions.delete(responseStream);
-			}
-		},
-	);
-
-	await Promise.all(promises);
-}

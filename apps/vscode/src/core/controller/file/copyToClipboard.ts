@@ -22,5 +22,3 @@ export async function copyToClipboard(
 	}
 	return Empty.create();
 }
-	return Empty.create();
-}

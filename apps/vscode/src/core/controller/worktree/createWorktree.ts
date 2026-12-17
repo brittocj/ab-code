@@ -72,11 +72,3 @@ export async function createWorktree(
 		});
 	}
 }
-	} catch (error) {
-		Logger.error(`Error creating worktree: ${JSON.stringify(error)}`);
-		return WorktreeResult.create({
-			success: false,
-			message: error instanceof Error ? error.message : String(error),
-		});
-	}
-}

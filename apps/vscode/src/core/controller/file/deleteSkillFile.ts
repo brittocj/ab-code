@@ -87,28 +87,3 @@ export async function deleteSkillFile(
 		localSkillsToggles: localToggles,
 	});
 }
-		controller.stateManager.getWorkspaceStateKey("localSkillsToggles") || {};
-
-	if (isGlobal) {
-		const { [skillPath]: _, ...remaining } = globalToggles;
-		globalToggles = remaining;
-		controller.stateManager.setGlobalState(
-			"globalSkillsToggles",
-			globalToggles,
-		);
-	} else {
-		const { [skillPath]: _, ...remaining } = localToggles;
-		localToggles = remaining;
-		controller.stateManager.setWorkspaceState(
-			"localSkillsToggles",
-			localToggles,
-		);
-	}
-
-	await controller.postStateToWebview();
-
-	return SkillsToggles.create({
-		globalSkillsToggles: globalToggles,
-		localSkillsToggles: localToggles,
-	});
-}

@@ -53,16 +53,3 @@ export async function toggleHook(
 	);
 	return ToggleHookResponse.create({ hooksToggles });
 }
-	}
-
-	// Invalidate cache
-	await HookDiscoveryCache.getInstance().invalidateAll();
-
-	// Return updated state
-	const hooksToggles = await refreshHooks(
-		controller,
-		undefined,
-		globalHooksDirOverride,
-	);
-	return ToggleHookResponse.create({ hooksToggles });
-}

@@ -18,5 +18,3 @@ export async function writeProviderConfig(
 	const updated = store.write(providerId, toProviderConfigPatch(request.patch));
 	return toRedactedProviderConfigResponse(updated, store);
 }
-	return toRedactedProviderConfigResponse(updated, store);
-}

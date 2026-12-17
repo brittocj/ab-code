@@ -25,8 +25,3 @@ export async function selectFiles(
 		return StringArrays.create({ values1: [], values2: [] });
 	}
 }
-		Logger.error("Error selecting images & files:", error);
-		// Return empty array on error
-		return StringArrays.create({ values1: [], values2: [] });
-	}
-}

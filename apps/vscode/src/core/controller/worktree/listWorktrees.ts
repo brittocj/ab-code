@@ -94,9 +94,3 @@ export async function listWorktrees(
 		});
 	}
 }
-			isSubfolder: false,
-			gitRootPath: "",
-			error: error instanceof Error ? error.message : String(error),
-		});
-	}
-}

@@ -2,8 +2,8 @@ import type {
 	HubClientRegistration,
 	HubCommandEnvelope,
 	HubReplyEnvelope,
-} from "@cline/shared";
-import { createSessionId } from "@cline/shared";
+} from "@ab-code/shared";
+import { createSessionId } from "@ab-code/shared";
 import {
 	asPlainRecord,
 	errorReply,

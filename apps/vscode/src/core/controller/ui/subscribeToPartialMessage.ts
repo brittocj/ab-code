@@ -80,14 +80,3 @@ export async function sendPartialMessageEvent(
 		}
 	}
 }
-	}
-
-	// Send to callback subscribers (synchronous)
-	for (const callback of callbackSubscriptions) {
-		try {
-			callback(partialMessage);
-		} catch (error) {
-			Logger.error("Error in partial message callback:", error);
-		}
-	}
-}

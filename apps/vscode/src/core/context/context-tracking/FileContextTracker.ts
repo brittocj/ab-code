@@ -311,36 +311,3 @@ export class FileContextTracker {
 		return undefined;
 	}
 }
-			const files = this.controller.stateManager.getWorkspaceStateKey(
-				key as any,
-			) as string[];
-			return files;
-		} catch (error) {
-			Logger.error("Error retrieving pending file context warning:", error);
-		}
-		return undefined;
-	}
-
-	/**
-	 * Retrieves and clears pending file context warning from workspace state
-	 */
-	async retrieveAndClearPendingFileContextWarning(): Promise<
-		string[] | undefined
-	> {
-		try {
-			const files = await this.retrievePendingFileContextWarning();
-			if (files) {
-				// NOTE: Using 'as any' because dynamic keys like pendingFileContextWarning_${taskId}
-				// are legitimate workspace state keys but don't fit the strict LocalStateKey type system
-				this.controller.stateManager.setWorkspaceState(
-					`pendingFileContextWarning_${this.taskId}` as any,
-					undefined,
-				);
-				return files;
-			}
-		} catch (error) {
-			Logger.error("Error retrieving pending file context warning:", error);
-		}
-		return undefined;
-	}
-}

@@ -1,62 +1,48 @@
-import type {
-	LiteLLMModelInfo,
-	ModelInfo,
-	OcaModelInfo,
-	OpenAiCompatibleModelInfo,
-} from "@shared/api";
+import { LiteLLMModelInfo, ModelInfo, OcaModelInfo, OpenAiCompatibleModelInfo } from "@shared/api"
 import {
 	OpenRouterModelInfo,
-	type LiteLLMModelInfo as ProtoLiteLLMModelInfo,
-	type OcaModelInfo as ProtoOcaModelInfo,
-	type OpenAiCompatibleModelInfo as ProtoOpenAiCompatibleModelInfo,
+	LiteLLMModelInfo as ProtoLiteLLMModelInfo,
+	OcaModelInfo as ProtoOcaModelInfo,
+	OpenAiCompatibleModelInfo as ProtoOpenAiCompatibleModelInfo,
 	ThinkingConfig,
-} from "@shared/proto/ab-code/models";
+} from "@shared/proto/ab-code/models"
 
 /**
  * Convert protobuf ThinkingConfig to application ThinkingConfig
  * Converts empty arrays to undefined for optional fields
  */
-function convertThinkingConfig(
-	protoConfig: ThinkingConfig | undefined,
-): ModelInfo["thinkingConfig"] | undefined {
+function convertThinkingConfig(protoConfig: ThinkingConfig | undefined): ModelInfo["thinkingConfig"] | undefined {
 	if (!protoConfig) {
-		return undefined;
+		return undefined
 	}
 
 	return {
 		maxBudget: protoConfig.maxBudget,
 		outputPrice: protoConfig.outputPrice,
-		outputPriceTiers:
-			protoConfig.outputPriceTiers.length > 0
-				? protoConfig.outputPriceTiers
-				: undefined,
-	};
+		outputPriceTiers: protoConfig.outputPriceTiers.length > 0 ? protoConfig.outputPriceTiers : undefined,
+	}
 }
 
 /**
  * Convert application ThinkingConfig to protobuf ThinkingConfig
  * Converts undefined to empty arrays for proto fields
  */
-function toProtobufThinkingConfig(
-	appConfig: ModelInfo["thinkingConfig"] | undefined,
-): ThinkingConfig | undefined {
+function toProtobufThinkingConfig(appConfig: ModelInfo["thinkingConfig"] | undefined): ThinkingConfig | undefined {
 	if (!appConfig) {
-		return undefined;
+		return undefined
 	}
 
 	return ThinkingConfig.create({
 		maxBudget: appConfig.maxBudget,
 		outputPrice: appConfig.outputPrice,
 		outputPriceTiers: appConfig.outputPriceTiers || [],
-	});
+	})
 }
 
 /**
  * Convert protobuf OpenRouterModelInfo to application ModelInfo
  */
-export function fromProtobufModelInfo(
-	protoInfo: OpenRouterModelInfo,
-): ModelInfo {
+export function fromProtobufModelInfo(protoInfo: OpenRouterModelInfo): ModelInfo {
 	return {
 		name: protoInfo.name,
 		maxTokens: protoInfo.maxTokens,
@@ -74,7 +60,7 @@ export function fromProtobufModelInfo(
 		tiers: protoInfo.tiers.length > 0 ? protoInfo.tiers : undefined,
 		temperature: protoInfo.temperature,
 		apiFormat: protoInfo.apiFormat,
-	};
+	}
 }
 
 /**
@@ -98,15 +84,13 @@ export function toProtobufModelInfo(modelInfo: ModelInfo): OpenRouterModelInfo {
 		tiers: modelInfo.tiers || [],
 		temperature: modelInfo.temperature,
 		apiFormat: modelInfo.apiFormat,
-	});
+	})
 }
 
 /**
  * Convert protobuf OpenAiCompatibleModelInfo to application OpenAiCompatibleModelInfo
  */
-export function fromProtobufOpenAiCompatibleModelInfo(
-	protoInfo: ProtoOpenAiCompatibleModelInfo,
-): OpenAiCompatibleModelInfo {
+export function fromProtobufOpenAiCompatibleModelInfo(protoInfo: ProtoOpenAiCompatibleModelInfo): OpenAiCompatibleModelInfo {
 	return {
 		maxTokens: protoInfo.maxTokens,
 		contextWindow: protoInfo.contextWindow,
@@ -121,15 +105,13 @@ export function fromProtobufOpenAiCompatibleModelInfo(
 		supportsGlobalEndpoint: protoInfo.supportsGlobalEndpoint,
 		tiers: protoInfo.tiers.length > 0 ? protoInfo.tiers : undefined,
 		temperature: protoInfo.temperature,
-	};
+	}
 }
 
 /**
  * Convert protobuf LiteLLMModelInfo to application LiteLLMModelInfo
  */
-export function fromProtobufLiteLLMModelInfo(
-	protoInfo: ProtoLiteLLMModelInfo,
-): LiteLLMModelInfo {
+export function fromProtobufLiteLLMModelInfo(protoInfo: ProtoLiteLLMModelInfo): LiteLLMModelInfo {
 	return {
 		maxTokens: protoInfo.maxTokens,
 		contextWindow: protoInfo.contextWindow,
@@ -145,15 +127,13 @@ export function fromProtobufLiteLLMModelInfo(
 		supportsGlobalEndpoint: protoInfo.supportsGlobalEndpoint,
 		tiers: protoInfo.tiers.length > 0 ? protoInfo.tiers : undefined,
 		temperature: protoInfo.temperature,
-	};
+	}
 }
 
 /**
  * Convert protobuf OcaModelInfo to application OcaModelInfo
  */
-export function fromProtobufOcaModelInfo(
-	protoInfo: ProtoOcaModelInfo,
-): OcaModelInfo {
+export function fromProtobufOcaModelInfo(protoInfo: ProtoOcaModelInfo): OcaModelInfo {
 	return {
 		maxTokens: protoInfo.maxTokens,
 		contextWindow: protoInfo.contextWindow,
@@ -173,54 +153,27 @@ export function fromProtobufOcaModelInfo(
 		apiFormat: protoInfo.apiFormat,
 		supportsReasoning: protoInfo.supportsReasoning,
 		reasoningEffortOptions: protoInfo.reasoningEffortOptions,
-	};
+	}
 }
 
 /**
  * Convert a record of protobuf models to application models
  */
-export function fromProtobufModels(
-	protoModels: Record<string, OpenRouterModelInfo>,
-): Record<string, ModelInfo> {
-	const result: Record<string, ModelInfo> = {};
+export function fromProtobufModels(protoModels: Record<string, OpenRouterModelInfo>): Record<string, ModelInfo> {
+	const result: Record<string, ModelInfo> = {}
 	for (const [key, value] of Object.entries(protoModels)) {
-		result[key] = fromProtobufModelInfo(value);
+		result[key] = fromProtobufModelInfo(value)
 	}
-	return result;
+	return result
 }
 
 /**
  * Convert a record of application models to protobuf models
  */
-export function toProtobufModels(
-	models: Record<string, ModelInfo>,
-): Record<string, OpenRouterModelInfo> {
-	const result: Record<string, OpenRouterModelInfo> = {};
+export function toProtobufModels(models: Record<string, ModelInfo>): Record<string, OpenRouterModelInfo> {
+	const result: Record<string, OpenRouterModelInfo> = {}
 	for (const [key, value] of Object.entries(models)) {
-		result[key] = toProtobufModelInfo(value);
+		result[key] = toProtobufModelInfo(value)
 	}
-	return result;
-}
- */
-export function fromProtobufModels(
-	protoModels: Record<string, OpenRouterModelInfo>,
-): Record<string, ModelInfo> {
-	const result: Record<string, ModelInfo> = {};
-	for (const [key, value] of Object.entries(protoModels)) {
-		result[key] = fromProtobufModelInfo(value);
-	}
-	return result;
-}
-
-/**
- * Convert a record of application models to protobuf models
- */
-export function toProtobufModels(
-	models: Record<string, ModelInfo>,
-): Record<string, OpenRouterModelInfo> {
-	const result: Record<string, OpenRouterModelInfo> = {};
-	for (const [key, value] of Object.entries(models)) {
-		result[key] = toProtobufModelInfo(value);
-	}
-	return result;
+	return result
 }

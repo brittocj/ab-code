@@ -70,16 +70,3 @@ export async function sendShowWebviewEvent(
 
 	await Promise.all(promises);
 }
-					event,
-					false, // Not the last message
-				);
-			} catch (error) {
-				Logger.error("Error sending show webview event:", error);
-				// Remove the subscription if there was an error
-				showWebviewSubscriptions.delete(responseStream);
-			}
-		},
-	);
-
-	await Promise.all(promises);
-}

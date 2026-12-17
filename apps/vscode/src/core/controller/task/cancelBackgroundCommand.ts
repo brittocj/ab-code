@@ -11,5 +11,3 @@ export async function cancelBackgroundCommand(
 	await controllerWithCancel.cancelBackgroundCommand();
 	return Empty.create();
 }
-	return Empty.create();
-}

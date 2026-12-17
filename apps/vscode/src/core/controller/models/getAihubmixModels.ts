@@ -84,14 +84,3 @@ export async function getAihubmixModels(
 		return OpenRouterCompatibleModelInfo.create({ models: {} });
 	}
 }
-				tiers: [],
-			});
-		}
-
-		Logger.log(`Fetched ${Object.keys(modelsMap).length} AIhubmix models`);
-		return OpenRouterCompatibleModelInfo.create({ models: modelsMap });
-	} catch (error) {
-		Logger.error("Failed to fetch AIhubmix models:", error);
-		return OpenRouterCompatibleModelInfo.create({ models: {} });
-	}
-}

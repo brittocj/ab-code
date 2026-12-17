@@ -7,7 +7,7 @@ import {
 	OAuthReauthRequiredError,
 	RuntimeOAuthTokenManager,
 } from "../../runtime/orchestration/runtime-oauth-token-manager";
-import { isClineConnectorsEnabled } from "../../services/feature-flags/ab-code-account-feature-flags";
+import { isClineConnectorsEnabled } from "../../services/feature-flags/cline-account-feature-flags.ts";
 import { resolveLocalClineAuthToken } from "../../services/providers/local-provider-service";
 import { ProviderSettingsManager } from "../../services/storage/provider-settings-manager";
 import {

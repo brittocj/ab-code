@@ -1,6 +1,6 @@
 import { getClineClientIdentity, setClineClientIdentity } from "@ab-code/shared";
 import { afterEach, describe, expect, it } from "vitest";
-import { buildClineClientHeaders } from "./ab-code-client-headers";
+import { buildClineClientHeaders } from "./cline-client-headers";
 
 afterEach(() => {
 	setClineClientIdentity(undefined);

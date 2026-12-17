@@ -77,22 +77,3 @@ export async function deleteRuleFile(
 		alreadyExists: false,
 	});
 }
-	const fileName = getWorkspaceBasename(
-		request.rulePath,
-		"Controller.deleteRuleFile",
-	);
-
-	const fileTypeName = request.type === "workflow" ? "workflow" : "rule";
-
-	const message = `${fileTypeName} file "${fileName}" deleted successfully`;
-	HostProvider.window.showMessage({
-		type: ShowMessageType.INFORMATION,
-		message,
-	});
-
-	return RuleFile.create({
-		filePath: request.rulePath,
-		displayName: fileName,
-		alreadyExists: false,
-	});
-}

@@ -14,5 +14,3 @@ export async function cancelTask(
 	await controller.cancelTask();
 	return Empty.create();
 }
-	return Empty.create();
-}

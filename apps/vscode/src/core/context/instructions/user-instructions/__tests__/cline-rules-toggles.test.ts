@@ -4,7 +4,7 @@ import fs from "fs/promises"
 import os from "os"
 import path from "path"
 import type { Controller } from "@/core/controller"
-import { refreshClineRulesToggles } from "../ab-code-rules"
+import { refreshClineRulesToggles } from "../cline-rules.ts"
 
 /**
  * Minimal Controller stub: refreshClineRulesToggles only touches the

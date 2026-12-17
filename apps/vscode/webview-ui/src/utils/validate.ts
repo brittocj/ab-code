@@ -186,14 +186,3 @@ export function validateApiConfiguration(
 	}
 	return undefined;
 }
-				}
-				break;
-			case "wandb":
-				if (!apiConfiguration.wandbApiKey) {
-					return "You must provide a valid API key or choose a different provider.";
-				}
-				break;
-		}
-	}
-	return undefined;
-}

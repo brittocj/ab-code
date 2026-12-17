@@ -54,12 +54,3 @@ export async function addToCline(
 
 	return {};
 }
-
-	Logger.log("addToCline", request.selectedText, filePath, request.language);
-	telemetryService.captureButtonClick(
-		"codeAction_addToChat",
-		controller.task?.ulid,
-	);
-
-	return {};
-}

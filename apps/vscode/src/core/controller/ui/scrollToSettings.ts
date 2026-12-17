@@ -16,5 +16,3 @@ export async function scrollToSettings(
 		value: request.value || "",
 	});
 }
-	});
-}

@@ -45,8 +45,3 @@ export async function setUserOrganization(
 		clearTimeout(timer);
 	}
 }
-		return {};
-	} finally {
-		clearTimeout(timer);
-	}
-}

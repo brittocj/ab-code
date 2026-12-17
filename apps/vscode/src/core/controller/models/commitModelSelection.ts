@@ -58,13 +58,3 @@ export async function commitModelSelection(
 
 	return Empty.create();
 }
-		}
-		// A model-only commit changes state the chat view renders (the model
-		// label under the input reads `apiConfiguration` from pushed state),
-		// so push the updated state instead of waiting for an unrelated
-		// action (e.g. sending a message) to refresh it.
-		await controller.postStateToWebview?.();
-	}
-
-	return Empty.create();
-}

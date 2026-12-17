@@ -1,87 +1,77 @@
 // Replaces classic src/core/storage/disk.ts reads (see origin/main)
 //
-// Reads on-disk state written in the pre-SDK storage format from the AB Code
+// Reads on-disk state written in the pre-SDK storage format from the Cline
 // data directory, so the SDK adapter can surface tasks and settings created
 // before the SDK migration.
 //
 // All reads are non-throwing — missing or corrupt files return defaults.
 
-import fs from "node:fs";
-import path from "node:path";
-import type { Anthropic } from "@anthropic-ai/sdk";
-import type { ClineMessage } from "@shared/ExtensionMessage";
-import type { HistoryItem } from "@shared/HistoryItem";
-import { Logger } from "@shared/services/Logger";
-import type {
-	GlobalStateAndSettings,
-	Secrets,
-} from "@shared/storage/state-keys";
-import { resolveDataDirFromEnv } from "@shared/storage/storage-context";
+import fs from "node:fs"
+import path from "node:path"
+import { Anthropic } from "@anthropic-ai/sdk"
+import { ClineMessage } from "@shared/ExtensionMessage"
+import { HistoryItem } from "@shared/HistoryItem"
+import { Logger } from "@shared/services/Logger"
+import { GlobalStateAndSettings, Secrets } from "@shared/storage/state-keys"
+import { resolveDataDirFromEnv } from "@shared/storage/storage-context"
 
 // ---------------------------------------------------------------------------
 // Path resolution
 // ---------------------------------------------------------------------------
 
 /**
- * Resolve the AB Code data directory.
- * Priority: CLINE_DATA_DIR env > CLINE_DIR env + "/data" > ~/.ab-code/data
+ * Resolve the Cline data directory.
+ * Priority: CLINE_DATA_DIR env > CLINE_DIR env + "/data" > ~/.cline/data
  */
 export function resolveDataDir(override?: string): string {
 	// Delegates to the same resolver createStorageContext uses so the two
 	// stores can never drift apart again (ENG-2332).
-	return override || resolveDataDirFromEnv();
+	return override || resolveDataDirFromEnv()
 }
 
 /** Path to globalState.json */
 function globalStatePath(dataDir?: string): string {
-	return path.join(resolveDataDir(dataDir), "globalState.json");
+	return path.join(resolveDataDir(dataDir), "globalState.json")
 }
 
 /** Path to secrets.json */
 function secretsPath(dataDir?: string): string {
-	return path.join(resolveDataDir(dataDir), "secrets.json");
+	return path.join(resolveDataDir(dataDir), "secrets.json")
 }
 
 /** Path to taskHistory.json (stored in state/ subdirectory) */
 function taskHistoryPath(dataDir?: string): string {
-	return path.join(resolveDataDir(dataDir), "state", "taskHistory.json");
+	return path.join(resolveDataDir(dataDir), "state", "taskHistory.json")
 }
 
 /** Path to MCP settings file */
 function mcpSettingsPath(dataDir?: string): string {
-	return path.join(
-		resolveDataDir(dataDir),
-		"settings",
-		"cline_mcp_settings.json",
-	);
+	return path.join(resolveDataDir(dataDir), "settings", "cline_mcp_settings.json")
 }
 
 /** Path to a task directory */
 export function taskDirPath(taskId: string, dataDir?: string): string {
-	return path.join(resolveDataDir(dataDir), "tasks", taskId);
+	return path.join(resolveDataDir(dataDir), "tasks", taskId)
 }
 
 /** Path to api_conversation_history.json for a task */
 function apiConversationHistoryPath(taskId: string, dataDir?: string): string {
-	return path.join(
-		taskDirPath(taskId, dataDir),
-		"api_conversation_history.json",
-	);
+	return path.join(taskDirPath(taskId, dataDir), "api_conversation_history.json")
 }
 
 /** Path to ui_messages.json for a task */
 function uiMessagesPath(taskId: string, dataDir?: string): string {
-	return path.join(taskDirPath(taskId, dataDir), "ui_messages.json");
+	return path.join(taskDirPath(taskId, dataDir), "ui_messages.json")
 }
 
 /** Path to context_history.json for a task */
 function contextHistoryPath(taskId: string, dataDir?: string): string {
-	return path.join(taskDirPath(taskId, dataDir), "context_history.json");
+	return path.join(taskDirPath(taskId, dataDir), "context_history.json")
 }
 
 /** Path to task_metadata.json for a task */
 function taskMetadataPath(taskId: string, dataDir?: string): string {
-	return path.join(taskDirPath(taskId, dataDir), "task_metadata.json");
+	return path.join(taskDirPath(taskId, dataDir), "task_metadata.json")
 }
 
 // ---------------------------------------------------------------------------
@@ -95,16 +85,16 @@ function taskMetadataPath(taskId: string, dataDir?: string): string {
 function readJsonFile<T>(filePath: string, fallback: T): T {
 	try {
 		if (!fs.existsSync(filePath)) {
-			return fallback;
+			return fallback
 		}
-		const content = fs.readFileSync(filePath, "utf-8").trim();
+		const content = fs.readFileSync(filePath, "utf-8").trim()
 		if (!content || content === "{}") {
-			return fallback;
+			return fallback
 		}
-		return JSON.parse(content) as T;
+		return JSON.parse(content) as T
 	} catch (error) {
-		Logger.warn(`[LegacyStateReader] Failed to read ${filePath}:`, error);
-		return fallback;
+		Logger.warn(`[LegacyStateReader] Failed to read ${filePath}:`, error)
+		return fallback
 	}
 }
 
@@ -116,13 +106,8 @@ function readJsonFile<T>(filePath: string, fallback: T): T {
  * Read the full globalState.json contents.
  * Returns a partial record — only keys present on disk are included.
  */
-export function readGlobalState(
-	dataDir?: string,
-): Partial<GlobalStateAndSettings> {
-	return readJsonFile<Partial<GlobalStateAndSettings>>(
-		globalStatePath(dataDir),
-		{},
-	);
+export function readGlobalState(dataDir?: string): Partial<GlobalStateAndSettings> {
+	return readJsonFile<Partial<GlobalStateAndSettings>>(globalStatePath(dataDir), {})
 }
 
 /**
@@ -132,8 +117,8 @@ export function readGlobalStateKey<K extends keyof GlobalStateAndSettings>(
 	key: K,
 	dataDir?: string,
 ): GlobalStateAndSettings[K] | undefined {
-	const state = readGlobalState(dataDir);
-	return state[key];
+	const state = readGlobalState(dataDir)
+	return state[key]
 }
 
 // ---------------------------------------------------------------------------
@@ -145,18 +130,15 @@ export function readGlobalStateKey<K extends keyof GlobalStateAndSettings>(
  * Returns a partial record — only keys present on disk are included.
  */
 export function readSecrets(dataDir?: string): Partial<Secrets> {
-	return readJsonFile<Partial<Secrets>>(secretsPath(dataDir), {});
+	return readJsonFile<Partial<Secrets>>(secretsPath(dataDir), {})
 }
 
 /**
  * Read a single key from secrets.json.
  */
-export function readSecretKey<K extends keyof Secrets>(
-	key: K,
-	dataDir?: string,
-): Secrets[K] | undefined {
-	const secrets = readSecrets(dataDir);
-	return secrets[key];
+export function readSecretKey<K extends keyof Secrets>(key: K, dataDir?: string): Secrets[K] | undefined {
+	const secrets = readSecrets(dataDir)
+	return secrets[key]
 }
 
 // ---------------------------------------------------------------------------
@@ -168,7 +150,7 @@ export function readSecretKey<K extends keyof Secrets>(
  * Returns an empty array if the file is missing or corrupt.
  */
 export function readTaskHistory(dataDir?: string): HistoryItem[] {
-	return readJsonFile<HistoryItem[]>(taskHistoryPath(dataDir), []);
+	return readJsonFile<HistoryItem[]>(taskHistoryPath(dataDir), [])
 }
 
 /**
@@ -176,29 +158,22 @@ export function readTaskHistory(dataDir?: string): HistoryItem[] {
  * Returns true when the task existed in legacy history.
  */
 export function deleteLegacyTask(taskId: string, dataDir?: string): boolean {
-	const historyPath = taskHistoryPath(dataDir);
-	const history = readTaskHistory(dataDir);
-	const filteredHistory = history.filter((item) => item.id !== taskId);
-	const existed = filteredHistory.length !== history.length;
+	const historyPath = taskHistoryPath(dataDir)
+	const history = readTaskHistory(dataDir)
+	const filteredHistory = history.filter((item) => item.id !== taskId)
+	const existed = filteredHistory.length !== history.length
 
 	try {
 		if (existed) {
-			fs.mkdirSync(path.dirname(historyPath), { recursive: true });
-			fs.writeFileSync(
-				historyPath,
-				JSON.stringify(filteredHistory, null, 2),
-				"utf-8",
-			);
+			fs.mkdirSync(path.dirname(historyPath), { recursive: true })
+			fs.writeFileSync(historyPath, JSON.stringify(filteredHistory, null, 2), "utf-8")
 		}
-		fs.rmSync(taskDirPath(taskId, dataDir), { recursive: true, force: true });
+		fs.rmSync(taskDirPath(taskId, dataDir), { recursive: true, force: true })
 	} catch (error) {
-		Logger.warn(
-			`[LegacyStateReader] Failed to delete legacy task ${taskId}:`,
-			error,
-		);
+		Logger.warn(`[LegacyStateReader] Failed to delete legacy task ${taskId}:`, error)
 	}
 
-	return existed;
+	return existed
 }
 
 // ---------------------------------------------------------------------------
@@ -209,14 +184,8 @@ export function deleteLegacyTask(taskId: string, dataDir?: string): boolean {
  * Read the API conversation history for a specific task.
  * Returns an empty array if the file is missing or corrupt.
  */
-export function readApiConversationHistory(
-	taskId: string,
-	dataDir?: string,
-): Anthropic.MessageParam[] {
-	return readJsonFile<Anthropic.MessageParam[]>(
-		apiConversationHistoryPath(taskId, dataDir),
-		[],
-	);
+export function readApiConversationHistory(taskId: string, dataDir?: string): Anthropic.MessageParam[] {
+	return readJsonFile<Anthropic.MessageParam[]>(apiConversationHistoryPath(taskId, dataDir), [])
 }
 
 /**
@@ -224,53 +193,31 @@ export function readApiConversationHistory(
  * renders (auto-retry status rows and Focus Chain checklists). Dropped when
  * loading history so old transcripts don't expose retired status content.
  */
-const REMOVED_LEGACY_SAY_TYPES = new Set([
-	"error_retry",
-	"api_req_retried",
-	"task_progress",
-]);
+const REMOVED_LEGACY_SAY_TYPES = new Set(["error_retry", "api_req_retried", "task_progress"])
 
 /**
  * Read the UI messages for a specific task.
  * Returns an empty array if the file is missing or corrupt.
  */
-export function readUiMessages(
-	taskId: string,
-	dataDir?: string,
-): ClineMessage[] {
-	const messages = readJsonFile<ClineMessage[]>(
-		uiMessagesPath(taskId, dataDir),
-		[],
-	);
-	return messages.filter(
-		(message) =>
-			!REMOVED_LEGACY_SAY_TYPES.has((message as { say?: string }).say ?? ""),
-	);
+export function readUiMessages(taskId: string, dataDir?: string): ClineMessage[] {
+	const messages = readJsonFile<ClineMessage[]>(uiMessagesPath(taskId, dataDir), [])
+	return messages.filter((message) => !REMOVED_LEGACY_SAY_TYPES.has((message as { say?: string }).say ?? ""))
 }
 
 /**
  * Read the context history for a specific task.
  * Returns an empty array if the file is missing or corrupt.
  */
-export function readContextHistory(
-	taskId: string,
-	dataDir?: string,
-): unknown[] {
-	return readJsonFile<unknown[]>(contextHistoryPath(taskId, dataDir), []);
+export function readContextHistory(taskId: string, dataDir?: string): unknown[] {
+	return readJsonFile<unknown[]>(contextHistoryPath(taskId, dataDir), [])
 }
 
 /**
  * Read task metadata for a specific task.
  * Returns an empty object if the file is missing or corrupt.
  */
-export function readTaskMetadata(
-	taskId: string,
-	dataDir?: string,
-): Record<string, unknown> {
-	return readJsonFile<Record<string, unknown>>(
-		taskMetadataPath(taskId, dataDir),
-		{},
-	);
+export function readTaskMetadata(taskId: string, dataDir?: string): Record<string, unknown> {
+	return readJsonFile<Record<string, unknown>>(taskMetadataPath(taskId, dataDir), {})
 }
 
 // ---------------------------------------------------------------------------
@@ -283,23 +230,23 @@ export interface McpSettingsFile {
 		string,
 		{
 			/** Command to run (stdio transport) */
-			command?: string;
+			command?: string
 			/** Arguments for the command */
-			args?: string[];
+			args?: string[]
 			/** Environment variables */
-			env?: Record<string, string>;
+			env?: Record<string, string>
 			/** URL for SSE/streamableHTTP transport */
-			url?: string;
+			url?: string
 			/** Whether the server is disabled */
-			disabled?: boolean;
+			disabled?: boolean
 			/** Auto-approve settings for tools */
-			autoApprove?: string[];
+			autoApprove?: string[]
 			/** Timeout in milliseconds */
-			timeout?: number;
+			timeout?: number
 			/** Transport type */
-			transport?: "stdio" | "sse" | "streamableHttp";
+			transport?: "stdio" | "sse" | "streamableHttp"
 		}
-	>;
+	>
 }
 
 /**
@@ -307,9 +254,7 @@ export interface McpSettingsFile {
  * Returns an empty mcpServers object if the file is missing or corrupt.
  */
 export function readMcpSettings(dataDir?: string): McpSettingsFile {
-	return readJsonFile<McpSettingsFile>(mcpSettingsPath(dataDir), {
-		mcpServers: {},
-	});
+	return readJsonFile<McpSettingsFile>(mcpSettingsPath(dataDir), { mcpServers: {} })
 }
 
 // ---------------------------------------------------------------------------
@@ -321,21 +266,18 @@ export function readMcpSettings(dataDir?: string): McpSettingsFile {
  * Returns an empty array if the tasks directory doesn't exist.
  */
 export function listTaskIds(dataDir?: string): string[] {
-	const tasksDir = path.join(resolveDataDir(dataDir), "tasks");
+	const tasksDir = path.join(resolveDataDir(dataDir), "tasks")
 	try {
 		if (!fs.existsSync(tasksDir)) {
-			return [];
+			return []
 		}
 		return fs
 			.readdirSync(tasksDir, { withFileTypes: true })
 			.filter((dirent) => dirent.isDirectory())
-			.map((dirent) => dirent.name);
+			.map((dirent) => dirent.name)
 	} catch (error) {
-		Logger.warn(
-			`[LegacyStateReader] Failed to list tasks in ${tasksDir}:`,
-			error,
-		);
-		return [];
+		Logger.warn(`[LegacyStateReader] Failed to list tasks in ${tasksDir}:`, error)
+		return []
 	}
 }
 
@@ -345,10 +287,10 @@ export function listTaskIds(dataDir?: string): string[] {
 
 /** All legacy state read from disk in a single call */
 export interface LegacyState {
-	globalState: Partial<GlobalStateAndSettings>;
-	secrets: Partial<Secrets>;
-	taskHistory: HistoryItem[];
-	mcpSettings: McpSettingsFile;
+	globalState: Partial<GlobalStateAndSettings>
+	secrets: Partial<Secrets>
+	taskHistory: HistoryItem[]
+	mcpSettings: McpSettingsFile
 }
 
 /**
@@ -362,62 +304,5 @@ export function readAllLegacyState(dataDir?: string): LegacyState {
 		secrets: readSecrets(dataDir),
 		taskHistory: readTaskHistory(dataDir),
 		mcpSettings: readMcpSettings(dataDir),
-	};
-}
-	return readJsonFile<McpSettingsFile>(mcpSettingsPath(dataDir), {
-		mcpServers: {},
-	});
-}
-
-// ---------------------------------------------------------------------------
-// Task directory listing
-// ---------------------------------------------------------------------------
-
-/**
- * List all task IDs that have directories on disk.
- * Returns an empty array if the tasks directory doesn't exist.
- */
-export function listTaskIds(dataDir?: string): string[] {
-	const tasksDir = path.join(resolveDataDir(dataDir), "tasks");
-	try {
-		if (!fs.existsSync(tasksDir)) {
-			return [];
-		}
-		return fs
-			.readdirSync(tasksDir, { withFileTypes: true })
-			.filter((dirent) => dirent.isDirectory())
-			.map((dirent) => dirent.name);
-	} catch (error) {
-		Logger.warn(
-			`[LegacyStateReader] Failed to list tasks in ${tasksDir}:`,
-			error,
-		);
-		return [];
 	}
-}
-
-// ---------------------------------------------------------------------------
-// Composite reader
-// ---------------------------------------------------------------------------
-
-/** All legacy state read from disk in a single call */
-export interface LegacyState {
-	globalState: Partial<GlobalStateAndSettings>;
-	secrets: Partial<Secrets>;
-	taskHistory: HistoryItem[];
-	mcpSettings: McpSettingsFile;
-}
-
-/**
- * Read all legacy state from disk in a single call.
- * This is the primary entry point for bootstrapping the SDK adapter
- * from existing on-disk data.
- */
-export function readAllLegacyState(dataDir?: string): LegacyState {
-	return {
-		globalState: readGlobalState(dataDir),
-		secrets: readSecrets(dataDir),
-		taskHistory: readTaskHistory(dataDir),
-		mcpSettings: readMcpSettings(dataDir),
-	};
 }

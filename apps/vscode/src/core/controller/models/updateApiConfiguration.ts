@@ -188,26 +188,3 @@ export async function updateApiConfiguration(
 		throw error;
 	}
 }
-				controller.stateManager.getApiConfiguration(),
-			);
-		}
-
-		// Update the task's API model shim if there's an active task
-		if (controller.task) {
-			const currentMode = controller.stateManager.getGlobalSettingsKey("mode");
-			const modelId = resolveActiveModelIdFromApiConfiguration(
-				controller.stateManager.getApiConfiguration(),
-				currentMode,
-			);
-			controller.task.api = createTaskApiModelShim(modelId);
-		}
-
-		// Post updated state to webview
-		await controller.postStateToWebview();
-
-		return Empty.create();
-	} catch (error) {
-		Logger.error(`Failed to update API configuration: ${error}`);
-		throw error;
-	}
-}

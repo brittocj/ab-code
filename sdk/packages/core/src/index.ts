@@ -121,7 +121,7 @@ export {
 	stripUtf8Bom,
 } from "@ab-code/shared";
 export * from "@ab-code/shared/storage";
-export { toClineCoreStartInput } from "./ab-code-core/start-input";
+export { toClineCoreStartInput } from "cline-core/start-input.ts";
 export type {
 	ClineAutomationEventIngressResult,
 	ClineAutomationEventLog,
@@ -145,7 +145,7 @@ export type {
 	RestoreInput,
 	RestoreOptions,
 	RestoreResult,
-} from "./ab-code-core/types";
+} from "cline-core/types.ts";
 export {
 	type ClineAccountBalance,
 	type ClineAccountOperations,
@@ -177,7 +177,7 @@ export {
 	loginClineOAuth,
 	refreshClineToken,
 	startClineDeviceAuth,
-} from "./auth/ab-code";
+} from "auth/cline.ts";
 export {
 	createOAuthClientCallbacks,
 	type OAuthClientCallbacksOptions,
@@ -1077,7 +1077,7 @@ export {
 	isClineAccountFeatureEnabled,
 	isClineConnectorsEnabled,
 	isClineConnectorsRemoved,
-} from "./services/feature-flags/ab-code-account-feature-flags";
+} from "services/feature-flags/cline-account-feature-flags.ts";
 export {
 	applyClineFeaturedModels,
 	type ClineRecommendedModel,
@@ -1089,7 +1089,7 @@ export {
 	peekClineRecommendedModels,
 	resetClineRecommendedModelsCacheForTests,
 	resolveClineDefaultModelId,
-} from "./services/llms/ab-code-recommended-models";
+} from "services/llms/cline-recommended-models.ts";
 export {
 	clearLiveModelsCatalogCache,
 	clearPrivateModelsCatalogCache,

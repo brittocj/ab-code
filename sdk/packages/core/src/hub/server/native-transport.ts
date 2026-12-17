@@ -2,7 +2,7 @@ import type {
 	HubCommandEnvelope,
 	HubEventEnvelope,
 	HubReplyEnvelope,
-} from "@cline/shared";
+} from "@ab-code/shared";
 import type {
 	HubCommandTransport,
 	HubConnectionAuthority,

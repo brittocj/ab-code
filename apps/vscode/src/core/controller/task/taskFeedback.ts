@@ -33,8 +33,3 @@ export async function taskFeedback(
 
 	return Empty.create();
 }
-		Logger.error("Error in taskFeedback handler:", error);
-	}
-
-	return Empty.create();
-}

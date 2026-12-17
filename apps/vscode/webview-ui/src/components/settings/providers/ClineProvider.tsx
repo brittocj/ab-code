@@ -11,35 +11,3 @@ interface ClineProviderProps {
 	currentMode: Mode;
 	initialModelTab?: "recommended" | "free";
 }
-
-/**
- * The AB Code provider configuration component
- */
-export const ClineProvider = ({
-	showModelOptions,
-	isPopup,
-	currentMode,
-	initialModelTab,
-}: ClineProviderProps) => {
-	return (
-		<div>
-			{/* AB Code Account Info Card */}
-			<div style={{ marginBottom: 14, marginTop: 4 }}>
-				<ClineAccountInfoCard />
-			</div>
-
-			{showModelOptions && (
-				<ClineModelPicker
-					currentMode={currentMode}
-					initialTab={initialModelTab}
-					isPopup={isPopup}
-					showProviderRouting={true}
-				/>
-			)}
-		</div>
-	);
-};
-			)}
-		</div>
-	);
-};

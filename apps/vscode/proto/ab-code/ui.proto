@@ -1,12 +1,12 @@
 syntax = "proto3";
 
-package ab-code;
+package ab_code;
 
 import "ab-code/common.proto";
 
 option go_package = "github.com/ab-code/grpc-go/ab-code";
 option java_multiple_files = true;
-option java_package = "bot.ab-code.proto";
+option java_package = "bot.ab_code.proto";
 
 // Enum for ClineMessage type
 enum ClineMessageType {

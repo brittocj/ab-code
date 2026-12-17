@@ -81,21 +81,3 @@ export async function updateApiConfigurationPartial(
 		throw error;
 	}
 }
-			const currentMode = controller.stateManager.getGlobalSettingsKey("mode");
-			const modelId = resolveActiveModelIdFromApiConfiguration(
-				normalizedConfig,
-				currentMode,
-			);
-			controller.task.api = createTaskApiModelShim(modelId);
-		}
-		controller.handleApiConfigurationChanged(currentConfig, normalizedConfig);
-
-		// Notify webview
-		await controller.postStateToWebview();
-
-		return Empty.create();
-	} catch (error) {
-		Logger.error(`Failed to update API configuration (partial): ${error}`);
-		throw error;
-	}
-}

@@ -4,7 +4,7 @@ import type { StateManager } from "@/core/storage/StateManager"
 import { featureFlagsService } from "@/services/feature-flags"
 import { CLINE_PROVIDER_REMOVED_MESSAGE } from "@/shared/ab-code-provider-stage"
 import { isDirectory } from "@/utils/fs"
-import { ClineProviderRemovedError } from "./ab-code-provider-gate"
+import { ClineProviderRemovedError } from "cline-provider-gate.ts"
 import { PROVIDER_FAILURE_ERROR_TYPE, PROVIDER_FAILURE_PHASE } from "./provider-failure-telemetry"
 import { SdkTaskStartCoordinator, type SdkTaskStartCoordinatorOptions } from "./sdk-task-start-coordinator"
 

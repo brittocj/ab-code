@@ -22,8 +22,3 @@ export async function updateCliBannerVersion(
 
 	return Empty.create();
 }
-	// Update webview
-	await controller.postStateToWebview();
-
-	return Empty.create();
-}

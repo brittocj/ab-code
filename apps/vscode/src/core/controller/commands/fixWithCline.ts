@@ -34,17 +34,3 @@ export async function fixWithCline(
 	);
 	return {};
 }
-	Logger.log(
-		"fixWithCline",
-		request.selectedText,
-		request.filePath,
-		request.language,
-		problemsString,
-	);
-
-	telemetryService.captureButtonClick(
-		"codeAction_fixWithCline",
-		controller.task?.ulid,
-	);
-	return {};
-}

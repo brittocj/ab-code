@@ -39,8 +39,3 @@ export async function togglePlanActModeProto(
 		throw error;
 	}
 }
-	} catch (error) {
-		Logger.error("Failed to toggle Plan/Act mode:", error);
-		throw error;
-	}
-}

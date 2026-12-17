@@ -40,5 +40,3 @@ export async function installClineCli(
 
 	return Empty.create();
 }
-	return Empty.create();
-}

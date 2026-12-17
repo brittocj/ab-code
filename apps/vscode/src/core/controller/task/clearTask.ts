@@ -26,5 +26,3 @@ export async function clearTask(
 
 	return Empty.create();
 }
-	return Empty.create();
-}

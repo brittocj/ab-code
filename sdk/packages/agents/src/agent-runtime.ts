@@ -3,7 +3,7 @@ import {
 	createGateway,
 	type GatewayProviderSettings,
 	isRetryableProviderError,
-} from "@cline/llms";
+} from "@ab-code/llms";
 import type {
 	AgentAfterToolResult,
 	AgentBeforeModelResult,
@@ -31,7 +31,7 @@ import type {
 	TelemetryProperties,
 	ToolApprovalResult,
 	ToolPolicy,
-} from "@cline/shared";
+} from "@ab-code/shared";
 import {
 	captureAgentUnexpectedReasoningTokens,
 	captureSdkError,
@@ -48,7 +48,7 @@ import {
 	TASK_PROVIDER_STREAM_STARTED_EVENT,
 	TOOL_REJECTION_SUFFIX,
 	trimNonEmpty,
-} from "@cline/shared";
+} from "@ab-code/shared";
 import { nanoid } from "nanoid";
 
 /** A model request after turn preparation, ready to be issued (possibly more than once). */

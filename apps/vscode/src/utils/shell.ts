@@ -490,23 +490,3 @@ export function getShell(): string {
 	// 4. Fall back to a POSIX shell - This is the behavior of our old shell detection method.
 	return SHELL_PATHS.FALLBACK;
 }
-		if (linuxShell) {
-			return linuxShell;
-		}
-	}
-
-	// 2. If no shell from VS Code, try userInfo()
-	const userInfoShell = getShellFromUserInfo();
-	if (userInfoShell) {
-		return userInfoShell;
-	}
-
-	// 3. If still nothing, try environment variable
-	const envShell = getShellFromEnv();
-	if (envShell) {
-		return envShell;
-	}
-
-	// 4. Fall back to a POSIX shell - This is the behavior of our old shell detection method.
-	return SHELL_PATHS.FALLBACK;
-}

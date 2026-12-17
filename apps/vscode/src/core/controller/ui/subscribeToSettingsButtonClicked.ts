@@ -62,14 +62,3 @@ export async function sendSettingsButtonClickedEvent(): Promise<void> {
 
 	await Promise.all(promises);
 }
-				const event = Empty.create({});
-				await responseStream(event, false); // Not the last message
-			} catch (error) {
-				Logger.error("Error sending settings button clicked event:", error);
-				activeSettingsButtonClickedSubscriptions.delete(responseStream);
-			}
-		},
-	);
-
-	await Promise.all(promises);
-}

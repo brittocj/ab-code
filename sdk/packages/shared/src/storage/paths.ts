@@ -32,12 +32,12 @@ export {
 } from "./chat-workspace-paths";
 
 const DEPRECATED_CONFIG_DIR = ".clinerules";
-const CLINE_CONFIG_DIR = ".ab-code";
+const CLINE_CONFIG_DIR = ".cline";
 /**
  * Claude Code's project directory. Skills authored for Claude Code live in
  * `.claude/skills`, which is documented as a supported project skill location,
- * so AB Code must scan it too — otherwise the same skill folder works in Claude
- * Code but is silently invisible in AB Code.
+ * so Cline must scan it too — otherwise the same skill folder works in Claude
+ * Code but is silently invisible in Cline.
  */
 const CLAUDE_CONFIG_DIR = ".claude";
 /**
@@ -62,18 +62,18 @@ export const AGENTS_RULES_FILE_NAME = "AGENTS.md";
  * it the discriminator between the two package lanes:
  *
  * - Agent plugin  -> `<root>/plugin.json`, discovered under `.agents/plugins`
- * - AB Code plugin  -> a JS/TS module, discovered under `.ab-code/plugins`
+ * - Cline plugin  -> a JS/TS module, discovered under `.cline/plugins`
  *
- * AB Code plugin discovery treats it as a hard stop: a directory carrying this
- * file is never scanned for AB Code plugin modules, so a plugin authored for
- * another client and dropped into a AB Code plugin root cannot have its skill
- * scripts or another vendor's extension directory imported as AB Code code.
+ * Cline plugin discovery treats it as a hard stop: a directory carrying this
+ * file is never scanned for Cline plugin modules, so a plugin authored for
+ * another client and dropped into a Cline plugin root cannot have its skill
+ * scripts or another vendor's extension directory imported as Cline code.
  */
 export const AGENT_PLUGIN_MANIFEST_FILE_NAME = "plugin.json";
 
 /**
  * Shared workspace for all sessions started without a `cwd`/`workspaceRoot`.
- * Lives under the ab-code data dir (not `os.tmpdir()`) so OS temp reapers never
+ * Lives under the cline data dir (not `os.tmpdir()`) so OS temp reapers never
  * delete user work, the path is private to the user on multi-user hosts, and
  * the directory shares the session store's lifecycle and env overrides.
  */
@@ -163,11 +163,11 @@ export function resolveClineDir(): string {
 	if (envDir) {
 		return envDir;
 	}
-	return join(HOME_DIR, ".ab-code");
+	return join(HOME_DIR, ".cline");
 }
 
 export function resolveDocumentsClineDirectoryPath(): string {
-	return join(HOME_DIR, "Documents", "AB Code");
+	return join(HOME_DIR, "Documents", "Cline");
 }
 
 type DocumentsExtensionName =
@@ -298,7 +298,7 @@ export interface ResolveTaskSpecsDirOptions {
 }
 
 /**
- * Home workspace for agent-created schedules: `~/.ab-code/schedules/`.
+ * Home workspace for agent-created schedules: `~/.cline/schedules/`.
  * Agent-created schedules are user-level routines, so they anchor here (and
  * their unattended sessions run here) instead of inheriting whichever chat
  * workspace happened to create them.
@@ -307,18 +307,18 @@ export function resolveAgentSchedulesDir(): string {
 	return join(resolveClineDir(), "schedules");
 }
 
-/** Global file-backed agenda tasks: `~/.ab-code/tasks/`. */
+/** Global file-backed agenda tasks: `~/.cline/tasks/`. */
 export function resolveGlobalTaskSpecsDir(): string {
 	return join(resolveClineDir(), "tasks");
 }
 
-/** Workspace file-backed agenda tasks: `<workspace>/.ab-code/tasks/`. */
+/** Workspace file-backed agenda tasks: `<workspace>/.cline/tasks/`. */
 export function resolveWorkspaceTaskSpecsDir(workspaceRoot: string): string {
 	const normalized = workspaceRoot.trim();
 	if (!normalized) {
 		throw new Error("workspaceRoot is required for workspace task scope");
 	}
-	return join(normalized, ".ab-code", "tasks");
+	return join(normalized, ".cline", "tasks");
 }
 
 export function resolveTaskSpecsDir(
@@ -342,7 +342,7 @@ export interface ResolveCronSpecsDirOptions {
 	 * to provide their own merged/global/workspace cron source root.
 	 */
 	cronSpecsDir?: string;
-	/** Defaults to `global`, i.e. `~/.ab-code/cron`. */
+	/** Defaults to `global`, i.e. `~/.cline/cron`. */
 	scope?: CronSpecsScope;
 	/** Required when `scope` is `workspace`. */
 	workspaceRoot?: string;
@@ -350,7 +350,7 @@ export interface ResolveCronSpecsDirOptions {
 
 /**
  * Global file-based cron spec authoring directory:
- *   `~/.ab-code/cron/`
+ *   `~/.cline/cron/`
  */
 export function resolveGlobalCronSpecsDir(): string {
 	return join(resolveClineDir(), "cron");
@@ -359,16 +359,16 @@ export function resolveGlobalCronSpecsDir(): string {
 /**
  * Workspace file-based cron spec authoring directory reserved for future
  * workspace-scoped automation support:
- *   `${workspaceRoot}/.ab-code/cron/`
+ *   `${workspaceRoot}/.cline/cron/`
  */
 export function resolveWorkspaceCronSpecsDir(workspaceRoot: string): string {
-	return join(workspaceRoot, ".ab-code", "cron");
+	return join(workspaceRoot, ".cline", "cron");
 }
 
 /**
  * Directory containing file-based cron spec authoring.
  *
- * Default: global `~/.ab-code/cron/`.
+ * Default: global `~/.cline/cron/`.
  * One-off: `*.md`
  * Recurring: `*.cron.md`
  * Event-driven: `events/*.event.md`
@@ -529,9 +529,9 @@ export function resolveGlobalAgentsRulesPath(): string {
 /**
  * The workspace-local directories rule files may live in: the legacy
  * `<workspace>/.clinerules` layout and the current
- * `<workspace>/.ab-code/rules` layout. Every AB Code surface (CLI, VS Code
+ * `<workspace>/.cline/rules` layout. Every Cline surface (CLI, VS Code
  * extension, desktop app) must honor both — hosts that hardcode one of them
- * silently drop the other's rules (ab-code/ab-code#14186).
+ * silently drop the other's rules (cline/cline#14186).
  */
 export function resolveWorkspaceRulesConfigPaths(
 	workspacePath: string,
@@ -548,7 +548,7 @@ export function resolveWorkspaceRulesConfigPaths(
  * extension resolves the real Documents folder through the OS (PowerShell
  * `[Environment]::GetFolderPath(MyDocuments)`) and creates global rules
  * there, so the plain `HOME/Documents` guess below never sees them on
- * redirected machines (ab-code/ab-code#14144). Add the OneDrive candidates so
+ * redirected machines (cline/cline#14144). Add the OneDrive candidates so
  * discovery covers both locations; missing directories are skipped by the
  * scanners.
  */
@@ -573,12 +573,12 @@ export function resolveGlobalRulesConfigPaths(): string[] {
 		join(resolveClineDir(), RULES_CONFIG_DIRECTORY_NAME),
 		// The VS Code Rules tab resolves Documents via `xdg-user-dir DOCUMENTS`,
 		// which prints bare $HOME when unconfigured (WSL/headless), putting
-		// global rules at ~/AB Code/Rules instead of ~/Documents/AB Code/Rules
-		// (ab-code/ab-code#13542).
-		join(HOME_DIR, "AB Code", "Rules"),
+		// global rules at ~/Cline/Rules instead of ~/Documents/Cline/Rules
+		// (cline/cline#13542).
+		join(HOME_DIR, "Cline", "Rules"),
 		resolveDocumentsExtensionPath("Rules"),
 		...resolveRedirectedDocumentsPaths().map((documentsPath) =>
-			join(documentsPath, "AB Code", "Rules"),
+			join(documentsPath, "Cline", "Rules"),
 		),
 	]);
 }
@@ -610,7 +610,7 @@ export function resolveWorkflowsConfigSearchPaths(
 		resolveDocumentsExtensionPath("Workflows"),
 		join(resolveClineDir(), WORKFLOWS_CONFIG_DIRECTORY_NAME),
 		workspacePath
-			? join(workspacePath, ".ab-code", WORKFLOWS_CONFIG_DIRECTORY_NAME)
+			? join(workspacePath, ".cline", WORKFLOWS_CONFIG_DIRECTORY_NAME)
 			: "",
 	]);
 }
@@ -619,7 +619,7 @@ export function resolvePluginConfigSearchPaths(
 	workspacePath?: string,
 ): string[] {
 	return dedupePaths([
-		workspacePath ? join(workspacePath, ".ab-code", PLUGINS_DIRECTORY_NAME) : "",
+		workspacePath ? join(workspacePath, ".cline", PLUGINS_DIRECTORY_NAME) : "",
 		join(resolveClineDir(), PLUGINS_DIRECTORY_NAME),
 		resolveDocumentsExtensionPath("Plugins"),
 	]);
@@ -631,7 +631,7 @@ export function resolvePluginConfigSearchPaths(
  * directory: `.agents/plugins` is the vendor-neutral location, matching the
  * `.agents/skills` convention already honored by skill discovery.
  *
- * Discovery roots are explicitly client-defined by the specification. AB Code
+ * Discovery roots are explicitly client-defined by the specification. Cline
  * only auto-discovers user-installed packages from the Hub host's home so
  * opening a repository cannot activate repository-controlled MCP servers.
  */
@@ -643,7 +643,7 @@ const PLUGIN_MODULE_EXTENSIONS = new Set([".js", ".ts"]);
 const PLUGIN_PACKAGE_JSON_FILE_NAME = "package.json";
 const PLUGIN_DIRECTORY_INDEX_CANDIDATES = ["index.ts", "index.js"];
 /**
- * Never descended during AB Code plugin discovery. A dependency tree is never a
+ * Never descended during Cline plugin discovery. A dependency tree is never a
  * set of plugin entries: importing its files individually bypasses each
  * package's own entry point, and for a plugin with real dependencies it means
  * thousands of imports at session startup.
@@ -656,7 +656,7 @@ const PLUGIN_SCAN_EXCLUDED_DIRECTORY_NAMES = new Set(["node_modules"]);
  * Only the manifest's presence is checked here. Validating its contents
  * (`$schema`, `name`, the closed field set) belongs to the Agent Plugin loader;
  * discovery only needs to know that this directory belongs to the other lane
- * and must not be scanned for AB Code plugin modules.
+ * and must not be scanned for Cline plugin modules.
  */
 export function isAgentPluginDirectory(directoryPath: string): boolean {
 	try {
@@ -685,12 +685,12 @@ function readPluginPackageManifest(
 ): PluginPackageManifest | null {
 	try {
 		const packageJson = JSON.parse(readFileSync(packageJsonPath, "utf8")) as {
-			ab-code?: PluginPackageManifest;
+			cline?: PluginPackageManifest;
 		};
-		if (!packageJson.ab-code || typeof packageJson.ab-code !== "object") {
+		if (!packageJson.cline || typeof packageJson.cline !== "object") {
 			return null;
 		}
-		return packageJson.ab-code;
+		return packageJson.cline;
 	} catch {
 		return null;
 	}
@@ -714,7 +714,7 @@ export function resolvePluginModuleEntries(
 		return null;
 	}
 
-	// An Agent Plugin is not a AB Code plugin. Claim nothing from it here so an
+	// An Agent Plugin is not a Cline plugin. Claim nothing from it here so an
 	// explicitly configured path pointing at one resolves to zero modules
 	// instead of importing whatever JS/TS happens to live inside.
 	if (isAgentPluginDirectory(root)) {
@@ -770,7 +770,7 @@ function isPathWithin(parentPath: string, childPath: string): boolean {
 
 /**
  * Human-readable name for a plugin module entry. Package-backed plugins
- * (e.g. `~/.ab-code/plugins/_installed/<id>/package/index.ts`) are named after
+ * (e.g. `~/.cline/plugins/_installed/<id>/package/index.ts`) are named after
  * the `name` in the nearest ancestor `package.json` within `searchRoot`, so
  * every install doesn't surface as "index". Bare module files fall back to
  * the file basename.
@@ -827,7 +827,7 @@ export function discoverPluginModulePaths(directoryPath: string): string[] {
 			if (entry.isDirectory()) {
 				// Agent Plugins own their whole subtree. Descending would import a
 				// plugin's skill scripts, another vendor's extension directory, and
-				// its vendored dependencies as though each were a AB Code plugin —
+				// its vendored dependencies as though each were a Cline plugin —
 				// and the loader imports a module before validating it, so that
 				// execution cannot be taken back.
 				if (isAgentPluginDirectory(candidate)) {

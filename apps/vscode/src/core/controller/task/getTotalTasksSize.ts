@@ -15,5 +15,3 @@ export async function getTotalTasksSize(
 	const totalSize = await calculateTotalTasksSize();
 	return { value: totalSize || 0 };
 }
-	return { value: totalSize || 0 };
-}

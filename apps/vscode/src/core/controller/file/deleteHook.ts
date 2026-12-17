@@ -45,16 +45,3 @@ export async function deleteHook(
 	);
 	return DeleteHookResponse.create({ hooksToggles });
 }
-	await fs.unlink(hookPath);
-
-	// Invalidate hook discovery cache
-	await HookDiscoveryCache.getInstance().invalidateAll();
-
-	// Return updated hooks state
-	const hooksToggles = await refreshHooks(
-		controller,
-		undefined,
-		globalHooksDirOverride,
-	);
-	return DeleteHookResponse.create({ hooksToggles });
-}

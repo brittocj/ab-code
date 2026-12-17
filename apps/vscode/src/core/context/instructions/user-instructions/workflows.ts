@@ -123,25 +123,3 @@ async function doRefreshWorkflowToggles(
 		localWorkflowToggles: updatedWorkflowToggles,
 	};
 }
-		workingDirectory,
-		GlobalFileNames.workflows,
-	);
-	const scannedWorkspaceToggles = await synchronizeRuleToggles(
-		workflowsDirPath,
-		workflowRulesToggles,
-	);
-	const updatedWorkflowToggles = mergeToggleStateAfterScan(
-		scannedWorkspaceToggles,
-		workflowRulesToggles,
-		controller.stateManager.getWorkspaceStateKey("workflowToggles"),
-	);
-	controller.stateManager.setWorkspaceState(
-		"workflowToggles",
-		updatedWorkflowToggles,
-	);
-
-	return {
-		globalWorkflowToggles: updatedGlobalWorkflowToggles,
-		localWorkflowToggles: updatedWorkflowToggles,
-	};
-}

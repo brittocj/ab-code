@@ -19,7 +19,3 @@ export async function updateTelemetrySetting(
 	await controller.updateTelemetrySetting(telemetrySetting);
 	return Empty.create();
 }
-	);
-	await controller.updateTelemetrySetting(telemetrySetting);
-	return Empty.create();
-}

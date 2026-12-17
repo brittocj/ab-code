@@ -19,8 +19,3 @@ export async function ocaAccountLoginClicked(
 ): Promise<ProtoString> {
 	return await OcaAuthService.getInstance().createAuthRequest();
 }
-	_controller: Controller,
-	_: EmptyRequest,
-): Promise<ProtoString> {
-	return await OcaAuthService.getInstance().createAuthRequest();
-}

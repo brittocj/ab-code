@@ -27,8 +27,3 @@ export async function authStateChanged(
 		throw error;
 	}
 }
-	} catch (error) {
-		Logger.error(`Failed to update auth state: ${error}`);
-		throw error;
-	}
-}

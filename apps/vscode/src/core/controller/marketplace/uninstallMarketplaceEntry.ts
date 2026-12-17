@@ -21,8 +21,3 @@ export async function uninstallMarketplaceEntry(
 	}
 	return result;
 }
-	if (request.entry.type === "skill" || request.entry.type === "plugin") {
-		await controller.invalidateUserInstructionService();
-	}
-	return result;
-}

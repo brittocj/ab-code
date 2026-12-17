@@ -28,7 +28,3 @@ export async function restartMcpServer(
 		throw error;
 	}
 }
-		Logger.error(`Failed to restart MCP server ${request.value}:`, error);
-		throw error;
-	}
-}

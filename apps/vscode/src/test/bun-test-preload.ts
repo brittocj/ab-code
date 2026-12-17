@@ -84,7 +84,7 @@ mock.module("@cline/core", () => clineCoreNamespace)
 
 const clineCoreStub = await import("./cline-core-vitest-stub")
 Object.assign(clineCoreNamespace, clineCoreStub)
-const LlmsModels = await import("@cline/llms")
+const LlmsModels = await import("@ab-code/llms")
 
 bunBeforeEach(() => {
 	clineCoreStub.resetModelsFileState()

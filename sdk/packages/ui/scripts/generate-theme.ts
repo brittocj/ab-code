@@ -28,7 +28,7 @@ const componentThemeHeader = `/*
  */
 
 `;
-const paletteImport = '@import "@cline/ui/theme/palette.css";';
+const paletteImport = '@import "@ab-code/ui/theme/palette.css";';
 
 function stripContractComment(source: string, sourcePath: string): string {
 	const withoutHeader = source.replace(/^\/\*[\s\S]*?\*\/\s*/, "");

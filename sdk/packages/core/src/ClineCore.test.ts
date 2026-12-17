@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { ClineCoreStartInput } from "./ab-code-core/types";
+import type { ClineCoreStartInput } from "cline-core/types.ts";
 import type {
 	StartSessionInput,
 	StartSessionResult,
