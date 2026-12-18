@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/icons/icon.png" width="80" alt="AB Code" />
+  <img src="assets/branding/icon-256.png" width="80" alt="AB Code" />
 </p>
 
 <h1 align="center">AB Code</h1>
