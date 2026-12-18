@@ -28,7 +28,7 @@ describe("McpHub.addRemoteServer", () => {
 	beforeEach(async () => {
 		tempDir = path.join(os.tmpdir(), `mcp-add-remote-test-${Date.now()}-${Math.random().toString(36).slice(2)}`)
 		await fs.mkdir(tempDir, { recursive: true })
-		settingsPath = path.join(tempDir, "abCode_mcp_settings.json")
+		settingsPath = path.join(tempDir, "ab_code_mcp_settings.json")
 		await fs.writeFile(settingsPath, JSON.stringify({ mcpServers: {} }))
 		hub = Object.create(McpHub.prototype) as McpHub
 		;(hub as any).getSettingsDirectoryPath = async () => tempDir

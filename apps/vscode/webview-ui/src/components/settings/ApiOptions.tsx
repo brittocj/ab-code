@@ -1,6 +1,6 @@
-import { abCodeProviderStageTitle } from "@shared/abCode-provider-stage"
+import { abCodeProviderStageTitle } from "@shared/ab-code-provider-stage"
 import type { Mode } from "@shared/storage/types"
-import { isAbCodeManagedProvider } from "@shared/utils/abCode"
+import { isAbCodeManagedProvider } from "@shared/utils/ab-code"
 import { VSCodeTextField } from "@vscode/webview-ui-toolkit/react"
 import Fuse from "fuse.js"
 import { type KeyboardEvent, useEffect, useMemo, useRef, useState } from "react"

@@ -175,7 +175,7 @@ describe("official plugin install detection", () => {
 	});
 
 	it("registers MCP servers through the Hub API, honoring the -- args separator", async () => {
-		const settingsPath = join(tempAbCodeDir, "abCode_mcp_settings.json");
+		const settingsPath = join(tempAbCodeDir, "ab_code_mcp_settings.json");
 		const previousSettingsPath = process.env.AB_CODE_MCP_SETTINGS_PATH;
 		process.env.AB_CODE_MCP_SETTINGS_PATH = settingsPath;
 		try {

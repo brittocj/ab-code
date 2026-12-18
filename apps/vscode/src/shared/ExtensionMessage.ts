@@ -36,7 +36,7 @@ export type Platform = "aix" | "darwin" | "freebsd" | "linux" | "openbsd" | "sun
 
 export const DEFAULT_PLATFORM = "unknown"
 
-export const COMMAND_CANCEL_TOKEN = "__abCode_command_cancel__"
+export const COMMAND_CANCEL_TOKEN = "__ab_code_command_cancel__"
 
 export interface ExtensionState {
 	isNewUser: boolean

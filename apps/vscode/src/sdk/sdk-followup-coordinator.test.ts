@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import type { StateManager } from "@/core/storage/StateManager"
-import { AB_CODE_PROVIDER_REMOVED_MESSAGE } from "@/shared/abCode-provider-stage"
-import { AbCodeProviderRemovedError } from "@/sdk/abCode-provider-gate"
+import { AB_CODE_PROVIDER_REMOVED_MESSAGE } from "@/shared/ab-code-provider-stage"
+import { AbCodeProviderRemovedError } from "@/sdk/ab-code-provider-gate"
 import { SdkFollowupCoordinator, type SdkFollowupCoordinatorOptions } from "./sdk-followup-coordinator"
 
 vi.mock("@/shared/services/Logger", () => ({

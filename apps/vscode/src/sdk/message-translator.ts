@@ -45,7 +45,7 @@ import type {
 } from "@shared/ExtensionMessage"
 import { Logger } from "@shared/services/Logger"
 import * as path from "path"
-import { isAbCodeManagedProvider } from "@/shared/utils/abCode"
+import { isAbCodeManagedProvider } from "@/shared/utils/ab-code"
 import { arePathsEqual, getDesktopDir } from "@/utils/path"
 import {
 	AB_CODE_FREE_PROMOTION_ENDED_ERROR_CODE,

@@ -169,7 +169,7 @@ export const Sizes: Story = {
 					key={size}
 					className="grid grid-cols-[2rem_minmax(0,1fr)] items-center gap-3"
 				>
-					<span className="text-abCode-ui-muted-foreground text-abCode-ui-xs">
+					<span className="text-ab-code-ui-muted-foreground text-ab-code-ui-xs">
 						{size}
 					</span>
 					<BannerExample {...args} size={size} />
@@ -204,7 +204,7 @@ export const Responsive: Story = {
 		const [width, setWidth] = useState(260);
 		return (
 			<div className="grid grid-cols-1 gap-4">
-				<label className="grid gap-2 text-abCode-ui-xs" htmlFor={widthId}>
+				<label className="grid gap-2 text-ab-code-ui-xs" htmlFor={widthId}>
 					Container width: {width}px (limited to available space)
 					<input
 						id={widthId}

@@ -2,9 +2,9 @@
 export interface FileMetadataEntry {
 	path: string
 	record_state: "active" | "stale"
-	record_source: "read_tool" | "user_edited" | "abCode_edited" | "file_mentioned"
-	abCode_read_date: number | null
-	abCode_edit_date: number | null
+	record_source: "read_tool" | "user_edited" | "ab_code_edited" | "file_mentioned"
+	ab_code_read_date: number | null
+	ab_code_edit_date: number | null
 	user_edit_date?: number | null
 }
 
@@ -22,7 +22,7 @@ interface EnvironmentMetadataEntry {
 	os_arch: string
 	host_name: string
 	host_version: string
-	abCode_version: string
+	ab_code_version: string
 }
 
 export interface TaskMetadata {

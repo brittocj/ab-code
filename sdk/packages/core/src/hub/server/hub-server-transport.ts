@@ -482,7 +482,7 @@ export class HubServerTransport implements NativeHubTransport {
 						if (!session) return undefined;
 						// Agent-created schedules are user-level routines: anchor
 						// them (and run their unattended sessions) in the stable
-						// ~/.abCode/schedules home instead of whichever chat
+						// ~/.ab-code/schedules home instead of whichever chat
 						// workspace created them, so they survive chat cleanup and
 						// every chat manages the same set. Prompts must carry
 						// absolute paths to any project they operate on.

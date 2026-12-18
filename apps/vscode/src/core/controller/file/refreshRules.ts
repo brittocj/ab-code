@@ -1,4 +1,4 @@
-import { refreshAbCodeRulesToggles } from "@core/context/instructions/user-instructions/abCode-rules"
+import { refreshAbCodeRulesToggles } from "@core/context/instructions/user-instructions/ab-code-rules"
 import { refreshExternalRulesToggles } from "@core/context/instructions/user-instructions/external-rules"
 import { refreshWorkflowToggles } from "@core/context/instructions/user-instructions/workflows"
 import type { EmptyRequest } from "@shared/proto/ab-code/common"

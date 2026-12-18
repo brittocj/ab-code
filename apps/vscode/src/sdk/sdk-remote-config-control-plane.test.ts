@@ -161,7 +161,7 @@ describe("SdkRemoteConfigControlPlane", () => {
 
 		const bundle = await controlPlane.fetchBundle({ workspacePath: "/workspace" })
 
-		expect(bundle?.source).toBe("abCode-extension-remote-config")
+		expect(bundle?.source).toBe("ab-code-extension-remote-config")
 		expect(bundle?.version).toBe("v1")
 		expect(bundle?.remoteConfig?.version).toBe("v1")
 		expect(controlPlane.getLastRemoteConfig()?.version).toBe("v1")

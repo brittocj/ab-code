@@ -31,7 +31,7 @@ function ImagePlusIcon() {
 	return (
 		<svg
 			aria-hidden="true"
-			className="size-8 text-abCode-ui-primary"
+			className="size-8 text-ab-code-ui-primary"
 			fill="none"
 			stroke="currentColor"
 			strokeLinecap="round"
@@ -134,13 +134,13 @@ export const AttachmentDropZone = forwardRef<
 				ref={ref}
 			>
 				{isDraggingFiles ? (
-					<div className="pointer-events-none absolute inset-0 z-50 flex items-center justify-center bg-abCode-ui-background/80 backdrop-blur-sm">
-						<div className="flex flex-col items-center gap-2 rounded-abCode-ui-xl border-2 border-abCode-ui-primary/60 border-dashed bg-abCode-ui-card px-10 py-8 shadow-lg">
+					<div className="pointer-events-none absolute inset-0 z-50 flex items-center justify-center bg-ab-code-ui-background/80 backdrop-blur-sm">
+						<div className="flex flex-col items-center gap-2 rounded-ab-code-ui-xl border-2 border-ab-code-ui-primary/60 border-dashed bg-ab-code-ui-card px-10 py-8 shadow-lg">
 							<ImagePlusIcon />
-							<p className="font-abCode-ui-medium text-abCode-ui-foreground text-abCode-ui-sm">
+							<p className="font-ab-code-ui-medium text-ab-code-ui-foreground text-ab-code-ui-sm">
 								{label}
 							</p>
-							<p className="text-abCode-ui-muted-foreground text-abCode-ui-xs">
+							<p className="text-ab-code-ui-muted-foreground text-ab-code-ui-xs">
 								{description}
 							</p>
 						</div>

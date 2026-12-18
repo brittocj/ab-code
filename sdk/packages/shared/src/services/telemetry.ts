@@ -114,7 +114,7 @@ export interface TelemetryMetadata {
 	 * `extension_version`). Absent when the host does not report one.
 	 */
 	host_plugin_version?: string;
-	abCode_type: string;
+	ab_code_type: string;
 	platform: string;
 	platform_version: string;
 	os_type: string;

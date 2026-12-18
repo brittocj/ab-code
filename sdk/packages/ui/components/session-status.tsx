@@ -19,8 +19,8 @@ export function SessionStatus({
 	return (
 		<output
 			className={[
-				"abCode-ui-session-status inline-flex items-center gap-1.5 text-abCode-ui-xs leading-none text-abCode-ui-muted-foreground",
-				`abCode-ui-session-status--${tone}`,
+				"ab-code-ui-session-status inline-flex items-center gap-1.5 text-ab-code-ui-xs leading-none text-ab-code-ui-muted-foreground",
+				`ab-code-ui-session-status--${tone}`,
 				className,
 			]
 				.filter(Boolean)
@@ -29,9 +29,9 @@ export function SessionStatus({
 		>
 			<span
 				aria-hidden="true"
-				className="abCode-ui-session-status__dot size-1.5 shrink-0 rounded-full"
+				className="ab-code-ui-session-status__dot size-1.5 shrink-0 rounded-full"
 			/>
-			<span className={showLabel ? undefined : "abCode-ui-sr-only sr-only"}>
+			<span className={showLabel ? undefined : "ab-code-ui-sr-only sr-only"}>
 				{label}
 			</span>
 		</output>

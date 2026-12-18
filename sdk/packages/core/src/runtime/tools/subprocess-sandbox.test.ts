@@ -52,7 +52,7 @@ describe("SubprocessSandbox runtime resolution", () => {
 	});
 
 	it("uses the current compiled Bun executable without relying on PATH", () => {
-		const path = "/opt/abCode/abCode";
+		const path = "/opt/ab-code/abCode";
 		expect(
 			resolveSubprocessRuntimeExecutable({
 				execPath: path,
@@ -77,7 +77,7 @@ describe("SubprocessSandbox runtime resolution", () => {
 	});
 
 	it("retains system CA trust when a compiled executable becomes the helper runtime", () => {
-		const executable = "/opt/abCode/abCode";
+		const executable = "/opt/ab-code/abCode";
 		const originalExecPath = process.execPath;
 		vi.stubGlobal("Bun", {});
 		try {
@@ -99,12 +99,12 @@ describe("SubprocessSandbox runtime resolution", () => {
 		expect(
 			buildSubprocessSandboxCommand(["/embedded/plugin-sandbox-bootstrap.js"], {
 				launcher: {
-					command: "/opt/abCode/abCode",
+					command: "/opt/ab-code/abCode",
 					argsPrefix: ["--plugin-sandbox"],
 				},
 			}),
 		).toEqual([
-			"/opt/abCode/abCode",
+			"/opt/ab-code/abCode",
 			"--plugin-sandbox",
 			"/embedded/plugin-sandbox-bootstrap.js",
 		]);

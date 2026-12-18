@@ -224,7 +224,7 @@ export const CompleteConversation = () => (
 					Done. Settings now uses the shared background, card, border, and
 					typography tokens in both light and dark modes.
 				</p>
-				<ul className="abCode-markdown list-disc pl-5">
+				<ul className="ab-code-markdown list-disc pl-5">
 					<li>Aligned navigation surfaces</li>
 					<li>Preserved product-specific settings behavior</li>
 					<li>Verified keyboard focus states</li>
@@ -264,7 +264,7 @@ export const Streaming = () => (
 			<ToolActivity expandable={false}>
 				<ToolActivityTrigger
 					icon={<TerminalIcon />}
-					label="Running bun -F @abCode/ui test"
+					label="Running bun -F @ab-code/ui test"
 					status="running"
 				/>
 			</ToolActivity>
@@ -380,7 +380,7 @@ export const ToolStates = () => (
 					<ToolActivityCode>
 						{status === "error"
 							? "Error: expected --background token"
-							: "@abCode/ui theme contract is valid"}
+							: "@ab-code/ui theme contract is valid"}
 					</ToolActivityCode>
 				</ToolActivityContent>
 			</ToolActivity>
@@ -439,7 +439,7 @@ export const CollapsedWork = () => (
 				<ToolActivity expandable={false}>
 					<ToolActivityTrigger
 						icon={<TerminalIcon />}
-						label="Ran bun -F @abCode/ui test"
+						label="Ran bun -F @ab-code/ui test"
 						status="success"
 					/>
 				</ToolActivity>
@@ -558,7 +558,7 @@ function SummaryToolRow({ summary }: { summary: ToolSummary }) {
 
 /**
  * Rows driven end-to-end by `buildToolSummary` from
- * `@abCode/ui/components/agent-chat/tool-summary` — the same payloads the
+ * `@ab-code/ui/components/agent-chat/tool-summary` — the same payloads the
  * desktop app and cloud dashboard feed it.
  */
 export const ToolSummaries = () => (

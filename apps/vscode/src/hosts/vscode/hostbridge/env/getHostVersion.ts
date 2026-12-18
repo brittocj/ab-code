@@ -1,7 +1,7 @@
 import { EmptyRequest } from "@shared/proto/ab-code/common"
 import * as vscode from "vscode"
 import { ExtensionRegistryInfo } from "@/registry"
-import { AbCodeClient } from "@/shared/abCode"
+import { AbCodeClient } from "@/shared/ab-code"
 import { GetHostVersionResponse } from "@/shared/proto/index.host"
 
 export async function getHostVersion(_: EmptyRequest): Promise<GetHostVersionResponse> {

@@ -409,7 +409,7 @@ export function McpServersContent() {
 			<PageHeader
 				description={
 					hasSettingsFile
-						? "Editing this list updates abCode_mcp_settings.json."
+						? "Editing this list updates ab_code_mcp_settings.json."
 						: "No MCP settings file found yet. Add a server to create it."
 				}
 				title="MCP Servers"
@@ -581,7 +581,7 @@ export function McpServersContent() {
 						<DialogDescription>
 							Update the MCP server stored in{" "}
 							<code className="font-mono">
-								{settingsPath || "abCode_mcp_settings.json"}
+								{settingsPath || "ab_code_mcp_settings.json"}
 							</code>
 							.
 						</DialogDescription>

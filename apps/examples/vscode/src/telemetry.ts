@@ -39,7 +39,7 @@ export function createVscodeTelemetry(
 	const config = createAbCodeTelemetryServiceConfig({
 		metadata: createAbCodeTelemetryServiceMetadata({
 			extension_version: options.extensionVersion,
-			abCode_type: options.abCodeType,
+			ab_code_type: options.abCodeType,
 			platform: options.platform,
 			platform_version: options.platformVersion,
 			os_type: options.osType ?? os.platform(),

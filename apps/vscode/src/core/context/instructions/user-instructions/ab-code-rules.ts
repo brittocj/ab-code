@@ -10,7 +10,7 @@ import {
 	ensureRulesDirectoryExists,
 	GlobalFileNames,
 } from "@core/storage/disk";
-import type { AbCodeRulesToggles } from "@shared/abCode-rules";
+import type { AbCodeRulesToggles } from "@shared/ab-code-rules";
 import { getCwd, getDesktopDir } from "@utils/path";
 import * as fs from "fs/promises";
 import path from "path";

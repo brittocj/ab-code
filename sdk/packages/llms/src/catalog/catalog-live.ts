@@ -391,7 +391,7 @@ const INTERLEAVED_REASONING_OVERLAYS: Record<
 		"reflection/beam-free": "reasoning_content",
 		"reflection/beam-1.0-501b-a23b": "reasoning_content",
 	},
-	"abCode-pass": {
+	"ab-code-pass": {
 		"reflection/beam-free": "reasoning_content",
 		"reflection/beam-1.0-501b-a23b": "reasoning_content",
 	},

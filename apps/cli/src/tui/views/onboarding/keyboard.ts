@@ -103,12 +103,12 @@ export function useOnboardingKeyboard(input: {
 				input.setStep("byo_provider");
 				return;
 			}
-			if (input.step === "abCode_pass_subscription") {
+			if (input.step === "ab_code_pass_subscription") {
 				input.setStep("menu");
 				input.setMenuSelected(0);
 				return;
 			}
-			if (input.step === "abCode_model") {
+			if (input.step === "ab_code_model") {
 				input.setStep("menu");
 				input.setMenuSelected(0);
 				return;
@@ -116,7 +116,7 @@ export function useOnboardingKeyboard(input: {
 			if (input.step === "model_picker") {
 				if (input.activeProviderId === "ab-code") {
 					input.setAbCodeModelSelected(0);
-					input.setStep("abCode_model");
+					input.setStep("ab_code_model");
 				} else {
 					input.setStep("menu");
 					input.setMenuSelected(0);
@@ -130,7 +130,7 @@ export function useOnboardingKeyboard(input: {
 			if (input.step === "thinking_level") {
 				if (input.activeProviderId === "ab-code") {
 					input.setAbCodeModelSelected(0);
-					input.setStep("abCode_model");
+					input.setStep("ab_code_model");
 				} else {
 					input.setStep("model_picker");
 					input.loadModelsForProvider(input.activeProviderId);
@@ -150,7 +150,7 @@ export function useOnboardingKeyboard(input: {
 
 		if (input.step === "device_code") return;
 
-		if (input.step === "abCode_pass_subscription") {
+		if (input.step === "ab_code_pass_subscription") {
 			const total = input.abCodePassSubscriptionOptions.length;
 			if (total === 0) return;
 			if (key.name === "up" || (key.ctrl && key.name === "p")) {
@@ -258,7 +258,7 @@ export function useOnboardingKeyboard(input: {
 			return;
 		}
 
-		if (input.step === "abCode_model") {
+		if (input.step === "ab_code_model") {
 			const total = input.abCodeEntries.length;
 			if (total === 0) return;
 			if (key.name === "up" || (key.ctrl && key.name === "p")) {

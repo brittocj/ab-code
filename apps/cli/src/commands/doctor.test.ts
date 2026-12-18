@@ -764,14 +764,14 @@ describe("doctor supervision reporting", () => {
 		expect(
 			formatSupervisedConnector({
 				channel: "telegram",
-				instanceId: "abCode_bot",
+				instanceId: "ab_code_bot",
 				state: "running",
 				origin: "spawned",
 				pid: 7,
 				restarts: 0,
 			}),
 		).toBe(
-			"telegram | instance=abCode_bot | state=running | origin=spawned | pid=7",
+			"telegram | instance=ab_code_bot | state=running | origin=spawned | pid=7",
 		);
 	});
 });

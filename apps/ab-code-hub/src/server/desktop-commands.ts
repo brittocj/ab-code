@@ -177,7 +177,7 @@ export async function handleDesktopCommand(
 			accessToken: saved.auth?.accessToken ?? saved.apiKey ?? "",
 		};
 	}
-	if (command === "abCode_account") {
+	if (command === "ab_code_account") {
 		const settings = providerSettingsManager.getProviderSettings("ab-code");
 		const apiBaseUrl =
 			settings?.baseUrl?.trim() || getAbCodeEnvironmentConfig().apiBaseUrl;

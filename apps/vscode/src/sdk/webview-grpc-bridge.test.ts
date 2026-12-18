@@ -13,7 +13,7 @@ vi.mock("@core/controller/state/subscribeToState", () => ({
 }))
 
 // Mock the proto conversion
-vi.mock("@shared/proto-conversions/abCode-message", () => ({
+vi.mock("@shared/proto-conversions/ab-code-message", () => ({
 	convertAbCodeMessageToProto: vi.fn((msg: Record<string, unknown>) => ({
 		ts: msg.ts,
 		type: msg.type === "ask" ? 1 : 2,

@@ -15,7 +15,7 @@ import type {
 import axios, { type AxiosRequestConfig, type AxiosResponse } from "axios"
 import { AbCodeEnv } from "@/config"
 import { buildBasicAbCodeHeaders } from "@/services/EnvUtils"
-import { AB_CODE_API_ENDPOINT } from "@/shared/abCode/api"
+import { AB_CODE_API_ENDPOINT } from "@/shared/ab-code/api"
 import { getAxiosSettings } from "@/shared/net"
 import { Logger } from "@/shared/services/Logger"
 import { AuthService } from "./auth-service"

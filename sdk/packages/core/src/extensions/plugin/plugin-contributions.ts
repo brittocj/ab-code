@@ -26,7 +26,7 @@ import {
 import { loadSandboxedPlugins } from "./plugin-sandbox";
 import type { PluginTargeting } from "./plugin-targeting";
 
-type AgentExtensionWithPath = AgentExtension & { __abCodePluginPath?: string };
+type AgentExtensionWithPath = AgentExtension & { _ab_codePluginPath?: string };
 
 export interface CollectedPluginContributions {
 	pluginName: string;
@@ -133,7 +133,7 @@ export async function collectPluginContributions(
 	try {
 		for (const extension of loaded.extensions) {
 			const pluginPath = (extension as AgentExtensionWithPath)
-				.__abCodePluginPath;
+				._ab_codePluginPath;
 			if (!pluginPath) continue;
 			const collected = emptyContributions(extension, pluginPath);
 			try {
@@ -197,7 +197,7 @@ async function collectSandboxedContributions(
 	try {
 		for (const extension of sandboxed.extensions ?? []) {
 			const pluginPath = (extension as AgentExtensionWithPath)
-				.__abCodePluginPath;
+				._ab_codePluginPath;
 			if (!pluginPath) continue;
 			const collected = emptyContributions(extension, pluginPath);
 			try {

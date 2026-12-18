@@ -40,7 +40,7 @@ describe("createOpenTelemetryTelemetryService", () => {
 		const { provider } = createOpenTelemetryTelemetryService({
 			metadata: {
 				extension_version: "1.2.3",
-				abCode_type: "cli",
+				ab_code_type: "cli",
 				platform: "terminal",
 				platform_version: process.version,
 				os_type: process.platform,
@@ -81,7 +81,7 @@ describe("createOpenTelemetryTelemetryService", () => {
 			createOpenTelemetryTelemetryService({
 				metadata: {
 					extension_version: "1.2.3",
-					abCode_type: "cli",
+					ab_code_type: "cli",
 					platform: "terminal",
 					platform_version: process.version,
 					os_type: process.platform,
@@ -113,7 +113,7 @@ describe("createOpenTelemetryTelemetryService", () => {
 		const { provider } = createOpenTelemetryTelemetryService({
 			metadata: {
 				extension_version: "1.2.3",
-				abCode_type: "cli",
+				ab_code_type: "cli",
 				platform: "terminal",
 				platform_version: process.version,
 				os_type: process.platform,
@@ -141,7 +141,7 @@ describe("createOpenTelemetryTelemetryService", () => {
 		const { telemetry, provider } = createConfiguredTelemetryService({
 			metadata: {
 				extension_version: "1.2.3",
-				abCode_type: "cli",
+				ab_code_type: "cli",
 				platform: "terminal",
 				platform_version: process.version,
 				os_type: process.platform,
@@ -170,7 +170,7 @@ describe("createOpenTelemetryTelemetryService", () => {
 		const { telemetry, provider } = createConfiguredTelemetryService({
 			metadata: {
 				extension_version: "1.2.3",
-				abCode_type: "cli",
+				ab_code_type: "cli",
 				platform: "terminal",
 				platform_version: process.version,
 				os_type: process.platform,
@@ -184,7 +184,7 @@ describe("createOpenTelemetryTelemetryService", () => {
 			logsExporter: "console",
 			logger,
 		});
-		telemetry.updateMetadata({ abCode_type: "cli-updated" });
+		telemetry.updateMetadata({ ab_code_type: "cli-updated" });
 		telemetry.updateCommonProperties({ member_id: "member-1" });
 
 		telemetry.capture({
@@ -199,7 +199,7 @@ describe("createOpenTelemetryTelemetryService", () => {
 		expect(Reflect.get(telemetry, "distinctId")).toBe("distinct-1");
 		expect(Reflect.get(telemetry, "metadata")).toEqual(
 			expect.objectContaining({
-				abCode_type: "cli-updated",
+				ab_code_type: "cli-updated",
 				platform: "terminal",
 			}),
 		);
@@ -213,7 +213,7 @@ describe("createOpenTelemetryTelemetryService", () => {
 	it("preserves metadata when disabled", () => {
 		const metadata = {
 			extension_version: "1.0.0",
-			abCode_type: "kanban",
+			ab_code_type: "kanban",
 			platform: "kanban",
 			platform_version: "v22.0.0",
 			os_type: "darwin",
@@ -239,7 +239,7 @@ describe("createOpenTelemetryTelemetryService", () => {
 		expect(spy).toHaveBeenCalledWith(
 			"test.event",
 			expect.objectContaining({
-				abCode_type: "kanban",
+				ab_code_type: "kanban",
 				platform: "kanban",
 			}),
 		);
@@ -248,7 +248,7 @@ describe("createOpenTelemetryTelemetryService", () => {
 	it("preserves metadata in the enabled (OTEL) path", async () => {
 		const metadata = {
 			extension_version: "1.0.0",
-			abCode_type: "kanban",
+			ab_code_type: "kanban",
 			platform: "kanban",
 			platform_version: "v22.0.0",
 			os_type: "darwin",
@@ -275,7 +275,7 @@ describe("createOpenTelemetryTelemetryService", () => {
 		expect(spy).toHaveBeenCalledWith(
 			"test.event",
 			expect.objectContaining({
-				abCode_type: "kanban",
+				ab_code_type: "kanban",
 				platform: "kanban",
 			}),
 		);
@@ -296,7 +296,7 @@ describe("createOpenTelemetryTelemetryService", () => {
 
 		const metadata = {
 			extension_version: "1.0.0",
-			abCode_type: "kanban",
+			ab_code_type: "kanban",
 			platform: "kanban",
 			platform_version: "v22.0.0",
 			os_type: "darwin",
@@ -312,7 +312,7 @@ describe("createOpenTelemetryTelemetryService", () => {
 
 		// Metadata fields must be present
 		expect(emittedAttributes).toMatchObject({
-			abCode_type: "kanban",
+			ab_code_type: "kanban",
 			platform: "kanban",
 			extension_version: "1.0.0",
 			custom_prop: "value",
@@ -347,7 +347,7 @@ describe("createOpenTelemetryTelemetryService", () => {
 
 		const metadata = {
 			extension_version: "1.0.0",
-			abCode_type: "kanban",
+			ab_code_type: "kanban",
 			platform: "kanban",
 			platform_version: "v22.0.0",
 			os_type: "darwin",
@@ -357,14 +357,14 @@ describe("createOpenTelemetryTelemetryService", () => {
 		const telemetry = provider.createTelemetryService({ metadata });
 
 		// Update metadata after construction
-		telemetry.updateMetadata({ abCode_type: "kanban-updated" });
+		telemetry.updateMetadata({ ab_code_type: "kanban-updated" });
 
 		telemetry.captureRequired("test.updated_event", {});
 
 		// The OTEL logger should see the updated value
 		const emittedAttributes =
 			otelEmit.mock.calls[otelEmit.mock.calls.length - 1][0].attributes;
-		expect(emittedAttributes.abCode_type).toBe("kanban-updated");
+		expect(emittedAttributes.ab_code_type).toBe("kanban-updated");
 
 		await provider.dispose();
 	});
@@ -378,7 +378,7 @@ describe("createOpenTelemetryTelemetryService", () => {
 		const { telemetry } = createConfiguredTelemetryService({
 			metadata: {
 				extension_version: "1.0.0",
-				abCode_type: "kanban",
+				ab_code_type: "kanban",
 				platform: "kanban",
 				platform_version: "v22.0.0",
 				os_type: "darwin",
@@ -410,7 +410,7 @@ describe("createOpenTelemetryTelemetryService", () => {
 		const { telemetry, provider } = createConfiguredTelemetryService({
 			metadata: {
 				extension_version: "1.2.3",
-				abCode_type: "cli",
+				ab_code_type: "cli",
 				platform: "terminal",
 				platform_version: process.version,
 				os_type: process.platform,

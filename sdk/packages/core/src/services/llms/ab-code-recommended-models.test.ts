@@ -51,7 +51,7 @@ const ENDPOINT_PAYLOAD = {
 			name: "deepseek-v4-flash",
 			description: "",
 		},
-		{ id: "abCode-free/glm-5.2", name: "abCode-free/glm-5.2", description: "" },
+		{ id: "ab-code-free/glm-5.2", name: "ab-code-free/glm-5.2", description: "" },
 		{
 			id: "poolside/laguna-s-2.1:free",
 			name: "laguna-s-2.1:free",
@@ -59,8 +59,8 @@ const ENDPOINT_PAYLOAD = {
 		},
 	],
 	abCodePass: [
-		{ id: "abCode-pass/glm-5.2", name: "abCode-pass/glm-5.2", description: "" },
-		{ id: "abCode-pass/mystery", name: "abCode-pass/mystery", description: "" },
+		{ id: "ab-code-pass/glm-5.2", name: "ab-code-pass/glm-5.2", description: "" },
+		{ id: "ab-code-pass/mystery", name: "ab-code-pass/mystery", description: "" },
 	],
 };
 
@@ -77,14 +77,14 @@ const CATALOG = {
 			"deepseek/deepseek-v4-flash",
 			"DeepSeek V4 Flash",
 		),
-		"abCode-free/glm-5.2": model("abCode-free/glm-5.2", "GLM-5.2 (free)"),
+		"ab-code-free/glm-5.2": model("ab-code-free/glm-5.2", "GLM-5.2 (free)"),
 		"poolside/laguna-s-2.1:free": model(
 			"poolside/laguna-s-2.1:free",
 			"Laguna S 2.1 (free)",
 		),
 	},
-	"abCode-pass": {
-		"abCode-pass/glm-5.2": model("abCode-pass/glm-5.2", "GLM-5.2"),
+	"ab-code-pass": {
+		"ab-code-pass/glm-5.2": model("ab-code-pass/glm-5.2", "GLM-5.2"),
 	},
 };
 
@@ -120,7 +120,7 @@ describe("fetchAbCodeRecommendedModels", () => {
 		// Ids are preserved untouched.
 		expect(data.free.map((m) => m.id)).toEqual([
 			"deepseek/deepseek-v4-flash",
-			"abCode-free/glm-5.2",
+			"ab-code-free/glm-5.2",
 			"poolside/laguna-s-2.1:free",
 		]);
 	});
@@ -132,8 +132,8 @@ describe("fetchAbCodeRecommendedModels", () => {
 				...ENDPOINT_PAYLOAD,
 				abCodeCloud: [
 					{
-						id: "abCode-cloud/deepseek-v4.1-flash",
-						name: "abCode-cloud/deepseek-v4.1-flash",
+						id: "ab-code-cloud/deepseek-v4.1-flash",
+						name: "ab-code-cloud/deepseek-v4.1-flash",
 						description: "",
 					},
 				],
@@ -143,7 +143,7 @@ describe("fetchAbCodeRecommendedModels", () => {
 
 		expect(data.abCodeCloud).toEqual([
 			{
-				id: "abCode-cloud/deepseek-v4.1-flash",
+				id: "ab-code-cloud/deepseek-v4.1-flash",
 				name: "deepseek-v4.1-flash",
 				description: "",
 				tags: [],
@@ -280,7 +280,7 @@ describe("applyAbCodeFeaturedModels", () => {
 		],
 		abCodePass: [
 			{
-				id: "abCode-pass/kimi-k3",
+				id: "ab-code-pass/kimi-k3",
 				name: "Kimi K3",
 				description: "Leading open weights model",
 				tags: [],
@@ -316,11 +316,11 @@ describe("applyAbCodeFeaturedModels", () => {
 		expect(models[3]?.featured).toBeUndefined();
 	});
 
-	it("stamps subscribed and free tiers for abCode-pass and skips other providers", () => {
+	it("stamps subscribed and free tiers for ab-code-pass and skips other providers", () => {
 		const models = applyAbCodeFeaturedModels(
-			"abCode-pass",
+			"ab-code-pass",
 			[
-				{ id: "abCode-pass/kimi-k3", name: "Kimi K3" },
+				{ id: "ab-code-pass/kimi-k3", name: "Kimi K3" },
 				{ id: "deepseek/deepseek-v4-flash", name: "DeepSeek V4 Flash" },
 			],
 			data,
@@ -348,11 +348,11 @@ describe("applyAbCodeFeaturedModels", () => {
 			abCodePass: [],
 		};
 
-		// Catalog knows the model only under the abCode-free prefix: the slug
+		// Catalog knows the model only under the ab-code-free prefix: the slug
 		// fallback stamps it even though no alias rule covers the prefix.
 		const slugOnly = applyAbCodeFeaturedModels(
 			"abCode",
-			[{ id: "abCode-free/kat-coder-pro", name: "Kat Coder Pro" }],
+			[{ id: "ab-code-free/kat-coder-pro", name: "Kat Coder Pro" }],
 			fallbackVintage,
 		);
 		expect(slugOnly[0]?.featured?.tier).toBe("free");
@@ -363,7 +363,7 @@ describe("applyAbCodeFeaturedModels", () => {
 			"abCode",
 			[
 				{ id: "kwaipilot/kat-coder-pro", name: "Kat Coder Pro" },
-				{ id: "abCode-free/kat-coder-pro", name: "Kat Coder Pro (free)" },
+				{ id: "ab-code-free/kat-coder-pro", name: "Kat Coder Pro (free)" },
 			],
 			fallbackVintage,
 		);
@@ -373,7 +373,7 @@ describe("applyAbCodeFeaturedModels", () => {
 		// An ambiguous slug (two different feed entries) stamps nothing.
 		const ambiguous = applyAbCodeFeaturedModels(
 			"abCode",
-			[{ id: "abCode-free/shared-slug", name: "Shared" }],
+			[{ id: "ab-code-free/shared-slug", name: "Shared" }],
 			{
 				recommended: [
 					{ id: "vendor-a/shared-slug", name: "A", description: "", tags: [] },
@@ -560,13 +560,13 @@ describe("generated offline featured models", () => {
 		);
 		expect(recommended).toBeDefined();
 		expect(recommended?.name).toBe(catalog.openrouter[recommended!.id].name);
-		for (const providerId of ["abCode", "abCode-pass"]) {
+		for (const providerId of ["abCode", "ab-code-pass"]) {
 			const featured = applyAbCodeFeaturedModels(
 				providerId,
 				Object.values(
 					providerId === "abCode"
 						? { ...catalog.openrouter, ...catalog.abCode }
-						: catalog["abCode-pass"],
+						: catalog["ab-code-pass"],
 				).map((entry) => ({ id: entry.id, name: entry.name ?? entry.id })),
 				data,
 			);
@@ -613,7 +613,7 @@ describe("resolveAbCodeDefaultModelId", () => {
 		const fetchImpl = vi.fn(
 			async () =>
 				new Response(
-					JSON.stringify({ free: [{ id: "abCode-free/live" }], recommended: [] }),
+					JSON.stringify({ free: [{ id: "ab-code-free/live" }], recommended: [] }),
 					{ status: 200 },
 				),
 		) as unknown as typeof fetch;
@@ -622,7 +622,7 @@ describe("resolveAbCodeDefaultModelId", () => {
 				fetchImpl,
 				catalogLoader: async () => ({}),
 			}),
-		).toBe("abCode-free/live");
+		).toBe("ab-code-free/live");
 	});
 
 	it("falls back to the first bundled free model when offline", async () => {

@@ -48,10 +48,10 @@ export function AgentContextUsage({
 	const percent = Math.round(ratio * 100);
 	const ringColorClass =
 		ratio >= 0.75
-			? "stroke-abCode-ui-error-text"
+			? "stroke-ab-code-ui-error-text"
 			: ratio >= 0.5
-				? "stroke-abCode-ui-warning-text"
-				: "stroke-abCode-ui-primary";
+				? "stroke-ab-code-ui-warning-text"
+				: "stroke-ab-code-ui-primary";
 	const contextUsageLabel = `${formatCompactTokens(totalTokens)} / ${formatCompactTokens(contextWindow)} (${percent}%)`;
 	const cachedTokens = Math.min(usage.cacheReadTokens, usage.tokensIn);
 	const uncachedInputTokens = Math.max(usage.tokensIn - cachedTokens, 0);
@@ -73,7 +73,7 @@ export function AgentContextUsage({
 				width="22"
 			>
 				<circle
-					className="stroke-abCode-ui-muted-foreground/20"
+					className="stroke-ab-code-ui-muted-foreground/20"
 					cx="11"
 					cy="11"
 					fill="none"
@@ -95,22 +95,22 @@ export function AgentContextUsage({
 		),
 		details: (
 			<div className="px-3 py-3">
-				<div className="flex items-center justify-between gap-4 text-abCode-ui-sm">
-					<span className="text-abCode-ui-muted-foreground">Context window</span>
-					<span className="font-abCode-ui-mono text-abCode-ui-sm text-abCode-ui-foreground">
+				<div className="flex items-center justify-between gap-4 text-ab-code-ui-sm">
+					<span className="text-ab-code-ui-muted-foreground">Context window</span>
+					<span className="font-ab-code-ui-mono text-ab-code-ui-sm text-ab-code-ui-foreground">
 						{contextUsageLabel}
 					</span>
 				</div>
-				<div className="mt-2 flex h-1 overflow-hidden rounded-full bg-abCode-ui-muted">
+				<div className="mt-2 flex h-1 overflow-hidden rounded-full bg-ab-code-ui-muted">
 					<div
 						aria-hidden="true"
-						className="h-full shrink-0 bg-abCode-ui-primary transition-[width] duration-120"
+						className="h-full shrink-0 bg-ab-code-ui-primary transition-[width] duration-120"
 						data-token-kind="uncached-input"
 						style={{ width: segmentWidth(uncachedInputTokens) }}
 					/>
 					<div
 						aria-hidden="true"
-						className="h-full shrink-0 bg-abCode-ui-primary/60 transition-[background,width] duration-120"
+						className="h-full shrink-0 bg-ab-code-ui-primary/60 transition-[background,width] duration-120"
 						data-token-kind="cached-input"
 						style={{
 							backgroundImage:
@@ -129,33 +129,33 @@ export function AgentContextUsage({
 						}}
 					/>
 				</div>
-				<div className="mt-3 space-y-2 text-abCode-ui-sm">
+				<div className="mt-3 space-y-2 text-ab-code-ui-sm">
 					<div className="flex items-center justify-between gap-4">
-						<span className="text-abCode-ui-muted-foreground">Input tokens</span>
-						<span className="font-abCode-ui-mono text-abCode-ui-foreground">
+						<span className="text-ab-code-ui-muted-foreground">Input tokens</span>
+						<span className="font-ab-code-ui-mono text-ab-code-ui-foreground">
 							{usage.tokensIn.toLocaleString()}
 						</span>
 					</div>
 					<div className="flex items-center justify-between gap-4">
-						<span className="text-abCode-ui-muted-foreground">
+						<span className="text-ab-code-ui-muted-foreground">
 							Output tokens
 						</span>
-						<span className="font-abCode-ui-mono text-abCode-ui-foreground">
+						<span className="font-ab-code-ui-mono text-ab-code-ui-foreground">
 							{usage.tokensOut.toLocaleString()}
 						</span>
 					</div>
 					<div className="flex items-center justify-between gap-4">
-						<span className="text-abCode-ui-muted-foreground">
+						<span className="text-ab-code-ui-muted-foreground">
 							Cached tokens
 						</span>
-						<span className="font-abCode-ui-mono text-abCode-ui-foreground">
+						<span className="font-ab-code-ui-mono text-ab-code-ui-foreground">
 							{usage.cacheReadTokens.toLocaleString()}
 						</span>
 					</div>
 					{costLabel || costLabel === 0 ? (
 						<div className="flex items-center justify-between gap-4">
-							<span className="text-abCode-ui-muted-foreground">Cost</span>
-							<span className="font-abCode-ui-mono text-abCode-ui-foreground">
+							<span className="text-ab-code-ui-muted-foreground">Cost</span>
+							<span className="font-ab-code-ui-mono text-ab-code-ui-foreground">
 								{costLabel}
 							</span>
 						</div>

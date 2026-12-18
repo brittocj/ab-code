@@ -43,7 +43,7 @@ const NOT_FOUND_STATUSES = new Set([404, 405, 410])
 
 export const AB_CODE_FREE_MODEL_ID_PREFIX = "ab-code-free/"
 /** Error code stamped by the host when it detects a retired free model (see message-translator). */
-export const AB_CODE_FREE_PROMOTION_ENDED_ERROR_CODE = "abCode_free_promotion_ended"
+export const AB_CODE_FREE_PROMOTION_ENDED_ERROR_CODE = "ab_code_free_promotion_ended"
 
 /**
  * Detects a request against a retired free model: once a promotion ends the

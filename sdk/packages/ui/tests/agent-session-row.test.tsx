@@ -138,10 +138,10 @@ describe("AgentSessionRow host integration", () => {
 	});
 
 	it.each([
-		["pending", true, "bg-abCode-ui-warning-solid", false],
-		["provisioning", true, "bg-abCode-ui-warning-solid", true],
-		["running", true, "bg-abCode-ui-success-solid", false],
-		["idle", true, "bg-abCode-ui-info-solid", false],
+		["pending", true, "bg-ab-code-ui-warning-solid", false],
+		["provisioning", true, "bg-ab-code-ui-warning-solid", true],
+		["running", true, "bg-ab-code-ui-success-solid", false],
+		["idle", true, "bg-ab-code-ui-info-solid", false],
 		["idle", false, null, false],
 	] as const)("preserves desktop status precedence for %s/unread=%s", async (status, unread, color, pulsing) => {
 		await act(async () =>

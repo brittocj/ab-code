@@ -53,7 +53,7 @@ interface AbCodePluginHost {
 }
 
 declare global {
-	var __abCodePluginHost: AbCodePluginHost | undefined;
+	var _ab_codePluginHost: AbCodePluginHost | undefined;
 }
 
 const DEFAULT_SHELL = process.env.SHELL || "/bin/zsh";
@@ -168,7 +168,7 @@ function emitSteer(sessionId: string | undefined, prompt: string) {
 	if (!sessionId || !prompt.trim()) {
 		return;
 	}
-	globalThis.__abCodePluginHost?.emitEvent?.("steer_message", {
+	globalThis._ab_codePluginHost?.emitEvent?.("steer_message", {
 		sessionId,
 		prompt,
 	});

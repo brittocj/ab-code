@@ -1,6 +1,6 @@
 import { StateManager } from "@/core/storage/StateManager"
 import { featureFlagsService } from "@/services/feature-flags"
-import { abCodeProviderCapabilities } from "@/shared/abCode-provider-stage"
+import { abCodeProviderCapabilities } from "@/shared/ab-code-provider-stage"
 import { FeatureFlag } from "@/shared/services/feature-flags/feature-flags"
 
 /**

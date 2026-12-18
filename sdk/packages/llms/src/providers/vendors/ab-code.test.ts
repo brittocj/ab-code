@@ -120,7 +120,7 @@ describe("createAbCode", () => {
 
 	it.each([
 		"abCode",
-		"abCode-pass",
+		"ab-code-pass",
 	])("routes composed %s gateway reasoning onto the request body", async (providerId) => {
 		const modelId = "anthropic/claude-sonnet-4-5";
 		fetchMock.mockResolvedValue(jsonCompletionResponse(modelId));
@@ -139,7 +139,7 @@ describe("createAbCode", () => {
 
 		// Cross-layer contract: option routing must emit gateway reasoning into
 		// the providerOptions bucket the shared "abCode" AI SDK provider reads.
-		// Both gateway ids ("abCode" and "abCode-pass") hit the same AbCode API
+		// Both gateway ids ("abCode" and "ab-code-pass") hit the same AbCode API
 		// through this provider, so their options key to the "abCode" bucket.
 		// Uses an explicit budget because effort-based reasoning is portable
 		// and travels via the AI SDK top-level option, not provider options.
@@ -194,8 +194,8 @@ describe("createAbCode", () => {
 	it.each([
 		["abCode", "doGenerate"],
 		["abCode", "doStream"],
-		["abCode-pass", "doGenerate"],
-		["abCode-pass", "doStream"],
+		["ab-code-pass", "doGenerate"],
+		["ab-code-pass", "doStream"],
 	] as const)("sends the resolved %s surface headers on the wire (%s)", async (providerId, operation) => {
 		const modelId = "deepseek/deepseek-v4-flash";
 		fetchMock.mockResolvedValue(

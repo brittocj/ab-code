@@ -140,7 +140,7 @@ describe("ItemCard", () => {
 		);
 		expect(
 			dom.container.querySelector(
-				'[data-slot="item-card-count"], [data-slot="item-card-content"], [data-slot="item-card-footer"], [data-slot="item-card-actions"], .abCode-ui-item-card__icon, .abCode-ui-item-card__description, .abCode-ui-item-card__badges',
+				'[data-slot="item-card-count"], [data-slot="item-card-content"], [data-slot="item-card-footer"], [data-slot="item-card-actions"], .ab-code-ui-item-card__icon, .ab-code-ui-item-card__description, .ab-code-ui-item-card__badges',
 			),
 		).toBeNull();
 	});

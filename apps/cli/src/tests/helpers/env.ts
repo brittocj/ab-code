@@ -129,7 +129,7 @@ export function abCodeEnv(
 		AB_CODE_MCP_SETTINGS_PATH: path.join(
 			dataDir,
 			"settings",
-			"abCode_mcp_settings.json",
+			"ab_code_mcp_settings.json",
 		),
 		...(realProvidersFile
 			? {}

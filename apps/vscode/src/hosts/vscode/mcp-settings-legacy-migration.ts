@@ -9,7 +9,7 @@ import type { StorageContext } from "@/shared/storage/storage-context"
 import { getServerAuthHash } from "@/utils/mcpAuth"
 import { arePathsEqual } from "@/utils/path"
 
-const MCP_SETTINGS_FILE_NAME = "abCode_mcp_settings.json"
+const MCP_SETTINGS_FILE_NAME = "ab_code_mcp_settings.json"
 const MCP_SETTINGS_MIGRATION_KEY = "__vscodeLegacyMcpSettingsMigration"
 
 type JsonRecord = Record<string, unknown>

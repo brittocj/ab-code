@@ -133,7 +133,7 @@ export function OnboardingView(props: OnboardingViewProps) {
 		);
 	}
 
-	if (state.step === "abCode_model") {
+	if (state.step === "ab_code_model") {
 		return (
 			<OnboardingAbCodeModelScreen
 				abCodeEntries={state.abCodeEntries}
@@ -146,7 +146,7 @@ export function OnboardingView(props: OnboardingViewProps) {
 		);
 	}
 
-	if (state.step === "abCode_pass_subscription") {
+	if (state.step === "ab_code_pass_subscription") {
 		return (
 			<OnboardingAbCodePassSubscriptionScreen
 				compact={compact}

@@ -189,7 +189,7 @@ export interface AbCodeProvider {
 export function createAbCode(options: AbCodeProviderOptions): AbCodeProvider {
 	const providerFetch = createAbCodeFetch(options);
 	const compatible = createOpenAICompatible({
-		// Both AbCode gateway providers ("abCode" and "abCode-pass") share this AI
+		// Both AbCode gateway providers ("abCode" and "ab-code-pass") share this AI
 		// SDK provider and the same AbCode API; option routing keys their
 		// providerOptions to the "abCode" bucket (see buildProviderAndAliasPatch).
 		name: "abCode",

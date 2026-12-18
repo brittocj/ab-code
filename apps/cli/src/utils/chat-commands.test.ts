@@ -12,7 +12,7 @@ describe("chat commands", () => {
 			{ command: "/help" },
 			{ command: "/start" },
 			{ command: "/help@abCodebot", botUserName: "abCodebot" },
-			{ command: "/start@abCode_bot", botUserName: "@abCode_bot" },
+			{ command: "/start@ab_code_bot", botUserName: "@ab_code_bot" },
 		]) {
 			const reply = vi.fn(async () => undefined);
 
@@ -96,7 +96,7 @@ describe("chat commands", () => {
 
 	it("detects commands addressed to the configured bot", () => {
 		expect(isCommandAddressedToBot("/new@abCodebot", "abCodebot")).toBe(true);
-		expect(isCommandAddressedToBot("/new@abCode_bot", "@abCode_bot")).toBe(true);
+		expect(isCommandAddressedToBot("/new@ab_code_bot", "@ab_code_bot")).toBe(true);
 		expect(isCommandAddressedToBot("/new@ab-code.bot", "ab-code.bot")).toBe(true);
 		expect(isCommandAddressedToBot("/new@ab-code-bot", "ab-code-bot")).toBe(true);
 		expect(isCommandAddressedToBot("/new", "abCodebot")).toBe(false);

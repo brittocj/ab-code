@@ -1,7 +1,7 @@
 import { setAbCodeClientIdentity } from "@ab-code/shared"
 import { HostProvider } from "@/hosts/host-provider"
 import { ExtensionRegistryInfo } from "@/registry"
-import { AbCodeClient } from "@/shared/abCode"
+import { AbCodeClient } from "@/shared/ab-code"
 import { EmptyRequest } from "@/shared/proto/ab-code/common"
 import { Logger } from "@/shared/services/Logger"
 

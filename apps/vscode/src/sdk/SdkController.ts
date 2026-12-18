@@ -80,7 +80,7 @@ import {
 import { AbCodeError } from "@/services/error/AbCodeError";
 import { McpHub } from "@/services/mcp/McpHub";
 import { telemetryService } from "@/services/telemetry";
-import type { AbCodeExtensionContext } from "@/shared/abCode/context";
+import type { AbCodeExtensionContext } from "@/shared/ab-code/context";
 import { toLegacyApiProvider } from "@/shared/model-catalog/provider-helpers";
 import { fetch } from "@/shared/net";
 import {
@@ -89,13 +89,13 @@ import {
 } from "@/shared/proto/host/window";
 import { Logger } from "@/shared/services/Logger";
 import { resolveDataDirFromEnv } from "@/shared/storage/storage-context";
-import { isAbCodeManagedProvider } from "@/shared/utils/abCode";
+import { isAbCodeManagedProvider } from "@/shared/utils/ab-code";
 import { arePathsEqual, getDesktopDir } from "@/utils/path";
-import { assertAbCodeProviderAvailable } from "@/sdk/abCode-provider-gate";
+import { assertAbCodeProviderAvailable } from "@/sdk/ab-code-provider-gate";
 import {
 	buildStartSessionInput,
 	createHistoryItemFromSession,
-} from "@/sdk/abCode-session-factory";
+} from "@/sdk/ab-code-session-factory";
 import { AbCodeAccountService } from "./account-service";
 import { AuthService, LogoutReason } from "./auth-service";
 import { BUILTIN_SLASH_COMMANDS } from "./builtin-slash-commands";
@@ -412,7 +412,7 @@ export class Controller {
 		// IMPORTANT: Use ~/.ab-code/data/settings/ for the settings directory,
 		// NOT ensureSettingsDirectoryExists() which returns the VSCode extension
 		// storage path (HostProvider.globalStorageFsPath/settings/). The MCP
-		// settings file lives at ~/.ab-code/data/settings/abCode_mcp_settings.json
+		// settings file lives at ~/.ab-code/data/settings/ab_code_mcp_settings.json
 		// (shared across VSCode, CLI, and JetBrains clients).
 		this.mcpHub = new McpHub(
 			() => ensureMcpServersDirectoryExists(),

@@ -1,4 +1,4 @@
-import { refreshAbCodeRulesToggles } from "@core/context/instructions/user-instructions/abCode-rules"
+import { refreshAbCodeRulesToggles } from "@core/context/instructions/user-instructions/ab-code-rules"
 import { createRuleFile as createRuleFileImpl } from "@core/context/instructions/user-instructions/rule-helpers"
 import { getWorkspaceBasename } from "@core/workspace"
 import { RuleFile, type RuleFileRequest } from "@shared/proto/ab-code/file"

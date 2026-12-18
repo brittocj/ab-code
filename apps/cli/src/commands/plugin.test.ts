@@ -766,7 +766,7 @@ export default {
 		const originalSettingsPath = process.env.AB_CODE_MCP_SETTINGS_PATH;
 		process.env.AB_CODE_MCP_SETTINGS_PATH = join(
 			blockedDirectory,
-			"abCode_mcp_settings.json",
+			"ab_code_mcp_settings.json",
 		);
 		const output: string[] = [];
 		try {

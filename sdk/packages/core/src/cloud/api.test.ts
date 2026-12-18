@@ -271,12 +271,12 @@ describe("CloudSessionApi", () => {
 			modelId: "anthropic/claude-sonnet-5",
 			repoUrl: "https://github.com/ab-code/test",
 			branch: "feature/login-fix",
-			title: expect.stringMatching(/^__abCode_create_request__:/),
+			title: expect.stringMatching(/^__ab_code_create_request__:/),
 		});
 		expect(bodies[1]).toMatchObject({
 			modelId: "anthropic/claude-sonnet-5",
 			repoUrl: "https://github.com/ab-code/test",
-			title: expect.stringMatching(/^__abCode_create_request__:/),
+			title: expect.stringMatching(/^__ab_code_create_request__:/),
 		});
 		expect(bodies[1]).not.toHaveProperty("branch");
 	});
@@ -652,7 +652,7 @@ describe("CloudSessionApi", () => {
 								{
 									...REMOTE_SESSION,
 									id: "ses-other-process",
-									title: "__abCode_create_request__:other-request",
+									title: "__ab_code_create_request__:other-request",
 									createdAt: now,
 									updatedAt: now,
 								},
@@ -680,7 +680,7 @@ describe("CloudSessionApi", () => {
 					data: [
 						{
 							...REMOTE_SESSION,
-							title: "__abCode_create_request__:request-a",
+							title: "__ab_code_create_request__:request-a",
 						},
 					],
 				}),
@@ -691,7 +691,7 @@ describe("CloudSessionApi", () => {
 				id: "ses-outer",
 				title: undefined,
 				metadata: expect.objectContaining({
-					createRequestTitle: "__abCode_create_request__:request-a",
+					createRequestTitle: "__ab_code_create_request__:request-a",
 				}),
 			}),
 		]);
@@ -895,7 +895,7 @@ describe("CloudSessionApi", () => {
 		const now = new Date().toISOString();
 		const record = (id: string, createdAt: string) => ({
 			id,
-			title: "__abCode_create_request__:same-request",
+			title: "__ab_code_create_request__:same-request",
 			status: "running",
 			sandboxUrl: `pod-${id}`,
 			repoContext: { repoUrl: "https://github.com/ab-code/test" },
@@ -1303,7 +1303,7 @@ describe("seeded cloud provisioning recovery", () => {
 		const persist = vi.fn(async () => {});
 		const fetch = vi.fn(async () =>
 			response([
-				{ ...record, title: "__abCode_create_request__:handoff:source:sha" },
+				{ ...record, title: "__ab_code_create_request__:handoff:source:sha" },
 			]),
 		);
 		const api = createApi(fetch);
@@ -1339,7 +1339,7 @@ describe("seeded cloud provisioning recovery", () => {
 							{
 								...record,
 								status: "failed",
-								title: "__abCode_create_request__:handoff:source:sha",
+								title: "__ab_code_create_request__:handoff:source:sha",
 							},
 						]
 					: [],
@@ -1432,7 +1432,7 @@ describe("seeded cloud provisioning recovery", () => {
 		const api = createApi(async (_url, init) => {
 			methods.push(init?.method ?? "GET");
 			return response([
-				{ ...record, title: "__abCode_create_request__:handoff:source:sha" },
+				{ ...record, title: "__ab_code_create_request__:handoff:source:sha" },
 			]);
 		});
 		await expect(

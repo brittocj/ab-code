@@ -249,7 +249,7 @@ function resolveCatalogDisplayNames(
 	return {
 		recommended: withNames(data.recommended, [catalog?.openrouter]),
 		free: withNames(data.free, [catalog?.abCode, catalog?.openrouter]),
-		abCodePass: withNames(data.abCodePass, [catalog?.["abCode-pass"]]),
+		abCodePass: withNames(data.abCodePass, [catalog?.["ab-code-pass"]]),
 		abCodeCloud: data.abCodeCloud && withNames(data.abCodeCloud, [catalog?.abCode]),
 	};
 }
@@ -268,7 +268,7 @@ export async function fetchAbCodeRecommendedModels(
 		const fetchImpl = options.fetchImpl ?? fetch;
 		const resp = await fetchWithTimeout(
 			fetchImpl,
-			`${base}/api/v1/ai/abCode/recommended-models`,
+			`${base}/api/v1/ai/ab-code/recommended-models`,
 			timeoutMs,
 			buildAbCodeClientHeaders(),
 		);
@@ -389,7 +389,7 @@ const FEATURED_TIER_BUCKETS: Record<
 	],
 	// AbCodePass surfaces its subscription models plus the free models (both
 	// ride the same AbCode API; free models bill $0 outside the quota).
-	"abCode-pass": [
+	"ab-code-pass": [
 		{ tier: "subscribed", select: (data) => data.abCodePass },
 		{ tier: "free", select: (data) => data.free },
 	],
@@ -407,7 +407,7 @@ export function idSlug(modelId: string): string {
  * differently from the catalog), with a fallback on the id's slug after "/"
  * when that slug is unambiguous — the feed and the catalog can carry
  * different vendor prefixes for the same model (`kwaipilot/kat-coder-pro`
- * vs `abCode-free/kat-coder-pro`), most visibly when the bundled fallback
+ * vs `ab-code-free/kat-coder-pro`), most visibly when the bundled fallback
  * feed is stamped against a live-fetched catalog. Models the feed does not
  * mention are returned unchanged; unknown providers pass through untouched.
  */
@@ -453,7 +453,7 @@ export function applyAbCodeFeaturedModels(
 	// that matched a catalog model exactly (or via alias) is consumed, and a
 	// remaining entry stamps at most one slug-matched model — otherwise a
 	// catalog carrying both spellings (`kwaipilot/x` from OpenRouter plus
-	// `abCode-free/x` from the free overlay) would render the model twice
+	// `ab-code-free/x` from the free overlay) would render the model twice
 	// inside its tier.
 	const matchedEntryIds = new Set<string>();
 	for (const model of models) {

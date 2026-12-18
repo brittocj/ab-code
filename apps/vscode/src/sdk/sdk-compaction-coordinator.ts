@@ -29,7 +29,7 @@ import type { AbCodeCompactionInfo, AbCodeMessage } from "@shared/ExtensionMessa
 import type { Mode } from "@shared/storage/types"
 import type { StateManager } from "@/core/storage/StateManager"
 import { Logger } from "@/shared/services/Logger"
-import { assertAbCodeProviderAvailable, AbCodeProviderRemovedError } from "@/sdk/abCode-provider-gate"
+import { assertAbCodeProviderAvailable, AbCodeProviderRemovedError } from "@/sdk/ab-code-provider-gate"
 import { buildCompactionMessage, parseCompactionNoticeMetadata } from "./message-translator"
 import { compactSessionMessages } from "./sdk-compaction"
 import type { SdkMessageCoordinator } from "./sdk-message-coordinator"

@@ -39,7 +39,7 @@ describe("marketplace service", () => {
 	});
 
 	it("uninstalls marketplace MCP servers from settings by default", async () => {
-		const settingsPath = join(root, "abCode_mcp_settings.json");
+		const settingsPath = join(root, "ab_code_mcp_settings.json");
 		await writeFile(
 			settingsPath,
 			JSON.stringify(

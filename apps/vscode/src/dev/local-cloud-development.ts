@@ -5,7 +5,7 @@ import { type LocalCloudEnvironment, startLocalCloudEnvironment } from "../test/
 
 export async function startLocalCloudDevelopment(options: { port?: number; tempDir?: string } = {}) {
 	const accessToken = "local-cloud-development-token"
-	const abCodeDir = await mkdtemp(path.join(options.tempDir ?? tmpdir(), "abCode-local-cloud-profile-"))
+	const abCodeDir = await mkdtemp(path.join(options.tempDir ?? tmpdir(), "ab-code-local-cloud-profile-"))
 	const dataDir = path.join(abCodeDir, "data")
 	let environment: LocalCloudEnvironment | undefined
 	let disposal: Promise<void> | undefined

@@ -34,7 +34,7 @@ export function MessageScroller({ className, ...props }: MessageScrollerProps) {
 	return (
 		<Primitive.Root
 			data-slot="message-scroller"
-			className={clsx("abCode-message-scroller", className)}
+			className={clsx("ab-code-message-scroller", className)}
 			{...props}
 		/>
 	);
@@ -47,7 +47,7 @@ export function MessageScrollerViewport({
 	return (
 		<Primitive.Viewport
 			data-slot="message-scroller-viewport"
-			className={clsx("abCode-message-scroller-viewport", className)}
+			className={clsx("ab-code-message-scroller-viewport", className)}
 			{...props}
 		/>
 	);
@@ -60,7 +60,7 @@ export function MessageScrollerContent({
 	return (
 		<Primitive.Content
 			data-slot="message-scroller-content"
-			className={clsx("abCode-message-scroller-content", className)}
+			className={clsx("ab-code-message-scroller-content", className)}
 			{...props}
 		/>
 	);
@@ -73,7 +73,7 @@ export function MessageScrollerItem({
 	return (
 		<Primitive.Item
 			data-slot="message-scroller-item"
-			className={clsx("abCode-message-scroller-item", className)}
+			className={clsx("ab-code-message-scroller-item", className)}
 			{...props}
 		/>
 	);
@@ -98,13 +98,13 @@ export function MessageScrollerButton({
 			data-slot="message-scroller-button"
 			behavior={resolvedBehavior}
 			direction={direction}
-			className={clsx("abCode-message-scroller-button", className)}
+			className={clsx("ab-code-message-scroller-button", className)}
 			{...props}
 		>
 			{children ?? (
 				<>
 					<ArrowDownIcon aria-hidden="true" />
-					<span className="abCode-message-scroller-button-label">
+					<span className="ab-code-message-scroller-button-label">
 						{direction === "end" ? "Scroll to end" : "Scroll to start"}
 					</span>
 				</>

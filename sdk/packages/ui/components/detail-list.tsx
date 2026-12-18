@@ -66,13 +66,13 @@ export const DetailList = forwardRef<HTMLDListElement, DetailListProps>(
 			typeof actionsWidth === "number" ? `${actionsWidth}px` : actionsWidth;
 		const columnStyle = hasColumns
 			? ({
-					"--abCode-ui-detail-list-columns": [
+					"--ab-code-ui-detail-list-columns": [
 						"minmax(0, 1fr)",
 						valueTracks,
 						actionTrack,
 					].join(" "),
-					"--abCode-ui-detail-list-column-count": columns.length,
-					"--abCode-ui-detail-list-actions-width": actionTrack,
+					"--ab-code-ui-detail-list-column-count": columns.length,
+					"--ab-code-ui-detail-list-actions-width": actionTrack,
 					...style,
 				} as CSSProperties)
 			: style;
@@ -81,14 +81,14 @@ export const DetailList = forwardRef<HTMLDListElement, DetailListProps>(
 				<dl
 					{...props}
 					ref={ref}
-					className={clsx("abCode-ui-detail-list", className)}
+					className={clsx("ab-code-ui-detail-list", className)}
 					data-slot="detail-list"
 					data-layout={hasColumns ? "columns" : undefined}
 					style={columnStyle}
 				>
 					{hasColumns ? (
 						<div
-							className="abCode-ui-detail-list__header"
+							className="ab-code-ui-detail-list__header"
 							data-slot="detail-list-header"
 							aria-hidden="true"
 						>

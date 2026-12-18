@@ -35,7 +35,7 @@ export function getCliTelemetryService(
 		const config = createAbCodeTelemetryServiceConfig({
 			metadata: {
 				extension_version: version,
-				abCode_type: "cli",
+				ab_code_type: "cli",
 				platform: name,
 				platform_version: process.version,
 				os_type,

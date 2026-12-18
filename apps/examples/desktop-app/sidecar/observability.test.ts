@@ -66,7 +66,7 @@ describe("desktop observability", () => {
 		expect(mocks.createAbCodeTelemetryServiceConfig).toHaveBeenCalledWith({
 			metadata: expect.objectContaining({
 				extension_version: version,
-				abCode_type: "desktop",
+				ab_code_type: "desktop",
 				platform: "AB Code Desktop",
 				platform_version: version,
 			}),

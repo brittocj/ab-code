@@ -772,7 +772,7 @@ Break work into clear steps.`,
 	it("lists configured mcp servers", () => {
 		const tempRoot = mkdtempSync(path.join(os.tmpdir(), "cli-e2e-mcp-"));
 		tempDirs.push(tempRoot);
-		const settingsPath = path.join(tempRoot, "abCode_mcp_settings.json");
+		const settingsPath = path.join(tempRoot, "ab_code_mcp_settings.json");
 		writeFileSync(
 			settingsPath,
 			JSON.stringify(
@@ -862,7 +862,7 @@ Break work into clear steps.`,
 	it("routes mcp uninstall and its rm alias", () => {
 		const tempRoot = mkdtempSync(path.join(os.tmpdir(), "cli-e2e-mcp-rm-"));
 		tempDirs.push(tempRoot);
-		const settingsPath = path.join(tempRoot, "abCode_mcp_settings.json");
+		const settingsPath = path.join(tempRoot, "ab_code_mcp_settings.json");
 		const writeSettings = () => {
 			writeFileSync(
 				settingsPath,

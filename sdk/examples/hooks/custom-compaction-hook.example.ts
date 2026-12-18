@@ -7,7 +7,7 @@
  * summary message before the provider request.
  *
  * Installation:
- *   abCode plugin install https://github.com/abCode/abCode/blob/main/sdk/examples/hooks/custom-compaction-hook.example.ts --cwd .
+ *   abCode plugin install https://github.com/ab-code/ab-code/blob/main/sdk/examples/hooks/custom-compaction-hook.example.ts --cwd .
  *
  * Usage:
  *   abCode -i "Search the codebase for dispatcher usage, then summarize it"

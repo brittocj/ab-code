@@ -103,7 +103,7 @@ export function AccountProvider({ children }: { children: React.ReactNode }) {
 
 	const refreshAccount = useCallback(async () => {
 		try {
-			const me = await desktopClient.invoke<AbCodeAccountUser>("abCode_account", {
+			const me = await desktopClient.invoke<AbCodeAccountUser>("ab_code_account", {
 				action: "abCodeAccount",
 				operation: "fetchMe",
 			});

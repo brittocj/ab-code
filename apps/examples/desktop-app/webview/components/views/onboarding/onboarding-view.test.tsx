@@ -140,7 +140,7 @@ describe("OnboardingView", () => {
 		// AccountProvider fetches the account on mount; unresolved auth means
 		// the signed-out variant of the connect step renders.
 		invoke.mockImplementation(async (command: string) => {
-			if (command === "abCode_account") {
+			if (command === "ab_code_account") {
 				throw new Error("No AB Code account auth token found");
 			}
 			if (command === "list_provider_catalog") {
@@ -491,7 +491,7 @@ describe("OnboardingView", () => {
 			JSON.stringify({ lastProvider: "anthropic", lastModelByProvider: {} }),
 		);
 		invoke.mockImplementation(async (command: string) => {
-			if (command === "abCode_account") {
+			if (command === "ab_code_account") {
 				return { email: "dev@example.com", displayName: "Dev" };
 			}
 			if (command === "list_provider_catalog") {
@@ -500,7 +500,7 @@ describe("OnboardingView", () => {
 			if (command === "get_feature_flags") {
 				return GITHUB_STEP_ENABLED_FLAGS;
 			}
-			if (command === "list_abCode_recommended_models") {
+			if (command === "list_ab_code_recommended_models") {
 				return {
 					recommended: [],
 					free: [
@@ -563,7 +563,7 @@ describe("OnboardingView", () => {
 			JSON.stringify({ lastProvider: "anthropic", lastModelByProvider: {} }),
 		);
 		invoke.mockImplementation(async (command: string) => {
-			if (command === "abCode_account") {
+			if (command === "ab_code_account") {
 				return { email: "dev@example.com", displayName: "Dev" };
 			}
 			if (command === "list_provider_catalog") {
@@ -592,10 +592,10 @@ describe("OnboardingView", () => {
 
 	it("skips the GitHub step silently when the integration is already connected", async () => {
 		invoke.mockImplementation(async (command: string) => {
-			if (command === "abCode_account") {
+			if (command === "ab_code_account") {
 				return { email: "dev@example.com", displayName: "Dev" };
 			}
-			if (command === "abCode_integrations") {
+			if (command === "ab_code_integrations") {
 				return [{ provider: "github" }];
 			}
 			if (command === "list_provider_catalog") {
@@ -619,7 +619,7 @@ describe("OnboardingView", () => {
 
 	it("bypasses the GitHub step when the rollout flag is off", async () => {
 		invoke.mockImplementation(async (command: string) => {
-			if (command === "abCode_account") {
+			if (command === "ab_code_account") {
 				return { email: "dev@example.com", displayName: "Dev" };
 			}
 			if (command === "list_provider_catalog") {
@@ -658,7 +658,7 @@ describe("OnboardingView", () => {
 				rejectLogin(new Error("Sign-in cancelled"));
 				return { cancelled: true };
 			}
-			if (command === "abCode_account") {
+			if (command === "ab_code_account") {
 				throw new Error("No AB Code account auth token found");
 			}
 			if (command === "list_provider_catalog") {
@@ -693,7 +693,7 @@ describe("OnboardingView", () => {
 					finishLogin = resolve;
 				});
 			}
-			if (command === "abCode_account") {
+			if (command === "ab_code_account") {
 				return { email: "dev@example.com", displayName: "Dev" };
 			}
 			return {};
@@ -720,7 +720,7 @@ describe("OnboardingView", () => {
 		await act(async () => buttonByText("Get started").click());
 		let finishRefresh!: (user: { email: string; displayName: string }) => void;
 		invoke.mockImplementation(async (command: string) => {
-			if (command === "abCode_account") {
+			if (command === "ab_code_account") {
 				return await new Promise((resolve) => {
 					finishRefresh = resolve;
 				});
@@ -758,7 +758,7 @@ describe("OnboardingView", () => {
 			if (command === "save_provider_settings") {
 				return { providerId: "ab-code", enabled: true };
 			}
-			if (command === "abCode_account") {
+			if (command === "ab_code_account") {
 				return { email: "dev@example.com", displayName: "Dev" };
 			}
 			return {};
@@ -769,7 +769,7 @@ describe("OnboardingView", () => {
 				window.HTMLInputElement.prototype,
 				"value",
 			)?.set;
-			setter?.call(keyInput, "abCode_key_123");
+			setter?.call(keyInput, "ab_code_key_123");
 			keyInput?.dispatchEvent(new Event("input", { bubbles: true }));
 		});
 		await act(async () => {
@@ -779,7 +779,7 @@ describe("OnboardingView", () => {
 		expect(invoke).toHaveBeenCalledWith("save_provider_settings", {
 			provider: "ab-code",
 			enabled: true,
-			api_key: "abCode_key_123",
+			api_key: "ab_code_key_123",
 		});
 		expect(container.textContent).toContain("Connect GitHub");
 		await act(async () => {
@@ -820,7 +820,7 @@ describe("OnboardingView", () => {
 			if (command === "save_provider_settings") {
 				return { providerId: "ab-code", enabled: true };
 			}
-			if (command === "abCode_account") {
+			if (command === "ab_code_account") {
 				return { email: "dev@example.com", displayName: "Dev" };
 			}
 			return {};
@@ -830,7 +830,7 @@ describe("OnboardingView", () => {
 				window.HTMLInputElement.prototype,
 				"value",
 			)?.set;
-			setter?.call(keyInput, "abCode_key_123");
+			setter?.call(keyInput, "ab_code_key_123");
 			keyInput?.dispatchEvent(new Event("input", { bubbles: true }));
 		});
 		// The AB Code card is last here, after the API key card's own Connect.
@@ -879,7 +879,7 @@ describe("OnboardingView", () => {
 					savedKeys.push(args?.api_key as string | undefined);
 					return { providerId: "ab-code", enabled: true };
 				}
-				if (command === "abCode_account") {
+				if (command === "ab_code_account") {
 					throw new Error("AB Code account request failed with status 401");
 				}
 				return {};
@@ -935,7 +935,7 @@ describe("OnboardingView", () => {
 			if (command === "run_provider_oauth_login") {
 				return { provider: "ab-code", accessToken: "token" };
 			}
-			if (command === "abCode_account") {
+			if (command === "ab_code_account") {
 				throw new Error("No AB Code account auth token found");
 			}
 			return {};

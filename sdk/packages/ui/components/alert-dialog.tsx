@@ -63,11 +63,11 @@ export function AlertDialog({
 		<AlertDialogPrimitive.Root onOpenChange={onOpenChange} open={open}>
 			<AlertDialogPrimitive.Portal container={portalContainer}>
 				<AlertDialogPrimitive.Overlay
-					className="abCode-dialog__overlay"
+					className="ab-code-dialog__overlay"
 					data-slot="alert-dialog-overlay"
 				/>
 				<AlertDialogPrimitive.Content
-					className="abCode-dialog__content"
+					className="ab-code-dialog__content"
 					data-size="sm"
 					data-slot="alert-dialog-content"
 					onCloseAutoFocus={focus.onCloseAutoFocus}
@@ -78,23 +78,23 @@ export function AlertDialog({
 					ref={focus.contentRef}
 				>
 					<div
-						className="abCode-dialog__body abCode-dialog__body--with-header"
+						className="ab-code-dialog__body ab-code-dialog__body--with-header"
 						data-slot="alert-dialog-body"
 						role="document"
 						// biome-ignore lint/a11y/noNoninteractiveTabindex: Keyboard users need to focus the body to scroll it independently of the actions.
 						tabIndex={0}
 					>
-						<div className="abCode-dialog__header">
-							<AlertDialogPrimitive.Title className="abCode-dialog__title">
+						<div className="ab-code-dialog__header">
+							<AlertDialogPrimitive.Title className="ab-code-dialog__title">
 								{title}
 							</AlertDialogPrimitive.Title>
 							<AlertDialogPrimitive.Description asChild>
-								<div className="abCode-dialog__description">{description}</div>
+								<div className="ab-code-dialog__description">{description}</div>
 							</AlertDialogPrimitive.Description>
 						</div>
 						{children}
 					</div>
-					<div className="abCode-dialog__footer" data-slot="alert-dialog-footer">
+					<div className="ab-code-dialog__footer" data-slot="alert-dialog-footer">
 						<AlertDialogPrimitive.Cancel asChild>
 							<Button
 								disabled={cancelDisabled}

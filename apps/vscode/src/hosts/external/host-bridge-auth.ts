@@ -6,7 +6,7 @@ import { type Channel, type ClientMiddleware, type CompatServiceDefinition, crea
  * host that started it. The name is part of the host<->core contract — keep it
  * in sync with the host-side interceptor (JetBrains: SessionTokenInterceptor).
  */
-export const HOST_BRIDGE_TOKEN_HEADER = "abCode-hostbridge-token"
+export const HOST_BRIDGE_TOKEN_HEADER = "ab-code-hostbridge-token"
 
 /**
  * The Host Bridge listens on loopback with insecure credentials, so binding

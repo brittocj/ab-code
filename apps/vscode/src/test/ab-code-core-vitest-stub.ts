@@ -244,7 +244,7 @@ export type TelemetryProperties = Record<string, unknown>
 
 export interface TelemetryMetadata {
 	extension_version: string
-	abCode_type: string
+	ab_code_type: string
 	platform: string
 	platform_version: string
 	os_type: string
@@ -306,7 +306,7 @@ export function createAbCodeTelemetryServiceConfig(config: Record<string, unknow
 		enabled: false,
 		metadata: {
 			extension_version: "test",
-			abCode_type: "test",
+			ab_code_type: "test",
 			platform: "test",
 			platform_version: "test",
 			os_type: "test",

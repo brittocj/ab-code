@@ -198,14 +198,14 @@ describe("createAgentRuntimeConfig", () => {
 			agentConfig: makeAgentConfig({
 				distinctId: "user-123",
 				extensionContext: {
-					client: { name: "abCode-cli", version: "3.0.38" },
+					client: { name: "ab-code-cli", version: "3.0.38" },
 				},
 			}),
 			agentId: "a",
 			model: nullModel,
 		});
 		expect(runtimeConfig.distinctId).toBe("user-123");
-		expect(runtimeConfig.clientName).toBe("abCode-cli");
+		expect(runtimeConfig.clientName).toBe("ab-code-cli");
 		expect(runtimeConfig.clientVersion).toBe("3.0.38");
 		expect(runtimeConfig.abCodeCoreVersion).toBe(abCodeCoreVersion);
 	});

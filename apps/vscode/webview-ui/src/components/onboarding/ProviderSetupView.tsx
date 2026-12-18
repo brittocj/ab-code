@@ -1,5 +1,5 @@
 import type { Mode } from "@shared/storage/types"
-import { isAbCodeManagedProvider } from "@shared/utils/abCode"
+import { isAbCodeManagedProvider } from "@shared/utils/ab-code"
 import { useEffect, useState } from "react"
 import AbCodeLogoWhite from "@/assets/AbCodeLogoWhite"
 import { AbCodeAuthStatus } from "@/components/account/AbCodeAuthStatus"

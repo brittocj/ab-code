@@ -35,7 +35,7 @@ import { BannerService } from "@/services/banner/BannerService"
 import { buildBasicAbCodeHeaders } from "@/services/EnvUtils"
 import { featureFlagsService } from "@/services/feature-flags"
 import { telemetryService } from "@/services/telemetry"
-import { AB_CODE_API_ENDPOINT } from "@/shared/abCode/api"
+import { AB_CODE_API_ENDPOINT } from "@/shared/ab-code/api"
 import { fetch, getAxiosSettings } from "@/shared/net"
 import { Logger } from "@/shared/services/Logger"
 import { openExternal } from "@/utils/env"
@@ -242,7 +242,7 @@ export class AuthService {
 	private static instance: AuthService | null = null
 
 	private _authenticated = false
-	private _abCodeAuthInfo: AbCodeAuthInfo | null = null
+	private ab_codeAuthInfo: AbCodeAuthInfo | null = null
 	private _activeAuthStatusUpdateHandlers = new Set<StreamingResponseHandler<AuthState>>()
 	private _handlerToController = new Map<StreamingResponseHandler<AuthState>, Controller>()
 	private _refreshPromise: Promise<string | undefined> | null = null
@@ -365,12 +365,12 @@ export class AuthService {
 	 * Refreshes if necessary using the SDK's token management.
 	 */
 	async getAuthToken(): Promise<string | null> {
-		if (!this._abCodeAuthInfo?.idToken) {
+		if (!this.ab_codeAuthInfo?.idToken) {
 			return null
 		}
 
 		// Check if we need to refresh
-		const expiresAt = this._abCodeAuthInfo.expiresAt
+		const expiresAt = this.ab_codeAuthInfo.expiresAt
 		if (expiresAt) {
 			const currentTime = Date.now() / 1000
 			const bufferSeconds = 5 * 60 // 5 minute buffer
@@ -384,15 +384,15 @@ export class AuthService {
 		}
 
 		// Verify the token is still valid (not past expiry). Re-read the expiry:
-		// a successful refresh above replaces _abCodeAuthInfo, and the expiry
+		// a successful refresh above replaces ab_codeAuthInfo, and the expiry
 		// captured before it belongs to the old token — which has already passed
 		// whenever the process sat idle beyond token lifetime.
-		const currentExpiresAt = this._abCodeAuthInfo.expiresAt
+		const currentExpiresAt = this.ab_codeAuthInfo.expiresAt
 		if (currentExpiresAt && Date.now() / 1000 >= currentExpiresAt) {
 			return null
 		}
 
-		return `${WORKOS_TOKEN_PREFIX}${this._abCodeAuthInfo.idToken}`
+		return `${WORKOS_TOKEN_PREFIX}${this.ab_codeAuthInfo.idToken}`
 	}
 
 	/**
@@ -402,18 +402,18 @@ export class AuthService {
 	private async refreshAccessToken(): Promise<boolean> {
 		if (this._refreshPromise) {
 			await this._refreshPromise
-			return this._abCodeAuthInfo?.idToken !== undefined
+			return this.ab_codeAuthInfo?.idToken !== undefined
 		}
 
-		if (!this._abCodeAuthInfo?.refreshToken) {
+		if (!this.ab_codeAuthInfo?.refreshToken) {
 			sdkDebug("[SdkAuthService] refreshAccessToken: no refresh token available")
 			return false
 		}
 
-		sdkDebug(`[SdkAuthService] refreshAccessToken: starting (currentTokenHash=${hashSecret(this._abCodeAuthInfo.idToken)})`)
+		sdkDebug(`[SdkAuthService] refreshAccessToken: starting (currentTokenHash=${hashSecret(this.ab_codeAuthInfo.idToken)})`)
 		this._refreshPromise = (async () => {
 			try {
-				const currentInfo = this._abCodeAuthInfo
+				const currentInfo = this.ab_codeAuthInfo
 				if (!currentInfo) {
 					return undefined
 				}
@@ -423,7 +423,7 @@ export class AuthService {
 					// throw). The SDK resolver already emitted user.auth_logged_out
 					// (reason=token_invalid) for this — don't double-report here.
 					sdkDebug("[SdkAuthService] refreshAccessToken: refresh returned null — clearing credentials")
-					this._abCodeAuthInfo = null
+					this.ab_codeAuthInfo = null
 					this._authenticated = false
 					clearAbCodeCredentials()
 					setImmediate(() => {
@@ -441,7 +441,7 @@ export class AuthService {
 				const userInfo = credentialsChanged
 					? await this.fetchUserInfoFromApi(newCredentials.access)
 					: currentInfo.userInfo
-				this._abCodeAuthInfo = {
+				this.ab_codeAuthInfo = {
 					idToken: newCredentials.access,
 					refreshToken: newCredentials.refresh,
 					expiresAt: newCredentials.expires ? newCredentials.expires / 1000 : undefined,
@@ -459,7 +459,7 @@ export class AuthService {
 						accessToken: newCredentials.access,
 						refreshToken: newCredentials.refresh,
 						expiresAt: newCredentials.expires,
-						accountId: this._abCodeAuthInfo.userInfo.id,
+						accountId: this.ab_codeAuthInfo.userInfo.id,
 						metadata: newCredentials.metadata,
 						sessionStartedAtMs: readSessionStartedAtMs(newCredentials.metadata),
 					})
@@ -473,7 +473,7 @@ export class AuthService {
 					sdkDebug("[SdkAuthService] refreshAccessToken: credentials unchanged after refresh")
 				}
 
-				return this._abCodeAuthInfo.idToken
+				return this.ab_codeAuthInfo.idToken
 			} catch (error) {
 				Logger.error("[SdkAuthService] Token refresh failed:", error)
 				return undefined
@@ -490,8 +490,8 @@ export class AuthService {
 	 * Gets the active organization ID from the authenticated user's info.
 	 */
 	getActiveOrganizationId(): string | null {
-		if (!this._abCodeAuthInfo?.userInfo?.organizations) return null
-		const activeOrg = this._abCodeAuthInfo.userInfo.organizations.find((org) => org.active)
+		if (!this.ab_codeAuthInfo?.userInfo?.organizations) return null
+		const activeOrg = this.ab_codeAuthInfo.userInfo.organizations.find((org) => org.active)
 		return activeOrg?.organizationId ?? null
 	}
 
@@ -499,22 +499,22 @@ export class AuthService {
 	 * Gets all organizations from the authenticated user's info.
 	 */
 	getUserOrganizations(): AbCodeAccountOrganization[] | undefined {
-		return this._abCodeAuthInfo?.userInfo?.organizations
+		return this.ab_codeAuthInfo?.userInfo?.organizations
 	}
 
 	/**
 	 * Gets the provider name for the current authentication.
 	 */
 	getProviderName(): string | null {
-		return this._abCodeAuthInfo?.provider ?? null
+		return this.ab_codeAuthInfo?.provider ?? null
 	}
 
 	/**
 	 * Returns the current auth state for the webview.
 	 */
 	getInfo(): AuthState {
-		if (this._abCodeAuthInfo && this._authenticated) {
-			const userInfo = this._abCodeAuthInfo.userInfo
+		if (this.ab_codeAuthInfo && this._authenticated) {
+			const userInfo = this.ab_codeAuthInfo.userInfo
 			userInfo.appBaseUrl = AbCodeEnv.config().appBaseUrl
 
 			const user = UserInfo.create({
@@ -600,7 +600,7 @@ export class AuthService {
 
 				// Convert and persist to providers.json
 				const authInfo = await this.credentialsToAuthInfo(credentials, "ab-code")
-				this._abCodeAuthInfo = authInfo
+				this.ab_codeAuthInfo = authInfo
 				this._authenticated = true
 
 				writeAbCodeCredentials({
@@ -666,7 +666,7 @@ export class AuthService {
 		}
 
 		const sessionStartedAtMs = Date.now()
-		this._abCodeAuthInfo = {
+		this.ab_codeAuthInfo = {
 			idToken: tokenData.accessToken,
 			refreshToken: tokenData.refreshToken,
 			expiresAt: new Date(tokenData.expiresAt).getTime() / 1000,
@@ -690,7 +690,7 @@ export class AuthService {
 			accessToken: tokenData.accessToken,
 			refreshToken: tokenData.refreshToken,
 			expiresAt: new Date(tokenData.expiresAt).getTime(),
-			accountId: this._abCodeAuthInfo.userInfo.id,
+			accountId: this.ab_codeAuthInfo.userInfo.id,
 			metadata: { sessionStartedAtMs },
 			sessionStartedAtMs,
 		})
@@ -698,7 +698,7 @@ export class AuthService {
 		this.markWelcomeViewCompleted()
 
 		await this.sendAuthStatusUpdate()
-		Logger.log(`[SdkAuthService] E2E mock login completed as ${this._abCodeAuthInfo.userInfo.email}`)
+		Logger.log(`[SdkAuthService] E2E mock login completed as ${this.ab_codeAuthInfo.userInfo.email}`)
 
 		const { String: ProtoString } = await import("@shared/proto/ab-code/common")
 		return ProtoString.create({ value: apiBaseUrl })
@@ -722,7 +722,7 @@ export class AuthService {
 			const credentials = await loginOcaOAuth({ callbacks })
 
 			const authInfo = await this.credentialsToAuthInfo(credentials, "oca")
-			this._abCodeAuthInfo = authInfo
+			this.ab_codeAuthInfo = authInfo
 			this._authenticated = true
 
 			writeAbCodeCredentials({
@@ -851,7 +851,7 @@ export class AuthService {
 	async handleDeauth(reason: LogoutReason = LogoutReason.UNKNOWN): Promise<void> {
 		try {
 			telemetryService.captureAuthLoggedOut("ab-code", reason)
-			this._abCodeAuthInfo = null
+			this.ab_codeAuthInfo = null
 			this._authenticated = false
 			clearAbCodeCredentials()
 			await this.sendAuthStatusUpdate()
@@ -924,7 +924,7 @@ export class AuthService {
 				startedAt: sessionStartedAtMs,
 			}
 
-			this._abCodeAuthInfo = authInfo
+			this.ab_codeAuthInfo = authInfo
 			this._authenticated = true
 
 			// Persist to providers.json
@@ -974,7 +974,7 @@ export class AuthService {
 			const creds = readAbCodeCredentials()
 			if (!creds) {
 				this._authenticated = false
-				this._abCodeAuthInfo = null
+				this.ab_codeAuthInfo = null
 				return
 			}
 
@@ -1003,7 +1003,7 @@ export class AuthService {
 				// the in-memory state is reset for this session.
 				Logger.error("[SdkAuthService] Transient failure refreshing stored session on restore:", error)
 				this._authenticated = false
-				this._abCodeAuthInfo = null
+				this.ab_codeAuthInfo = null
 				return
 			}
 			if (!validCredentials) {
@@ -1011,7 +1011,7 @@ export class AuthService {
 				// resolver already emitted user.auth_logged_out
 				// (reason=token_invalid) for this — don't double-report here.
 				this._authenticated = false
-				this._abCodeAuthInfo = null
+				this.ab_codeAuthInfo = null
 				clearAbCodeCredentials()
 				await this.sendAuthStatusUpdate()
 				return
@@ -1026,7 +1026,7 @@ export class AuthService {
 				sessionStartedAtMs: readSessionStartedAtMs(validCredentials.metadata),
 			})
 
-			this._abCodeAuthInfo = {
+			this.ab_codeAuthInfo = {
 				idToken: validCredentials.access,
 				refreshToken: validCredentials.refresh,
 				expiresAt: validCredentials.expires ? validCredentials.expires / 1000 : undefined,
@@ -1042,10 +1042,10 @@ export class AuthService {
 
 			// Fetch full user info from the API (the key step — fills in
 			// email, displayName, organizations that providers.json doesn't store)
-			if (this._authenticated && this._abCodeAuthInfo) {
-				const userInfo = await this.fetchUserInfoFromApi(this._abCodeAuthInfo.idToken)
+			if (this._authenticated && this.ab_codeAuthInfo) {
+				const userInfo = await this.fetchUserInfoFromApi(this.ab_codeAuthInfo.idToken)
 				if (userInfo) {
-					this._abCodeAuthInfo.userInfo = userInfo
+					this.ab_codeAuthInfo.userInfo = userInfo
 				} else {
 					Logger.warn("[SdkAuthService] Could not fetch user info on restore — UI will show limited profile")
 				}
@@ -1054,7 +1054,7 @@ export class AuthService {
 			await this.sendAuthStatusUpdate()
 
 			// Notify BannerService of auth change (mirrors classic AuthService)
-			BannerService.onAuthUpdate(this._abCodeAuthInfo?.userInfo?.id || null).catch((error) => {
+			BannerService.onAuthUpdate(this.ab_codeAuthInfo?.userInfo?.id || null).catch((error) => {
 				Logger.error("[SdkAuthService] Banner update failed after restore", error)
 			})
 		} catch (error) {
@@ -1064,7 +1064,7 @@ export class AuthService {
 			Logger.error("[SdkAuthService] Error restoring auth token:", error)
 			telemetryService.captureAuthLoggedOut("ab-code", LogoutReason.RESTORE_ERROR)
 			this._authenticated = false
-			this._abCodeAuthInfo = null
+			this.ab_codeAuthInfo = null
 		}
 	}
 
@@ -1127,7 +1127,7 @@ export class AuthService {
 
 		// Poll feature flags immediately for the current auth context so cache-only
 		// consumers (for example BannerService) see the latest remote config.
-		const authInfo = this._abCodeAuthInfo
+		const authInfo = this.ab_codeAuthInfo
 		if (authInfo?.userInfo) {
 			await telemetryService.identifyAccount(authInfo.userInfo)
 		}
@@ -1141,7 +1141,7 @@ export class AuthService {
 		await Promise.all(Array.from(uniqueControllers).map((c) => c.postStateToWebview()))
 	}
 
-	async refreshFeatureFlags(userId = this._abCodeAuthInfo?.userInfo?.id || null): Promise<void> {
+	async refreshFeatureFlags(userId = this.ab_codeAuthInfo?.userInfo?.id || null): Promise<void> {
 		await featureFlagsService
 			.poll(userId)
 			.catch((error) => Logger.error("[SdkAuthService] Feature flag refresh failed:", error))

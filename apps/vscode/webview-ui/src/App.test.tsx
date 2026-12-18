@@ -1,4 +1,4 @@
-import type { AbCodeProviderStage } from "@shared/abCode-provider-stage"
+import type { AbCodeProviderStage } from "@shared/ab-code-provider-stage"
 import { render, screen } from "@testing-library/react"
 import type { PropsWithChildren } from "react"
 import { describe, expect, it, vi } from "vitest"

@@ -17,7 +17,7 @@ import WebSocket, { type RawData, WebSocketServer } from "ws"
 import type { UserResponse } from "@/shared/AbCodeAccount"
 
 const LOOPBACK_HOST = "127.0.0.1"
-const HUB_AUTH_PROTOCOL_PREFIX = "abCode-hub-auth."
+const HUB_AUTH_PROTOCOL_PREFIX = "ab-code-hub-auth."
 const FIXTURE_USER_ID = "local-cloud-user"
 const FIXTURE_ORGANIZATION = {
 	organizationId: "local-cloud-organization",
@@ -28,15 +28,15 @@ const FIXTURE_ORGANIZATION = {
 const PERSONAL_REPOSITORY = {
 	id: 1,
 	name: "fixture",
-	full_name: "abCode/fixture",
-	html_url: "https://github.com/abCode/fixture",
+	full_name: "ab-code/fixture",
+	html_url: "https://github.com/ab-code/fixture",
 	default_branch: "main",
 }
 const ORGANIZATION_REPOSITORY = {
 	id: 2,
 	name: "organization-fixture",
-	full_name: "abCode/organization-fixture",
-	html_url: "https://github.com/abCode/organization-fixture",
+	full_name: "ab-code/organization-fixture",
+	html_url: "https://github.com/ab-code/organization-fixture",
 	default_branch: "main",
 }
 
@@ -200,7 +200,7 @@ export async function startLocalCloudEnvironment(
 		beforeResponse: options.beforeModelResponse,
 		insufficientCredits: options.insufficientCredits,
 	})
-	const root = await mkdtemp(path.join(options.tempDir ?? tmpdir(), "abCode-local-cloud-"))
+	const root = await mkdtemp(path.join(options.tempDir ?? tmpdir(), "ab-code-local-cloud-"))
 	const sessions = new Map<string, OwnedSandbox>()
 	if (options.seedExpiredSessions) {
 		// The hosted control plane leaves an expired session's stored status as it

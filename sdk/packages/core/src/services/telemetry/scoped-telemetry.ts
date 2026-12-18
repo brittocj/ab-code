@@ -36,7 +36,7 @@ export function resolveClientTelemetryProperties(
 	const platform = trimNonEmpty(client.platform) ?? trimNonEmpty(client.name);
 	const platformVersion = trimNonEmpty(client.platformVersion) ?? version;
 	const clientProperties: TelemetryProperties = {
-		abCode_type: abCodeType,
+		ab_code_type: abCodeType,
 		extension_version: version,
 		platform,
 		platform_version: platformVersion,

@@ -3,7 +3,7 @@
 // Creates and manages SDK sessions using AbCodeCore. This factory handles:
 // - Creating AbCodeCore instances with proper configuration
 // - Building session config from legacy state (provider, model, API key)
-// - Custom session persistence adapter reading ~/.abCode/data/tasks/
+// - Custom session persistence adapter reading ~/.ab-code/data/tasks/
 // - Mapping HistoryItem ↔ SDK session fields
 //
 // The factory does NOT handle UI concerns — that's the SdkController's job.
@@ -30,7 +30,7 @@ import {
 } from "@ab-code/llms"
 import { buildAbCodeSystemPrompt, isAbCodeProvider } from "@ab-code/shared"
 import type { ApiConfiguration } from "@shared/api"
-import { AbCodeClient } from "@shared/abCode"
+import { AbCodeClient } from "@shared/ab-code"
 import type { HistoryItem } from "@shared/HistoryItem"
 import { DEFAULT_LANGUAGE_SETTINGS, getLanguageKey, type LanguageDisplay } from "@shared/Languages"
 import { toLegacyApiProvider } from "@shared/model-catalog/provider-helpers"
@@ -135,7 +135,7 @@ function createSdkLogger() {
 /**
  * Host identity for the session's client context, resolved through HostProvider
  * rather than the `vscode` module directly: this file is also bundled into the
- * standalone abCode-core (JetBrains), where `vscode` is a Proxy-stub module and
+ * standalone ab-code-core (JetBrains), where `vscode` is a Proxy-stub module and
  * direct API reads would yield non-string values. The hostbridge returns the
  * per-host values (e.g. "AbCode for JetBrains" + IDE version on JetBrains).
  */
@@ -363,7 +363,7 @@ const PROVIDER_API_KEY_MAP: Record<string, keyof ApiConfiguration> = {
 	gemini: "geminiApiKey",
 	deepseek: "deepSeekApiKey",
 	abCode: "abCodeApiKey",
-	"abCode-pass": "abCodeApiKey",
+	"ab-code-pass": "abCodeApiKey",
 	ollama: "ollamaApiKey",
 	requesty: "requestyApiKey",
 	together: "togetherApiKey",
@@ -412,7 +412,7 @@ const PROVIDER_MODEL_ID_MAP: Record<string, { plan: keyof ApiConfiguration; act:
 	vertex: { plan: "planModeApiModelId", act: "actModeApiModelId" },
 	deepseek: { plan: "planModeApiModelId", act: "actModeApiModelId" },
 	abCode: { plan: "planModeAbCodeModelId", act: "actModeAbCodeModelId" },
-	"abCode-pass": { plan: "planModeAbCodePassModelId", act: "actModeAbCodePassModelId" },
+	"ab-code-pass": { plan: "planModeAbCodePassModelId", act: "actModeAbCodePassModelId" },
 	litellm: { plan: "planModeLiteLlmModelId", act: "actModeLiteLlmModelId" },
 	requesty: { plan: "planModeRequestyModelId", act: "actModeRequestyModelId" },
 	together: { plan: "planModeTogetherModelId", act: "actModeTogetherModelId" },
@@ -484,7 +484,7 @@ export function resolveApiKey(providerId: string, config: ApiConfiguration): str
 
 		// Read from providers.json via the shared ProviderSettingsManager. This is
 		// intentionally keyed by the requested provider so SDK auth metadata can
-		// resolve shared storage (e.g. abCode-pass -> abCode) without VS Code
+		// resolve shared storage (e.g. ab-code-pass -> abCode) without VS Code
 		// hardcoding provider exceptions.
 		try {
 			const manager = getProviderSettingsManager()

@@ -12,7 +12,7 @@ import {
 describe("HubInstanceLock", () => {
 	function tempLockFile(): string {
 		return resolveHubInstanceLockPath(
-			join(mkdtempSync(join(tmpdir(), "abCode-hub-lock-")), "discovery.json"),
+			join(mkdtempSync(join(tmpdir(), "ab-code-hub-lock-")), "discovery.json"),
 		);
 	}
 

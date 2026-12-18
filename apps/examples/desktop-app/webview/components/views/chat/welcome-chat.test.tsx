@@ -428,7 +428,7 @@ describe("WelcomeScreen", () => {
 					repositories: [],
 				};
 			}
-			if (command === "abCode_integrations") {
+			if (command === "ab_code_integrations") {
 				return { url: "https://github.com/apps/ab-code/installations/new" };
 			}
 			return {};
@@ -442,7 +442,7 @@ describe("WelcomeScreen", () => {
 		});
 		await clickButton("Connect GitHub");
 
-		expect(invokeMock).toHaveBeenCalledWith("abCode_integrations", {
+		expect(invokeMock).toHaveBeenCalledWith("ab_code_integrations", {
 			operation: "githubInstallUrl",
 		});
 		expect(openExternalUrlMock).toHaveBeenCalledWith(

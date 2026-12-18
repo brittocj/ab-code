@@ -1,4 +1,4 @@
-import { AB_CODE_PROVIDER_REMOVED_GUIDANCE } from "@shared/abCode-provider-stage"
+import { AB_CODE_PROVIDER_REMOVED_GUIDANCE } from "@shared/ab-code-provider-stage"
 import type { AbCodeMessage } from "@shared/ExtensionMessage"
 import { memo } from "react"
 import { AbCodeAuthStatus } from "@/components/account/AbCodeAuthStatus"

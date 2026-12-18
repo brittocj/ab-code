@@ -675,7 +675,7 @@ class CoreChatWebviewController implements vscode.Disposable {
 				createAbCodeTelemetryServiceConfig({
 					metadata: createAbCodeTelemetryServiceMetadata({
 						extension_version: version,
-						abCode_type: displayName,
+						ab_code_type: displayName,
 						platform: vscode.env.appName,
 						platform_version: vscode.version,
 						os_type: os.platform(),

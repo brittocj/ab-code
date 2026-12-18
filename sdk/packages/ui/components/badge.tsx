@@ -33,27 +33,27 @@ export interface InteractiveBadgeProps
 }
 
 const colorClasses = {
-	neutral: "text-abCode-ui-muted-foreground",
-	accent: "text-abCode-ui-accent-foreground",
-	info: "text-abCode-ui-info-text",
-	success: "text-abCode-ui-success-text",
-	warning: "text-abCode-ui-warning-text",
-	error: "text-abCode-ui-error-text",
+	neutral: "text-ab-code-ui-muted-foreground",
+	accent: "text-ab-code-ui-accent-foreground",
+	info: "text-ab-code-ui-info-text",
+	success: "text-ab-code-ui-success-text",
+	warning: "text-ab-code-ui-warning-text",
+	error: "text-ab-code-ui-error-text",
 };
 
 const surfaceClasses = {
 	neutral: "border-(--neutral-a4) bg-(--neutral-a2)",
-	accent: "border-(--accent-a4) bg-abCode-ui-accent",
-	info: "border-abCode-ui-info-border bg-abCode-ui-info-surface",
-	success: "border-abCode-ui-success-border bg-abCode-ui-success-surface",
-	warning: "border-abCode-ui-warning-border bg-abCode-ui-warning-surface",
-	error: "border-abCode-ui-error-border bg-abCode-ui-error-surface",
+	accent: "border-(--accent-a4) bg-ab-code-ui-accent",
+	info: "border-ab-code-ui-info-border bg-ab-code-ui-info-surface",
+	success: "border-ab-code-ui-success-border bg-ab-code-ui-success-surface",
+	warning: "border-ab-code-ui-warning-border bg-ab-code-ui-warning-surface",
+	error: "border-ab-code-ui-error-border bg-ab-code-ui-error-surface",
 };
 
 const sizeClasses = {
-	sm: "px-1.5 py-0.5 text-abCode-ui-sm gap-1.5",
-	xs: "px-[0.3rem] py-[0.15rem] text-abCode-ui-xs gap-1.5",
-	xxs: "px-[0.3rem] py-[0.15rem] text-abCode-ui-xxs gap-[0.3rem]",
+	sm: "px-1.5 py-0.5 text-ab-code-ui-sm gap-1.5",
+	xs: "px-[0.3rem] py-[0.15rem] text-ab-code-ui-xs gap-1.5",
+	xxs: "px-[0.3rem] py-[0.15rem] text-ab-code-ui-xxs gap-[0.3rem]",
 };
 
 // Match the soft surfaces used by secondary Buttons; Tailwind guards hover
@@ -79,7 +79,7 @@ export const Badge = forwardRef<
 		ref,
 	) => {
 		const classes = clsx(
-			"inline-flex shrink-0 items-center rounded-abCode-ui-sm border font-abCode-ui-medium [&>svg]:size-[1em] [&>svg]:shrink-0",
+			"inline-flex shrink-0 items-center rounded-ab-code-ui-sm border font-ab-code-ui-medium [&>svg]:size-[1em] [&>svg]:shrink-0",
 			colorClasses[tone],
 			variant === "ghost"
 				? "border-transparent bg-transparent"
@@ -95,12 +95,12 @@ export const Badge = forwardRef<
 					{...buttonProps}
 					asChild={false}
 					className={clsx(
-						"abCode-ui-button",
+						"ab-code-ui-button",
 						classes,
 						variant === "soft"
 							? hoverClasses[tone]
 							: tone === "neutral"
-								? "hover:bg-(--surface-hover) hover:text-abCode-ui-foreground"
+								? "hover:bg-(--surface-hover) hover:text-ab-code-ui-foreground"
 								: "hover:bg-[color-mix(in_srgb,currentColor_6%,transparent)]",
 					)}
 					data-slot="badge"

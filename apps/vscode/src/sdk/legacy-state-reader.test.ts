@@ -355,7 +355,7 @@ describe("readMcpSettings", () => {
 		expect(readMcpSettings(tempDir)).toEqual({ mcpServers: {} })
 	})
 
-	it("reads abCode_mcp_settings.json from settings/ subdirectory", () => {
+	it("reads ab_code_mcp_settings.json from settings/ subdirectory", () => {
 		const settings: McpSettingsFile = {
 			mcpServers: {
 				"my-server": {
@@ -370,7 +370,7 @@ describe("readMcpSettings", () => {
 				},
 			},
 		}
-		writeJson(path.join(tempDir, "settings", "abCode_mcp_settings.json"), settings)
+		writeJson(path.join(tempDir, "settings", "ab_code_mcp_settings.json"), settings)
 
 		const result = readMcpSettings(tempDir)
 		expect(Object.keys(result.mcpServers)).toHaveLength(2)
@@ -380,7 +380,7 @@ describe("readMcpSettings", () => {
 	})
 
 	it("returns empty mcpServers for corrupt JSON", () => {
-		const filePath = path.join(tempDir, "settings", "abCode_mcp_settings.json")
+		const filePath = path.join(tempDir, "settings", "ab_code_mcp_settings.json")
 		fs.mkdirSync(path.dirname(filePath), { recursive: true })
 		fs.writeFileSync(filePath, "NOT JSON")
 
@@ -435,7 +435,7 @@ describe("readAllLegacyState", () => {
 		writeJson(path.join(tempDir, "state", "taskHistory.json"), [
 			{ id: "task-1", ts: Date.now(), task: "Test", tokensIn: 0, tokensOut: 0, totalCost: 0 },
 		])
-		writeJson(path.join(tempDir, "settings", "abCode_mcp_settings.json"), {
+		writeJson(path.join(tempDir, "settings", "ab_code_mcp_settings.json"), {
 			mcpServers: {
 				"test-server": { command: "node", args: ["mcp.js"] },
 			},

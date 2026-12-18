@@ -21,7 +21,7 @@ import { resolveDataDirFromEnv } from "@shared/storage/storage-context"
 
 /**
  * Resolve the AbCode data directory.
- * Priority: AB_CODE_DATA_DIR env > AB_CODE_DIR env + "/data" > ~/.abCode/data
+ * Priority: AB_CODE_DATA_DIR env > AB_CODE_DIR env + "/data" > ~/.ab-code/data
  */
 export function resolveDataDir(override?: string): string {
 	// Delegates to the same resolver createStorageContext uses so the two
@@ -46,7 +46,7 @@ function taskHistoryPath(dataDir?: string): string {
 
 /** Path to MCP settings file */
 function mcpSettingsPath(dataDir?: string): string {
-	return path.join(resolveDataDir(dataDir), "settings", "abCode_mcp_settings.json")
+	return path.join(resolveDataDir(dataDir), "settings", "ab_code_mcp_settings.json")
 }
 
 /** Path to a task directory */

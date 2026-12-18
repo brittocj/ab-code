@@ -62,7 +62,7 @@ export const AGENTS_RULES_FILE_NAME = "AGENTS.md";
  * it the discriminator between the two package lanes:
  *
  * - Agent plugin  -> `<root>/plugin.json`, discovered under `.agents/plugins`
- * - AbCode plugin  -> a JS/TS module, discovered under `.abCode/plugins`
+ * - AbCode plugin  -> a JS/TS module, discovered under `.ab-code/plugins`
  *
  * AbCode plugin discovery treats it as a hard stop: a directory carrying this
  * file is never scanned for AbCode plugin modules, so a plugin authored for
@@ -85,7 +85,7 @@ export function resolveChatWorkspacePath(): string {
 	);
 }
 
-export const AB_CODE_MCP_SETTINGS_FILE_NAME = "abCode_mcp_settings.json";
+export const AB_CODE_MCP_SETTINGS_FILE_NAME = "ab_code_mcp_settings.json";
 export const AB_CODE_CONNECTOR_SETTINGS_FILE_NAME = "settings.json";
 
 function resolveDefaultHomeDir(): string {
@@ -298,7 +298,7 @@ export interface ResolveTaskSpecsDirOptions {
 }
 
 /**
- * Home workspace for agent-created schedules: `~/.abCode/schedules/`.
+ * Home workspace for agent-created schedules: `~/.ab-code/schedules/`.
  * Agent-created schedules are user-level routines, so they anchor here (and
  * their unattended sessions run here) instead of inheriting whichever chat
  * workspace happened to create them.
@@ -307,12 +307,12 @@ export function resolveAgentSchedulesDir(): string {
 	return join(resolveAbCodeDir(), "schedules");
 }
 
-/** Global file-backed agenda tasks: `~/.abCode/tasks/`. */
+/** Global file-backed agenda tasks: `~/.ab-code/tasks/`. */
 export function resolveGlobalTaskSpecsDir(): string {
 	return join(resolveAbCodeDir(), "tasks");
 }
 
-/** Workspace file-backed agenda tasks: `<workspace>/.abCode/tasks/`. */
+/** Workspace file-backed agenda tasks: `<workspace>/.ab-code/tasks/`. */
 export function resolveWorkspaceTaskSpecsDir(workspaceRoot: string): string {
 	const normalized = workspaceRoot.trim();
 	if (!normalized) {
@@ -342,7 +342,7 @@ export interface ResolveCronSpecsDirOptions {
 	 * to provide their own merged/global/workspace cron source root.
 	 */
 	cronSpecsDir?: string;
-	/** Defaults to `global`, i.e. `~/.abCode/cron`. */
+	/** Defaults to `global`, i.e. `~/.ab-code/cron`. */
 	scope?: CronSpecsScope;
 	/** Required when `scope` is `workspace`. */
 	workspaceRoot?: string;
@@ -350,7 +350,7 @@ export interface ResolveCronSpecsDirOptions {
 
 /**
  * Global file-based cron spec authoring directory:
- *   `~/.abCode/cron/`
+ *   `~/.ab-code/cron/`
  */
 export function resolveGlobalCronSpecsDir(): string {
 	return join(resolveAbCodeDir(), "cron");
@@ -359,7 +359,7 @@ export function resolveGlobalCronSpecsDir(): string {
 /**
  * Workspace file-based cron spec authoring directory reserved for future
  * workspace-scoped automation support:
- *   `${workspaceRoot}/.abCode/cron/`
+ *   `${workspaceRoot}/.ab-code/cron/`
  */
 export function resolveWorkspaceCronSpecsDir(workspaceRoot: string): string {
 	return join(workspaceRoot, ".abCode", "cron");
@@ -368,7 +368,7 @@ export function resolveWorkspaceCronSpecsDir(workspaceRoot: string): string {
 /**
  * Directory containing file-based cron spec authoring.
  *
- * Default: global `~/.abCode/cron/`.
+ * Default: global `~/.ab-code/cron/`.
  * One-off: `*.md`
  * Recurring: `*.cron.md`
  * Event-driven: `events/*.event.md`
@@ -529,9 +529,9 @@ export function resolveGlobalAgentsRulesPath(): string {
 /**
  * The workspace-local directories rule files may live in: the legacy
  * `<workspace>/.abCoderules` layout and the current
- * `<workspace>/.abCode/rules` layout. Every AbCode surface (CLI, VS Code
+ * `<workspace>/.ab-code/rules` layout. Every AbCode surface (CLI, VS Code
  * extension, desktop app) must honor both — hosts that hardcode one of them
- * silently drop the other's rules (abCode/abCode#14186).
+ * silently drop the other's rules (ab-code/abCode#14186).
  */
 export function resolveWorkspaceRulesConfigPaths(
 	workspacePath: string,
@@ -548,7 +548,7 @@ export function resolveWorkspaceRulesConfigPaths(
  * extension resolves the real Documents folder through the OS (PowerShell
  * `[Environment]::GetFolderPath(MyDocuments)`) and creates global rules
  * there, so the plain `HOME/Documents` guess below never sees them on
- * redirected machines (abCode/abCode#14144). Add the OneDrive candidates so
+ * redirected machines (ab-code/abCode#14144). Add the OneDrive candidates so
  * discovery covers both locations; missing directories are skipped by the
  * scanners.
  */
@@ -574,7 +574,7 @@ export function resolveGlobalRulesConfigPaths(): string[] {
 		// The VS Code Rules tab resolves Documents via `xdg-user-dir DOCUMENTS`,
 		// which prints bare $HOME when unconfigured (WSL/headless), putting
 		// global rules at ~/AbCode/Rules instead of ~/Documents/AbCode/Rules
-		// (abCode/abCode#13542).
+		// (ab-code/abCode#13542).
 		join(HOME_DIR, "AbCode", "Rules"),
 		resolveDocumentsExtensionPath("Rules"),
 		...resolveRedirectedDocumentsPaths().map((documentsPath) =>
@@ -770,7 +770,7 @@ function isPathWithin(parentPath: string, childPath: string): boolean {
 
 /**
  * Human-readable name for a plugin module entry. Package-backed plugins
- * (e.g. `~/.abCode/plugins/_installed/<id>/package/index.ts`) are named after
+ * (e.g. `~/.ab-code/plugins/_installed/<id>/package/index.ts`) are named after
  * the `name` in the nearest ancestor `package.json` within `searchRoot`, so
  * every install doesn't surface as "index". Bare module files fall back to
  * the file basename.

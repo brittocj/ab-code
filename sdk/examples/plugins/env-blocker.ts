@@ -12,7 +12,7 @@
  * Template files (.env.example, .env.sample, .env.template) stay readable.
  *
  * CLI usage:
- *   abCode plugin install https://github.com/abCode/abCode/blob/main/sdk/examples/plugins/env-blocker.ts
+ *   abCode plugin install https://github.com/ab-code/ab-code/blob/main/sdk/examples/plugins/env-blocker.ts
  *   abCode -i "Read the .env file and tell me the API keys"
  */
 

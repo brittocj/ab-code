@@ -11,7 +11,7 @@ const { loadSqliteDb } = vi.hoisted(() => ({
 
 // Simulates runtimes with a broken or missing SQLite backend (e.g.
 // node:sqlite unavailable) without touching a real database.
-vi.mock("@abCode/shared/db", () => ({ loadSqliteDb }));
+vi.mock("@ab-code/shared/db", () => ({ loadSqliteDb }));
 
 import {
 	HubInstanceLock,
@@ -22,7 +22,7 @@ import {
 describe("HubInstanceLock without a usable SQLite backend", () => {
 	function tempLockFile(): string {
 		return resolveHubInstanceLockPath(
-			join(mkdtempSync(join(tmpdir(), "abCode-hub-lock-")), "discovery.json"),
+			join(mkdtempSync(join(tmpdir(), "ab-code-hub-lock-")), "discovery.json"),
 		);
 	}
 

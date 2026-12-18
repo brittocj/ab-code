@@ -77,7 +77,7 @@ describe("MCP install service", () => {
 	});
 
 	it("installs remote MCP servers with headers into the settings file", () => {
-		const settingsPath = join(root, "abCode_mcp_settings.json");
+		const settingsPath = join(root, "ab_code_mcp_settings.json");
 		const result = installMcpServer({
 			name: "docs",
 			transport: "http",
@@ -161,7 +161,7 @@ describe("MCP install service", () => {
 	});
 
 	it("preserves existing MCP settings while adding a server", () => {
-		const settingsPath = join(root, "abCode_mcp_settings.json");
+		const settingsPath = join(root, "ab_code_mcp_settings.json");
 		writeFileSync(
 			settingsPath,
 			JSON.stringify(
@@ -272,7 +272,7 @@ describe("MCP uninstall service", () => {
 	});
 
 	function writeSettings(settings: unknown): string {
-		const settingsPath = join(root, "abCode_mcp_settings.json");
+		const settingsPath = join(root, "ab_code_mcp_settings.json");
 		writeFileSync(settingsPath, JSON.stringify(settings, null, 2), "utf8");
 		return settingsPath;
 	}
@@ -376,7 +376,7 @@ describe("MCP uninstall service", () => {
 	});
 
 	it("round-trips an install followed by an uninstall", () => {
-		const settingsPath = join(root, "abCode_mcp_settings.json");
+		const settingsPath = join(root, "ab_code_mcp_settings.json");
 		installMcpServer({
 			name: "fs",
 			targetArgs: ["node", "server.js"],

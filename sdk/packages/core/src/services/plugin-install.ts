@@ -96,7 +96,7 @@ interface PluginPackageManifest {
 
 const INSTALLS_DIRECTORY_NAME = "_installed";
 const PACKAGE_DIRECTORY_NAME = "package";
-const OFFICIAL_PLUGINS_REPO = "https://github.com/abCode/plugins.git";
+const OFFICIAL_PLUGINS_REPO = "https://github.com/ab-code/plugins.git";
 const REMOTE_PLUGIN_FETCH_TIMEOUT_MS = 30_000;
 const REMOTE_PLUGIN_MAX_BYTES = 10 * 1024 * 1024;
 const HOST_PROVIDED_SDK_PREFIX = "@ab-code/";
@@ -107,7 +107,7 @@ const DEPENDENCY_FIELDS = [
 	"peerDependencies",
 ] as const;
 const WRAPPER_PACKAGE_JSON = {
-	name: "abCode-installed-plugin",
+	name: "ab-code-installed-plugin",
 	private: true,
 	abCode: {
 		plugins: [] as Array<{ paths: string[] }>,
@@ -755,7 +755,7 @@ async function installNpmPackage(
 	await mkdir(packageRoot, { recursive: true });
 	await writeFile(
 		join(packageRoot, "package.json"),
-		JSON.stringify({ name: "abCode-plugin-install", private: true }, null, 2),
+		JSON.stringify({ name: "ab-code-plugin-install", private: true }, null, 2),
 		"utf8",
 	);
 	await runCommand(npmCommand, [

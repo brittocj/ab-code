@@ -13,7 +13,7 @@ vi.mock("@/hosts/host-provider", () => ({
 	},
 }))
 
-import { resolveAbCodeRequestClientContext } from "@/sdk/abCode-session-factory"
+import { resolveAbCodeRequestClientContext } from "@/sdk/ab-code-session-factory"
 
 describe("resolveAbCodeRequestClientContext", () => {
 	beforeEach(() => {

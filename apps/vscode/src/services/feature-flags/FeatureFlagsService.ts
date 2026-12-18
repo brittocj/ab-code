@@ -1,4 +1,4 @@
-import { resolveAbCodeProviderStage } from "@/shared/abCode-provider-stage"
+import { resolveAbCodeProviderStage } from "@/shared/ab-code-provider-stage"
 import { FEATURE_FLAGS, FeatureFlag, FeatureFlagDefaultValue } from "@/shared/services/feature-flags/feature-flags"
 import { Logger } from "@/shared/services/Logger"
 import { telemetryService } from "../telemetry"

@@ -69,13 +69,13 @@ describe("SqliteConnectorStore", () => {
 	it("refreshes stored launch args while preserving autostart state", () => {
 		useTempDataDir();
 		withStore((store) => {
-			store.recordConnected("telegram", "abCode_bot", ["-k", "123:token"]);
+			store.recordConnected("telegram", "ab_code_bot", ["-k", "123:token"]);
 			store.setEnabled("telegram", false);
 			store.upsertConfig({
 				channel: "telegram",
 				values: { "-k": "456:rotated" },
 			});
-			expect(store.getConnection("telegram", "abCode_bot")?.connectArgs).toEqual(
+			expect(store.getConnection("telegram", "ab_code_bot")?.connectArgs).toEqual(
 				["-k", "123:token"],
 			);
 			store.upsertConfig({
@@ -86,7 +86,7 @@ describe("SqliteConnectorStore", () => {
 			expect(store.getConfig("telegram")?.values).toEqual({
 				"-k": "456:rotated",
 			});
-			const connection = store.getConnection("telegram", "abCode_bot");
+			const connection = store.getConnection("telegram", "ab_code_bot");
 			expect(connection?.connectArgs).toEqual(["-k", "456:rotated"]);
 			expect(connection?.lastSuccessfulArgs).toEqual(["-k", "123:token"]);
 			expect(connection?.enabled).toBe(false);
@@ -128,12 +128,12 @@ describe("SqliteConnectorStore", () => {
 	it("round-trips empty connect args for env-only starts", () => {
 		useTempDataDir();
 		withStore((store) => {
-			store.recordConnected("telegram", "abCode_bot", []);
+			store.recordConnected("telegram", "ab_code_bot", []);
 
-			expect(store.getConnection("telegram", "abCode_bot")?.connectArgs).toEqual(
+			expect(store.getConnection("telegram", "ab_code_bot")?.connectArgs).toEqual(
 				[],
 			);
-			expect(store.getConnection("telegram", "abCode_bot")?.enabled).toBe(true);
+			expect(store.getConnection("telegram", "ab_code_bot")?.enabled).toBe(true);
 		});
 	});
 
@@ -141,7 +141,7 @@ describe("SqliteConnectorStore", () => {
 		useTempDataDir();
 		withStore((store) => {
 			store.recordConnected("slack", "workspace", ["--bot-token", "xoxb"]);
-			store.recordConnected("telegram", "abCode_bot", ["-k", "123:token"]);
+			store.recordConnected("telegram", "ab_code_bot", ["-k", "123:token"]);
 			store.disableAll();
 			expect(store.listConnections().every((entry) => !entry.enabled)).toBe(
 				true,
@@ -152,7 +152,7 @@ describe("SqliteConnectorStore", () => {
 	it("deletes dashboard config without clearing CLI autostart state", () => {
 		useTempDataDir();
 		withStore((store) => {
-			store.recordConnected("telegram", "abCode_bot", ["-k", "123:token"]);
+			store.recordConnected("telegram", "ab_code_bot", ["-k", "123:token"]);
 			store.upsertConfig({
 				channel: "telegram",
 				values: { "-k": "123:token" },
@@ -161,10 +161,10 @@ describe("SqliteConnectorStore", () => {
 
 			expect(store.deleteConfig("telegram")).toBe(true);
 			expect(store.getConfig("telegram")).toBeUndefined();
-			expect(store.getConnection("telegram", "abCode_bot")).toEqual(
+			expect(store.getConnection("telegram", "ab_code_bot")).toEqual(
 				expect.objectContaining({
 					channel: "telegram",
-					instanceId: "abCode_bot",
+					instanceId: "ab_code_bot",
 					connectArgs: ["-k", "123:token"],
 					enabled: true,
 				}),

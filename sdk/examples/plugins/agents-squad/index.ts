@@ -32,7 +32,7 @@ interface AbCodePluginHost {
 }
 
 declare global {
-	var __abCodePluginHost: AbCodePluginHost | undefined;
+	var _ab_codePluginHost: AbCodePluginHost | undefined;
 }
 
 // ---------------------------------------------------------------------------
@@ -183,7 +183,7 @@ function parseFrontmatter(md: string): {
 	body: string;
 } {
 	// stripUtf8Bom keeps the frontmatter match below working for files saved with a leading
-	// UTF-8 BOM (see abCode/abCode#12151).
+	// UTF-8 BOM (see ab-code/abCode#12151).
 	md = stripUtf8Bom(md);
 	const m = md.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/);
 	if (!m) return { data: {}, body: md.trim() };
@@ -347,7 +347,7 @@ function validateHandoffRelativePath(relativePath: string): string {
 
 function emitSteer(sessionId: string | undefined, prompt: string): void {
 	if (sessionId && prompt.trim()) {
-		globalThis.__abCodePluginHost?.emitEvent?.("steer_message", {
+		globalThis._ab_codePluginHost?.emitEvent?.("steer_message", {
 			sessionId,
 			prompt,
 		});

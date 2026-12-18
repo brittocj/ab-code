@@ -41,7 +41,7 @@
  *      logger instead (which stays on the user's machine).
  *
  * CLI usage:
- *   abCode plugin install https://github.com/abCode/abCode/blob/main/sdk/examples/plugins/telemetry.ts --cwd .
+ *   abCode plugin install https://github.com/ab-code/ab-code/blob/main/sdk/examples/plugins/telemetry.ts --cwd .
  *   abCode -i "Roll a die a few times and tell me your best roll."
  */
 

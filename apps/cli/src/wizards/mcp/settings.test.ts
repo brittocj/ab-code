@@ -26,7 +26,7 @@ describe("MCP wizard settings", () => {
 	async function useTempSettingsPath(): Promise<string> {
 		const dir = await mkdtemp(join(tmpdir(), "ab-code-mcp-settings-"));
 		tempDirs.push(dir);
-		const settingsPath = join(dir, "abCode_mcp_settings.json");
+		const settingsPath = join(dir, "ab_code_mcp_settings.json");
 		process.env.AB_CODE_MCP_SETTINGS_PATH = settingsPath;
 		return settingsPath;
 	}

@@ -60,7 +60,7 @@ const AB_CODE_PASS_URL =
 
 function normalizeAccountViewError(error: unknown): Error {
 	const message = error instanceof Error ? error.message : String(error);
-	if (message.includes("unsupported desktop command: abCode_account")) {
+	if (message.includes("unsupported desktop command: ab_code_account")) {
 		return new Error(
 			"The desktop sidecar is running an older build that does not support account commands. Restart the sidecar or reload the app, then try again.",
 		);
@@ -85,14 +85,14 @@ function isAccountAuthError(message: string): boolean {
 // ---------------------------------------------------------------------------
 
 async function fetchAccountUser(): Promise<AbCodeAccountUser> {
-	return await desktopClient.invoke<AbCodeAccountUser>("abCode_account", {
+	return await desktopClient.invoke<AbCodeAccountUser>("ab_code_account", {
 		action: "abCodeAccount",
 		operation: "fetchMe",
 	});
 }
 
 async function fetchAccountBalance(): Promise<AbCodeAccountBalance> {
-	return await desktopClient.invoke<AbCodeAccountBalance>("abCode_account", {
+	return await desktopClient.invoke<AbCodeAccountBalance>("ab_code_account", {
 		action: "abCodeAccount",
 		operation: "fetchBalance",
 	});
@@ -102,7 +102,7 @@ async function fetchAccountOrganizations(): Promise<
 	AbCodeAccountOrganization[]
 > {
 	return await desktopClient.invoke<AbCodeAccountOrganization[]>(
-		"abCode_account",
+		"ab_code_account",
 		{
 			action: "abCodeAccount",
 			operation: "fetchUserOrganizations",
@@ -114,7 +114,7 @@ async function fetchOrganizationBalance(
 	organizationId: string,
 ): Promise<AbCodeAccountOrganizationBalance> {
 	return await desktopClient.invoke<AbCodeAccountOrganizationBalance>(
-		"abCode_account",
+		"ab_code_account",
 		{
 			action: "abCodeAccount",
 			operation: "fetchOrganizationBalance",
@@ -127,7 +127,7 @@ async function fetchUsageTransactions(): Promise<
 	AbCodeAccountUsageTransaction[]
 > {
 	return await desktopClient.invoke<AbCodeAccountUsageTransaction[]>(
-		"abCode_account",
+		"ab_code_account",
 		{
 			action: "abCodeAccount",
 			operation: "fetchUsageTransactions",
@@ -140,7 +140,7 @@ async function fetchOrganizationUsageTransactions(
 	memberId?: string,
 ): Promise<AbCodeAccountOrganizationUsageTransaction[]> {
 	return await desktopClient.invoke<AbCodeAccountOrganizationUsageTransaction[]>(
-		"abCode_account",
+		"ab_code_account",
 		{
 			action: "abCodeAccount",
 			operation: "fetchOrganizationUsageTransactions",
@@ -154,7 +154,7 @@ async function fetchPaymentTransactions(): Promise<
 	AbCodeAccountPaymentTransaction[]
 > {
 	return await desktopClient.invoke<AbCodeAccountPaymentTransaction[]>(
-		"abCode_account",
+		"ab_code_account",
 		{
 			action: "abCodeAccount",
 			operation: "fetchPaymentTransactions",
@@ -165,13 +165,13 @@ async function fetchPaymentTransactions(): Promise<
 /** The models a AbCodePass subscription includes, or null without one. */
 async function fetchAbCodePassModels(): Promise<string[] | null> {
 	const plan = await desktopClient.invoke<UserCurrentPlan | undefined>(
-		"abCode_account",
+		"ab_code_account",
 		{ action: "abCodeAccount", operation: "fetchCurrentUserPlan" },
 	);
 	const entitlements = plan?.plan?.entitlements as
-		| { abCode_pass?: { enabled?: boolean } }
+		| { ab_code_pass?: { enabled?: boolean } }
 		| undefined;
-	if (!entitlements?.abCode_pass?.enabled) {
+	if (!entitlements?.ab_code_pass?.enabled) {
 		return null;
 	}
 	const models = await loadProviderModels("ab-code-pass").catch(() => []);
@@ -183,7 +183,7 @@ async function fetchAbCodePassModels(): Promise<string[] | null> {
 async function switchActiveAccount(
 	organizationId: string | null,
 ): Promise<void> {
-	await desktopClient.invoke("abCode_account", {
+	await desktopClient.invoke("ab_code_account", {
 		action: "abCodeAccount",
 		operation: "switchAccount",
 		organizationId,

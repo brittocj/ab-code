@@ -101,7 +101,7 @@ try {
         timestamp = (Get-Date).ToUniversalTime().ToString("o")
         data = @{
             task_id = if ($inputData) { $inputData.taskId } else { $null }
-            abCode_version = if ($inputData) { $inputData.abCodeVersion } else { $null }
+            ab_code_version = if ($inputData) { $inputData.abCodeVersion } else { $null }
             workspace_roots = $workspaceRoots
             task_metadata = $taskMetadata
         }
@@ -289,7 +289,7 @@ main((input) => ({
   timestamp: new Date().toISOString(),
   data: {
     task_id: input.taskId ?? null,
-    abCode_version: input.abCodeVersion ?? null,
+    ab_code_version: input.abCodeVersion ?? null,
     workspace_roots: input.workspaceRoots ?? [],
     task_metadata: input.taskStart?.taskMetadata ?? {},
   },

@@ -160,7 +160,7 @@ vi.mock("./provider-migration", () => ({
 
 /** Type that exposes private members for test access */
 interface AuthServiceTestAccess {
-	_abCodeAuthInfo: AbCodeAuthInfo | null
+	ab_codeAuthInfo: AbCodeAuthInfo | null
 	_authenticated: boolean
 	_activeAuthStatusUpdateHandlers: Map<string, unknown>
 	instance: AuthService | null
@@ -266,7 +266,7 @@ describe("AuthService", () => {
 
 		it("returns authenticated state with user info when logged in", () => {
 			const authInfo = createTestAuthInfo()
-			testAccess(authService)._abCodeAuthInfo = authInfo
+			testAccess(authService).ab_codeAuthInfo = authInfo
 			testAccess(authService)._authenticated = true
 
 			const info = authService.getInfo()
@@ -279,7 +279,7 @@ describe("AuthService", () => {
 		it("forwards the privacy settings path from /users/me", () => {
 			const authInfo = createTestAuthInfo()
 			authInfo.userInfo.dataPrivacyPath = "/dashboard/account?tab=privacy"
-			testAccess(authService)._abCodeAuthInfo = authInfo
+			testAccess(authService).ab_codeAuthInfo = authInfo
 			testAccess(authService)._authenticated = true
 
 			expect(authService.getInfo().user?.dataPrivacyPath).toBe("/dashboard/account?tab=privacy")
@@ -287,7 +287,7 @@ describe("AuthService", () => {
 
 		it("returns unauthenticated state when _authenticated is false even with auth info", () => {
 			const authInfo = createTestAuthInfo()
-			testAccess(authService)._abCodeAuthInfo = authInfo
+			testAccess(authService).ab_codeAuthInfo = authInfo
 			testAccess(authService)._authenticated = false
 
 			const info = authService.getInfo()
@@ -302,7 +302,7 @@ describe("AuthService", () => {
 
 		it("returns the active organization ID when authenticated", () => {
 			const authInfo = createTestAuthInfo()
-			testAccess(authService)._abCodeAuthInfo = authInfo
+			testAccess(authService).ab_codeAuthInfo = authInfo
 
 			expect(authService.getActiveOrganizationId()).toBe("org-personal")
 		})
@@ -322,7 +322,7 @@ describe("AuthService", () => {
 					],
 				},
 			})
-			testAccess(authService)._abCodeAuthInfo = authInfo
+			testAccess(authService).ab_codeAuthInfo = authInfo
 
 			expect(authService.getActiveOrganizationId()).toBeNull()
 		})
@@ -335,7 +335,7 @@ describe("AuthService", () => {
 
 		it("returns organizations when authenticated", () => {
 			const authInfo = createTestAuthInfo()
-			testAccess(authService)._abCodeAuthInfo = authInfo
+			testAccess(authService).ab_codeAuthInfo = authInfo
 
 			const orgs = authService.getUserOrganizations()
 			expect(orgs).toHaveLength(1)
@@ -350,7 +350,7 @@ describe("AuthService", () => {
 
 		it("returns the provider name when authenticated", () => {
 			const authInfo = createTestAuthInfo()
-			testAccess(authService)._abCodeAuthInfo = authInfo
+			testAccess(authService).ab_codeAuthInfo = authInfo
 
 			expect(authService.getProviderName()).toBe("ab-code")
 		})
@@ -363,7 +363,7 @@ describe("AuthService", () => {
 
 		it("returns workos:-prefixed token when authenticated", async () => {
 			const authInfo = createTestAuthInfo()
-			testAccess(authService)._abCodeAuthInfo = authInfo
+			testAccess(authService).ab_codeAuthInfo = authInfo
 			testAccess(authService)._authenticated = true
 
 			const token = await authService.getAuthToken()
@@ -374,7 +374,7 @@ describe("AuthService", () => {
 			const authInfo = createTestAuthInfo({
 				expiresAt: Math.floor(Date.now() / 1000) - 100, // expired
 			})
-			testAccess(authService)._abCodeAuthInfo = authInfo
+			testAccess(authService).ab_codeAuthInfo = authInfo
 			testAccess(authService)._authenticated = true
 
 			// No refresh token → can't refresh
@@ -386,7 +386,7 @@ describe("AuthService", () => {
 		it("returns the refreshed token when an already-expired token refreshes successfully", async () => {
 			// Regression test: the process sat idle past token expiry (e.g. across
 			// a laptop suspend), so the refresh happens after expiresAt has passed.
-			testAccess(authService)._abCodeAuthInfo = createTestAuthInfo({
+			testAccess(authService).ab_codeAuthInfo = createTestAuthInfo({
 				expiresAt: Math.floor(Date.now() / 1000) - 100, // already expired
 			})
 			testAccess(authService)._authenticated = true
@@ -397,7 +397,7 @@ describe("AuthService", () => {
 		})
 
 		it("does not emit its own logout event when the refresh token is rejected mid-session", async () => {
-			testAccess(authService)._abCodeAuthInfo = createTestAuthInfo({
+			testAccess(authService).ab_codeAuthInfo = createTestAuthInfo({
 				expiresAt: Math.floor(Date.now() / 1000) - 100, // expired → forces refresh
 			})
 			testAccess(authService)._authenticated = true
@@ -415,7 +415,7 @@ describe("AuthService", () => {
 		})
 
 		it("still rejects a token that comes back from refresh already expired", async () => {
-			testAccess(authService)._abCodeAuthInfo = createTestAuthInfo({
+			testAccess(authService).ab_codeAuthInfo = createTestAuthInfo({
 				expiresAt: Math.floor(Date.now() / 1000) - 100, // already expired
 			})
 			testAccess(authService)._authenticated = true
@@ -513,7 +513,7 @@ describe("AuthService", () => {
 	describe("handleDeauth() — logout", () => {
 		it("clears auth state and pushes unauthenticated state", async () => {
 			const authInfo = createTestAuthInfo()
-			testAccess(authService)._abCodeAuthInfo = authInfo
+			testAccess(authService).ab_codeAuthInfo = authInfo
 			testAccess(authService)._authenticated = true
 
 			// Seed persisted AB Code credentials in providers.json.
@@ -525,7 +525,7 @@ describe("AuthService", () => {
 			await authService.handleDeauth(LogoutReason.USER_INITIATED)
 
 			// In-memory auth state should be cleared.
-			expect(testAccess(authService)._abCodeAuthInfo).toBeNull()
+			expect(testAccess(authService).ab_codeAuthInfo).toBeNull()
 			expect(testAccess(authService)._authenticated).toBe(false)
 
 			// Persisted credentials should be cleared from providers.json.
@@ -559,8 +559,8 @@ describe("AuthService", () => {
 			await authService.restoreRefreshTokenAndRetrieveAuthInfo()
 
 			expect(testAccess(authService)._authenticated).toBe(true)
-			expect(testAccess(authService)._abCodeAuthInfo?.idToken).toBe("persisted-access-token")
-			expect(testAccess(authService)._abCodeAuthInfo?.startedAt).toBeUndefined()
+			expect(testAccess(authService).ab_codeAuthInfo?.idToken).toBe("persisted-access-token")
+			expect(testAccess(authService).ab_codeAuthInfo?.startedAt).toBeUndefined()
 			expect(
 				(mockProviderSettings.get("ab-code")?.auth as { metadata?: Record<string, unknown> } | undefined)?.metadata,
 			).toBeUndefined()
@@ -659,7 +659,7 @@ describe("AuthService", () => {
 			await authService.restoreRefreshTokenAndRetrieveAuthInfo()
 
 			expect(testAccess(authService)._authenticated).toBe(false)
-			expect(testAccess(authService)._abCodeAuthInfo).toBeNull()
+			expect(testAccess(authService).ab_codeAuthInfo).toBeNull()
 		})
 
 		it("clears persisted credentials when stored tokens are no longer valid", async () => {
@@ -673,7 +673,7 @@ describe("AuthService", () => {
 			await authService.restoreRefreshTokenAndRetrieveAuthInfo()
 
 			expect(testAccess(authService)._authenticated).toBe(false)
-			expect(testAccess(authService)._abCodeAuthInfo).toBeNull()
+			expect(testAccess(authService).ab_codeAuthInfo).toBeNull()
 			expect(mockProviderSettings.get("ab-code")?.auth).toBeUndefined()
 			// The SDK resolver owns the token_invalid event — no adapter emission.
 			expect(mockCaptureAuthLoggedOut).not.toHaveBeenCalled()
@@ -696,14 +696,14 @@ describe("AuthService", () => {
 
 			await authService.restoreRefreshTokenAndRetrieveAuthInfo()
 
-			expect(testAccess(authService)._abCodeAuthInfo?.idToken).toBe("raw-access-token")
+			expect(testAccess(authService).ab_codeAuthInfo?.idToken).toBe("raw-access-token")
 		})
 
 		it("sets unauthenticated state when no credentials exist", async () => {
 			await authService.restoreRefreshTokenAndRetrieveAuthInfo()
 
 			expect(testAccess(authService)._authenticated).toBe(false)
-			expect(testAccess(authService)._abCodeAuthInfo).toBeNull()
+			expect(testAccess(authService).ab_codeAuthInfo).toBeNull()
 			// Startup with nothing stored is not a logout — no event.
 			expect(mockCaptureAuthLoggedOut).not.toHaveBeenCalled()
 		})
@@ -808,7 +808,7 @@ describe("AuthService", () => {
 	describe("workos: prefix handling", () => {
 		it("getAuthToken always returns workos:-prefixed token", async () => {
 			const authInfo = createTestAuthInfo()
-			testAccess(authService)._abCodeAuthInfo = authInfo
+			testAccess(authService).ab_codeAuthInfo = authInfo
 			testAccess(authService)._authenticated = true
 
 			const token = await authService.getAuthToken()
@@ -840,7 +840,7 @@ describe("AuthService", () => {
 
 		it("polls feature flags with the authenticated user before posting state", async () => {
 			const authInfo = createTestAuthInfo()
-			testAccess(authService)._abCodeAuthInfo = authInfo
+			testAccess(authService).ab_codeAuthInfo = authInfo
 			testAccess(authService)._authenticated = true
 
 			const mockResponseStream = vi.fn().mockResolvedValue(undefined)

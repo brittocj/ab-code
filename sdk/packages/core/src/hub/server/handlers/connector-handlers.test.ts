@@ -105,13 +105,13 @@ describe("connector hub handlers", () => {
 			enabled: true,
 			values: { userId: "123456789" },
 		});
-		expect(readPersistedConnection("telegram", "abCode_bot")).toBeUndefined();
+		expect(readPersistedConnection("telegram", "ab_code_bot")).toBeUndefined();
 	});
 
 	it("does not surface CLI-only connections as dashboard configurations", () => {
 		useTempDataDir();
 		withConnectorStore((store) =>
-			store.recordConnected("telegram", "abCode_bot", [
+			store.recordConnected("telegram", "ab_code_bot", [
 				"-k",
 				"123456:fake-token",
 			]),
@@ -119,7 +119,7 @@ describe("connector hub handlers", () => {
 
 		expect(__test__.connectorChannelsPayload().configured).toEqual([]);
 		expect(readPersistedConnector("telegram")).toBeUndefined();
-		expect(readPersistedConnection("telegram", "abCode_bot")).toBeDefined();
+		expect(readPersistedConnection("telegram", "ab_code_bot")).toBeDefined();
 	});
 
 	it("refreshes reconnect args when a configured credential changes", () => {
@@ -245,7 +245,7 @@ describe("connector hub handlers", () => {
 	it("preserves CLI reconnect state when dashboard config is deleted", () => {
 		useTempDataDir();
 		withConnectorStore((store) =>
-			store.recordConnected("telegram", "abCode_bot", [
+			store.recordConnected("telegram", "ab_code_bot", [
 				"-k",
 				"123456:fake-token",
 			]),
@@ -261,7 +261,7 @@ describe("connector hub handlers", () => {
 
 		expect(response.configured).toEqual([]);
 		expect(readPersistedConnector("telegram")).toBeUndefined();
-		expect(readPersistedConnection("telegram", "abCode_bot")).toEqual(
+		expect(readPersistedConnection("telegram", "ab_code_bot")).toEqual(
 			expect.objectContaining({
 				connectArgs: ["-k", "123456:fake-token"],
 				enabled: true,
@@ -426,7 +426,7 @@ describe("supervised connector hub commands", () => {
 					started: true,
 					record: {
 						channel: "slack",
-						instanceId: "abCode-slack",
+						instanceId: "ab-code-slack",
 						state: "running",
 						origin: "spawned",
 						restarts: 0,
@@ -440,7 +440,7 @@ describe("supervised connector hub commands", () => {
 			list: () => [
 				{
 					channel: "slack",
-					instanceId: "abCode-slack",
+					instanceId: "ab-code-slack",
 					state: "running" as const,
 					origin: "spawned" as const,
 					restarts: 2,
@@ -458,7 +458,7 @@ describe("supervised connector hub commands", () => {
 			createHubContext(),
 			connectorCommand("connector.start", {
 				channel: "slack",
-				instanceId: "abCode-slack",
+				instanceId: "ab-code-slack",
 				args: ["--bot-token", "xoxb"],
 			}),
 		);
@@ -467,7 +467,7 @@ describe("supervised connector hub commands", () => {
 		expect(started).toEqual([
 			{
 				channel: "slack",
-				instanceId: "abCode-slack",
+				instanceId: "ab-code-slack",
 				args: ["--bot-token", "xoxb"],
 				restart: false,
 			},
@@ -481,7 +481,7 @@ describe("supervised connector hub commands", () => {
 			createHubContext(),
 			connectorCommand("connector.start", {
 				channel: "slack",
-				instanceId: "abCode-slack",
+				instanceId: "ab-code-slack",
 				args: [],
 				restart: true,
 			}),
@@ -497,13 +497,13 @@ describe("supervised connector hub commands", () => {
 			createHubContext(),
 			connectorCommand("connector.stop", {
 				channel: "slack",
-				instanceId: "abCode-slack",
+				instanceId: "ab-code-slack",
 			}),
 		);
 
 		expect(reply.ok).toBe(true);
 		expect(stopped).toEqual([
-			{ channel: "slack", instanceId: "abCode-slack", disableAutostart: true },
+			{ channel: "slack", instanceId: "ab-code-slack", disableAutostart: true },
 		]);
 	});
 
@@ -514,7 +514,7 @@ describe("supervised connector hub commands", () => {
 			createHubContext(),
 			connectorCommand("connector.stop", {
 				channel: "slack",
-				instanceId: "abCode-slack",
+				instanceId: "ab-code-slack",
 				disableAutostart: false,
 			}),
 		);
@@ -538,7 +538,7 @@ describe("supervised connector hub commands", () => {
 		).toEqual([
 			{
 				channel: "slack",
-				instanceId: "abCode-slack",
+				instanceId: "ab-code-slack",
 				state: "running",
 				origin: "spawned",
 				restarts: 2,
@@ -563,7 +563,7 @@ describe("supervised connector hub commands", () => {
 			createHubContext(),
 			connectorCommand("connector.start", {
 				channel: "slack",
-				instanceId: "abCode-slack",
+				instanceId: "ab-code-slack",
 			}),
 		);
 

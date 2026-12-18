@@ -22,7 +22,7 @@ describe("SqliteAgendaTaskStore", () => {
 	let store: SqliteAgendaTaskStore;
 
 	beforeEach(() => {
-		directory = mkdtempSync(join(tmpdir(), "abCode-task-store-"));
+		directory = mkdtempSync(join(tmpdir(), "ab-code-task-store-"));
 		store = new SqliteAgendaTaskStore({
 			dbPath: join(directory, "tasks.db"),
 		});

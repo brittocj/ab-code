@@ -69,7 +69,7 @@ describe("Banner", () => {
 				icon={[]}
 			/>,
 		);
-		expect(dom.container.querySelector(".abCode-ui-banner__body")).toBeNull();
+		expect(dom.container.querySelector(".ab-code-ui-banner__body")).toBeNull();
 		await render(<Banner description={0} />);
 		expect(
 			dom.container.querySelector('[data-slot="banner-description"]')
@@ -155,8 +155,8 @@ describe("Banner", () => {
 			/>,
 		);
 		const [retry, remove] = dom.container.querySelectorAll("button");
-		expect(retry.classList.contains("abCode-ui-button-neutral")).toBe(true);
-		expect(remove.classList.contains("abCode-ui-button-destructive")).toBe(true);
+		expect(retry.classList.contains("ab-code-ui-button-neutral")).toBe(true);
+		expect(remove.classList.contains("ab-code-ui-button-destructive")).toBe(true);
 	});
 
 	it("keeps dismissal optional and independent without hiding itself or submitting a form", async () => {

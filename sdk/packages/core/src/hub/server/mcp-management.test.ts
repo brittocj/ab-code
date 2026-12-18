@@ -37,7 +37,7 @@ const runtime = () => ({
 });
 beforeEach(async () => {
 	root = await mkdtemp(join(tmpdir(), "hub-mcp-management-"));
-	path = join(root, "settings", "abCode_mcp_settings.json");
+	path = join(root, "settings", "ab_code_mcp_settings.json");
 	vi.stubEnv("AB_CODE_DATA_DIR", root);
 	vi.stubEnv("AB_CODE_MCP_SETTINGS_PATH", path);
 	stopped = false;

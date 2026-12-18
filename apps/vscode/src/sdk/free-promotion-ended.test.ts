@@ -10,10 +10,10 @@ describe("reshapeErrorForWebview - free promotion ended", () => {
 		const payload = reshapeErrorForWebview({ message: "Error 404: Model not found" }, "ab-code", "ab-code-free/glm-5")
 
 		const parsed = JSON.parse(payload)
-		expect(parsed.code).toBe("abCode_free_promotion_ended")
+		expect(parsed.code).toBe("ab_code_free_promotion_ended")
 		expect(parsed.modelId).toBe("ab-code-free/glm-5")
 		expect(parsed.providerId).toBe("ab-code")
-		expect(parsed.details?.code).toBe("abCode_free_promotion_ended")
+		expect(parsed.details?.code).toBe("ab_code_free_promotion_ended")
 	})
 
 	it("keeps the selected provider id, so ab-code-pass selections stay attributed", () => {

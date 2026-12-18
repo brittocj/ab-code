@@ -13,9 +13,9 @@ export enum FeatureFlag {
 	REMOTE_WELCOME_BANNERS = "remote-welcome-banners",
 	// Rollout flag for AB Code provider model sourcing:
 	// off => OpenRouter model list, on => AB Code endpoint model list.
-	EXTENSION_AB_CODE_MODELS_ENDPOINT = "extension_abCode_models_endpoint",
+	EXTENSION_AB_CODE_MODELS_ENDPOINT = "extension_ab_code_models_endpoint",
 	// Rollout flag for fetching recommended AB Code models from the upstream endpoint.
-	AB_CODE_RECOMMENDED_MODELS_UPSTREAM = "abCode_recommended_models_upstream",
+	AB_CODE_RECOMMENDED_MODELS_UPSTREAM = "ab_code_recommended_models_upstream",
 	// Use the websocket mode for OpenAI native Responses API format
 	OPENAI_RESPONSES_WEBSOCKET_MODE = "openai-responses-websocket-mode",
 	// Rollout flag for AB Code Cloud sessions (run a task in a hosted sandbox)

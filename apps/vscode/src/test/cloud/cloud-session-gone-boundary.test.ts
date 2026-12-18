@@ -29,7 +29,7 @@ describe("opening a cloud session whose sandbox is gone", () => {
 			getAuthToken: async () => environment?.accessToken,
 			getActiveOrganizationId: () => undefined,
 		})
-		const record = await service.createSession({ modelId: "fixture-model", repoUrl: "https://github.com/abCode/fixture" })
+		const record = await service.createSession({ modelId: "fixture-model", repoUrl: "https://github.com/ab-code/fixture" })
 		let task: TaskProxy | undefined
 		const invalidateHistoryCache = vi.fn()
 		coordinator = new SdkCloudSessionCoordinator({

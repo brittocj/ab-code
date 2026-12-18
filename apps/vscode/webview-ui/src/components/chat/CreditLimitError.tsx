@@ -1,4 +1,4 @@
-import { AB_CODE_CREDIT_PURCHASES_ENDED } from "@shared/abCode-provider-stage";
+import { AB_CODE_CREDIT_PURCHASES_ENDED } from "@shared/ab-code-provider-stage";
 import { VSCodeButton } from "@vscode/webview-ui-toolkit/react";
 import type React from "react";
 import { useEffect, useMemo, useState } from "react";

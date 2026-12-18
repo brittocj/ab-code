@@ -19,13 +19,13 @@ export const GlobalFileNames = {
 	apiConversationHistory: "api_conversation_history.json",
 	contextHistory: "context_history.json",
 	uiMessages: "ui_messages.json",
-	abCodeRecommendedModels: "abCode_recommended_models.json",
-	mcpSettings: "abCode_mcp_settings.json",
+	abCodeRecommendedModels: "ab_code_recommended_models.json",
+	mcpSettings: "ab_code_mcp_settings.json",
 	abCodeRules: ".abCoderules",
 	workflows: ".abCoderules/workflows",
 	hooksDir: ".abCoderules/hooks",
 	abCoderuleSkillsDir: ".abCoderules/skills",
-	abCodeSkillsDir: ".abCode/skills",
+	abCodeSkillsDir: ".ab-code/skills",
 	claudeSkillsDir: ".claude/skills",
 	agentsSkillsDir: ".agents/skills",
 	cursorRulesDir: ".cursor/rules",
@@ -98,7 +98,7 @@ export async function ensureHooksDirectoryExists(): Promise<string> {
 }
 
 /**
- * Returns the global skills directory path (~/.abCode/skills) without creating it.
+ * Returns the global skills directory path (~/.ab-code/skills) without creating it.
  */
 function getAbCodeSkillsDirectoryPath(): string {
 	return path.join(getAbCodeHomePath(), "skills")

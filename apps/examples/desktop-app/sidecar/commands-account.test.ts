@@ -67,7 +67,7 @@ const FETCH_ME_ARGS = {
 
 async function runAbCodeAccountCommand(ctx: SidecarContext) {
 	const { handleCommand } = await import("./commands");
-	return handleCommand(ctx, "abCode_account", { ...FETCH_ME_ARGS });
+	return handleCommand(ctx, "ab_code_account", { ...FETCH_ME_ARGS });
 }
 
 beforeEach(() => {
@@ -216,7 +216,7 @@ afterEach(() => {
 	rmSync(testDataDir, { recursive: true, force: true });
 });
 
-describe("abCode_account command auth states", () => {
+describe("ab_code_account command auth states", () => {
 	it("returns a typed not-authenticated result and restores anonymous telemetry when signed out", async () => {
 		const { ctx, capture, setDistinctId, updateCommonProperties } =
 			createContext();
@@ -339,7 +339,7 @@ describe("abCode_account command auth states", () => {
  * cover the mid-session transitions that would otherwise keep evaluating flags
  * against a stale account (or the device).
  */
-describe("abCode_account keeps feature-flag identity in sync", () => {
+describe("ab_code_account keeps feature-flag identity in sync", () => {
 	it.each([
 		"Hub unavailable",
 		"organization request failed",
@@ -389,7 +389,7 @@ describe("abCode_account keeps feature-flag identity in sync", () => {
 
 	async function runOperation(ctx: SidecarContext, operation: string) {
 		const { handleCommand } = await import("./commands");
-		return handleCommand(ctx, "abCode_account", {
+		return handleCommand(ctx, "ab_code_account", {
 			action: "abCodeAccount",
 			operation,
 		});

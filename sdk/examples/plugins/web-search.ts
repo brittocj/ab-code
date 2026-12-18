@@ -4,7 +4,7 @@
  * Registers a `web_search` tool backed by Exa.
  *
  * CLI usage:
- *   abCode plugin install https://github.com/abCode/abCode/blob/main/sdk/examples/plugins/web-search.ts --cwd .
+ *   abCode plugin install https://github.com/ab-code/ab-code/blob/main/sdk/examples/plugins/web-search.ts --cwd .
  *   EXA_API_KEY=... abCode "Search the web for recent TypeScript 6 updates"
  *
  * Provider key:

@@ -143,7 +143,7 @@ describe("auth/abCode getValidAbCodeCredentials", () => {
 		const current = createCredentials({
 			access: createJwt({ sid: "sid-1", sub: "user-1" }),
 			expires: 101_000,
-			accountId: "abCode-user-1",
+			accountId: "ab-code-user-1",
 			metadata: { provider: "google", sessionStartedAtMs: 12_345 },
 		});
 		globalThis.fetch = vi.fn(
@@ -220,7 +220,7 @@ describe("auth/abCode getValidAbCodeCredentials", () => {
 					subject: "subject-2",
 					email: "user@example.com",
 					name: "User",
-					abCodeUserId: "abCode-user-2",
+					abCodeUserId: "ab-code-user-2",
 					accounts: [],
 				},
 			},
@@ -357,7 +357,7 @@ describe("auth/abCode loginAbCodeOAuth", () => {
 						success: true,
 						data: {
 							accessToken: loginAccessToken,
-							refreshToken: "abCode-refresh",
+							refreshToken: "ab-code-refresh",
 							tokenType: "Bearer",
 							expiresAt: "2030-01-01T00:00:00.000Z",
 							userInfo: {
@@ -396,7 +396,7 @@ describe("auth/abCode loginAbCodeOAuth", () => {
 		});
 		expect(credentials).toMatchObject({
 			access: loginAccessToken,
-			refresh: "abCode-refresh",
+			refresh: "ab-code-refresh",
 			accountId: "acct-1",
 			email: "user@example.com",
 			metadata: {

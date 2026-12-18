@@ -1,4 +1,4 @@
-import type { OnboardingModel, OnboardingModelGroup } from "@shared/abCode/onboarding"
+import type { OnboardingModel, OnboardingModelGroup } from "@shared/ab-code/onboarding"
 import type { AbCodeRecommendedModel, OpenRouterModelInfo } from "@shared/proto/ab-code/models"
 
 export const AB_CODEPASS_GROUP = "ab-code-pass"

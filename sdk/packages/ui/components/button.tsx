@@ -19,24 +19,24 @@ import { ButtonControl, type ButtonControlProps } from "./button-control.js";
 // Defaults live in the component CSS layer so host utilities can override them.
 const VARIANTS = {
 	variant: {
-		primary: "abCode-ui-button-primary",
-		secondary: "abCode-ui-button-secondary",
-		ghost: "abCode-ui-button-ghost",
+		primary: "ab-code-ui-button-primary",
+		secondary: "ab-code-ui-button-secondary",
+		ghost: "ab-code-ui-button-ghost",
 		/** @deprecated Use primary. */
-		fill: "abCode-ui-button-primary",
+		fill: "ab-code-ui-button-primary",
 		/** @deprecated Use secondary. */
-		surface: "abCode-ui-button-secondary",
+		surface: "ab-code-ui-button-secondary",
 	},
 	tone: {
-		accent: "abCode-ui-button-accent",
-		neutral: "abCode-ui-button-neutral",
-		destructive: "abCode-ui-button-destructive",
+		accent: "ab-code-ui-button-accent",
+		neutral: "ab-code-ui-button-neutral",
+		destructive: "ab-code-ui-button-destructive",
 	},
 	size: {
-		xs: "abCode-ui-button-xs",
-		sm: "abCode-ui-button-sm",
-		md: "abCode-ui-button-md",
-		lg: "abCode-ui-button-lg",
+		xs: "ab-code-ui-button-xs",
+		sm: "ab-code-ui-button-sm",
+		md: "ab-code-ui-button-md",
+		lg: "ab-code-ui-button-lg",
 	},
 };
 
@@ -58,20 +58,20 @@ const ICON_BUTTON_CONFIG = {
 	},
 } as const;
 
-const buttonClasses = cva("abCode-ui-button", BUTTON_CONFIG);
+const buttonClasses = cva("ab-code-ui-button", BUTTON_CONFIG);
 const iconButtonClasses = cva(
-	"abCode-ui-button abCode-ui-icon-button",
+	"ab-code-ui-button ab-code-ui-icon-button",
 	ICON_BUTTON_CONFIG,
 );
 
 // Consumers of the helpers supply their own content, so retain the legacy SVG
 // defaults. React components opt into managed icons without sizing unrelated SVGs.
 export const buttonVariants = cva(
-	"abCode-ui-button abCode-ui-button-legacy-icons",
+	"ab-code-ui-button ab-code-ui-button-legacy-icons",
 	BUTTON_CONFIG,
 );
 export const iconButtonVariants = cva(
-	"abCode-ui-button abCode-ui-icon-button abCode-ui-button-legacy-icons",
+	"ab-code-ui-button ab-code-ui-icon-button ab-code-ui-button-legacy-icons",
 	ICON_BUTTON_CONFIG,
 );
 
@@ -111,7 +111,7 @@ function renderIcon(
 	return Icon ? (
 		<Icon
 			aria-hidden="true"
-			className={`abCode-ui-button__icon${loading ? " abCode-ui-button__icon--loading" : ""}`}
+			className={`ab-code-ui-button__icon${loading ? " ab-code-ui-button__icon--loading" : ""}`}
 			data-icon={position}
 			focusable="false"
 		/>
@@ -261,7 +261,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
 					className: [
 						!activeLeadingIcon &&
 							!trailingIcon &&
-							"abCode-ui-button-legacy-icons",
+							"ab-code-ui-button-legacy-icons",
 						className,
 					],
 					size,
@@ -323,7 +323,7 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(
 				aria-busy={loading || props["aria-busy"]}
 				asChild={asChild}
 				className={iconButtonClasses({
-					className: [!activeIcon && "abCode-ui-button-legacy-icons", className],
+					className: [!activeIcon && "ab-code-ui-button-legacy-icons", className],
 					size,
 					tone,
 					variant,

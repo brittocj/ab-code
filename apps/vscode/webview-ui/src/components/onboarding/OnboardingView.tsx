@@ -2,7 +2,7 @@ import { isLocalRuntime } from "@ab-code/shared/browser";
 import type {
 	OnboardingModel,
 	OnboardingModelGroup,
-} from "@shared/abCode/onboarding";
+} from "@shared/ab-code/onboarding";
 import {
 	buildModelInfoNameMap,
 	type ModelInfo,

@@ -722,7 +722,7 @@ describe("SdkModeCoordinator", () => {
 			turnPhase: "awaiting_followup",
 			config: {
 				providerId: "abCode",
-				modelId: "abCode-model",
+				modelId: "ab-code-model",
 				apiKey: undefined,
 			},
 		})
@@ -778,7 +778,7 @@ describe("SdkModeCoordinator", () => {
 			activeSession,
 			config: {
 				providerId: "abCode",
-				modelId: "abCode-model",
+				modelId: "ab-code-model",
 				apiKey: undefined,
 			},
 		})

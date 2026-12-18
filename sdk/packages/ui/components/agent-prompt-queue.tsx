@@ -27,7 +27,7 @@ type IconName =
 	| "x";
 
 const ACTION_CLASS_NAME =
-	"abCode-ui-agent-prompt-queue__action inline-flex cursor-pointer items-center justify-center rounded-abCode-ui-md border-0 bg-transparent p-1 text-abCode-ui-muted-foreground transition-[color,background-color] duration-150 ease-[ease] [&>svg]:size-3.5 enabled:hover:bg-abCode-ui-accent enabled:hover:text-abCode-ui-foreground focus-visible:outline-2 focus-visible:outline-abCode-ui-ring focus-visible:outline-offset-0 disabled:cursor-not-allowed disabled:opacity-50";
+	"ab-code-ui-agent-prompt-queue__action inline-flex cursor-pointer items-center justify-center rounded-ab-code-ui-md border-0 bg-transparent p-1 text-ab-code-ui-muted-foreground transition-[color,background-color] duration-150 ease-[ease] [&>svg]:size-3.5 enabled:hover:bg-ab-code-ui-accent enabled:hover:text-ab-code-ui-foreground focus-visible:outline-2 focus-visible:outline-ab-code-ui-ring focus-visible:outline-offset-0 disabled:cursor-not-allowed disabled:opacity-50";
 
 function Icon({ name, small = false }: { name: IconName; small?: boolean }) {
 	return (
@@ -35,7 +35,7 @@ function Icon({ name, small = false }: { name: IconName; small?: boolean }) {
 			aria-hidden="true"
 			className={[
 				"shrink-0",
-				small ? "abCode-ui-agent-prompt-queue__icon--small size-3.5" : "size-4",
+				small ? "ab-code-ui-agent-prompt-queue__icon--small size-3.5" : "size-4",
 			].join(" ")}
 			fill="none"
 			stroke="currentColor"
@@ -182,13 +182,13 @@ export function AgentPromptQueue({
 	if (items.length === 0) return null;
 
 	return (
-		<div className="abCode-ui-agent-prompt-queue mb-2 border-b border-abCode-ui-border pb-0">
+		<div className="ab-code-ui-agent-prompt-queue mb-2 border-b border-ab-code-ui-border pb-0">
 			<button
 				aria-controls={queueId}
 				aria-expanded={hasMultipleItems ? expanded : true}
 				className={
 					hasMultipleItems
-						? "abCode-ui-agent-prompt-queue__toggle flex w-full cursor-pointer items-center gap-2 rounded-abCode-ui-md border-0 bg-transparent px-0 py-1 text-left font-abCode-ui-medium text-abCode-ui-foreground text-abCode-ui-xs transition-[background-color] duration-150 ease-[ease] hover:bg-abCode-ui-accent/60 focus-visible:outline-2 focus-visible:outline-abCode-ui-ring focus-visible:outline-offset-0"
+						? "ab-code-ui-agent-prompt-queue__toggle flex w-full cursor-pointer items-center gap-2 rounded-ab-code-ui-md border-0 bg-transparent px-0 py-1 text-left font-ab-code-ui-medium text-ab-code-ui-foreground text-ab-code-ui-xs transition-[background-color] duration-150 ease-[ease] hover:bg-ab-code-ui-accent/60 focus-visible:outline-2 focus-visible:outline-ab-code-ui-ring focus-visible:outline-offset-0"
 						: "sr-only"
 				}
 				onClick={() => {
@@ -202,7 +202,7 @@ export function AgentPromptQueue({
 				</span>
 			</button>
 			<div
-				className="abCode-ui-agent-prompt-queue__items flex max-h-[40dvh] flex-col gap-0.5 overflow-y-auto py-0"
+				className="ab-code-ui-agent-prompt-queue__items flex max-h-[40dvh] flex-col gap-0.5 overflow-y-auto py-0"
 				hidden={hasMultipleItems && !expanded}
 				id={queueId}
 			>
@@ -216,12 +216,12 @@ export function AgentPromptQueue({
 					return (
 						<div
 							aria-busy={isPending || undefined}
-							className="abCode-ui-agent-prompt-queue__item flex min-w-0 items-center gap-2 rounded-abCode-ui-md px-0 py-1 hover:bg-[color-mix(in_oklab,var(--accent)_35%,transparent)] data-[steer=true]:bg-abCode-ui-primary/5"
+							className="ab-code-ui-agent-prompt-queue__item flex min-w-0 items-center gap-2 rounded-ab-code-ui-md px-0 py-1 hover:bg-[color-mix(in_oklab,var(--accent)_35%,transparent)] data-[steer=true]:bg-ab-code-ui-primary/5"
 							data-steer={item.steer || undefined}
 							key={item.id}
 						>
 							<span
-								className="abCode-ui-agent-prompt-queue__status-icon inline-flex size-4 shrink-0 text-abCode-ui-muted-foreground data-[steer=true]:text-abCode-ui-primary"
+								className="ab-code-ui-agent-prompt-queue__status-icon inline-flex size-4 shrink-0 text-ab-code-ui-muted-foreground data-[steer=true]:text-ab-code-ui-primary"
 								data-steer={item.steer || undefined}
 							>
 								{item.steer ? (
@@ -230,11 +230,11 @@ export function AgentPromptQueue({
 									<Icon name="clock" />
 								)}
 							</span>
-							<div className="abCode-ui-agent-prompt-queue__content min-w-0 flex-1">
+							<div className="ab-code-ui-agent-prompt-queue__content min-w-0 flex-1">
 								{isEditing ? (
 									<textarea
 										aria-label="Edit queued prompt"
-										className="abCode-ui-agent-prompt-queue__editor block min-h-8 w-full resize-none rounded-abCode-ui-md border border-abCode-ui-border bg-abCode-ui-background px-2 py-1.5 text-abCode-ui-foreground text-abCode-ui-xs leading-4 outline-none focus:border-[color-mix(in_oklab,var(--primary)_50%,transparent)] focus:shadow-[0_0_0_1px_color-mix(in_oklab,var(--primary)_20%,transparent)]"
+										className="ab-code-ui-agent-prompt-queue__editor block min-h-8 w-full resize-none rounded-ab-code-ui-md border border-ab-code-ui-border bg-ab-code-ui-background px-2 py-1.5 text-ab-code-ui-foreground text-ab-code-ui-xs leading-4 outline-none focus:border-[color-mix(in_oklab,var(--primary)_50%,transparent)] focus:shadow-[0_0_0_1px_color-mix(in_oklab,var(--primary)_20%,transparent)]"
 										disabled={isPending}
 										onChange={(event) => setEditingValue(event.target.value)}
 										onKeyDown={(event) => {
@@ -255,18 +255,18 @@ export function AgentPromptQueue({
 										value={editingValue}
 									/>
 								) : (
-									<div className="abCode-ui-agent-prompt-queue__summary flex min-w-0 items-center gap-2">
-										<span className="abCode-ui-agent-prompt-queue__prompt min-w-0 truncate text-abCode-ui-foreground text-abCode-ui-xs">
+									<div className="ab-code-ui-agent-prompt-queue__summary flex min-w-0 items-center gap-2">
+										<span className="ab-code-ui-agent-prompt-queue__prompt min-w-0 truncate text-ab-code-ui-foreground text-ab-code-ui-xs">
 											{item.prompt}
 										</span>
 										{hasAttachments ? (
-											<span className="abCode-ui-agent-prompt-queue__attachments shrink-0 text-abCode-ui-muted-foreground text-abCode-ui-xxs">
+											<span className="ab-code-ui-agent-prompt-queue__attachments shrink-0 text-ab-code-ui-muted-foreground text-ab-code-ui-xxs">
 												{item.attachmentCount} attachment
 												{item.attachmentCount === 1 ? "" : "s"}
 											</span>
 										) : null}
 										{item.steer ? (
-											<span className="abCode-ui-agent-prompt-queue__badge shrink-0 rounded-full bg-abCode-ui-primary/10 px-1.5 py-0.5 font-abCode-ui-medium text-abCode-ui-accent-foreground text-abCode-ui-xxs">
+											<span className="ab-code-ui-agent-prompt-queue__badge shrink-0 rounded-full bg-ab-code-ui-primary/10 px-1.5 py-0.5 font-ab-code-ui-medium text-ab-code-ui-accent-foreground text-ab-code-ui-xxs">
 												Next turn
 											</span>
 										) : null}
@@ -274,14 +274,14 @@ export function AgentPromptQueue({
 								)}
 								{actionError?.id === item.id ? (
 									<p
-										className="abCode-ui-agent-prompt-queue__error m-0 mt-1 text-abCode-ui-destructive text-abCode-ui-xs"
+										className="ab-code-ui-agent-prompt-queue__error m-0 mt-1 text-ab-code-ui-destructive text-ab-code-ui-xs"
 										role="alert"
 									>
 										{actionError.message}
 									</p>
 								) : null}
 							</div>
-							<div className="abCode-ui-agent-prompt-queue__actions flex shrink-0 items-center gap-0.5">
+							<div className="ab-code-ui-agent-prompt-queue__actions flex shrink-0 items-center gap-0.5">
 								{isEditing ? (
 									<>
 										<button

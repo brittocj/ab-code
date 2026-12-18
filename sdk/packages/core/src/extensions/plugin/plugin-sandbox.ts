@@ -118,7 +118,7 @@ type AgentExtension = NonNullable<AgentConfig["extensions"]>[number];
 type AgentExtensionApi = Parameters<NonNullable<AgentExtension["setup"]>>[0];
 type SandboxedAgentExtension = AgentExtension & {
 	/** Internal metadata used by settings surfaces that need source paths. */
-	__abCodePluginPath?: string;
+	_ab_codePluginPath?: string;
 };
 
 type SandboxedContributionDescriptor = {
@@ -137,8 +137,8 @@ type SandboxedContributionDescriptor = {
  * Internal sandbox events, never forwarded to the session. Keep in sync with
  * plugin-sandbox-bootstrap.ts.
  */
-const TOOL_UPDATE_EVENT = "__abCode_tool_update";
-const SETUP_STARTED_EVENT = "__abCode_setup_started";
+const TOOL_UPDATE_EVENT = "__ab_code_tool_update";
+const SETUP_STARTED_EVENT = "__ab_code_setup_started";
 
 /** Progress callbacks of tool calls in flight, by call id. */
 type ToolUpdateRoutes = Map<string, (update: unknown) => void>;
@@ -571,7 +571,7 @@ export async function loadSandboxedPlugins(
 		(descriptor) => {
 			const extension: SandboxedAgentExtension = {
 				name: descriptor.name,
-				__abCodePluginPath: descriptor.pluginPath,
+				_ab_codePluginPath: descriptor.pluginPath,
 				manifest: descriptor.manifest,
 				setup: (api: AgentExtensionApi) => {
 					registerTools(

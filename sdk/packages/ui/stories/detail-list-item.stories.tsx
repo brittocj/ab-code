@@ -14,7 +14,7 @@ import { DetailListItem } from "../components/detail-list-item";
 import { CompactDocsPage } from "./compact-docs-page";
 
 const settingsPath =
-	"/Users/example/.abCode/data/settings/abCode_mcp_settings.json";
+	"/Users/example/.ab-code/data/settings/ab_code_mcp_settings.json";
 
 const meta = {
 	title: "Components/Detail List Item",
@@ -105,7 +105,7 @@ export const Actions: Story = {
 						}
 					/>
 				</DetailList>
-				<output className="text-abCode-ui-muted-foreground text-abCode-ui-xs">
+				<output className="text-ab-code-ui-muted-foreground text-ab-code-ui-xs">
 					{message}
 				</output>
 			</div>
@@ -131,7 +131,7 @@ export const Responsive: Story = {
 			<div className="grid grid-cols-1 gap-4">
 				<div className="grid gap-2">
 					<label
-						className="text-abCode-ui-muted-foreground text-abCode-ui-xs"
+						className="text-ab-code-ui-muted-foreground text-ab-code-ui-xs"
 						htmlFor={sliderId}
 					>
 						List width: {width}px (limited to available space)

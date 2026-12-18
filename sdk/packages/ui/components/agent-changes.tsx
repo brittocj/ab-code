@@ -29,12 +29,12 @@ export function AgentChangesPanel({
 	const content = (
 		<>
 			{notice && (
-				<div className="abCode-ui-agent-changes__notice px-4 py-3 text-abCode-ui-xs text-abCode-ui-muted-foreground">
+				<div className="ab-code-ui-agent-changes__notice px-4 py-3 text-ab-code-ui-xs text-ab-code-ui-muted-foreground">
 					{notice}
 				</div>
 			)}
 			{emptyMessage ? (
-				<div className="abCode-ui-agent-changes__empty flex h-full items-center justify-center px-4 py-16 text-abCode-ui-sm text-abCode-ui-muted-foreground">
+				<div className="ab-code-ui-agent-changes__empty flex h-full items-center justify-center px-4 py-16 text-ab-code-ui-sm text-ab-code-ui-muted-foreground">
 					{emptyMessage}
 				</div>
 			) : (
@@ -45,21 +45,21 @@ export function AgentChangesPanel({
 	return (
 		<div
 			{...props}
-			className={`abCode-ui-agent-changes flex h-full min-h-0 flex-col overflow-hidden ${className}`}
+			className={`ab-code-ui-agent-changes flex h-full min-h-0 flex-col overflow-hidden ${className}`}
 		>
-			<div className="abCode-ui-agent-changes__header flex h-10 shrink-0 items-center justify-between border-b border-abCode-ui-border bg-abCode-ui-card px-4">
-				<div className="abCode-ui-agent-changes__heading flex items-center gap-3">
-					<span className="text-abCode-ui-xs font-medium text-abCode-ui-foreground">
+			<div className="ab-code-ui-agent-changes__header flex h-10 shrink-0 items-center justify-between border-b border-ab-code-ui-border bg-ab-code-ui-card px-4">
+				<div className="ab-code-ui-agent-changes__heading flex items-center gap-3">
+					<span className="text-ab-code-ui-xs font-medium text-ab-code-ui-foreground">
 						{title}
 					</span>
-					<span className="abCode-ui-agent-changes__count rounded bg-abCode-ui-secondary px-1.5 py-0.5 text-abCode-ui-xxs font-abCode-ui-mono text-abCode-ui-muted-foreground">
+					<span className="ab-code-ui-agent-changes__count rounded bg-ab-code-ui-secondary px-1.5 py-0.5 text-ab-code-ui-xxs font-ab-code-ui-mono text-ab-code-ui-muted-foreground">
 						Files: {fileCount}
 					</span>
 				</div>
-				<div className="flex items-center gap-2 text-abCode-ui-xs font-abCode-ui-mono">
+				<div className="flex items-center gap-2 text-ab-code-ui-xs font-ab-code-ui-mono">
 					<button
 						ref={closeButtonRef}
-						className="abCode-ui-agent-changes__action rounded-md p-1 text-abCode-ui-muted-foreground hover:bg-abCode-ui-surface-hover hover:text-abCode-ui-foreground transition-colors"
+						className="ab-code-ui-agent-changes__action rounded-md p-1 text-ab-code-ui-muted-foreground hover:bg-ab-code-ui-surface-hover hover:text-ab-code-ui-foreground transition-colors"
 						aria-label="Close diff view"
 						type="button"
 						onClick={onClose}
@@ -71,7 +71,7 @@ export function AgentChangesPanel({
 			{renderScroll ? (
 				renderScroll(content)
 			) : (
-				<div className="abCode-ui-agent-changes__scroll min-h-0 flex-1 overflow-auto">
+				<div className="ab-code-ui-agent-changes__scroll min-h-0 flex-1 overflow-auto">
 					{content}
 				</div>
 			)}
@@ -110,26 +110,26 @@ export function AgentChangedFile({
 		onExpandedChange?.(!expanded);
 	};
 	return (
-		<div className="abCode-ui-agent-changes__file border-b border-abCode-ui-border">
+		<div className="ab-code-ui-agent-changes__file border-b border-ab-code-ui-border">
 			{/* group preserves hover reveal for host-provided native actions. */}
-			<div className="abCode-ui-agent-changes__file-header group flex w-full items-center gap-2 bg-abCode-ui-card/80 px-4 py-2 hover:bg-abCode-ui-surface-hover-lighter transition-colors">
+			<div className="ab-code-ui-agent-changes__file-header group flex w-full items-center gap-2 bg-ab-code-ui-card/80 px-4 py-2 hover:bg-ab-code-ui-surface-hover-lighter transition-colors">
 				<button
 					aria-expanded={expanded}
-					className="abCode-ui-agent-changes__toggle flex min-w-0 shrink items-center gap-2 text-left"
+					className="ab-code-ui-agent-changes__toggle flex min-w-0 shrink items-center gap-2 text-left"
 					onClick={toggle}
 					type="button"
 				>
 					{expanded ? (
-						<ChevronDown className="h-3.5 w-3.5 shrink-0 text-abCode-ui-muted-foreground" />
+						<ChevronDown className="h-3.5 w-3.5 shrink-0 text-ab-code-ui-muted-foreground" />
 					) : (
-						<ChevronRight className="h-3.5 w-3.5 shrink-0 text-abCode-ui-muted-foreground" />
+						<ChevronRight className="h-3.5 w-3.5 shrink-0 text-ab-code-ui-muted-foreground" />
 					)}
-					<span className="min-w-0 truncate font-abCode-ui-mono text-abCode-ui-xs text-abCode-ui-foreground">
+					<span className="min-w-0 truncate font-ab-code-ui-mono text-ab-code-ui-xs text-ab-code-ui-foreground">
 						{path}
 					</span>
 				</button>
 				<button
-					className={`abCode-ui-agent-changes__action abCode-ui-agent-changes__copy shrink-0 rounded-md p-1 transition-opacity hover:bg-abCode-ui-surface-hover hover:text-abCode-ui-foreground focus-visible:opacity-100 group-hover:opacity-100 ${copied ? "opacity-100 text-abCode-ui-primary" : "opacity-0 text-abCode-ui-muted-foreground"}`}
+					className={`ab-code-ui-agent-changes__action ab-code-ui-agent-changes__copy shrink-0 rounded-md p-1 transition-opacity hover:bg-ab-code-ui-surface-hover hover:text-ab-code-ui-foreground focus-visible:opacity-100 group-hover:opacity-100 ${copied ? "opacity-100 text-ab-code-ui-primary" : "opacity-0 text-ab-code-ui-muted-foreground"}`}
 					data-copied={copied || undefined}
 					aria-label={`Copy file path for ${path}`}
 					title="Copy file path"
@@ -144,21 +144,21 @@ export function AgentChangedFile({
 				</button>
 				<button
 					aria-hidden
-					className="abCode-ui-agent-changes__spacer h-6 min-w-0 flex-1 cursor-pointer"
+					className="ab-code-ui-agent-changes__spacer h-6 min-w-0 flex-1 cursor-pointer"
 					onClick={toggle}
 					tabIndex={-1}
 					type="button"
 				/>
 				{actions}
-				<span className="abCode-ui-agent-changes__additions shrink-0 font-abCode-ui-mono text-[11px] text-abCode-ui-success-text">
+				<span className="ab-code-ui-agent-changes__additions shrink-0 font-ab-code-ui-mono text-[11px] text-ab-code-ui-success-text">
 					+{additions}
 				</span>
-				<span className="abCode-ui-agent-changes__deletions shrink-0 font-abCode-ui-mono text-[11px] text-abCode-ui-destructive">
+				<span className="ab-code-ui-agent-changes__deletions shrink-0 font-ab-code-ui-mono text-[11px] text-ab-code-ui-destructive">
 					-{deletions}
 				</span>
 			</div>
 			{expanded && (
-				<div className="abCode-ui-agent-changes__content space-y-2 border-t border-abCode-ui-border bg-abCode-ui-card/40 px-4 py-3">
+				<div className="ab-code-ui-agent-changes__content space-y-2 border-t border-ab-code-ui-border bg-ab-code-ui-card/40 px-4 py-3">
 					{children}
 				</div>
 			)}

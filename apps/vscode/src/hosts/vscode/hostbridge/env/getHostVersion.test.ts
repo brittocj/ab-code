@@ -3,7 +3,7 @@ import { strict as assert } from "assert"
 import * as sinon from "sinon"
 import * as vscode from "vscode"
 import { ExtensionRegistryInfo } from "@/registry"
-import { AbCodeClient } from "@/shared/abCode"
+import { AbCodeClient } from "@/shared/ab-code"
 import { getHostVersion } from "./getHostVersion"
 
 describe("Hostbridge - Env - getHostVersion", () => {

@@ -5,10 +5,10 @@
  * AbCodeCore automation without importing cron internals.
  *
  * Local demo:
- *   abCode plugin install https://github.com/abCode/abCode/blob/main/sdk/examples/plugins/automation-events.ts --cwd .
- *   mkdir -p .abCode/cron/events
- *   cp examples/cron/events/local-plugin-event.event.md .abCode/cron/events/local-plugin-event.event.md
- *   perl -0pi -e "s#/absolute/path/to/repo#$PWD#g" .abCode/cron/events/local-plugin-event.event.md
+ *   abCode plugin install https://github.com/ab-code/ab-code/blob/main/sdk/examples/plugins/automation-events.ts --cwd .
+ *   mkdir -p .ab-code/cron/events
+ *   cp examples/cron/events/local-plugin-event.event.md .ab-code/cron/events/local-plugin-event.event.md
+ *   perl -0pi -e "s#/absolute/path/to/repo#$PWD#g" .ab-code/cron/events/local-plugin-event.event.md
  *   AB_CODE_LOCAL_EVENT_INTERVAL_MS=2000 abCode -i "wait for the plugin event"
  */
 

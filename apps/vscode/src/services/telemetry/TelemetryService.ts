@@ -125,7 +125,7 @@ export type PanelOpenedSource =
 export type TelemetryMetadata = {
 	/**
 	 * The extension or ab-code-core version. JetBrains and CLI have different
-	 * versioning than the VSCode Extension, but on those platforms this will be the _abCode-core version_
+	 * versioning than the VSCode Extension, but on those platforms this will be the ab_code-core version_
 	 * which uses the same as the versioning as the VSCode extension.
 	 */
 	extension_version: string;
@@ -134,7 +134,7 @@ export type TelemetryMetadata = {
 	 * is different than the `platform` because there are many variants of VSCode and JetBrains but they
 	 * all use the same extension or plugin.
 	 */
-	abCode_type: string;
+	ab_code_type: string;
 	/**
 	 * The version of the host-side AB Code distribution package: the JetBrains plugin version
 	 * (e.g. 1.1.61) on JetBrains, the extension version on VSCode (where it matches
@@ -384,7 +384,7 @@ export class TelemetryService {
 				: {}),
 			platform: hostVersion.platform || "unknown",
 			platform_version: hostVersion.version || "unknown",
-			abCode_type: hostVersion.abCodeType || "unknown",
+			ab_code_type: hostVersion.abCodeType || "unknown",
 			os_type: os.platform(),
 			os_version: os.version(),
 			// `remoteName` is normalized by the host bridge to `undefined` for local workspaces.

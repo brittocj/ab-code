@@ -1,4 +1,4 @@
-import { AbCodeRulesToggles } from "@shared/abCode-rules"
+import { AbCodeRulesToggles } from "@shared/ab-code-rules"
 import { GlobalInstructionsFile } from "@shared/remote-config/schema"
 import { fileExistsAtPath, isDirectory, readDirectory } from "@utils/fs"
 import fs from "fs/promises"

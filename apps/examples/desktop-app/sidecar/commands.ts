@@ -2992,7 +2992,7 @@ export async function handleCommand(
 	}
 
 	// ── AB Code account ──────────────────────────────────────────────────
-	if (command === "abCode_account") {
+	if (command === "ab_code_account") {
 		const operation = String(args?.operation ?? "").trim();
 		if (!operation) throw new Error("operation is required");
 		const manager = new ProviderSettingsManager();
@@ -3037,7 +3037,7 @@ export async function handleCommand(
 	}
 
 	// ── AB Code integrations (GitHub App) ────────────────────────────────
-	if (command === "abCode_integrations") {
+	if (command === "ab_code_integrations") {
 		const operation = String(args?.operation ?? "").trim();
 		if (!operation) throw new Error("operation is required");
 		const manager = new ProviderSettingsManager();
@@ -3133,7 +3133,7 @@ export async function handleCommand(
 			providerId: String(args?.provider ?? "").trim(),
 		});
 	}
-	if (command === "list_abCode_recommended_models") {
+	if (command === "list_ab_code_recommended_models") {
 		return await createHubProvidersApi(
 			await ensureSharedHubClient(ctx),
 		).recommendedModels();

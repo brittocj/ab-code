@@ -12,7 +12,7 @@ export type AbCodeIntegrationsListResult =
 	| { status: "not-authenticated" };
 
 export async function listAbCodeIntegrations(): Promise<AbCodeIntegrationsListResult> {
-	const result = await desktopClient.invoke("abCode_integrations", {
+	const result = await desktopClient.invoke("ab_code_integrations", {
 		operation: "list",
 	});
 	if (isAbCodeAccountNotAuthenticatedResult(result)) {
@@ -27,14 +27,14 @@ export async function listAbCodeIntegrations(): Promise<AbCodeIntegrationsListRe
 export async function listAbCodeGitHubRepositories(): Promise<
 	AbCodeGitHubRepository[]
 > {
-	const result = await desktopClient.invoke("abCode_integrations", {
+	const result = await desktopClient.invoke("ab_code_integrations", {
 		operation: "listGitHubRepositories",
 	});
 	return Array.isArray(result) ? (result as AbCodeGitHubRepository[]) : [];
 }
 
 export async function fetchGitHubInstallUrl(): Promise<string> {
-	const result = await desktopClient.invoke("abCode_integrations", {
+	const result = await desktopClient.invoke("ab_code_integrations", {
 		operation: "githubInstallUrl",
 	});
 	if (isAbCodeAccountNotAuthenticatedResult(result)) {

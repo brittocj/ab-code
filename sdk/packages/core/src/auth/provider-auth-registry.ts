@@ -243,7 +243,7 @@ function createAbCodeAuthHandler(input: {
 const providerAuthHandlers = [
 	createAbCodeAuthHandler({ providerId: "abCode" }),
 	createAbCodeAuthHandler({
-		providerId: "abCode-pass",
+		providerId: "ab-code-pass",
 		storageProviderId: "abCode",
 	}),
 	createOAuthHandler({

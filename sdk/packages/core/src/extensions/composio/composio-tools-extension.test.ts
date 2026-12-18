@@ -32,7 +32,7 @@ vi.mock("../../services/feature-flags/ab-code-account-feature-flags", () => ({
 }));
 
 const auth = vi.hoisted(() => ({
-	token: "abCode_token_123" as string | undefined,
+	token: "ab_code_token_123" as string | undefined,
 	accountId: "account-a" as string | undefined,
 	baseUrl: "https://api.ab-code.bot",
 	forbidLocal: false,
@@ -117,7 +117,7 @@ beforeEach(() => {
 	beta.enabled = true;
 	tempDataDir = mkdtempSync(join(tmpdir(), "composio-ext-test-"));
 	process.env.AB_CODE_DATA_DIR = tempDataDir;
-	auth.token = "abCode_token_123";
+	auth.token = "ab_code_token_123";
 	auth.accountId = "account-a";
 	auth.baseUrl = "https://api.ab-code.bot";
 	auth.forbidLocal = false;
@@ -404,7 +404,7 @@ describe("createComposioToolsExtension", () => {
 		for (const [, init] of fetchMock.mock.calls) {
 			expect(init?.method).toBe("POST");
 			expect(new Headers(init?.headers).get("authorization")).toBe(
-				hostTransport ? null : "Bearer abCode_token_123",
+				hostTransport ? null : "Bearer ab_code_token_123",
 			);
 		}
 		for (const [index, step] of steps.entries()) {
@@ -443,7 +443,7 @@ describe("createComposioToolsExtension", () => {
 			"https://api.ab-code.bot/api/v1/connectors/meta-tools/COMPOSIO_MANAGE_CONNECTIONS/execute",
 		);
 		expect(new Headers(init.headers).get("authorization")).toBe(
-			"Bearer abCode_token_123",
+			"Bearer ab_code_token_123",
 		);
 		expect(JSON.parse(init.body as string)).toEqual({
 			sessionId: "trs_1",

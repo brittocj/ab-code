@@ -60,7 +60,7 @@ describe("Hub plugin status", () => {
 	}
 
 	beforeEach(async () => {
-		root = await mkdtemp(join(tmpdir(), "abCode-hub-plugins-"));
+		root = await mkdtemp(join(tmpdir(), "ab-code-hub-plugins-"));
 		registry = new PluginRegistry();
 		resetProcessPluginRegistryForTests(registry);
 	});

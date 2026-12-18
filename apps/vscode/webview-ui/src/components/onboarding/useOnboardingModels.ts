@@ -2,7 +2,7 @@ import {
 	AB_CODE_ONBOARDING_MODELS,
 	type OnboardingModel,
 	type OnboardingModelGroup,
-} from "@shared/abCode/onboarding";
+} from "@shared/ab-code/onboarding";
 import {
 	buildModelInfoNameMap,
 	type ModelInfo,

@@ -22,7 +22,7 @@ type Story = StoryObj<typeof AgentChangesPanel>;
 
 function MockDiff({ label }: { label: string }) {
 	return (
-		<pre className="overflow-x-auto rounded bg-abCode-ui-muted p-3 text-abCode-ui-xs">
+		<pre className="overflow-x-auto rounded bg-ab-code-ui-muted p-3 text-ab-code-ui-xs">
 			{`- previous ${label}\n+ updated ${label}`}
 		</pre>
 	);
@@ -42,7 +42,7 @@ function PanelFrame({
 }) {
 	return (
 		<div
-			className={`h-[480px] max-w-full border border-abCode-ui-border ${narrow ? "w-[390px]" : ""}`}
+			className={`h-[480px] max-w-full border border-ab-code-ui-border ${narrow ? "w-[390px]" : ""}`}
 		>
 			{children}
 		</div>

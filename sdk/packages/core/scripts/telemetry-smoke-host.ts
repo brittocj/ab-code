@@ -70,7 +70,7 @@ function dumpActivationEvents(
  * `apps/cli/src/utils/telemetry.ts` (`captureCliExtensionActivated`).
  *
  * Cross-importing from `apps/cli/...` here would pull the full
- * `@abCode/core` barrel which transitively requires `@abCode/llms`, so
+ * `@ab-code/core` barrel which transitively requires `@ab-code/llms`, so
  * we replicate the exact memoization pattern locally and call the same
  * underlying core helper.
  */
@@ -109,7 +109,7 @@ async function smokeCli() {
 	const cfg = createAbCodeTelemetryServiceConfig({
 		metadata: {
 			extension_version: "0.0.0-smoke",
-			abCode_type: "cli",
+			ab_code_type: "cli",
 			platform: "smoke-cli",
 			platform_version: process.version,
 			os_type: process.platform,
@@ -138,7 +138,7 @@ async function smokeCliAuthenticated() {
 	const cfg = createAbCodeTelemetryServiceConfig({
 		metadata: {
 			extension_version: "0.0.0-smoke",
-			abCode_type: "cli",
+			ab_code_type: "cli",
 			platform: "smoke-cli",
 			platform_version: process.version,
 			os_type: process.platform,
@@ -171,7 +171,7 @@ async function smokeVscode() {
 	const cfg = createAbCodeTelemetryServiceConfig({
 		metadata: {
 			extension_version: "0.0.0-smoke",
-			abCode_type: "VSCode Extension",
+			ab_code_type: "VSCode Extension",
 			platform: "Visual Studio Code",
 			platform_version: "1.113.0",
 			os_type: process.platform,

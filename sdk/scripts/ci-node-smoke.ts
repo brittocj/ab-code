@@ -73,10 +73,10 @@ async function packWorkspace(
 }
 
 async function main(): Promise<void> {
-	const packDir = await mkdtemp(join(tmpdir(), "abCode-node-smoke-packs-"));
-	const smokeDir = await mkdtemp(join(tmpdir(), "abCode-node-smoke-"));
-	const sessionsDir = await mkdtemp(join(tmpdir(), "abCode-node-sessions-"));
-	const npmCacheDir = await mkdtemp(join(tmpdir(), "abCode-node-npm-cache-"));
+	const packDir = await mkdtemp(join(tmpdir(), "ab-code-node-smoke-packs-"));
+	const smokeDir = await mkdtemp(join(tmpdir(), "ab-code-node-smoke-"));
+	const sessionsDir = await mkdtemp(join(tmpdir(), "ab-code-node-sessions-"));
+	const npmCacheDir = await mkdtemp(join(tmpdir(), "ab-code-node-npm-cache-"));
 	const npmEnv = { npm_config_cache: npmCacheDir };
 
 	try {
@@ -99,7 +99,7 @@ async function main(): Promise<void> {
 			join(smokeDir, "package.json"),
 			`${JSON.stringify(
 				{
-					name: "abCode-node-smoke",
+					name: "ab-code-node-smoke",
 					private: true,
 					type: "module",
 					dependencies: {

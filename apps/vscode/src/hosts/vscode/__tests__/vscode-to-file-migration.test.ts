@@ -84,7 +84,7 @@ describe("vscode-to-file-migration", () => {
 		originalMcpSettingsPath = process.env.AB_CODE_MCP_SETTINGS_PATH
 		tempDir = path.join(os.tmpdir(), `migration-test-${Date.now()}-${Math.random().toString(36).slice(2)}`)
 		fs.mkdirSync(tempDir, { recursive: true })
-		process.env.AB_CODE_MCP_SETTINGS_PATH = path.join(tempDir, "runtime-mcp-settings", "abCode_mcp_settings.json")
+		process.env.AB_CODE_MCP_SETTINGS_PATH = path.join(tempDir, "runtime-mcp-settings", "ab_code_mcp_settings.json")
 
 		storageContext = createStorageContext({
 			abCodeDir: tempDir,
@@ -131,7 +131,7 @@ describe("vscode-to-file-migration", () => {
 			mockCtx.globalStorageUri.fsPath = extensionStorage
 			fs.mkdirSync(path.join(extensionStorage, "settings"), { recursive: true })
 			fs.writeFileSync(
-				path.join(extensionStorage, "settings", "abCode_mcp_settings.json"),
+				path.join(extensionStorage, "settings", "ab_code_mcp_settings.json"),
 				JSON.stringify({ mcpServers: { fromV1: { command: "node" } } }),
 			)
 
@@ -309,7 +309,7 @@ describe("vscode-to-file-migration", () => {
 			mockCtx.globalStorageUri.fsPath = extensionStorage
 			fs.mkdirSync(path.join(extensionStorage, "settings"), { recursive: true })
 			fs.writeFileSync(
-				path.join(extensionStorage, "settings", "abCode_mcp_settings.json"),
+				path.join(extensionStorage, "settings", "ab_code_mcp_settings.json"),
 				JSON.stringify({ mcpServers: { overrideTarget: { command: "node" } } }),
 			)
 
@@ -317,7 +317,7 @@ describe("vscode-to-file-migration", () => {
 
 			result.mcpServersAdded.should.equal(1)
 			fs.existsSync(sharedMcpSettingsPath()).should.be.true()
-			fs.existsSync(path.join(storageContext.dataDir, "settings", "abCode_mcp_settings.json")).should.be.false()
+			fs.existsSync(path.join(storageContext.dataDir, "settings", "ab_code_mcp_settings.json")).should.be.false()
 			readSharedMcpSettings().mcpServers.overrideTarget.should.deepEqual({
 				transport: { type: "stdio", command: "node" },
 			})
@@ -345,7 +345,7 @@ describe("vscode-to-file-migration", () => {
 			mockCtx.globalStorageUri.fsPath = extensionStorage
 			fs.mkdirSync(path.join(extensionStorage, "settings"), { recursive: true })
 			fs.writeFileSync(
-				path.join(extensionStorage, "settings", "abCode_mcp_settings.json"),
+				path.join(extensionStorage, "settings", "ab_code_mcp_settings.json"),
 				JSON.stringify({ mcpServers: { lockedServer: { command: "node" } } }),
 			)
 
@@ -374,7 +374,7 @@ describe("vscode-to-file-migration", () => {
 
 			fs.mkdirSync(path.join(extensionStorage, "settings"), { recursive: true })
 			fs.writeFileSync(
-				path.join(extensionStorage, "settings", "abCode_mcp_settings.json"),
+				path.join(extensionStorage, "settings", "ab_code_mcp_settings.json"),
 				JSON.stringify({
 					mcpServers: {
 						existing: { command: "legacy-existing", args: ["old"] },
@@ -417,7 +417,7 @@ describe("vscode-to-file-migration", () => {
 			mockCtx.globalStorageUri.fsPath = extensionStorage
 			fs.mkdirSync(path.join(extensionStorage, "settings"), { recursive: true })
 			fs.writeFileSync(
-				path.join(extensionStorage, "settings", "abCode_mcp_settings.json"),
+				path.join(extensionStorage, "settings", "ab_code_mcp_settings.json"),
 				JSON.stringify({
 					mcpServers: {
 						managed: {
@@ -464,7 +464,7 @@ describe("vscode-to-file-migration", () => {
 
 			fs.mkdirSync(path.join(extensionStorage, "settings"), { recursive: true })
 			fs.writeFileSync(
-				path.join(extensionStorage, "settings", "abCode_mcp_settings.json"),
+				path.join(extensionStorage, "settings", "ab_code_mcp_settings.json"),
 				JSON.stringify({
 					mcpServers: {
 						linear: {
@@ -506,7 +506,7 @@ describe("vscode-to-file-migration", () => {
 			mockCtx.globalStorageUri.fsPath = extensionStorage
 			fs.mkdirSync(path.join(extensionStorage, "settings"), { recursive: true })
 			fs.writeFileSync(
-				path.join(extensionStorage, "settings", "abCode_mcp_settings.json"),
+				path.join(extensionStorage, "settings", "ab_code_mcp_settings.json"),
 				JSON.stringify({ mcpServers: { oneShot: { command: "node" } } }),
 			)
 
@@ -521,7 +521,7 @@ describe("vscode-to-file-migration", () => {
 			;(settings.mcpServers.oneShot === undefined).should.be.true()
 			const tombstone = storageContext.globalState.get("__vscodeLegacyMcpSettingsMigration") as any
 			tombstone.sources.vscodeGlobalStorage.path.should.equal(
-				path.join(extensionStorage, "settings", "abCode_mcp_settings.json"),
+				path.join(extensionStorage, "settings", "ab_code_mcp_settings.json"),
 			)
 		})
 	})
@@ -876,7 +876,7 @@ describe("createStorageContext", () => {
 		it("should prefer AB_CODE_DATA_DIR over AB_CODE_DIR", () => {
 			const isolatedDataDir = path.join(tempDir, "isolated-data")
 			process.env.AB_CODE_DATA_DIR = isolatedDataDir
-			process.env.AB_CODE_DIR = path.join(tempDir, "abCode-home")
+			process.env.AB_CODE_DIR = path.join(tempDir, "ab-code-home")
 
 			const ctx = createStorageContext({ workspacePath: "/test" })
 
@@ -893,11 +893,11 @@ describe("createStorageContext", () => {
 
 		it("should trim whitespace-padded env values like the SDK resolvers", () => {
 			delete process.env.AB_CODE_DATA_DIR
-			process.env.AB_CODE_DIR = `  ${path.join(tempDir, "abCode-home")}  `
+			process.env.AB_CODE_DIR = `  ${path.join(tempDir, "ab-code-home")}  `
 
 			const ctx = createStorageContext({ workspacePath: "/test" })
 
-			ctx.dataDir.should.equal(path.join(tempDir, "abCode-home", "data"))
+			ctx.dataDir.should.equal(path.join(tempDir, "ab-code-home", "data"))
 		})
 	})
 })

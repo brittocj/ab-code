@@ -1,5 +1,5 @@
 /**
- * Spawn-time facts about this abCode-core process, reported by the host that
+ * Spawn-time facts about this ab-code-core process, reported by the host that
  * launched it. Only out-of-process hosts (the JetBrains plugin) set these; the
  * VS Code extension runs in-process and reports nothing, so the fields are
  * simply absent there, the way `host_plugin_version` is absent on the CLI.

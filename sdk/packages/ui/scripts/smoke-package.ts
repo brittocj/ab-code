@@ -72,18 +72,18 @@ if (
 if (typeof AgentUxVerification !== "function") throw new Error("packed UX verifier export is missing");
 
 for (const specifier of [
-	"@abCode/ui/components.css",
-	"@abCode/ui/components/markdown.css",
-	"@abCode/ui/components/message-scroller.css",
-	"@abCode/ui/theme/palette.css",
-	"@abCode/ui/theme/scoped-tokens.css",
+	"@ab-code/ui/components.css",
+	"@ab-code/ui/components/markdown.css",
+	"@ab-code/ui/components/message-scroller.css",
+	"@ab-code/ui/theme/palette.css",
+	"@ab-code/ui/theme/scoped-tokens.css",
 ]) {
 	if (!existsSync(fileURLToPath(import.meta.resolve(specifier)))) {
 		throw new Error("packed CSS export does not exist: " + specifier);
 	}
 }
 
-const packageJsonUrl = import.meta.resolve("@abCode/ui/package.json");
+const packageJsonUrl = import.meta.resolve("@ab-code/ui/package.json");
 for (const control of [Button, IconButton, Badge, AlertDialog, Banner, DetailList, DetailListItem, Dialog, EmptyState, ItemCard, SectionHeading]) {
  if (!control) throw new Error("packed shared control export is missing");
 }
@@ -110,8 +110,8 @@ if (inlineHeroMaskCount !== 4) {
 	throw new Error("packed hero CSS does not contain four inline SVG masks");
 }
 
-const css = import.meta.resolve("@abCode/ui/components/agent-chat.css");
-const tokens = import.meta.resolve("@abCode/ui/theme/tokens.css");
+const css = import.meta.resolve("@ab-code/ui/components/agent-chat.css");
+const tokens = import.meta.resolve("@ab-code/ui/theme/tokens.css");
 const summary = buildToolSummary({
 	toolName: "read_files",
 	input: { files: [{ path: "src/app.tsx", start_line: 10, end_line: 80 }] },
@@ -139,16 +139,16 @@ if (
 	throw new Error("markdown subpath did not export Mermaid opt-in controls");
 }
 // A substring check for the original href would also match the preserved
-// data-abCode-diagram-href attribute, so assert on attribute boundaries instead.
+// data-ab-code-diagram-href attribute, so assert on attribute boundaries instead.
 const neutralizedDiagram =
 	typeof neutralizeDiagramLinks === "function"
 		? neutralizeDiagramLinks('<svg><a href="https://example.com/">x</a></svg>')
 		: "";
 if (
-	DIAGRAM_LINK_HREF_ATTRIBUTE !== "data-abCode-diagram-href" ||
+	DIAGRAM_LINK_HREF_ATTRIBUTE !== "data-ab-code-diagram-href" ||
 	neutralizedDiagram.includes(" href=") ||
 	neutralizedDiagram.includes(" xlink:href=") ||
-	!neutralizedDiagram.includes('data-abCode-diagram-href="https://example.com/"')
+	!neutralizedDiagram.includes('data-ab-code-diagram-href="https://example.com/"')
 ) {
 	throw new Error("markdown subpath did not export diagram link neutralization");
 }
@@ -232,7 +232,7 @@ function createConsumer(
 	mkdirSync(root, { recursive: true });
 	writeFileSync(
 		join(root, "package.json"),
-		`${JSON.stringify({ name: "abCode-ui-smoke", private: true, type: "module", overrides }, null, 2)}\n`,
+		`${JSON.stringify({ name: "ab-code-ui-smoke", private: true, type: "module", overrides }, null, 2)}\n`,
 	);
 }
 
@@ -341,10 +341,10 @@ async function verifyTailwindContract(
 		runner,
 	);
 	for (const candidate of [
-		"bg-abCode-ui-background/95",
-		"border-abCode-ui-border/60",
-		"text-abCode-ui-muted-foreground",
-		"bg-abCode-ui-primary/10",
+		"bg-ab-code-ui-background/95",
+		"border-ab-code-ui-border/60",
+		"text-ab-code-ui-muted-foreground",
+		"bg-ab-code-ui-primary/10",
 		"max-h-64",
 		"leading-none",
 		"max-h-44",
@@ -355,7 +355,7 @@ async function verifyTailwindContract(
 		"backdrop-blur-sm",
 		"border-dashed",
 		"pointer-events-none",
-		"group-hover/row:bg-abCode-ui-surface-hover",
+		"group-hover/row:bg-ab-code-ui-surface-hover",
 	]) {
 		expectCandidate(css, candidate);
 	}
@@ -392,34 +392,34 @@ async function verifyTailwindContract(
 	expectInlineHeroMasks(noPreflightCss, "no-Preflight Tailwind contract");
 	for (const output of [css, noPreflightCss]) {
 		for (const candidate of [
-			"font-abCode-ui-mono",
-			"text-abCode-ui-xs",
+			"font-ab-code-ui-mono",
+			"text-ab-code-ui-xs",
 			"cursor-zoom-out",
-			"rounded-abCode-ui-lg",
+			"rounded-ab-code-ui-lg",
 		]) {
 			expectCandidate(output, candidate);
 		}
-		expectFragment(output, ".abCode-ui-switch__track", "packed switch CSS");
+		expectFragment(output, ".ab-code-ui-switch__track", "packed switch CSS");
 		expectFragment(
 			output,
-			"--abCode-ui-control-height:",
+			"--ab-code-ui-control-height:",
 			"packed control sizing tokens",
 		);
 		expectFragment(
 			output,
-			".abCode-ui-switch__input:checked",
+			".ab-code-ui-switch__input:checked",
 			"packed switch states",
 		);
 	}
 }
 
-const temporaryRoot = mkdtempSync(join(tmpdir(), "abCode-ui-package-"));
+const temporaryRoot = mkdtempSync(join(tmpdir(), "ab-code-ui-package-"));
 
 try {
 	const archive = process.argv[2]
 		? resolve(process.argv[2])
 		: await pack(packageRoot, join(temporaryRoot, "pack"));
-	// The packed UI pins @abCode/shared to the workspace version, which is not on
+	// The packed UI pins @ab-code/shared to the workspace version, which is not on
 	// the registry yet during a release, so both consumers install the local pack.
 	// npm dedupes onto it directly; Bun needs an override to resolve it.
 	const sharedArchive = await pack(
@@ -428,7 +428,7 @@ try {
 	);
 
 	const bunConsumer = join(temporaryRoot, "bun-consumer");
-	createConsumer(bunConsumer, { "@abCode/shared": `file:${sharedArchive}` });
+	createConsumer(bunConsumer, { "@ab-code/shared": `file:${sharedArchive}` });
 	await run(
 		[
 			process.execPath,

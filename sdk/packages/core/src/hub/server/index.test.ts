@@ -345,7 +345,7 @@ describe("hub server startup", () => {
 	});
 
 	it("releases the listener and instance lock when discovery publication fails", async () => {
-		const root = await mkdtemp(join(tmpdir(), "abCode-hub-publish-test-"));
+		const root = await mkdtemp(join(tmpdir(), "ab-code-hub-publish-test-"));
 		const discoveryPath = join(root, "discovery.json");
 		// A directory at the destination makes atomic file replacement fail.
 		await mkdir(discoveryPath);
@@ -759,7 +759,7 @@ describe("hub server startup", () => {
 					"Host: 127.0.0.1",
 					"Connection: Upgrade",
 					"Upgrade: websocket",
-					`Sec-WebSocket-Protocol: abCode-hub-auth.${authToken}`,
+					`Sec-WebSocket-Protocol: ab-code-hub-auth.${authToken}`,
 					"Sec-WebSocket-Version: 13",
 					"Sec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==",
 					"",

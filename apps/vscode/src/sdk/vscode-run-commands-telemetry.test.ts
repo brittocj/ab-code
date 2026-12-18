@@ -29,7 +29,7 @@ vi.mock("@services/telemetry", async () => {
 		TerminalUserInterventionAction,
 		telemetryService: new TelemetryService([provider], {
 			extension_version: "test",
-			abCode_type: "ab-code-unit-tests",
+			ab_code_type: "ab-code-unit-tests",
 			platform: "test-platform",
 			platform_version: "1.0.0",
 			os_type: "test-os",

@@ -214,7 +214,7 @@ describe("resolveGitHubInstallUrl", () => {
 	});
 });
 
-describe("abCode_integrations command auth states", () => {
+describe("ab_code_integrations command auth states", () => {
 	it("returns a typed not-authenticated result when signed out, without calling the API", async () => {
 		const { ctx, capture } = createContext();
 		resolveProviderApiKeyMock.mockResolvedValue(null);
@@ -223,7 +223,7 @@ describe("abCode_integrations command auth states", () => {
 		vi.stubGlobal("fetch", fetchMock);
 
 		const { handleCommand } = await import("./commands");
-		const result = await handleCommand(ctx, "abCode_integrations", {
+		const result = await handleCommand(ctx, "ab_code_integrations", {
 			operation: "list",
 		});
 
@@ -247,7 +247,7 @@ describe("abCode_integrations command auth states", () => {
 		vi.stubGlobal("fetch", fetchMock);
 
 		const { handleCommand } = await import("./commands");
-		const result = await handleCommand(ctx, "abCode_integrations", {
+		const result = await handleCommand(ctx, "ab_code_integrations", {
 			operation: "list",
 		});
 
@@ -271,7 +271,7 @@ describe("abCode_integrations command auth states", () => {
 
 		const { handleCommand } = await import("./commands");
 		await expect(
-			handleCommand(ctx, "abCode_integrations", {
+			handleCommand(ctx, "ab_code_integrations", {
 				operation: "dropIntegrations",
 			}),
 		).rejects.toThrow("Unsupported AB Code integrations operation");

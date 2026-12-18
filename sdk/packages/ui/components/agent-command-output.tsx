@@ -29,13 +29,13 @@ export function AgentCommandOutput({
 
 	return (
 		<div className="mt-2 space-y-1">
-			<div className="text-abCode-ui-xxs uppercase tracking-wide text-abCode-ui-muted-foreground/80">
+			<div className="text-ab-code-ui-xxs uppercase tracking-wide text-ab-code-ui-muted-foreground/80">
 				Output
 			</div>
 			<div
 				aria-label="Command output"
 				aria-live="off"
-				className={`max-h-64 overflow-auto rounded-md border border-abCode-ui-border/70 bg-black/90 p-3 font-abCode-ui-mono text-abCode-ui-xs leading-relaxed text-zinc-100 ${classNames?.viewport ? ` ${classNames.viewport}` : ""}`}
+				className={`max-h-64 overflow-auto rounded-md border border-ab-code-ui-border/70 bg-black/90 p-3 font-ab-code-ui-mono text-ab-code-ui-xs leading-relaxed text-zinc-100 ${classNames?.viewport ? ` ${classNames.viewport}` : ""}`}
 				onScroll={(event) => {
 					const container = event.currentTarget;
 					shouldAutoScrollRef.current =

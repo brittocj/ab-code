@@ -213,31 +213,31 @@ describe("ProviderSettingsManager", () => {
 			{ setLastUsed: false, tokenSource: "oauth" },
 		);
 
-		expect(manager.getProviderSettings("abCode-pass")).toEqual({
-			provider: "abCode-pass",
+		expect(manager.getProviderSettings("ab-code-pass")).toEqual({
+			provider: "ab-code-pass",
 			baseUrl: "https://api.example.test",
 			auth: {
 				accessToken: "workos:shared-token",
 				refreshToken: "shared-refresh",
 			},
 		});
-		expect(manager.getProviderConfig("abCode-pass")).toMatchObject({
-			providerId: "abCode-pass",
+		expect(manager.getProviderConfig("ab-code-pass")).toMatchObject({
+			providerId: "ab-code-pass",
 			apiKey: "workos:shared-token",
 			baseUrl: "https://api.example.test",
 		});
 
 		manager.saveProviderSettings(
 			{
-				provider: "abCode-pass",
-				model: "abCode-pass/glm-5.2",
+				provider: "ab-code-pass",
+				model: "ab-code-pass/glm-5.2",
 			},
 			{ setLastUsed: true },
 		);
 
-		expect(manager.getProviderSettings("abCode-pass")).toEqual({
-			provider: "abCode-pass",
-			model: "abCode-pass/glm-5.2",
+		expect(manager.getProviderSettings("ab-code-pass")).toEqual({
+			provider: "ab-code-pass",
+			model: "ab-code-pass/glm-5.2",
 			baseUrl: "https://api.example.test",
 			auth: {
 				accessToken: "workos:shared-token",
@@ -246,7 +246,7 @@ describe("ProviderSettingsManager", () => {
 		});
 	});
 
-	it("falls back to abCode when last-used provider is abCode-pass and the feature is disabled", () => {
+	it("falls back to abCode when last-used provider is ab-code-pass and the feature is disabled", () => {
 		const tempDir = mkdtempSync(
 			path.join(os.tmpdir(), "core-provider-settings-"),
 		);
@@ -268,15 +268,15 @@ describe("ProviderSettingsManager", () => {
 		);
 		manager.saveProviderSettings(
 			{
-				provider: "abCode-pass",
-				model: "abCode-pass/glm-5.2",
+				provider: "ab-code-pass",
+				model: "ab-code-pass/glm-5.2",
 			},
 			{ setLastUsed: true },
 		);
 
 		expect(manager.getLastUsedProviderSettings()).toMatchObject({
-			provider: "abCode-pass",
-			model: "abCode-pass/glm-5.2",
+			provider: "ab-code-pass",
+			model: "ab-code-pass/glm-5.2",
 		});
 		expect(
 			manager.getLastUsedProviderSettings({ isAbCodePassEnabled: false }),
@@ -298,7 +298,7 @@ describe("ProviderSettingsManager", () => {
 		});
 	});
 
-	it("returns default abCode settings when abCode-pass is last-used and no abCode settings exist", () => {
+	it("returns default abCode settings when ab-code-pass is last-used and no abCode settings exist", () => {
 		const tempDir = mkdtempSync(
 			path.join(os.tmpdir(), "core-provider-settings-"),
 		);
@@ -308,8 +308,8 @@ describe("ProviderSettingsManager", () => {
 
 		manager.saveProviderSettings(
 			{
-				provider: "abCode-pass",
-				model: "abCode-pass/glm-5.2",
+				provider: "ab-code-pass",
+				model: "ab-code-pass/glm-5.2",
 			},
 			{ setLastUsed: true },
 		);

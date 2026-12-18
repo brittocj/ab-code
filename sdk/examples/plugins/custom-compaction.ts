@@ -11,7 +11,7 @@
  * so provider-safe normalization and hard truncation remain the final pass.
  *
  * CLI usage:
- *   abCode plugin install https://github.com/abCode/abCode/blob/main/sdk/examples/plugins/custom-compaction.ts --cwd .
+ *   abCode plugin install https://github.com/ab-code/ab-code/blob/main/sdk/examples/plugins/custom-compaction.ts --cwd .
  *   abCode -i "Search the codebase for dispatcher usage, then summarize it"
  */
 

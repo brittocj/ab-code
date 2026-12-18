@@ -62,29 +62,29 @@ export const AgentSessionRow = forwardRef<HTMLDivElement, AgentSessionRowProps>(
 	) {
 		const statusDotClass =
 			status === "pending"
-				? "bg-abCode-ui-warning-solid"
+				? "bg-ab-code-ui-warning-solid"
 				: status === "provisioning"
-					? "animate-pulse bg-abCode-ui-warning-solid"
+					? "animate-pulse bg-ab-code-ui-warning-solid"
 					: status === "running"
-						? "bg-abCode-ui-success-solid"
+						? "bg-ab-code-ui-success-solid"
 						: unread
-							? "bg-abCode-ui-info-solid"
+							? "bg-ab-code-ui-info-solid"
 							: "";
 		const navigationClassName = clsx(
-			"group grid h-8 w-full max-w-full min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-1 overflow-hidden rounded-abCode-ui-md px-2 text-left text-abCode-ui-sm font-abCode-ui-normal",
+			"group grid h-8 w-full max-w-full min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-1 overflow-hidden rounded-ab-code-ui-md px-2 text-left text-ab-code-ui-sm font-ab-code-ui-normal",
 			active
-				? "bg-abCode-ui-surface-hover text-abCode-ui-sidebar-foreground"
-				: "text-abCode-ui-sidebar-foreground/80 group-hover/row:bg-abCode-ui-surface-hover",
+				? "bg-ab-code-ui-surface-hover text-ab-code-ui-sidebar-foreground"
+				: "text-ab-code-ui-sidebar-foreground/80 group-hover/row:bg-ab-code-ui-surface-hover",
 		);
 		const navigationContent = (
 			<>
 				<span className="flex max-w-full min-w-0 items-center gap-1.5 overflow-hidden">
 					{leading}
-					<span className="block min-w-0 flex-1 overflow-hidden text-ellipsis whitespace-nowrap text-abCode-ui-sm font-abCode-ui-normal leading-tight">
+					<span className="block min-w-0 flex-1 overflow-hidden text-ellipsis whitespace-nowrap text-ab-code-ui-sm font-ab-code-ui-normal leading-tight">
 						{label}
 					</span>
 				</span>
-				<span className="flex shrink-0 items-center gap-1.5 text-abCode-ui-sm text-abCode-ui-muted-foreground">
+				<span className="flex shrink-0 items-center gap-1.5 text-ab-code-ui-sm text-ab-code-ui-muted-foreground">
 					{statusDotClass ? (
 						<span
 							aria-hidden="true"
@@ -138,10 +138,10 @@ export function AgentSessionRowEditor({
 	return (
 		<div
 			className={clsx(
-				"grid h-8 w-full max-w-full min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-1 overflow-hidden rounded-abCode-ui-md px-2",
+				"grid h-8 w-full max-w-full min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-1 overflow-hidden rounded-ab-code-ui-md px-2",
 				active
-					? "bg-abCode-ui-surface-hover text-abCode-ui-sidebar-foreground"
-					: "text-abCode-ui-sidebar-foreground/80",
+					? "bg-ab-code-ui-surface-hover text-ab-code-ui-sidebar-foreground"
+					: "text-ab-code-ui-sidebar-foreground/80",
 			)}
 		>
 			{children}
@@ -162,15 +162,15 @@ export function AgentSessionOverview({
 }: AgentSessionOverviewProps) {
 	return (
 		<div className="min-w-0 space-y-2">
-			<div className="wrap-break-word text-abCode-ui-sm font-abCode-ui-medium">
+			<div className="wrap-break-word text-ab-code-ui-sm font-ab-code-ui-medium">
 				{title}
 			</div>
-			<div className="grid grid-cols-[max-content_minmax(0,1fr)] gap-x-2 gap-y-1.5 text-abCode-ui-xs">
+			<div className="grid grid-cols-[max-content_minmax(0,1fr)] gap-x-2 gap-y-1.5 text-ab-code-ui-xs">
 				{items.map(([label, value, fullValue]) => (
 					<div className="contents" key={label}>
-						<span className="text-abCode-ui-muted-foreground">{label}</span>
+						<span className="text-ab-code-ui-muted-foreground">{label}</span>
 						<span
-							className="min-w-0 truncate font-abCode-ui-mono text-abCode-ui-foreground"
+							className="min-w-0 truncate font-ab-code-ui-mono text-ab-code-ui-foreground"
 							title={fullValue}
 						>
 							{value}

@@ -81,7 +81,7 @@ export const WithLabel: Story = {
 		return (
 			<div className="flex items-center gap-3">
 				<Switch {...args} aria-label={undefined} id={id} />
-				<label className="cursor-pointer text-abCode-ui-md" htmlFor={id}>
+				<label className="cursor-pointer text-ab-code-ui-md" htmlFor={id}>
 					Enable notifications
 				</label>
 			</div>
@@ -103,7 +103,7 @@ export const Controlled: Story = {
 						args.onCheckedChange?.(value);
 					}}
 				/>
-				<span className="text-abCode-ui-md">{checked ? "On" : "Off"}</span>
+				<span className="text-ab-code-ui-md">{checked ? "On" : "Off"}</span>
 			</div>
 		);
 	},

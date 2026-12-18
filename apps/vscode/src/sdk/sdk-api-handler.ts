@@ -2,7 +2,7 @@
 //
 // Builds an SDK ApiHandler (from `@ab-code/llms`) directly from the extension's
 // legacy ApiConfiguration. This is the single inference path: the main task
-// loop runs through AbCodeCore (see abCode-session-factory.ts), and standalone
+// loop runs through AbCodeCore (see ab-code-session-factory.ts), and standalone
 // utility callers (commit message generation) use the handler
 // returned here. Both share the same provider/model/key/baseUrl resolution so
 // there is no second source of truth.
@@ -10,7 +10,7 @@
 import { CORE_BUILD_VERSION, SessionSource } from "@ab-code/core"
 import { type ApiHandler, createHandler, type ProviderConfig, resolveProviderRequestHeaders } from "@ab-code/llms"
 import type { ApiConfiguration } from "@shared/api"
-import { AbCodeClient } from "@shared/abCode"
+import { AbCodeClient } from "@shared/ab-code"
 import { Logger } from "@shared/services/Logger"
 import type { Mode } from "@shared/storage/types"
 import { reasoningEffortFromThinkingBudget } from "@shared/utils/reasoning-support"

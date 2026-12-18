@@ -576,3 +576,157 @@ interface BrowserSessionRowContentProps
 	setMaxActionHeight: (height: number) => void;
 	onSetQuote: (text: string) => void;
 }
+
+const BrowserSessionRowContent = memo(
+	({
+		message,
+		expandedRows,
+		onToggleExpand,
+		lastModifiedMessage,
+		isLast,
+		setMaxActionHeight,
+		onSetQuote,
+	}: BrowserSessionRowContentProps) => {
+		const handleToggle = useCallback(() => {
+			if (message.say === "api_req_started") {
+				setMaxActionHeight(0);
+			}
+			onToggleExpand(message.ts);
+		}, [onToggleExpand, message.ts, setMaxActionHeight]);
+
+		if (
+			message.ask === "browser_action_launch" ||
+			message.say === "browser_action_launch"
+		) {
+			return (
+				<>
+					<div style={headerStyle}>
+						<span style={browserSessionStartedTextStyle}>
+							Browser Session Started
+						</span>
+					</div>
+					<div style={codeBlockContainerStyle}>
+						<CodeBlock
+							forceWrap={true}
+							source={`${"```"}shell\n${message.text}\n${"```"}`}
+						/>
+					</div>
+				</>
+			);
+		}
+
+		switch (message.type) {
+			case "say":
+				switch (message.say) {
+					case "api_req_started":
+					case "text":
+					case "reasoning":
+						return (
+							<div style={chatRowContentContainerStyle}>
+								<ChatRowContent
+									isExpanded={expandedRows[message.ts] ?? false}
+									isLast={isLast}
+									lastModifiedMessage={lastModifiedMessage}
+									message={message}
+									onSetQuote={onSetQuote}
+									onToggleExpand={handleToggle}
+								/>
+							</div>
+						);
+
+					case "browser_action": {
+						const browserAction = JSON.parse(
+							message.text || "{}",
+						) as AbCodeSayBrowserAction;
+						return (
+							<BrowserActionBox
+								action={browserAction.action}
+								coordinate={browserAction.coordinate}
+								text={browserAction.text}
+							/>
+						);
+					}
+
+					default:
+						return null;
+				}
+
+			case "ask":
+				switch (message.ask) {
+					default:
+						return null;
+				}
+		}
+	},
+	deepEqual,
+);
+
+const BrowserActionBox = ({
+	action,
+	coordinate,
+	text,
+}: {
+	action: BrowserAction;
+	coordinate?: string;
+	text?: string;
+}) => {
+	const getBrowserActionText = (
+		action: BrowserAction,
+		coordinate?: string,
+		text?: string,
+	) => {
+		switch (action) {
+			case "launch":
+				return `Launch browser at ${text}`;
+			case "click":
+				return `Click (${coordinate?.replace(",", ", ")})`;
+			case "type":
+				return `Type "${text}"`;
+			case "scroll_down":
+				return "Scroll down";
+			case "scroll_up":
+				return "Scroll up";
+			case "close":
+				return "Close browser";
+			default:
+				return action;
+		}
+	};
+	return (
+		<div style={browserActionBoxContainerStyle}>
+			<div style={browserActionBoxContainerInnerStyle}>
+				<div style={browseActionRowContainerStyle}>
+					<span style={browseActionRowStyle}>
+						<span style={browseActionTextStyle}>Browse Action: </span>
+						{getBrowserActionText(action, coordinate, text)}
+					</span>
+				</div>
+			</div>
+		</div>
+	);
+};
+
+const BrowserCursor: React.FC<{ style?: CSSProperties }> = ({ style }) => {
+	// (can't use svgs in vsc extensions)
+	const cursorBase64 =
+		"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABUAAAAYCAYAAAAVibZIAAAAAXNSR0IArs4c6QAAAERlWElmTU0AKgAAAAgAAYdpAAQAAAABAAAAGgAAAAAAA6ABAAMAAAABAAEAAKACAAQAAAABAAAAFaADAAQAAAABAAAAGAAAAADwi9a/AAADGElEQVQ4EZ2VbUiTURTH772be/PxZdsz3cZwC4RVaB8SAjMpxQwSWZbQG/TFkN7oW1Df+h6IRV9C+hCpKUSIZUXOfGM5tAKViijFFEyfZ7Ol29S1Pbdzl8Uw9+aBu91zzv3/nt17zt2DEZjBYOAkKrtFMXIghAWM8U2vMN/FctsxGRMpM7NbEEYNMM2CYUSInlJx3OpawO9i+XSNQYkmk2uFb9njzkcfVSr1p/GJiQKMULVaw2WuBv296UKRxWJR6wxGCmM1EAhSNppv33GBH9qI32cPTAtss9lUm6EM3N7R+RbigT+5/CeosFCZKpjEW+iorS1pb30wDUXzQfHqtD/9L3ieZ2ee1OJCmbL8QHnRs+4uj0wmW4QzrpCwvJ8zGg3JqAmhTLynuLiwv8/5KyND8Q3cEkUEDWu15oJE4KRQJt5hs1rcriGNRqP+DK4dyyWXXm/aFQ+cEpSJ8/LyDGPuEZNOmzsOroUSOqzXG/dtBU4ZysTZYKNut91sNo2Cq6cE9enz86s2g9OCMrFSqVC5hgb32u072W3jKMU90Hb1seC0oUwsB+t92bO/rKx0EFGkgFCnjjc1/gVvC8rE0L+4o63t4InjxwbAJQjTe3qD8QrLkXA4DC24fWtuajp06cLFYSBIFKGmXKPRRmAnME9sPt+yLwIWb9WN69fKoTneQz4Dh2mpPNkvfeV0jjecb9wNAkwIEVQq5VJOds4Kb+DXoAsiVquVwI1Dougpij6UyGYx+5cKroeDEFibm5lWRRMbH1+npmYrq6qhwlQHIbajZEf1fElcqGGFpGg9HMuKzpfBjhytCTMgkJ56RX09zy/ysENTBElmjIgJnmNChJqohDVQqpEfwkILE8v/o0GAnV9F1eEvofVQCbiTBEXOIPQh5PGgefDZeAcjrpGZjULBr/m3tZOnz7oEQWRAQZLjWlEU/XEJWySiILgRc5Cz1DkcAyuBFcnpfF0JiXWKpcolQXizhS5hKAqFpr0MVbgbuxJ6+5xX+P4wNpbqPPrugZfbmIbLmgQR3Aw8QSi66hUXulOFbF73GxqjE5BNXWNeAAAAAElFTkSuQmCC";
+
+	return (
+		<img
+			alt="cursor"
+			src={cursorBase64}
+			style={{
+				width: "17px",
+				height: "22px",
+				...style,
+			}}
+		/>
+	);
+};
+
+const BrowserSessionRowContainer = styled.div`
+	padding: 10px 6px 10px 15px;
+	position: relative;
+`;
+
+export default BrowserSessionRow;

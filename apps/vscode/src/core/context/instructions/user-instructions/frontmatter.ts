@@ -50,7 +50,7 @@ const UTF8_BOM = "\uFEFF"
 export function parseYamlFrontmatter(markdown: string): FrontmatterParseResult {
 	// Strip a leading UTF-8 BOM (e.g. added by Windows Notepad's "UTF-8 with BOM" encoding),
 	// which Node's `utf-8` decoding does not strip on its own. Without this the frontmatter
-	// regex below never matches a file that starts with "\uFEFF---" (see abCode/abCode#12151).
+	// regex below never matches a file that starts with "\uFEFF---" (see ab-code/abCode#12151).
 	const normalizedMarkdown = stripUtf8Bom(markdown)
 
 	const match = normalizedMarkdown.match(FRONTMATTER_REGEX)

@@ -97,7 +97,7 @@ export const Sizes: Story = {
 				aria-label="Section heading sizes"
 				className="w-full border-separate border-spacing-x-6 border-spacing-y-6 text-start"
 			>
-				<thead className="text-abCode-ui-muted-foreground text-abCode-ui-xs">
+				<thead className="text-ab-code-ui-muted-foreground text-ab-code-ui-xs">
 					<tr>
 						<th className="text-start font-medium" scope="col">
 							Size
@@ -111,7 +111,7 @@ export const Sizes: Story = {
 					{SIZES.map((size) => (
 						<tr data-size-row={size} key={size}>
 							<th
-								className="w-12 text-start font-medium text-abCode-ui-sm"
+								className="w-12 text-start font-medium text-ab-code-ui-sm"
 								scope="row"
 							>
 								{size}
@@ -164,7 +164,7 @@ export const Responsive: Story = {
 			<div className="grid grid-cols-1 gap-4" style={{ maxWidth: 720 }}>
 				<div className="grid gap-2">
 					<label
-						className="text-abCode-ui-muted-foreground text-abCode-ui-xs"
+						className="text-ab-code-ui-muted-foreground text-ab-code-ui-xs"
 						htmlFor={sliderId}
 					>
 						Heading width: {width}px (limited to available space)

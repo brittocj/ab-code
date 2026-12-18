@@ -10,8 +10,8 @@ describe("SessionStatus", () => {
 
 		expect(markup).toContain("<output");
 		expect(markup).not.toContain("aria-label");
-		expect(markup).toContain("abCode-ui-session-status--running");
-		expect(markup).toContain("abCode-ui-sr-only");
+		expect(markup).toContain("ab-code-ui-session-status--running");
+		expect(markup).toContain("ab-code-ui-sr-only");
 		expect(markup).toContain(">Running</span>");
 	});
 
@@ -20,7 +20,7 @@ describe("SessionStatus", () => {
 			<SessionStatus label="Ready" tone="neutral" />,
 		);
 
-		expect(markup).not.toContain("abCode-ui-sr-only");
+		expect(markup).not.toContain("ab-code-ui-sr-only");
 		expect(markup).toContain(">Ready</span>");
 	});
 });

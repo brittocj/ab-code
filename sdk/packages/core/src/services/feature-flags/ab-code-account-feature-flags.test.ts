@@ -26,7 +26,7 @@ import {
 	isAbCodeAccountFeatureEnabled,
 	isAbCodeConnectorsEnabled,
 	isAbCodeConnectorsRemoved,
-} from "abCode-account-feature-flags";
+} from "ab-code-account-feature-flags";
 
 const flag = FeatureFlag.AB_CODE_COMPOSIO_BETA;
 

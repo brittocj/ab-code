@@ -30,7 +30,7 @@ describe("active connectors", () => {
 			JSON.stringify({
 				pid: process.pid,
 				hubUrl: "ws://127.0.0.1:25463/hub",
-				botUsername: "abCode_test_bot",
+				botUsername: "ab_code_test_bot",
 				startedAt: "2026-07-24T00:00:00.000Z",
 			}),
 		);
@@ -49,12 +49,12 @@ describe("active connectors", () => {
 
 		expect(listActiveConnectors()).toEqual([
 			{
-				id: "telegram:abCode_test_bot",
+				id: "telegram:ab_code_test_bot",
 				type: "telegram",
-				instanceId: "abCode_test_bot",
+				instanceId: "ab_code_test_bot",
 				pid: process.pid,
 				hubUrl: "ws://127.0.0.1:25463/hub",
-				botUsername: "abCode_test_bot",
+				botUsername: "ab_code_test_bot",
 				startedAt: "2026-07-24T00:00:00.000Z",
 			},
 		]);

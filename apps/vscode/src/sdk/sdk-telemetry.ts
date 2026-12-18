@@ -39,7 +39,7 @@ export function createVscodeSdkTelemetryHandle(options: CreateVscodeSdkTelemetry
 					// VscodeTelemetryPolicyService replaces these with the authoritative
 					// getHostVersion values before any event is emitted. "unknown" surfaces
 					// a failed host version lookup instead of mislabeling the host as VSCode.
-					abCode_type: "unknown",
+					ab_code_type: "unknown",
 					platform: "unknown",
 					platform_version: "unknown",
 					os_type: process.platform,
@@ -216,7 +216,7 @@ export class VscodeTelemetryPolicyService implements ITelemetryService {
 			const hostVersion = await HostProvider.env.getHostVersion({})
 			return {
 				...(hostVersion.abCodeVersion ? { host_plugin_version: hostVersion.abCodeVersion } : {}),
-				...(hostVersion.abCodeType ? { abCode_type: hostVersion.abCodeType } : {}),
+				...(hostVersion.abCodeType ? { ab_code_type: hostVersion.abCodeType } : {}),
 				...(hostVersion.platform ? { platform: hostVersion.platform } : {}),
 				...(hostVersion.version ? { platform_version: hostVersion.version } : {}),
 			}

@@ -8,7 +8,7 @@ import type { Mode } from "@shared/storage/types"
 import type { StateManager } from "@/core/storage/StateManager"
 import { Logger } from "@/shared/services/Logger"
 import { isDirectory } from "@/utils/fs"
-import { AbCodeProviderRemovedError, isAbCodeProviderRemoved, taskErrorText } from "@/sdk/abCode-provider-gate"
+import { AbCodeProviderRemovedError, isAbCodeProviderRemoved, taskErrorText } from "@/sdk/ab-code-provider-gate"
 import { PROVIDER_FAILURE_ERROR_TYPE, PROVIDER_FAILURE_PHASE, type ProviderFailureTelemetry } from "./provider-failure-telemetry"
 import type { SdkMessageCoordinator } from "./sdk-message-coordinator"
 import type { SdkSessionConfigBuilder } from "./sdk-session-config-builder"
@@ -278,8 +278,8 @@ export class SdkTaskStartCoordinator {
 		const errorDetails =
 			error instanceof Error ? `${error.name}: ${error.message}\n${error.stack?.substring(0, 500)}` : String(error)
 		Logger.error(`[SdkController] Failed to init task: ${errorDetails}`)
-		;(globalThis as Record<string, unknown>).__abCode_last_init_error = errorDetails
-		;(globalThis as Record<string, unknown>).__abCode_last_init_error_raw = error
+		;(globalThis as Record<string, unknown>).__ab_code_last_init_error = errorDetails
+		;(globalThis as Record<string, unknown>).__ab_code_last_init_error_raw = error
 		this.options.messages.appendAndEmit(
 			[
 				{

@@ -1,4 +1,4 @@
-import { AB_CODE_PASS_CLOSED } from "@shared/abCode-provider-stage";
+import { AB_CODE_PASS_CLOSED } from "@shared/ab-code-provider-stage";
 import { VSCodeButton } from "@vscode/webview-ui-toolkit/react";
 import type React from "react";
 import VSCodeButtonLink from "@/components/common/VSCodeButtonLink";

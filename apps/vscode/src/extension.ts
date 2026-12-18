@@ -189,7 +189,7 @@ export async function activate(context: vscode.ExtensionContext) {
 	// globalThis so the harness can deliver simulated OAuth callbacks via
 	// `ext.evaluate`. Gated on AB_CODE_CAPTURE_BROWSER so it never ships in prod.
 	if (process.env.AB_CODE_CAPTURE_BROWSER === "1" || process.env.AB_CODE_CAPTURE_BROWSER === "true") {
-		;(globalThis as Record<string, unknown>).__abCodeHandleUri = (url: string) => SharedUriHandler.handleUri(url)
+		;(globalThis as Record<string, unknown>)._ab_codeHandleUri = (url: string) => SharedUriHandler.handleUri(url)
 	}
 
 	// Register size testing commands in development mode

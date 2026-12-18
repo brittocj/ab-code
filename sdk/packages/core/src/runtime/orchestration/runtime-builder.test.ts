@@ -133,7 +133,7 @@ describe("DefaultRuntimeBuilder", () => {
 	});
 
 	it("enables provider web search by default without a local executor", async () => {
-		const settingsRoot = mkdtempSync(join(tmpdir(), "abCode-model-tools-"));
+		const settingsRoot = mkdtempSync(join(tmpdir(), "ab-code-model-tools-"));
 		tempDirs.push(settingsRoot);
 		process.env.AB_CODE_GLOBAL_SETTINGS_PATH = join(
 			settingsRoot,
@@ -151,7 +151,7 @@ describe("DefaultRuntimeBuilder", () => {
 	});
 
 	it("excludes provider web search in yolo mode", async () => {
-		const settingsRoot = mkdtempSync(join(tmpdir(), "abCode-model-tools-"));
+		const settingsRoot = mkdtempSync(join(tmpdir(), "ab-code-model-tools-"));
 		tempDirs.push(settingsRoot);
 		process.env.AB_CODE_GLOBAL_SETTINGS_PATH = join(
 			settingsRoot,
@@ -166,7 +166,7 @@ describe("DefaultRuntimeBuilder", () => {
 	});
 
 	it("honors an explicit web search opt-out", async () => {
-		const settingsRoot = mkdtempSync(join(tmpdir(), "abCode-model-tools-"));
+		const settingsRoot = mkdtempSync(join(tmpdir(), "ab-code-model-tools-"));
 		tempDirs.push(settingsRoot);
 		process.env.AB_CODE_GLOBAL_SETTINGS_PATH = join(
 			settingsRoot,
@@ -217,8 +217,8 @@ describe("DefaultRuntimeBuilder", () => {
 	});
 
 	it("loads configured agent files as named subagent tools", async () => {
-		const tempHome = mkdtempSync(join(tmpdir(), "abCode-agent-home-"));
-		const workspaceRoot = mkdtempSync(join(tmpdir(), "abCode-agent-workspace-"));
+		const tempHome = mkdtempSync(join(tmpdir(), "ab-code-agent-home-"));
+		const workspaceRoot = mkdtempSync(join(tmpdir(), "ab-code-agent-workspace-"));
 		tempDirs.push(tempHome, workspaceRoot);
 		setHomeDir(tempHome);
 
@@ -257,8 +257,8 @@ You are a code reviewer.`,
 	});
 
 	it("does not register root skills when only configured agents declare skills", async () => {
-		const tempHome = mkdtempSync(join(tmpdir(), "abCode-agent-home-"));
-		const workspaceRoot = mkdtempSync(join(tmpdir(), "abCode-agent-workspace-"));
+		const tempHome = mkdtempSync(join(tmpdir(), "ab-code-agent-home-"));
+		const workspaceRoot = mkdtempSync(join(tmpdir(), "ab-code-agent-workspace-"));
 		const cwd = join(workspaceRoot, "packages", "app");
 		tempDirs.push(tempHome, workspaceRoot);
 		setHomeDir(tempHome);
@@ -565,7 +565,7 @@ Use the review guidance.`,
 	it("includes MCP tools from configured servers", async () => {
 		const tempRoot = mkdtempSync(join(tmpdir(), "runtime-builder-mcp-"));
 		const serverPath = join(tempRoot, "mock-mcp-server.js");
-		const settingsPath = join(tempRoot, "abCode_mcp_settings.json");
+		const settingsPath = join(tempRoot, "ab_code_mcp_settings.json");
 		const previousSettingsPath = process.env.AB_CODE_MCP_SETTINGS_PATH;
 
 		writeFileSync(
@@ -635,7 +635,7 @@ process.stdin.on("data", (chunk) => {
 		const tempRoot = mkdtempSync(join(tmpdir(), "runtime-builder-mcp-apps-"));
 		tempDirs.push(tempRoot);
 		const serverPath = join(tempRoot, "apps-mcp-server.js");
-		const settingsPath = join(tempRoot, "abCode_mcp_settings.json");
+		const settingsPath = join(tempRoot, "ab_code_mcp_settings.json");
 		const previousSettingsPath = process.env.AB_CODE_MCP_SETTINGS_PATH;
 
 		writeFileSync(
@@ -925,7 +925,7 @@ process.stdin.on("data", (chunk) => {
 			join(tmpdir(), "runtime-builder-mcp-disabled-"),
 		);
 		const serverPath = join(tempRoot, "mock-mcp-server.js");
-		const settingsPath = join(tempRoot, "abCode_mcp_settings.json");
+		const settingsPath = join(tempRoot, "ab_code_mcp_settings.json");
 		const previousSettingsPath = process.env.AB_CODE_MCP_SETTINGS_PATH;
 
 		writeFileSync(
@@ -997,7 +997,7 @@ process.stdin.on("data", (chunk) => {
 	it("skips broken MCP servers without crashing", async () => {
 		const tempRoot = mkdtempSync(join(tmpdir(), "runtime-builder-mcp-bad-"));
 		const serverPath = join(tempRoot, "malformed-mcp-server.js");
-		const settingsPath = join(tempRoot, "abCode_mcp_settings.json");
+		const settingsPath = join(tempRoot, "ab_code_mcp_settings.json");
 		const previousSettingsPath = process.env.AB_CODE_MCP_SETTINGS_PATH;
 
 		writeFileSync(
@@ -1047,7 +1047,7 @@ process.stdin.on("data", (chunk) => {
 		const tempRoot = mkdtempSync(
 			join(tmpdir(), "runtime-builder-mcp-invalid-"),
 		);
-		const settingsPath = join(tempRoot, "abCode_mcp_settings.json");
+		const settingsPath = join(tempRoot, "ab_code_mcp_settings.json");
 		const previousSettingsPath = process.env.AB_CODE_MCP_SETTINGS_PATH;
 
 		writeFileSync(settingsPath, "{ not valid json !!!", "utf8");

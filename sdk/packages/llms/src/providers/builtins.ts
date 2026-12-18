@@ -64,7 +64,7 @@ export const DEFAULT_INTERNAL_OCA_BASE_URL =
 	"https://code-internal.aiservice.us-chicago-1.oci.oraclecloud.com/20250206/app/litellm";
 export const DEFAULT_EXTERNAL_OCA_BASE_URL =
 	"https://code.aiservice.us-chicago-1.oci.oraclecloud.com/20250206/app/litellm";
-const AB_CODE_PASS_PROVIDER_ID = "abCode-pass";
+const AB_CODE_PASS_PROVIDER_ID = "ab-code-pass";
 const OPENAI_CODEX_DEFAULT_MODEL_ID = "gpt-5.6-terra";
 const NATIVE_WEB_SEARCH_MODEL_TOOL_CAPABILITIES: readonly GatewayModelToolCapability[] =
 	[{ name: "web_search" }];
@@ -401,8 +401,8 @@ function generatedModels(providerId: string): Record<string, ModelInfo> {
 }
 
 function firstGeneratedModelId(providerId: string): string {
-	// The generated list is release-date ordered and mixes tiers (abCode-pass/*,
-	// abCode-free/*, :free). Only a subscribed-tier model is a safe default;
+	// The generated list is release-date ordered and mixes tiers (ab-code-pass/*,
+	// ab-code-free/*, :free). Only a subscribed-tier model is a safe default;
 	// fall back to the first entry only when the catalog has none.
 	const generatedModelList = Object.keys(
 		getGeneratedModelsForProvider(providerId),

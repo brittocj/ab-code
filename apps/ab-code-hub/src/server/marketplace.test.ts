@@ -676,7 +676,7 @@ describe("marketplace installer", () => {
 	it("uninstalls MCP marketplace entries from AB Code MCP settings", async () => {
 		const settingsPath = join(
 			mkdtempSync(join(tmpdir(), "ab-code-marketplace-mcp-")),
-			"abCode_mcp_settings.json",
+			"ab_code_mcp_settings.json",
 		);
 		process.env.AB_CODE_MCP_SETTINGS_PATH = settingsPath;
 		writeFileSync(
@@ -741,7 +741,7 @@ describe("marketplace installer", () => {
 	it("uninstalls local MCP servers by name", async () => {
 		const settingsPath = join(
 			mkdtempSync(join(tmpdir(), "ab-code-local-mcp-")),
-			"abCode_mcp_settings.json",
+			"ab_code_mcp_settings.json",
 		);
 		process.env.AB_CODE_MCP_SETTINGS_PATH = settingsPath;
 		writeFileSync(

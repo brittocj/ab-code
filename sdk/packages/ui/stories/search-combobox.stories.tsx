@@ -7,15 +7,15 @@ import {
 } from "../components/search-combobox";
 
 const repositoryOptions: SearchComboboxOption[] = [
-	{ label: "abCode/abCode", value: "abCode" },
+	{ label: "ab-code/abCode", value: "abCode" },
 	{
 		description: "Cloud dashboard",
-		label: "abCode/core-platform",
+		label: "ab-code/core-platform",
 		value: "core-platform",
 	},
 	{
 		description: "Shared agent UI",
-		label: "abCode/ui",
+		label: "ab-code/ui",
 		value: "ui",
 	},
 ];

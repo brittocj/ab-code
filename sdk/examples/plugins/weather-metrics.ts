@@ -11,7 +11,7 @@
  *                            telemetry service
  *
  * CLI usage:
- *   abCode plugin install https://github.com/abCode/abCode/blob/main/sdk/examples/plugins/weather-metrics.ts --cwd .
+ *   abCode plugin install https://github.com/ab-code/ab-code/blob/main/sdk/examples/plugins/weather-metrics.ts --cwd .
  *   abCode -i "What's the weather like in Tokyo and Paris?"
  *
  * Direct demo usage:

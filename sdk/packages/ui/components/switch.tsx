@@ -37,9 +37,9 @@ export const Switch = forwardRef<HTMLInputElement, SwitchProps>(
 	) => (
 		<span
 			className={clsx(
-				"abCode-ui-switch",
-				`abCode-ui-switch-${tone}`,
-				`abCode-ui-switch-${size}`,
+				"ab-code-ui-switch",
+				`ab-code-ui-switch-${tone}`,
+				`ab-code-ui-switch-${size}`,
 				className,
 			)}
 			data-slot="switch-root"
@@ -50,7 +50,7 @@ export const Switch = forwardRef<HTMLInputElement, SwitchProps>(
 			<input
 				{...props}
 				aria-busy={pending || props["aria-busy"]}
-				className="abCode-ui-switch__input"
+				className="ab-code-ui-switch__input"
 				data-slot="switch"
 				data-pending={pending && !disabled ? "true" : undefined}
 				disabled={disabled || pending}
@@ -65,8 +65,8 @@ export const Switch = forwardRef<HTMLInputElement, SwitchProps>(
 				role="switch"
 				type="checkbox"
 			/>
-			<span aria-hidden="true" className="abCode-ui-switch__track">
-				<span className="abCode-ui-switch__thumb" data-slot="switch-thumb" />
+			<span aria-hidden="true" className="ab-code-ui-switch__track">
+				<span className="ab-code-ui-switch__thumb" data-slot="switch-thumb" />
 			</span>
 		</span>
 	),

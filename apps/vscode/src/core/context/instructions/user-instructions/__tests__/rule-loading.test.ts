@@ -7,7 +7,7 @@ import { getRuleFilesTotalContentWithMetadata } from "../rule-helpers"
 
 describe("rule loading with paths frontmatter", () => {
 	it("filters rules by evaluationContext.paths", async () => {
-		const tmp = await fs.mkdtemp(path.join(os.tmpdir(), "abCode-rules-test-"))
+		const tmp = await fs.mkdtemp(path.join(os.tmpdir(), "ab-code-rules-test-"))
 		try {
 			const rulesDir = path.join(tmp, ".abCoderules")
 			await fs.mkdir(rulesDir, { recursive: true })
@@ -39,7 +39,7 @@ describe("rule loading with paths frontmatter", () => {
 	})
 
 	it("treats invalid YAML frontmatter as fail-open and preserves the raw frontmatter for the LLM", async () => {
-		const tmp = await fs.mkdtemp(path.join(os.tmpdir(), "abCode-rules-test-"))
+		const tmp = await fs.mkdtemp(path.join(os.tmpdir(), "ab-code-rules-test-"))
 		try {
 			const rulesDir = path.join(tmp, ".abCoderules")
 			await fs.mkdir(rulesDir, { recursive: true })
@@ -69,7 +69,7 @@ describe("rule loading with paths frontmatter", () => {
 	})
 
 	it("treats paths: [] as match-nothing (fail-closed)", async () => {
-		const tmp = await fs.mkdtemp(path.join(os.tmpdir(), "abCode-rules-test-"))
+		const tmp = await fs.mkdtemp(path.join(os.tmpdir(), "ab-code-rules-test-"))
 		try {
 			const rulesDir = path.join(tmp, ".abCoderules")
 			await fs.mkdir(rulesDir, { recursive: true })
@@ -91,7 +91,7 @@ describe("rule loading with paths frontmatter", () => {
 	})
 
 	it("keeps activatedConditionalRules order stable (matches input file order)", async () => {
-		const tmp = await fs.mkdtemp(path.join(os.tmpdir(), "abCode-rules-test-"))
+		const tmp = await fs.mkdtemp(path.join(os.tmpdir(), "ab-code-rules-test-"))
 		try {
 			const rulesDir = path.join(tmp, ".abCoderules")
 			await fs.mkdir(rulesDir, { recursive: true })

@@ -77,7 +77,7 @@ describe("AbCodeError", () => {
 			// retired ab-code-free/ id (see message-translator).
 			const err = new AbCodeError({
 				message: "Model not found",
-				code: "abCode_free_promotion_ended",
+				code: "ab_code_free_promotion_ended",
 			})
 
 			AbCodeError.getErrorType(err)!.should.equal(AbCodeErrorType.AbCodeFreePromotionEnded)

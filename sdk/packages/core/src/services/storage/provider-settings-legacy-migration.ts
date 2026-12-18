@@ -604,7 +604,7 @@ function buildLegacyProviderSettings(
 		// mirroring how the settings UI displays that state and how the Next
 		// extension resolves it from live settings — otherwise the migrated
 		// entry has no profile and providers.json readers (CLI, desktop) fall
-		// back to the default credential chain (abCode/abCode#14095).
+		// back to the default credential chain (ab-code/abCode#14095).
 		const useBedrockProfile =
 			legacyBedrockAuthentication === "profile" ||
 			legacyGlobalState.awsUseProfile === true ||

@@ -42,7 +42,7 @@ async function main() {
 	const coreConnectionToken = captureHostBridgeTokenFromEnvironment()
 	const coreInstanceId = process.env.AB_CODE_CORE_INSTANCE_ID
 
-	log("\n\n\nStarting abCode-core service...\n\n\n")
+	log("\n\n\nStarting ab-code-core service...\n\n\n")
 	log(`Environment variables: ${JSON.stringify(process.env)}`)
 
 	// Parse command line arguments
@@ -158,7 +158,7 @@ function setupHostProvider(extensionContext: any, extensionDir: string, dataDir:
 	const getCallbackUrl = (path: string, preferredPort?: number): Promise<string> => {
 		return AuthHandler.getInstance().getCallbackUrl(path, preferredPort)
 	}
-	// abCode-core expects the binaries to be unpacked in the directory where it is running.
+	// ab-code-core expects the binaries to be unpacked in the directory where it is running.
 	const getBinaryLocation = async (name: string): Promise<string> => path.join(process.cwd(), name)
 
 	HostProvider.initialize(
@@ -261,7 +261,7 @@ async function requestHostBridgeShutdown(): Promise<void> {
 }
 
 /**
- * Gracefully shutdown the abCode-core process by:
+ * Gracefully shutdown the ab-code-core process by:
  * 1. Calling shutdown RPC on the paired host bridge
  * 2. Cleaning up the lock manager entry
  * 3. Tearing down services
@@ -359,7 +359,7 @@ function showHelp() {
 	Logger.log(`
 AbCode Core - Standalone Server
 
-Usage: node abCode-core.js [options]
+Usage: node ab-code-core.js [options]
 
 Options:
   -p, --port <port>              Port for the main gRPC service (default: ${PROTOBUS_PORT})

@@ -60,7 +60,7 @@ function EvidenceImage({
 			</div>
 		);
 	return (
-		<div className={cn("abCode-ui-ux-evidence-missing", className)}>
+		<div className={cn("ab-code-ui-ux-evidence-missing", className)}>
 			<CircleAlert className="size-7" />
 			<span>
 				{failedImage && failedImage === image
@@ -90,7 +90,7 @@ function StatusIcon({ status }: { status: UxVerificationCheck["status"] }) {
 		status === "passed" ? Check : status === "failed" ? X : CircleAlert;
 	return (
 		<span
-			className={cn("abCode-ui-ux-status-icon", `abCode-ui-ux-status-${status}`)}
+			className={cn("ab-code-ui-ux-status-icon", `ab-code-ui-ux-status-${status}`)}
 		>
 			<Icon className="size-3.5" />
 		</span>
@@ -135,8 +135,8 @@ export function AgentUxVerification({
 		const pending = state === "running";
 		return (
 			<div
-				data-slot="abCode-ui-ux-verifier"
-				className="abCode-ui-ux-verifier abCode-ui-ux-verifier-pending"
+				data-slot="ab-code-ui-ux-verifier"
+				className="ab-code-ui-ux-verifier ab-code-ui-ux-verifier-pending"
 				role={pending ? "status" : "alert"}
 			>
 				{pending ? (
@@ -171,12 +171,12 @@ export function AgentUxVerification({
 	};
 	return (
 		<section
-			data-slot="abCode-ui-ux-verifier"
-			className="abCode-ui-ux-verifier"
+			data-slot="ab-code-ui-ux-verifier"
+			className="ab-code-ui-ux-verifier"
 			aria-label={report.title}
 		>
-			<header className="abCode-ui-ux-verifier-header">
-				<span className="abCode-ui-ux-verifier-mark">
+			<header className="ab-code-ui-ux-verifier-header">
+				<span className="ab-code-ui-ux-verifier-mark">
 					<ShieldCheck className="size-5" />
 				</span>
 				<div className="min-w-0 flex-1">
@@ -185,7 +185,7 @@ export function AgentUxVerification({
 				</div>
 				<span
 					className={cn(
-						"abCode-ui-ux-verifier-count",
+						"ab-code-ui-ux-verifier-count",
 						passed === report.checks.length && "all-passed",
 					)}
 				>
@@ -196,7 +196,7 @@ export function AgentUxVerification({
 			<Carousel
 				setApi={setApi}
 				aria-label="UX verification evidence"
-				className="abCode-ui-ux-evidence-carousel"
+				className="ab-code-ui-ux-evidence-carousel"
 				onPointerDown={() => setPlaying(false)}
 				aria-keyshortcuts="ArrowLeft ArrowRight Space"
 				onKeyDownCapture={(event) => {
@@ -204,7 +204,7 @@ export function AgentUxVerification({
 						setPlaying(false);
 						if (
 							event.target instanceof HTMLElement &&
-							event.target.closest(".abCode-ui-ux-evidence-actions > div")
+							event.target.closest(".ab-code-ui-ux-evidence-actions > div")
 						) {
 							event.currentTarget.focus();
 						}
@@ -228,15 +228,15 @@ export function AgentUxVerification({
 							key={check.id}
 							aria-label={`${index + 1} of ${report.checks.length}`}
 						>
-							<figure className="abCode-ui-ux-evidence-slide">
+							<figure className="ab-code-ui-ux-evidence-slide">
 								<EvidenceImage
 									presentation="slide"
 									renderScreenshot={renderScreenshot}
 									check={check}
-									className="abCode-ui-ux-evidence-image"
+									className="ab-code-ui-ux-evidence-image"
 								/>
-								<figcaption className="abCode-ui-ux-evidence-caption">
-									<div className="abCode-ui-ux-evidence-action">
+								<figcaption className="ab-code-ui-ux-evidence-caption">
+									<div className="ab-code-ui-ux-evidence-action">
 										<span>
 											{index + 1}/{report.checks.length}
 										</span>
@@ -253,7 +253,7 @@ export function AgentUxVerification({
 					))}
 				</CarouselContent>
 				<div
-					className="abCode-ui-ux-evidence-actions"
+					className="ab-code-ui-ux-evidence-actions"
 					onFocusCapture={() => setPlaying(false)}
 				>
 					{renderScreenshotActions &&
@@ -269,7 +269,7 @@ export function AgentUxVerification({
 							setPlaying(false);
 							onExpandScreenshot?.(current);
 						}}
-						className="abCode-ui-ux-evidence-expand"
+						className="ab-code-ui-ux-evidence-expand"
 						aria-label="Expand screenshot"
 						title="Expand screenshot"
 					>
@@ -280,21 +280,21 @@ export function AgentUxVerification({
 					<>
 						<CarouselPrevious
 							disabled={selected === 0}
-							className="abCode-ui-ux-evidence-prev"
+							className="ab-code-ui-ux-evidence-prev"
 							onClick={() => setPlaying(false)}
 						/>
 						<CarouselNext
 							disabled={selected === report.checks.length - 1}
-							className="abCode-ui-ux-evidence-next"
+							className="ab-code-ui-ux-evidence-next"
 							onClick={() => setPlaying(false)}
 						/>
 					</>
 				)}
 			</Carousel>
-			<footer className="abCode-ui-ux-evidence-footer">
+			<footer className="ab-code-ui-ux-evidence-footer">
 				{/* biome-ignore lint/a11y/useSemanticElements: fieldset would break layout styling */}
 				<div
-					className="abCode-ui-ux-evidence-thumbnails"
+					className="ab-code-ui-ux-evidence-thumbnails"
 					role="group"
 					aria-label="Choose verification check"
 				>
@@ -303,7 +303,7 @@ export function AgentUxVerification({
 							type="button"
 							key={check.id}
 							className={cn(
-								"abCode-ui-ux-evidence-thumbnail",
+								"ab-code-ui-ux-evidence-thumbnail",
 								selected === index && "selected",
 							)}
 							aria-label={`Show check ${index + 1}: ${check.title}`}
@@ -315,7 +315,7 @@ export function AgentUxVerification({
 								renderScreenshot={renderScreenshot}
 								check={check}
 							/>
-							<span className="abCode-ui-ux-thumbnail-status">
+							<span className="ab-code-ui-ux-thumbnail-status">
 								<StatusIcon status={check.status} />
 							</span>
 						</button>
@@ -324,7 +324,7 @@ export function AgentUxVerification({
 				{report.checks.length > 1 && (
 					<button
 						type="button"
-						className="abCode-ui-ux-evidence-play"
+						className="ab-code-ui-ux-evidence-play"
 						onClick={() => setPlaying((value) => !value)}
 						aria-label={playing ? "Pause slideshow" : "Play slideshow"}
 						aria-pressed={playing}

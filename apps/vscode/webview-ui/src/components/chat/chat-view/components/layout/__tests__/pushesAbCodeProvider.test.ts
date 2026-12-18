@@ -1,4 +1,4 @@
-import { BannerActionType, type BannerCardData } from "@shared/abCode/banner"
+import { BannerActionType, type BannerCardData } from "@shared/ab-code/banner"
 import { describe, expect, it } from "vitest"
 import { pushesAbCodeProvider } from "../WelcomeSection"
 

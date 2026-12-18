@@ -6,7 +6,7 @@ export interface AbCodeClientIdentity {
 }
 
 interface AbCodeClientIdentityGlobal {
-	__abCodeClientIdentity?: AbCodeClientIdentity;
+	_ab_codeClientIdentity?: AbCodeClientIdentity;
 }
 
 function identityHolder(): AbCodeClientIdentityGlobal {
@@ -16,9 +16,9 @@ function identityHolder(): AbCodeClientIdentityGlobal {
 export function setAbCodeClientIdentity(
 	identity: AbCodeClientIdentity | undefined,
 ): void {
-	identityHolder().__abCodeClientIdentity = identity;
+	identityHolder()._ab_codeClientIdentity = identity;
 }
 
 export function getAbCodeClientIdentity(): AbCodeClientIdentity | undefined {
-	return identityHolder().__abCodeClientIdentity;
+	return identityHolder()._ab_codeClientIdentity;
 }

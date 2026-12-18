@@ -46,9 +46,9 @@ describe("AgentContextUsage", () => {
 	});
 
 	it.each([
-		[499, "stroke-abCode-ui-primary"],
-		[500, "stroke-abCode-ui-warning-text"],
-		[750, "stroke-abCode-ui-error-text"],
+		[499, "stroke-ab-code-ui-primary"],
+		[500, "stroke-ab-code-ui-warning-text"],
+		[750, "stroke-ab-code-ui-error-text"],
 	])("preserves the desktop warning thresholds at %i tokens", (tokensIn, tone) => {
 		expect(
 			render({ ...usage, tokensIn, tokensOut: 0, contextWindow: 1_000 }),

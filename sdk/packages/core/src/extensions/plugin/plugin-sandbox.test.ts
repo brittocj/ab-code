@@ -109,7 +109,7 @@ describe.each([
 				"      description: 'emit host event',",
 				"      inputSchema: { type: 'object', properties: { value: { type: 'string' } }, required: ['value'] },",
 				"      execute: async (input) => {",
-				"        globalThis.__abCodePluginHost?.emitEvent?.('test_event', { value: input.value });",
+				"        globalThis._ab_codePluginHost?.emitEvent?.('test_event', { value: input.value });",
 				"        return { ok: true };",
 				"      },",
 				"    });",
@@ -126,7 +126,7 @@ describe.each([
 				"  name: 'sandbox-run-end',",
 				"  manifest: { capabilities: ['hooks'] },",
 				"  hooks: { afterRun(ctx) {",
-				"    globalThis.__abCodePluginHost?.emitEvent?.('run_end_hook', {",
+				"    globalThis._ab_codePluginHost?.emitEvent?.('run_end_hook', {",
 				"      finishReason: ctx.result?.status,",
 				"      iterations: ctx.result?.iterations,",
 				"    });",
@@ -476,7 +476,7 @@ describe.each([
 			emitUpdate: () => {},
 			metadata: {
 				modelSupportsImages: true,
-				__abCodeInternalTelemetry: cyclicTelemetry,
+				_ab_codeInternalTelemetry: cyclicTelemetry,
 			},
 		} as unknown as AgentToolContext);
 		expect(result).toEqual({ echoed: "ok" });

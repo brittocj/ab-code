@@ -2,7 +2,7 @@ import {
 	type RuleFrontmatterWriteResult,
 	resolveRuleWriteRoots,
 	setRuleDisabledInFrontmatter,
-} from "@core/context/instructions/user-instructions/abCode-rules"
+} from "@core/context/instructions/user-instructions/ab-code-rules"
 import { getWorkspaceBasename } from "@core/workspace"
 import type { ToggleAbCodeRuleRequest } from "@shared/proto/ab-code/file"
 import { RuleScope, ToggleAbCodeRules } from "@shared/proto/ab-code/file"

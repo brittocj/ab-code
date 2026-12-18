@@ -113,7 +113,7 @@ describe("account context", () => {
 			expect(probeText("account-name")).toBe("Beatrix");
 			expect(probeText("account-org")).toBe("AB Code Bot Inc");
 		});
-		expect(invoke).toHaveBeenCalledWith("abCode_account", {
+		expect(invoke).toHaveBeenCalledWith("ab_code_account", {
 			action: "abCodeAccount",
 			operation: "fetchMe",
 		});

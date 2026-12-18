@@ -37,7 +37,7 @@ describe("client-scoped telemetry", () => {
 				},
 			}),
 		).toEqual({
-			abCode_type: "desktop",
+			ab_code_type: "desktop",
 			extension_version: "0.0.23",
 			platform: "AB Code Desktop",
 			platform_version: "0.0.23",
@@ -57,7 +57,7 @@ describe("client-scoped telemetry", () => {
 			},
 			metadata: {
 				extension_version: "0.0.82",
-				abCode_type: "hub",
+				ab_code_type: "hub",
 				platform: "ab-code-hub-daemon",
 				platform_version: "v24.0.0",
 				os_type: "darwin",
@@ -95,7 +95,7 @@ describe("client-scoped telemetry", () => {
 			account_email: "dev@example.com",
 			organization_id: "org-1",
 			extension_version: "0.0.23",
-			abCode_type: "desktop",
+			ab_code_type: "desktop",
 			platform: "AB Code Desktop",
 			platform_version: "0.0.23",
 			os_type: "darwin",
@@ -121,7 +121,7 @@ describe("client-scoped telemetry", () => {
 			},
 			metadata: {
 				extension_version: "0.0.82",
-				abCode_type: "hub",
+				ab_code_type: "hub",
 				platform: "ab-code-hub-daemon",
 				platform_version: "v24.0.0",
 			},
@@ -134,7 +134,7 @@ describe("client-scoped telemetry", () => {
 		telemetry.capture({ event: CORE_TELEMETRY_EVENTS.TASK.CREATED });
 
 		expect(emit).toHaveBeenCalledWith(CORE_TELEMETRY_EVENTS.TASK.CREATED, {
-			abCode_type: "desktop",
+			ab_code_type: "desktop",
 			platform: "ab-code-desktop",
 			distinct_id: "machine-1",
 			device_id: expect.any(String),

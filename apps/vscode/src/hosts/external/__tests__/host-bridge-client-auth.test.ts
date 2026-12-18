@@ -16,7 +16,7 @@ type SeenCall = { method: string; token: string | undefined }
  * fails here instead of silently shipping unauthenticated calls.
  *
  * Tokens enter the way they do in production — set in the environment by the
- * host, then captured and scrubbed by the same bootstrap function abCode-core
+ * host, then captured and scrubbed by the same bootstrap function ab-code-core
  * runs — so this also covers the startup-to-receiver path, not just the
  * middleware in isolation.
  *

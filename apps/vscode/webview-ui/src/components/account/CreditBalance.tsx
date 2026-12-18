@@ -1,4 +1,4 @@
-import { AB_CODE_CREDIT_PURCHASES_ENDED } from "@shared/abCode-provider-stage"
+import { AB_CODE_CREDIT_PURCHASES_ENDED } from "@shared/ab-code-provider-stage"
 import { VSCodeButton } from "@vscode/webview-ui-toolkit/react"
 import { useAbCodeProviderCapabilities } from "@/hooks/useAbCodeProviderCapabilities"
 import VSCodeButtonLink from "../common/VSCodeButtonLink"

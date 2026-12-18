@@ -26,7 +26,7 @@ const PROVIDER_API_KEY_ENV: Record<string, string> = {
 
 function usage(): never {
 	console.error(`Usage:
-	  bun -F @abCode/core test:compaction -- <session-directory> [options]
+	  bun -F @ab-code/core test:compaction -- <session-directory> [options]
 
 Options:
 	  --strategy <strategy>       basic, agentic, or both (default: both)

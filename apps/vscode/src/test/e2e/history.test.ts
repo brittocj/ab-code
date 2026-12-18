@@ -5,7 +5,7 @@ import { E2ETestHelper, e2e } from "./utils/helpers"
 
 /**
  * Seeds an SDK session history record the way a completed task persists it
- * (~/.abCode/data/sessions/<id>/<id>.json, snake_case on disk). `provider` is
+ * (~/.ab-code/data/sessions/<id>/<id>.json, snake_case on disk). `provider` is
  * the field the cost-display suppression keys on.
  */
 function seedSessionRecord(

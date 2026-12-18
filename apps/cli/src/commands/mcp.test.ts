@@ -47,7 +47,7 @@ async function withTempSettings(
 	run: (readTransport: (name: string) => unknown) => Promise<void>,
 ): Promise<void> {
 	const root = mkdtempSync(join(tmpdir(), "cli-mcp-install-wizard-"));
-	const settingsPath = join(root, "abCode_mcp_settings.json");
+	const settingsPath = join(root, "ab_code_mcp_settings.json");
 	vi.stubEnv("AB_CODE_MCP_SETTINGS_PATH", settingsPath);
 	try {
 		await run((name) => {
@@ -422,7 +422,7 @@ describe("mcp uninstall command", () => {
 	});
 
 	function writeSettings(): string {
-		const settingsPath = join(root, "abCode_mcp_settings.json");
+		const settingsPath = join(root, "ab_code_mcp_settings.json");
 		writeFileSync(
 			settingsPath,
 			JSON.stringify(

@@ -26,10 +26,10 @@ describe("AgentAurora", () => {
 	it("renders the deterministic decorative field", async () => {
 		await act(async () => root.render(<AgentAurora />));
 
-		const aurora = container.querySelector(".abCode-ui-agent-aurora");
+		const aurora = container.querySelector(".ab-code-ui-agent-aurora");
 		expect(aurora?.getAttribute("aria-hidden")).toBe("true");
 		expect(
-			aurora?.querySelectorAll(".abCode-ui-agent-aurora__star"),
+			aurora?.querySelectorAll(".ab-code-ui-agent-aurora__star"),
 		).toHaveLength(32);
 		const markup = aurora?.innerHTML;
 

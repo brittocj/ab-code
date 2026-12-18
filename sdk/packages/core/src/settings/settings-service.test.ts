@@ -660,7 +660,7 @@ Use the browser.`,
 	it("lists and toggles MCP server disabled state", async () => {
 		const tempRoot = await mkdtemp(join(tmpdir(), "core-settings-"));
 		tempRoots.push(tempRoot);
-		const settingsPath = join(tempRoot, "abCode_mcp_settings.json");
+		const settingsPath = join(tempRoot, "ab_code_mcp_settings.json");
 		process.env.AB_CODE_MCP_SETTINGS_PATH = settingsPath;
 		await writeFile(
 			settingsPath,

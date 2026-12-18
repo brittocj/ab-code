@@ -24,7 +24,7 @@ function envelope(
 describe("HubEventLogStore", () => {
 	it("opens its database in WAL mode", () => {
 		const dbPath = join(
-			mkdtempSync(join(tmpdir(), "abCode-hub-events-")),
+			mkdtempSync(join(tmpdir(), "ab-code-hub-events-")),
 			"hub-events.db",
 		);
 		const log = new HubEventLogStore({ dbPath });
@@ -110,7 +110,7 @@ describe("HubEventLogStore", () => {
 
 	it("prunes by size budget and shrinks the file on disk", () => {
 		const dbPath = join(
-			mkdtempSync(join(tmpdir(), "abCode-hub-events-")),
+			mkdtempSync(join(tmpdir(), "ab-code-hub-events-")),
 			"hub-events.db",
 		);
 		const log = new HubEventLogStore({ dbPath, maxTotalBytes: 256 * 1024 });

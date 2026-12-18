@@ -1,5 +1,5 @@
-import { abCodeProviderStageNotice } from "@shared/abCode-provider-stage"
-import { isAbCodeManagedProvider } from "@shared/utils/abCode"
+import { abCodeProviderStageNotice } from "@shared/ab-code-provider-stage"
+import { isAbCodeManagedProvider } from "@shared/utils/ab-code"
 import { ArrowRightIcon, InfoIcon, TriangleAlertIcon } from "lucide-react"
 import { useState } from "react"
 import { Button } from "@/components/ui/button"

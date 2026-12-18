@@ -245,7 +245,7 @@ interface SharedHubServerEntry {
 }
 
 const SHARED_SERVERS = new Map<string, SharedHubServerEntry>();
-const HUB_AUTH_PROTOCOL_PREFIX = "abCode-hub-auth.";
+const HUB_AUTH_PROTOCOL_PREFIX = "ab-code-hub-auth.";
 const HUB_SOCKET_HEARTBEAT_INTERVAL_MS = 30_000;
 const HUB_STARTUP_ROLLBACK_TIMEOUT_MS = 2_000;
 /** How long ensure waits for a retiring predecessor's endpoint and lock. */

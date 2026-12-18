@@ -47,11 +47,11 @@ describe("hub discovery", () => {
 	it("stores shared hub discovery under the locks directory by default", () => {
 		snapshot = captureEnv();
 		delete process.env.AB_CODE_HUB_DISCOVERY_PATH;
-		process.env.AB_CODE_DATA_DIR = "/tmp/abCode-data";
+		process.env.AB_CODE_DATA_DIR = "/tmp/ab-code-data";
 
 		expect(resolveHubOwnerContext("shared").discoveryPath).toBe(
 			join(
-				"/tmp/abCode-data",
+				"/tmp/ab-code-data",
 				"locks",
 				"hub",
 				"owners",
@@ -196,7 +196,7 @@ describe("hub discovery", () => {
 	it("writes and clears discovery records at the resolved location", async () => {
 		snapshot = captureEnv();
 		delete process.env.AB_CODE_HUB_DISCOVERY_PATH;
-		process.env.AB_CODE_DATA_DIR = "/tmp/abCode-data";
+		process.env.AB_CODE_DATA_DIR = "/tmp/ab-code-data";
 
 		const discoveryPath = resolveHubOwnerContext("shared").discoveryPath;
 		const record = {
@@ -228,7 +228,7 @@ describe("hub discovery", () => {
 	it("rejects discovery records without an auth token", async () => {
 		snapshot = captureEnv();
 		delete process.env.AB_CODE_HUB_DISCOVERY_PATH;
-		process.env.AB_CODE_DATA_DIR = "/tmp/abCode-data";
+		process.env.AB_CODE_DATA_DIR = "/tmp/ab-code-data";
 
 		const discoveryPath = resolveHubOwnerContext("missing-auth").discoveryPath;
 		await mkdir(dirname(discoveryPath), { recursive: true });
@@ -254,7 +254,7 @@ describe("hub discovery", () => {
 	it("ignores invalid records for recovery but rejects them for shutdown", async () => {
 		snapshot = captureEnv();
 		delete process.env.AB_CODE_HUB_DISCOVERY_PATH;
-		process.env.AB_CODE_DATA_DIR = "/tmp/abCode-data";
+		process.env.AB_CODE_DATA_DIR = "/tmp/ab-code-data";
 		const discoveryPath =
 			resolveHubOwnerContext("invalid-record").discoveryPath;
 		await mkdir(dirname(discoveryPath), { recursive: true });
@@ -271,7 +271,7 @@ describe("hub discovery", () => {
 	it("propagates discovery read errors instead of reporting absence", async () => {
 		snapshot = captureEnv();
 		delete process.env.AB_CODE_HUB_DISCOVERY_PATH;
-		process.env.AB_CODE_DATA_DIR = "/tmp/abCode-data";
+		process.env.AB_CODE_DATA_DIR = "/tmp/ab-code-data";
 		const discoveryPath = resolveHubOwnerContext(
 			"directory-read-error",
 		).discoveryPath;
@@ -288,7 +288,7 @@ describe("hub discovery", () => {
 	it("serializes generation cleanup with replacement publication", async () => {
 		snapshot = captureEnv();
 		delete process.env.AB_CODE_HUB_DISCOVERY_PATH;
-		process.env.AB_CODE_DATA_DIR = "/tmp/abCode-data";
+		process.env.AB_CODE_DATA_DIR = "/tmp/ab-code-data";
 		const discoveryPath = resolveHubOwnerContext(
 			"generation-mutation-race",
 		).discoveryPath;
@@ -364,7 +364,7 @@ describe("hub discovery", () => {
 
 	// Bun's fetch honors HTTP(S)_PROXY with no localhost bypass, so on proxy
 	// machines every loopback hub probe went to the proxy and the healthy hub
-	// looked unreachable (abCode/abCode#14265, #14292). The probe must exempt
+	// looked unreachable (ab-code/abCode#14265, #14292). The probe must exempt
 	// loopback before dialing.
 	it("exempts loopback from a configured proxy before probing", async () => {
 		const previous = {

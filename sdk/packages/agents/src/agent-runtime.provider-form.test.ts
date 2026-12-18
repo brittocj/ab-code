@@ -17,7 +17,7 @@ const { createAgentModel, createGateway } = vi.hoisted(() => {
 	return { createAgentModel, createGateway };
 });
 
-vi.mock("@abCode/llms", () => ({
+vi.mock("@ab-code/llms", () => ({
 	createGateway,
 }));
 

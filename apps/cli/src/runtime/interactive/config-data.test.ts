@@ -518,7 +518,7 @@ Find installable skills.`,
 	it("loads plugin-owned MCP servers from settings", async () => {
 		const tempRoot = await mkdtemp(join(tmpdir(), "cli-config-data-"));
 		tempRoots.push(tempRoot);
-		const settingsPath = join(tempRoot, "abCode_mcp_settings.json");
+		const settingsPath = join(tempRoot, "ab_code_mcp_settings.json");
 		process.env.AB_CODE_MCP_SETTINGS_PATH = settingsPath;
 		const pluginPath = await writeMcpSettingsPlugin(tempRoot);
 		await writeFile(
@@ -958,7 +958,7 @@ Review with the bundled skill.`,
 	it("toggles MCP server enabled state through core settings", async () => {
 		const tempRoot = await mkdtemp(join(tmpdir(), "cli-config-data-"));
 		tempRoots.push(tempRoot);
-		const settingsPath = join(tempRoot, "abCode_mcp_settings.json");
+		const settingsPath = join(tempRoot, "ab_code_mcp_settings.json");
 		process.env.AB_CODE_MCP_SETTINGS_PATH = settingsPath;
 		await writeFile(
 			settingsPath,
@@ -1002,7 +1002,7 @@ Review with the bundled skill.`,
 	it("disables and re-syncs plugin-owned MCP servers when toggling plugins", async () => {
 		const tempRoot = await mkdtemp(join(tmpdir(), "cli-config-data-"));
 		tempRoots.push(tempRoot);
-		const settingsPath = join(tempRoot, "abCode_mcp_settings.json");
+		const settingsPath = join(tempRoot, "ab_code_mcp_settings.json");
 		process.env.AB_CODE_GLOBAL_SETTINGS_PATH = join(
 			tempRoot,
 			"global-settings.json",
@@ -1079,7 +1079,7 @@ Review with the bundled skill.`,
 		async () => {
 			const tempRoot = await mkdtemp(join(tmpdir(), "cli-config-data-"));
 			tempRoots.push(tempRoot);
-			const settingsPath = join(tempRoot, "abCode_mcp_settings.json");
+			const settingsPath = join(tempRoot, "ab_code_mcp_settings.json");
 			const globalSettingsPath = join(tempRoot, "global-settings.json");
 			process.env.AB_CODE_GLOBAL_SETTINGS_PATH = globalSettingsPath;
 			process.env.AB_CODE_MCP_SETTINGS_PATH = settingsPath;
@@ -1138,7 +1138,7 @@ Review with the bundled skill.`,
 	it("surfaces MCP OAuth status and errors", async () => {
 		const tempRoot = await mkdtemp(join(tmpdir(), "cli-config-data-"));
 		tempRoots.push(tempRoot);
-		const settingsPath = join(tempRoot, "abCode_mcp_settings.json");
+		const settingsPath = join(tempRoot, "ab_code_mcp_settings.json");
 		process.env.AB_CODE_MCP_SETTINGS_PATH = settingsPath;
 		await writeFile(
 			settingsPath,

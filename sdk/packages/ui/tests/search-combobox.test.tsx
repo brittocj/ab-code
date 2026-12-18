@@ -22,10 +22,10 @@ afterEach(async () => {
 });
 
 const options = [
-	{ label: "abCode/abCode", value: "abCode" },
+	{ label: "ab-code/abCode", value: "abCode" },
 	{
 		description: "Cloud dashboard",
-		label: "abCode/core-platform",
+		label: "ab-code/core-platform",
 		value: "core-platform",
 	},
 ];
@@ -47,7 +47,7 @@ describe("SearchCombobox", () => {
 		);
 
 		const trigger = container.querySelector("button");
-		expect(trigger?.getAttribute("aria-label")).toBe("Repository: abCode/abCode");
+		expect(trigger?.getAttribute("aria-label")).toBe("Repository: ab-code/abCode");
 		expect(onOpen).not.toHaveBeenCalled();
 		await act(async () => trigger?.click());
 		expect(onOpen).toHaveBeenCalledTimes(1);
@@ -62,9 +62,9 @@ describe("SearchCombobox", () => {
 		});
 
 		const panel = container.querySelector('[role="dialog"]');
-		expect(panel?.textContent).not.toContain("abCode/abCode");
+		expect(panel?.textContent).not.toContain("ab-code/abCode");
 		const match = Array.from(panel?.querySelectorAll("button") ?? []).find(
-			(button) => button.textContent === "abCode/core-platformCloud dashboard",
+			(button) => button.textContent === "ab-code/core-platformCloud dashboard",
 		);
 		await act(async () => match?.click());
 
@@ -133,7 +133,7 @@ describe("SearchCombobox", () => {
 			"-option-1",
 		);
 		const active = container.querySelector('[data-active="true"]');
-		expect(active?.textContent).toContain("abCode/core-platform");
+		expect(active?.textContent).toContain("ab-code/core-platform");
 		await act(async () => {
 			search?.dispatchEvent(
 				new KeyboardEvent("keydown", { bubbles: true, key: "Enter" }),
@@ -212,7 +212,7 @@ describe("SearchCombobox", () => {
 		expect(panel?.textContent).toContain("No cost");
 		expect(panel?.textContent).toContain("All models");
 		expect(
-			panel?.querySelector(".abCode-ui-search-combobox__badge")?.textContent,
+			panel?.querySelector(".ab-code-ui-search-combobox__badge")?.textContent,
 		).toBe("NEW");
 
 		const search = container.querySelector("input");
@@ -231,7 +231,7 @@ describe("SearchCombobox", () => {
 		expect(searchedPanel?.textContent).toContain("DeepSeek V4 Flash");
 		// Options remain searchable by id, and label matches are highlighted.
 		expect(
-			searchedPanel?.querySelector(".abCode-ui-search-combobox__match")
+			searchedPanel?.querySelector(".ab-code-ui-search-combobox__match")
 				?.textContent,
 		).toBe("DeepSeek");
 	});
@@ -294,7 +294,7 @@ describe("SearchCombobox", () => {
 		await act(async () => container.querySelector("button")?.click());
 		await act(async () => render(true));
 		const optionButtons = container.querySelectorAll<HTMLButtonElement>(
-			".abCode-ui-search-combobox__option",
+			".ab-code-ui-search-combobox__option",
 		);
 		expect(optionButtons[1]?.disabled).toBe(true);
 		await act(async () => optionButtons[1]?.click());

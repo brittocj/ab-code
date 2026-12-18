@@ -85,7 +85,7 @@ export class FileContextTracker {
 	 */
 	async trackFileContext(
 		filePath: string,
-		operation: "read_tool" | "user_edited" | "abCode_edited" | "file_mentioned",
+		operation: "read_tool" | "user_edited" | "ab_code_edited" | "file_mentioned",
 	) {
 		try {
 			const cwd = await getCwd();
@@ -145,8 +145,8 @@ export class FileContextTracker {
 				path: filePath,
 				record_state: "active",
 				record_source: source,
-				abCode_read_date: getLatestDateForField(filePath, "abCode_read_date"),
-				abCode_edit_date: getLatestDateForField(filePath, "abCode_edit_date"),
+				ab_code_read_date: getLatestDateForField(filePath, "ab_code_read_date"),
+				ab_code_edit_date: getLatestDateForField(filePath, "ab_code_edit_date"),
 				user_edit_date: getLatestDateForField(filePath, "user_edit_date"),
 			};
 
@@ -157,16 +157,16 @@ export class FileContextTracker {
 					this.recentlyModifiedFiles.add(filePath);
 					break;
 
-				// abCode_edited: AB Code has edited the file
-				case "abCode_edited":
-					newEntry.abCode_read_date = now;
-					newEntry.abCode_edit_date = now;
+				// ab_code_edited: AB Code has edited the file
+				case "ab_code_edited":
+					newEntry.ab_code_read_date = now;
+					newEntry.ab_code_edit_date = now;
 					break;
 
 				// read_tool/file_mentioned: AB Code has read the file via a tool or file mention
 				case "read_tool":
 				case "file_mentioned":
-					newEntry.abCode_read_date = now;
+					newEntry.ab_code_read_date = now;
 					break;
 			}
 
@@ -221,7 +221,7 @@ export class FileContextTracker {
 			if (taskMetadata?.files_in_context) {
 				for (const fileEntry of taskMetadata.files_in_context) {
 					const abCodeEditedAfter =
-						fileEntry.abCode_edit_date && fileEntry.abCode_edit_date > messageTs;
+						fileEntry.ab_code_edit_date && fileEntry.ab_code_edit_date > messageTs;
 					const userEditedAfter =
 						fileEntry.user_edit_date && fileEntry.user_edit_date > messageTs;
 

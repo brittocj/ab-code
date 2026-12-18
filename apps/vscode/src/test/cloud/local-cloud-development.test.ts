@@ -155,7 +155,7 @@ describe("local cloud development ownership", () => {
 				},
 			])
 			const personal = await service.getGitHubConnection()
-			expect(personal.repositories).toMatchObject([{ id: 1, fullName: "abCode/fixture" }])
+			expect(personal.repositories).toMatchObject([{ id: 1, fullName: "ab-code/fixture" }])
 			expect(await service.listBranches(1)).toEqual(["main", "fixture"])
 			const personalSession = await service.createSession({
 				modelId: "fixture-model",
@@ -168,7 +168,7 @@ describe("local cloud development ownership", () => {
 			expect(organization).toMatchObject({
 				connected: true,
 				connectUrl: `${environment.apiBaseUrl}/dashboard/organization/integrations`,
-				repositories: [{ id: 2, fullName: "abCode/organization-fixture" }],
+				repositories: [{ id: 2, fullName: "ab-code/organization-fixture" }],
 			})
 			expect(await service.listBranches(2)).toEqual(["main", "organization-fixture"])
 			// A repository outside the account scope has no branches to offer, rather than an error.
@@ -276,7 +276,7 @@ describe("local cloud development ownership", () => {
 			for (const record of sessions) {
 				expect(record.status).toBe("active")
 				expect(isCloudSessionExpired(record)).toBe(true)
-				expect(record.repoContext).toEqual({ repoUrl: "https://github.com/abCode/fixture", branch: "main" })
+				expect(record.repoContext).toEqual({ repoUrl: "https://github.com/ab-code/fixture", branch: "main" })
 				expect(Date.parse(record.createdAt)).toBeLessThan(Date.parse(record.expiredAt ?? ""))
 				expect(await service.getStatus(record.id)).toEqual({ status: "expired" })
 				const upgrade = await new Promise<{ status: number; body: string }>((resolve, reject) => {
@@ -313,7 +313,7 @@ describe("local cloud development ownership", () => {
 			})
 			expect(missing.status).toBe(404)
 			expect(await missing.json()).toEqual({ error: "no history captured for this session" })
-			const live = await service.createSession({ modelId: "fixture-model", repoUrl: "https://github.com/abCode/fixture" })
+			const live = await service.createSession({ modelId: "fixture-model", repoUrl: "https://github.com/ab-code/fixture" })
 			expect(await service.getHistory(live.id)).toEqual([])
 		} finally {
 			await development.dispose()
@@ -362,7 +362,7 @@ describe("local cloud development ownership", () => {
 			getAuthToken: async () => development.environment.accessToken,
 			getActiveOrganizationId: () => undefined,
 		})
-		const record = await service.createSession({ modelId: "fixture-model", repoUrl: "https://github.com/abCode/fixture" })
+		const record = await service.createSession({ modelId: "fixture-model", repoUrl: "https://github.com/ab-code/fixture" })
 		const sandbox = await development.environment.activateSession(record.id)
 		if (!sandbox.hub) throw new Error("Expected a real Hub")
 		const close = sandbox.hub.close.bind(sandbox.hub)

@@ -2,7 +2,7 @@ import {
 	type AutoApprovalSettings,
 	DEFAULT_AUTO_APPROVAL_SETTINGS,
 } from "@shared/AutoApprovalSettings";
-import type { AbCodeRulesToggles } from "@shared/abCode-rules";
+import type { AbCodeRulesToggles } from "@shared/ab-code-rules";
 import {
 	type ApiProvider,
 	DEFAULT_API_PROVIDER,

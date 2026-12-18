@@ -43,13 +43,13 @@ describe("connector autostart", () => {
 		useTempDataDir();
 		persistConnectorConnection(
 			"telegram",
-			"abCode_bot",
+			"ab_code_bot",
 			["-k", "123:token", "-i", "--allow-user", "42", "--interactive"],
 			"/workspace",
 		);
 
 		const record = withStore((store) =>
-			store.getConnection("telegram", "abCode_bot"),
+			store.getConnection("telegram", "ab_code_bot"),
 		);
 		expect(record?.connectArgs).toEqual([
 			"-k",
@@ -66,7 +66,7 @@ describe("connector autostart", () => {
 		useTempDataDir();
 		persistConnectorConnection(
 			"telegram",
-			"abCode_bot",
+			"ab_code_bot",
 			["-k", "123:token"],
 			"/telegram-workspace",
 		);
@@ -87,17 +87,17 @@ describe("connector autostart", () => {
 		expect(start).toHaveBeenCalledTimes(1);
 		expect(start).toHaveBeenCalledWith({
 			channel: "telegram",
-			instanceId: "abCode_bot",
+			instanceId: "ab_code_bot",
 			args: ["-k", "123:token", "--cwd", "/telegram-workspace"],
 		});
 		expect(attempts).toEqual([
-			{ channel: "telegram", instanceId: "abCode_bot", ok: true },
+			{ channel: "telegram", instanceId: "ab_code_bot", ok: true },
 		]);
 	});
 
 	it("persists the originating workspace for env-only connectors", async () => {
 		useTempDataDir();
-		persistConnectorConnection("telegram", "abCode_bot", [], "/workspace");
+		persistConnectorConnection("telegram", "ab_code_bot", [], "/workspace");
 
 		const start = vi.fn().mockResolvedValue(true);
 		const attempts = await reconnectPersistedConnectors({ start });
@@ -105,23 +105,23 @@ describe("connector autostart", () => {
 		expect(start).toHaveBeenCalledTimes(1);
 		expect(start).toHaveBeenCalledWith({
 			channel: "telegram",
-			instanceId: "abCode_bot",
+			instanceId: "ab_code_bot",
 			args: ["--cwd", "/workspace"],
 		});
 		expect(attempts).toEqual([
-			{ channel: "telegram", instanceId: "abCode_bot", ok: true },
+			{ channel: "telegram", instanceId: "ab_code_bot", ok: true },
 		]);
 	});
 
 	it("lets the host skip connectors that are known to be healthy", async () => {
 		useTempDataDir();
-		persistConnectorConnection("telegram", "abCode_bot", ["-k", "123:token"]);
+		persistConnectorConnection("telegram", "ab_code_bot", ["-k", "123:token"]);
 
 		const start = vi.fn().mockResolvedValue(true);
 		const attempts = await reconnectPersistedConnectors({
 			start,
 			isHealthy: ({ channel, instanceId }) =>
-				channel === "telegram" && instanceId === "abCode_bot",
+				channel === "telegram" && instanceId === "ab_code_bot",
 		});
 
 		expect(start).not.toHaveBeenCalled();
@@ -132,21 +132,21 @@ describe("connector autostart", () => {
 		useTempDataDir();
 		persistConnectorConnection(
 			"telegram",
-			"abCode_bot",
+			"ab_code_bot",
 			["-k", "123:token", "--cwd=/explicit"],
 			"/ignored",
 		);
 
 		expect(
 			withStore(
-				(store) => store.getConnection("telegram", "abCode_bot")?.connectArgs,
+				(store) => store.getConnection("telegram", "ab_code_bot")?.connectArgs,
 			),
 		).toEqual(["-k", "123:token", "--cwd=/explicit"]);
 	});
 
 	it("reports failed reconnect attempts", async () => {
 		useTempDataDir();
-		persistConnectorConnection("telegram", "abCode_bot", ["-k", "123:token"]);
+		persistConnectorConnection("telegram", "ab_code_bot", ["-k", "123:token"]);
 
 		const start = vi.fn().mockRejectedValue(new Error("boom"));
 		const attempts = await reconnectPersistedConnectors({ start });
@@ -154,7 +154,7 @@ describe("connector autostart", () => {
 		expect(attempts).toEqual([
 			{
 				channel: "telegram",
-				instanceId: "abCode_bot",
+				instanceId: "ab_code_bot",
 				ok: false,
 				error: "boom",
 			},
@@ -181,7 +181,7 @@ describe("connector autostart", () => {
 
 	it("disables all connectors when no channel is given", async () => {
 		useTempDataDir();
-		persistConnectorConnection("telegram", "abCode_bot", ["-k", "123:token"]);
+		persistConnectorConnection("telegram", "ab_code_bot", ["-k", "123:token"]);
 		persistConnectorConnection("slack", "workspace", ["--bot-token", "xoxb"]);
 		disableConnectorAutostart();
 

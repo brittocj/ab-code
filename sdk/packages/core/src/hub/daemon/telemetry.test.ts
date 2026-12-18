@@ -82,7 +82,7 @@ describe("createHubDaemonTelemetry", () => {
 		expect(mockCreateConfiguredTelemetryHandle).toHaveBeenCalledWith(
 			expect.objectContaining({
 				metadata: expect.objectContaining({
-					abCode_type: "hub",
+					ab_code_type: "hub",
 					platform: "ab-code-hub-daemon",
 				}),
 			}),

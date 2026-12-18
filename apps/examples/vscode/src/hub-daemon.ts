@@ -56,7 +56,7 @@ function createDaemonTelemetry(
 	const config = createAbCodeTelemetryServiceConfig({
 		metadata: createAbCodeTelemetryServiceMetadata({
 			extension_version: metadata.extension_version,
-			abCode_type: metadata.abCode_type,
+			ab_code_type: metadata.ab_code_type,
 			platform: metadata.platform,
 			platform_version: metadata.platform_version,
 			os_type: metadata.os_type ?? os.platform(),

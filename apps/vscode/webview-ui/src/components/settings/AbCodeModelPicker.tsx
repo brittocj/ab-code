@@ -1,4 +1,4 @@
-import { AB_CODE_RECOMMENDED_MODELS_FALLBACK } from "@shared/abCode/recommended-models";
+import { AB_CODE_RECOMMENDED_MODELS_FALLBACK } from "@shared/ab-code/recommended-models";
 import { openAiModelInfoSafeDefaults } from "@shared/api";
 import { EmptyRequest, StringRequest } from "@shared/proto/ab-code/common";
 import {

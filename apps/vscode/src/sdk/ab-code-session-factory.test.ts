@@ -19,7 +19,7 @@ import {
 	resolveAzureProviderConfig,
 	resolveProviderFetch,
 	updateHistoryItem,
-} from "@/sdk/abCode-session-factory"
+} from "@/sdk/ab-code-session-factory"
 import { parseProviderId } from "./model-catalog/provider-id"
 import { createProviderConfigStore } from "./model-catalog/store"
 import { normalizeProviderReasoningSettings } from "./provider-reasoning"

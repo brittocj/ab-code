@@ -24,8 +24,8 @@ afterEach(() => {
 const abCode: CloudRepository = {
 	id: 7,
 	name: "abCode",
-	fullName: "abCode/abCode",
-	url: "https://github.com/abCode/abCode",
+	fullName: "ab-code/abCode",
+	url: "https://github.com/ab-code/abCode",
 	defaultBranch: "main",
 }
 const other: CloudRepository = {
@@ -76,7 +76,7 @@ async function settle() {
 describe("SdkCloudTaskTarget", () => {
 	it("stores only the user's choice and resolves the rest on read", async () => {
 		const { target, globalState } = makeTarget()
-		mocks.workspaceDefaults.mockResolvedValue({ repoUrl: "https://github.com/abCode/abCode", branch: "feature/x" })
+		mocks.workspaceDefaults.mockResolvedValue({ repoUrl: "https://github.com/ab-code/abCode", branch: "feature/x" })
 
 		await target.choose({ target: "cloud" })
 		expect(globalState.cloudTaskTarget).toEqual({ target: "cloud" })
@@ -92,9 +92,9 @@ describe("SdkCloudTaskTarget", () => {
 		expect(target.view()).toEqual({
 			target: "cloud",
 			repositoryId: 7,
-			repoUrl: "https://github.com/abCode/abCode",
+			repoUrl: "https://github.com/ab-code/abCode",
 			branch: "feature/x",
-			workspaceRepoUrl: "https://github.com/abCode/abCode",
+			workspaceRepoUrl: "https://github.com/ab-code/abCode",
 		})
 	})
 
@@ -126,7 +126,7 @@ describe("SdkCloudTaskTarget", () => {
 		await settle()
 		expect(first.target.view()).toMatchObject({ repositoryId: other.id, branch: "release" })
 
-		// Same install, another account: only abCode/abCode is reachable.
+		// Same install, another account: only ab-code/abCode is reachable.
 		const second = makeTarget({ stateManager: makeStateManager(globalState), getAccountScope: () => "user-2:" })
 		second.cloudSessions.getGitHubConnection.mockResolvedValue({ connected: true, connectUrl: "", repositories: [abCode] })
 		second.target.view()
@@ -138,7 +138,7 @@ describe("SdkCloudTaskTarget", () => {
 
 	it("suggests the workspace branch only once GitHub confirms it, and retries a failed check later", async () => {
 		const { target, cloudSessions, advance } = makeTarget()
-		mocks.workspaceDefaults.mockResolvedValue({ repoUrl: "https://github.com/abCode/abCode", branch: "feature/gone" })
+		mocks.workspaceDefaults.mockResolvedValue({ repoUrl: "https://github.com/ab-code/abCode", branch: "feature/gone" })
 		cloudSessions.listBranches.mockRejectedValueOnce(new Error("offline"))
 		await target.choose({ target: "cloud" })
 		target.view()
@@ -188,7 +188,7 @@ describe("SdkCloudTaskTarget", () => {
 
 	it("re-reads repositories and the workspace checkout once they age, keeping the old answer meanwhile", async () => {
 		const { target, cloudSessions, advance } = makeTarget()
-		mocks.workspaceDefaults.mockResolvedValue({ repoUrl: "https://github.com/abCode/abCode", branch: "feature/a" })
+		mocks.workspaceDefaults.mockResolvedValue({ repoUrl: "https://github.com/ab-code/abCode", branch: "feature/a" })
 		await target.choose({ target: "cloud" })
 		target.view()
 		await settle()
@@ -200,7 +200,7 @@ describe("SdkCloudTaskTarget", () => {
 
 		// The user checks out another branch in the terminal and revokes the
 		// GitHub App's access to the repository in the browser.
-		mocks.workspaceDefaults.mockResolvedValue({ repoUrl: "https://github.com/abCode/abCode", branch: "feature/b" })
+		mocks.workspaceDefaults.mockResolvedValue({ repoUrl: "https://github.com/ab-code/abCode", branch: "feature/b" })
 		cloudSessions.getGitHubConnection.mockResolvedValue({ connected: true, connectUrl: "", repositories: [other] })
 
 		advance(WORKSPACE_MAX_AGE_MS)

@@ -72,7 +72,7 @@ function highlightMatch(label: string, query: string): ReactNode {
 	return (
 		<>
 			{label.slice(0, index)}
-			<span className="abCode-ui-search-combobox__match font-abCode-ui-semibold text-abCode-ui-foreground">
+			<span className="ab-code-ui-search-combobox__match font-ab-code-ui-semibold text-ab-code-ui-foreground">
 				{label.slice(index, index + normalized.length)}
 			</span>
 			{label.slice(index + normalized.length)}
@@ -230,11 +230,11 @@ export function SearchCombobox({
 			<button
 				aria-selected={isSelected}
 				className={[
-					"abCode-ui-search-combobox__option flex w-full cursor-pointer items-center gap-2 rounded-abCode-ui-md border-0 px-2 py-1.5 text-left text-abCode-ui-foreground",
+					"ab-code-ui-search-combobox__option flex w-full cursor-pointer items-center gap-2 rounded-ab-code-ui-md border-0 px-2 py-1.5 text-left text-ab-code-ui-foreground",
 					isSelected
-						? "bg-abCode-ui-accent"
+						? "bg-ab-code-ui-accent"
 						: isActive
-							? "bg-abCode-ui-surface-hover"
+							? "bg-ab-code-ui-surface-hover"
 							: "bg-transparent",
 				].join(" ")}
 				data-active={isActive || undefined}
@@ -253,19 +253,19 @@ export function SearchCombobox({
 				type="button"
 			>
 				{option.icon}
-				<span className="abCode-ui-search-combobox__option-copy flex min-w-0 flex-1 flex-col text-abCode-ui-sm">
+				<span className="ab-code-ui-search-combobox__option-copy flex min-w-0 flex-1 flex-col text-ab-code-ui-sm">
 					<span className="flex min-w-0 items-center gap-1.5">
 						<span className="truncate">
 							{highlightMatch(option.label, search)}
 						</span>
 						{option.badge ? (
-							<span className="abCode-ui-search-combobox__badge inline-flex shrink-0 items-center rounded-abCode-ui-sm bg-abCode-ui-surface-hover px-1 py-px font-abCode-ui-medium text-[0.625rem] text-abCode-ui-muted-foreground uppercase tracking-wide">
+							<span className="ab-code-ui-search-combobox__badge inline-flex shrink-0 items-center rounded-ab-code-ui-sm bg-ab-code-ui-surface-hover px-1 py-px font-ab-code-ui-medium text-[0.625rem] text-ab-code-ui-muted-foreground uppercase tracking-wide">
 								{option.badge}
 							</span>
 						) : null}
 					</span>
 					{option.description ? (
-						<small className="truncate text-[0.625rem] text-abCode-ui-muted-foreground">
+						<small className="truncate text-[0.625rem] text-ab-code-ui-muted-foreground">
 							{option.description}
 						</small>
 					) : null}
@@ -273,7 +273,7 @@ export function SearchCombobox({
 				{isSelected ? (
 					<svg
 						aria-hidden="true"
-						className="abCode-ui-search-combobox__check size-3 shrink-0"
+						className="ab-code-ui-search-combobox__check size-3 shrink-0"
 						fill="none"
 						stroke="currentColor"
 						strokeLinecap="round"
@@ -298,12 +298,12 @@ export function SearchCombobox({
 					rows.push(
 						<div
 							className={[
-								"abCode-ui-search-combobox__section px-2 pb-1 text-abCode-ui-muted-foreground",
+								"ab-code-ui-search-combobox__section px-2 pb-1 text-ab-code-ui-muted-foreground",
 								index === 0 ? "pt-1" : "pt-2.5",
 							].join(" ")}
 							key={`section-${option.section}`}
 						>
-							<div className="font-abCode-ui-medium text-[0.625rem] uppercase tracking-wider">
+							<div className="font-ab-code-ui-medium text-[0.625rem] uppercase tracking-wider">
 								{section.label}
 							</div>
 							{section.description ? (
@@ -321,7 +321,7 @@ export function SearchCombobox({
 
 	return (
 		<div
-			className="abCode-ui-search-combobox relative min-w-0"
+			className="ab-code-ui-search-combobox relative min-w-0"
 			ref={containerRef}
 		>
 			<button
@@ -330,7 +330,7 @@ export function SearchCombobox({
 				aria-haspopup="dialog"
 				aria-label={`${ariaLabel}: ${displayedValue}`}
 				className={[
-					"abCode-ui-search-combobox__trigger inline-flex min-w-0 cursor-pointer items-center gap-1 rounded-abCode-ui-md border-0 bg-transparent px-2 py-1 text-abCode-ui-sm font-abCode-ui-medium text-abCode-ui-foreground ease-[ease] [&:hover:not(:disabled)]:bg-abCode-ui-surface-hover focus-visible:outline-2 focus-visible:outline-abCode-ui-ring focus-visible:outline-offset-0 disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none",
+					"ab-code-ui-search-combobox__trigger inline-flex min-w-0 cursor-pointer items-center gap-1 rounded-ab-code-ui-md border-0 bg-transparent px-2 py-1 text-ab-code-ui-sm font-ab-code-ui-medium text-ab-code-ui-foreground ease-[ease] [&:hover:not(:disabled)]:bg-ab-code-ui-surface-hover focus-visible:outline-2 focus-visible:outline-ab-code-ui-ring focus-visible:outline-offset-0 disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none",
 					className,
 				]
 					.filter(Boolean)
@@ -345,12 +345,12 @@ export function SearchCombobox({
 				type="button"
 			>
 				{selected?.icon}
-				<span className="abCode-ui-search-combobox__value min-w-0 truncate">
+				<span className="ab-code-ui-search-combobox__value min-w-0 truncate">
 					{displayedValue}
 				</span>
 				<svg
 					aria-hidden="true"
-					className="abCode-ui-search-combobox__chevron size-2.5 shrink-0 text-abCode-ui-muted-foreground"
+					className="ab-code-ui-search-combobox__chevron size-2.5 shrink-0 text-ab-code-ui-muted-foreground"
 					fill="none"
 					stroke="currentColor"
 					strokeLinecap="round"
@@ -366,19 +366,19 @@ export function SearchCombobox({
 				<div
 					aria-label={`Search ${ariaLabel.toLowerCase()}`}
 					className={[
-						"abCode-ui-search-combobox__panel absolute z-50 overflow-hidden rounded-abCode-ui-lg border border-abCode-ui-border bg-abCode-ui-popover shadow-xl",
-						`abCode-ui-search-combobox__panel--${align}`,
-						`abCode-ui-search-combobox__panel--${placement}`,
+						"ab-code-ui-search-combobox__panel absolute z-50 overflow-hidden rounded-ab-code-ui-lg border border-ab-code-ui-border bg-ab-code-ui-popover shadow-xl",
+						`ab-code-ui-search-combobox__panel--${align}`,
+						`ab-code-ui-search-combobox__panel--${placement}`,
 						align === "start" ? "left-0" : "right-0",
 						placement === "top" ? "bottom-full mb-2" : "top-full mt-2",
 					].join(" ")}
 					role="dialog"
 					style={{ width: panelWidth, maxWidth: "calc(100vw - 1.5rem)" }}
 				>
-					<div className="abCode-ui-search-combobox__search-row flex items-center gap-2 border-abCode-ui-border border-b px-3">
+					<div className="ab-code-ui-search-combobox__search-row flex items-center gap-2 border-ab-code-ui-border border-b px-3">
 						<svg
 							aria-hidden="true"
-							className="abCode-ui-search-combobox__search-icon size-3 shrink-0 text-abCode-ui-muted-foreground"
+							className="ab-code-ui-search-combobox__search-icon size-3 shrink-0 text-ab-code-ui-muted-foreground"
 							fill="none"
 							stroke="currentColor"
 							strokeLinecap="round"
@@ -398,7 +398,7 @@ export function SearchCombobox({
 							aria-label={searchPlaceholder}
 							// biome-ignore lint/a11y/noAutofocus: opening the picker focuses search
 							autoFocus
-							className="abCode-ui-search-combobox__search h-8 w-full border-0 bg-transparent p-0 text-abCode-ui-sm text-abCode-ui-foreground outline-0 placeholder:text-abCode-ui-muted-foreground"
+							className="ab-code-ui-search-combobox__search h-8 w-full border-0 bg-transparent p-0 text-ab-code-ui-sm text-ab-code-ui-foreground outline-0 placeholder:text-ab-code-ui-muted-foreground"
 							onChange={(event) => {
 								scrollModeRef.current = "nearest";
 								setSearch(event.target.value);
@@ -410,16 +410,16 @@ export function SearchCombobox({
 						/>
 					</div>
 					<div
-						className="abCode-ui-search-combobox__options flex max-h-64 flex-col overflow-y-auto overscroll-contain p-1.5"
+						className="ab-code-ui-search-combobox__options flex max-h-64 flex-col overflow-y-auto overscroll-contain p-1.5"
 						id={listboxId}
 						role="listbox"
 					>
 						{loading ? (
-							<div className="abCode-ui-search-combobox__empty p-2 text-abCode-ui-sm text-abCode-ui-muted-foreground">
+							<div className="ab-code-ui-search-combobox__empty p-2 text-ab-code-ui-sm text-ab-code-ui-muted-foreground">
 								{loadingText}
 							</div>
 						) : filtered.length === 0 ? (
-							<div className="abCode-ui-search-combobox__empty p-2 text-abCode-ui-sm text-abCode-ui-muted-foreground">
+							<div className="ab-code-ui-search-combobox__empty p-2 text-ab-code-ui-sm text-ab-code-ui-muted-foreground">
 								{emptyText}
 							</div>
 						) : (

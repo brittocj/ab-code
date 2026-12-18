@@ -56,7 +56,7 @@ describe("AgentAskQuestion", () => {
 		expect(onAnswer).toHaveBeenCalledWith("request-1", "Stop");
 		expect(container.textContent).toContain("Request request-1 · Iteration 2");
 		const meta = container.querySelector<HTMLElement>(
-			".abCode-ui-agent-ask-question__meta",
+			".ab-code-ui-agent-ask-question__meta",
 		);
 		expect(meta?.dataset.slot).toBe("badge");
 	});
@@ -79,10 +79,10 @@ describe("AgentAskQuestion", () => {
 		);
 
 		const input = container.querySelector<HTMLInputElement>(
-			".abCode-ui-agent-ask-question__custom",
+			".ab-code-ui-agent-ask-question__custom",
 		);
 		const submit = container.querySelector<HTMLButtonElement>(
-			".abCode-ui-agent-ask-question__submit",
+			".ab-code-ui-agent-ask-question__submit",
 		);
 		expect(input).not.toBeNull();
 		expect(submit?.disabled).toBe(true);
@@ -128,7 +128,7 @@ describe("AgentAskQuestion", () => {
 		);
 
 		expect(
-			container.querySelector(".abCode-ui-agent-ask-question__custom"),
+			container.querySelector(".ab-code-ui-agent-ask-question__custom"),
 		).toBeNull();
 	});
 
@@ -156,7 +156,7 @@ describe("AgentAskQuestion", () => {
 		expect(buttons[2]?.textContent).toContain("Sending…");
 		expect(
 			container.querySelector<HTMLInputElement>(
-				".abCode-ui-agent-ask-question__custom",
+				".ab-code-ui-agent-ask-question__custom",
 			)?.disabled,
 		).toBe(true);
 		expect(container.textContent).toContain("Could not send answer");
@@ -165,7 +165,7 @@ describe("AgentAskQuestion", () => {
 		);
 		expect(
 			container
-				.querySelector(".abCode-ui-agent-ask-question__item")
+				.querySelector(".ab-code-ui-agent-ask-question__item")
 				?.getAttribute("aria-busy"),
 		).toBe("true");
 	});
@@ -260,16 +260,16 @@ describe("AgentAskQuestion", () => {
 		);
 
 		const optionButtons = container.querySelectorAll<HTMLButtonElement>(
-			".abCode-ui-agent-ask-question__option",
+			".ab-code-ui-agent-ask-question__option",
 		);
 		expect(
 			optionButtons[25]?.querySelector(
-				".abCode-ui-agent-ask-question__option-key",
+				".ab-code-ui-agent-ask-question__option-key",
 			)?.textContent,
 		).toBe("Z");
 		expect(
 			optionButtons[26]?.querySelector(
-				".abCode-ui-agent-ask-question__option-key",
+				".ab-code-ui-agent-ask-question__option-key",
 			),
 		).toBeNull();
 	});

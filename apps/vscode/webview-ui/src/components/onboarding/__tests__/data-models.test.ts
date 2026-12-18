@@ -1,4 +1,4 @@
-import type { OnboardingModel, OnboardingModelGroup } from "@shared/abCode/onboarding"
+import type { OnboardingModel, OnboardingModelGroup } from "@shared/ab-code/onboarding"
 import { describe, expect, it } from "vitest"
 import {
 	AB_CODEPASS_GROUP,

@@ -396,7 +396,7 @@ function ConnectStep({
 			// account context swallows errors, so an invalid key would
 			// otherwise onboard the user into a broken signed-in state.
 			try {
-				const verified = await desktopClient.invoke("abCode_account", {
+				const verified = await desktopClient.invoke("ab_code_account", {
 					action: "abCodeAccount",
 					operation: "fetchMe",
 				});
@@ -1056,7 +1056,7 @@ function AbCodeModelsSummary() {
 	useEffect(() => {
 		let cancelled = false;
 		desktopClient
-			.invoke<AbCodeRecommendedModelsResponse>("list_abCode_recommended_models")
+			.invoke<AbCodeRecommendedModelsResponse>("list_ab_code_recommended_models")
 			.then((response) => {
 				if (!cancelled) {
 					setFreeModels(response?.free ?? []);

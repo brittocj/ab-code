@@ -177,7 +177,7 @@ Read it.
 
 describe("AgendaTaskSpecFileStore", () => {
 	it("atomically writes and reads a canonical task spec", () => {
-		const root = mkdtempSync(join(tmpdir(), "abCode-task-specs-"));
+		const root = mkdtempSync(join(tmpdir(), "ab-code-task-specs-"));
 		roots.push(root);
 		const store = new AgendaTaskSpecFileStore({
 			scope: "workspace",
@@ -212,7 +212,7 @@ describe("AgendaTaskSpecFileStore", () => {
 	});
 
 	it("does not allow paths outside its managed directory", () => {
-		const root = mkdtempSync(join(tmpdir(), "abCode-task-specs-"));
+		const root = mkdtempSync(join(tmpdir(), "ab-code-task-specs-"));
 		roots.push(root);
 		const store = new AgendaTaskSpecFileStore({
 			scope: "global",
@@ -225,7 +225,7 @@ describe("AgendaTaskSpecFileStore", () => {
 	});
 
 	it("refuses create collisions and stale conditional updates", () => {
-		const root = mkdtempSync(join(tmpdir(), "abCode-task-specs-"));
+		const root = mkdtempSync(join(tmpdir(), "ab-code-task-specs-"));
 		roots.push(root);
 		const store = new AgendaTaskSpecFileStore({
 			scope: "global",
@@ -270,8 +270,8 @@ describe("AgendaTaskSpecFileStore", () => {
 	});
 
 	it("rejects a workspace task directory that escapes through a symlink", () => {
-		const root = mkdtempSync(join(tmpdir(), "abCode-task-specs-"));
-		const outside = mkdtempSync(join(tmpdir(), "abCode-task-specs-outside-"));
+		const root = mkdtempSync(join(tmpdir(), "ab-code-task-specs-"));
+		const outside = mkdtempSync(join(tmpdir(), "ab-code-task-specs-outside-"));
 		roots.push(root, outside);
 		mkdirSync(join(root, ".abCode"));
 		symlinkSync(outside, join(root, ".abCode", "tasks"), "dir");

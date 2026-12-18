@@ -8,7 +8,7 @@ import { GeneratedMediaContent } from "../components/index.js";
 
 let container: HTMLDivElement;
 let root: Root;
-const createObjectURL = vi.fn(() => "blob:abCode-generated-media");
+const createObjectURL = vi.fn(() => "blob:ab-code-generated-media");
 const revokeObjectURL = vi.fn();
 
 beforeEach(() => {
@@ -65,7 +65,7 @@ describe("GeneratedMediaContent", () => {
 			`generated-${modality}`,
 		);
 		expect(element?.getAttribute(modality === "file" ? "href" : "src")).toBe(
-			"blob:abCode-generated-media",
+			"blob:ab-code-generated-media",
 		);
 		expect(createObjectURL).toHaveBeenCalledOnce();
 	});
@@ -142,7 +142,7 @@ describe("GeneratedMediaContent", () => {
 			<GeneratedMediaContent media={media("audio", "audio/mpeg")} />,
 		);
 
-		expect(revokeObjectURL).toHaveBeenCalledWith("blob:abCode-generated-media");
+		expect(revokeObjectURL).toHaveBeenCalledWith("blob:ab-code-generated-media");
 	});
 });
 it("shows a styled fallback for native image load errors", async () => {

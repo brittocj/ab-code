@@ -798,9 +798,9 @@ export class PluginRegistry {
 			: undefined;
 		instance.emitEvent = emitEvent;
 		const originalSetup = extension.setup;
-		const wrapped: AgentExtension & { __abCodePluginPath?: string } = {
+		const wrapped: AgentExtension & { _ab_codePluginPath?: string } = {
 			...extension,
-			__abCodePluginPath: entry.pluginPath,
+			_ab_codePluginPath: entry.pluginPath,
 			hooks: this.wrapHooks(entry, instance, extension.hooks, input, timeouts),
 			setup: originalSetup
 				? async (api, ctx) => {

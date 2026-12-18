@@ -127,7 +127,7 @@ describe("AccountView signed-out state", () => {
 		expect(button("Create account").disabled).toBe(false);
 		expect(container.textContent).not.toContain("Sign-in cancelled");
 		expect(
-			invoke.mock.calls.filter(([command]) => command === "abCode_account"),
+			invoke.mock.calls.filter(([command]) => command === "ab_code_account"),
 		).toHaveLength(1);
 	});
 
@@ -162,10 +162,10 @@ describe("AccountView signed-out state", () => {
 		// The auth state gates the rest of the overview: signed out means the
 		// balance/organization commands are never fired.
 		const accountCalls = invoke.mock.calls.filter(
-			([command]) => command === "abCode_account",
+			([command]) => command === "ab_code_account",
 		);
 		expect(accountCalls).toEqual([
-			["abCode_account", { action: "abCodeAccount", operation: "fetchMe" }],
+			["ab_code_account", { action: "abCodeAccount", operation: "fetchMe" }],
 		]);
 	});
 

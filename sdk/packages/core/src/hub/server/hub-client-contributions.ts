@@ -406,7 +406,7 @@ function createUserInstructionServiceProxy(
 		createSkillsExecutor: (allowedSkillNames) =>
 			createSnapshotSkillsExecutor(snapshot, allowedSkillNames),
 		createExtension: (options): AgentExtension => ({
-			name: "abCode-hub-user-instructions",
+			name: "ab-code-hub-user-instructions",
 			manifest: {
 				capabilities: [
 					options.includeRules ? "rules" : undefined,
@@ -421,7 +421,7 @@ function createUserInstructionServiceProxy(
 			setup(api) {
 				if (options.includeRules) {
 					api.registerRule({
-						id: "abCode-hub-user-instructions:rules",
+						id: "ab-code-hub-user-instructions:rules",
 						source: "hub-user-instructions",
 						content: () =>
 							loadRulesForSystemPromptFromRecords(snapshot.records.rule),

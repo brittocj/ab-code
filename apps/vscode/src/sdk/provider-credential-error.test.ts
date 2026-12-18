@@ -85,10 +85,10 @@ describe("reshapeErrorForWebview - rejected credentials (errorClass auth)", () =
 		expect(reshaped).toBe('{"status":401,"message":"Unauthorized"}')
 	})
 
-	it("keeps abCode-pass on the JSON path as well", () => {
+	it("keeps ab-code-pass on the JSON path as well", () => {
 		const reshaped = reshapeErrorForWebview(
 			{ message: '{"status":401,"message":"Unauthorized"}' },
-			"abCode-pass",
+			"ab-code-pass",
 			undefined,
 			"auth",
 		)
@@ -99,7 +99,7 @@ describe("reshapeErrorForWebview - rejected credentials (errorClass auth)", () =
 		expect(reshapeErrorForWebview({ message: "boom" }, "mistral", undefined, "unknown")).toBe("boom")
 	})
 
-	it("does not rewrite when the provider id is unknown, so a abCode-account sign-in card is never suppressed", () => {
+	it("does not rewrite when the provider id is unknown, so a ab-code-account sign-in card is never suppressed", () => {
 		expect(reshapeErrorForWebview({ message: '{"status":401,"message":"Unauthorized"}' }, undefined, undefined, "auth")).toBe(
 			'{"status":401,"message":"Unauthorized"}',
 		)

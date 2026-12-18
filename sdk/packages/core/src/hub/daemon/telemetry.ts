@@ -86,7 +86,7 @@ export function createHubDaemonTelemetry(): HubDaemonTelemetry {
 			// "hub", not "cli": daemon-hosted sessions can be triggered by the
 			// CLI, desktop app, or connectors, so daemon-emitted events must be
 			// distinguishable from the CLI process's own events.
-			abCode_type: "hub",
+			ab_code_type: "hub",
 			platform: "ab-code-hub-daemon",
 			platform_version: process.version,
 			os_type: process.platform,

@@ -1,4 +1,4 @@
-import { AB_CODE_PROVIDER_REMOVED_MESSAGE, abCodeProviderRemovedMessage } from "@shared/abCode-provider-stage"
+import { AB_CODE_PROVIDER_REMOVED_MESSAGE, abCodeProviderRemovedMessage } from "@shared/ab-code-provider-stage"
 import type { AbCodeMessage } from "@shared/ExtensionMessage"
 import { fireEvent, render, screen, waitFor } from "@testing-library/react"
 import { describe, expect, it, vi } from "vitest"

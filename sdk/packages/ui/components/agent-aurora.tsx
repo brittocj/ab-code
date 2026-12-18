@@ -60,13 +60,13 @@ const STARS = Array.from({ length: 32 }, (_, index): AuroraStar => {
 /** Decorative layer that fills its nearest positioned ancestor. */
 export function AgentAurora() {
 	return (
-		<div aria-hidden="true" className="abCode-ui-agent-aurora">
-			<div className="abCode-ui-agent-aurora__horizon abCode-ui-agent-aurora__soft-band" />
-			<div className="abCode-ui-agent-aurora__current abCode-ui-agent-aurora__current--left abCode-ui-agent-aurora__soft-band" />
-			<div className="abCode-ui-agent-aurora__current abCode-ui-agent-aurora__current--right abCode-ui-agent-aurora__soft-band" />
+		<div aria-hidden="true" className="ab-code-ui-agent-aurora">
+			<div className="ab-code-ui-agent-aurora__horizon ab-code-ui-agent-aurora__soft-band" />
+			<div className="ab-code-ui-agent-aurora__current ab-code-ui-agent-aurora__current--left ab-code-ui-agent-aurora__soft-band" />
+			<div className="ab-code-ui-agent-aurora__current ab-code-ui-agent-aurora__current--right ab-code-ui-agent-aurora__soft-band" />
 			{BLOBS.map((blob) => (
 				<div
-					className={`abCode-ui-agent-aurora__blob abCode-ui-agent-aurora__blob--${blob.position}`}
+					className={`ab-code-ui-agent-aurora__blob ab-code-ui-agent-aurora__blob--${blob.position}`}
 					key={blob.id}
 					style={{
 						animationDelay: blob.delay,
@@ -77,7 +77,7 @@ export function AgentAurora() {
 			))}
 			{STARS.map((star) => (
 				<span
-					className="abCode-ui-agent-aurora__star"
+					className="ab-code-ui-agent-aurora__star"
 					key={`${star.left}-${star.top}`}
 					style={{
 						animationDelay: star.delay,

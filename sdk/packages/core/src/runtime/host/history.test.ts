@@ -105,7 +105,7 @@ async function writeMessagesFile(
 	messages: unknown[] = [{ role: "user", content: "hi" }],
 ): Promise<string> {
 	if (!tempSessionDataDir) {
-		tempSessionDataDir = await mkdtemp(join(tmpdir(), "abCode-core-history-"));
+		tempSessionDataDir = await mkdtemp(join(tmpdir(), "ab-code-core-history-"));
 	}
 	const path = join(tempSessionDataDir, filename);
 	await writeFile(
@@ -479,7 +479,7 @@ describe("session history", () => {
 	});
 
 	it("lists directly from a session backend without a runtime host", async () => {
-		tempSessionDataDir = await mkdtemp(join(tmpdir(), "abCode-core-history-"));
+		tempSessionDataDir = await mkdtemp(join(tmpdir(), "ab-code-core-history-"));
 		const messagesPath = join(tempSessionDataDir, "messages.json");
 		await writeFile(
 			messagesPath,
@@ -511,7 +511,7 @@ describe("session history", () => {
 	});
 
 	it("merges manifest fallback rows when the backend list is short", async () => {
-		tempSessionDataDir = await mkdtemp(join(tmpdir(), "abCode-core-history-"));
+		tempSessionDataDir = await mkdtemp(join(tmpdir(), "ab-code-core-history-"));
 		process.env.AB_CODE_SESSION_DATA_DIR = tempSessionDataDir;
 		const manifestMessagesPath = join(
 			tempSessionDataDir,

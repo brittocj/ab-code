@@ -35,7 +35,7 @@ let liveDefaultModelRequest: Promise<string | undefined> | undefined;
  */
 export function loadLiveAbCodeDefaultModelId(): Promise<string | undefined> {
 	liveDefaultModelRequest ??= desktopClient
-		.invoke<{ free?: { id: string }[] }>("list_abCode_recommended_models")
+		.invoke<{ free?: { id: string }[] }>("list_ab_code_recommended_models")
 		.then((response) => {
 			liveDefaultModelId = response?.free?.[0]?.id || undefined;
 			return liveDefaultModelId;

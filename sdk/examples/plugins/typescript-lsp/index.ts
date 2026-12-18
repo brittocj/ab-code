@@ -9,7 +9,7 @@
  * at runtime, so it has zero dependencies beyond Node builtins.
  *
  * CLI usage:
- *   abCode plugin install https://github.com/abCode/abCode/blob/main/sdk/examples/plugins/typescript-lsp/index.ts
+ *   abCode plugin install https://github.com/ab-code/ab-code/blob/main/sdk/examples/plugins/typescript-lsp/index.ts
  *   abCode -i "Find where createTool is defined"
  *
  * Direct demo usage:

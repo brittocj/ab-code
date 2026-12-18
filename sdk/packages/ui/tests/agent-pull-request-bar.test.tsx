@@ -10,12 +10,12 @@ import {
 let container: HTMLDivElement;
 let root: Root;
 const data: AgentPullRequestData = {
-	repository: "abCode/core",
+	repository: "ab-code/core",
 	branch: "feature",
 	pullRequest: {
 		number: 7,
 		title: "Fix",
-		url: "https://github.com/abCode/core/pull/7",
+		url: "https://github.com/ab-code/core/pull/7",
 		state: "OPEN",
 		isDraft: false,
 		mergeable: "UNKNOWN",

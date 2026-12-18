@@ -383,7 +383,7 @@ export function useOnboardingController(props: OnboardingControllerProps) {
 			setModelsDefaultId(provider?.defaultModelId ?? "");
 			if (shouldUseFeaturedAbCodeModelPicker(providerId)) {
 				setAbCodeModelSelected(0);
-				setStep("abCode_model");
+				setStep("ab_code_model");
 			} else if (providerId === "openai-compatible") {
 				const existing =
 					providerSettingsManager.getProviderSettings(providerId);
@@ -404,7 +404,7 @@ export function useOnboardingController(props: OnboardingControllerProps) {
 		setActiveProviderName(provider?.name ?? "AbCodePass");
 		setModelsDefaultId(provider?.defaultModelId ?? "");
 		setAbCodePassSubscriptionSelected(0);
-		setStep("abCode_pass_subscription");
+		setStep("ab_code_pass_subscription");
 		refreshAbCodePassSubscriptionStatus();
 	}, [providers, refreshAbCodePassSubscriptionStatus]);
 
@@ -512,7 +512,7 @@ export function useOnboardingController(props: OnboardingControllerProps) {
 
 	useEffect(() => {
 		if (
-			step === "abCode_pass_subscription" &&
+			step === "ab_code_pass_subscription" &&
 			abCodePassSubscriptionStatus === "subscribed"
 		) {
 			transitionToModelPicker("ab-code-pass");

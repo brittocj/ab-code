@@ -43,7 +43,7 @@ describe("AgentApprovalCard", () => {
 		expect(onApprove).toHaveBeenCalledOnce();
 		expect(onReject).toHaveBeenCalledOnce();
 		expect(
-			container.querySelector(".abCode-ui-agent-approval-card__title")?.tagName,
+			container.querySelector(".ab-code-ui-agent-approval-card__title")?.tagName,
 		).toBe("DIV");
 	});
 

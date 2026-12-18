@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { AbCodeAccountService } from "abCode-account-service";
+import { AbCodeAccountService } from "ab-code-account-service";
 
 describe("AbCodeAccountService", () => {
 	it("fetches current user balance and sends auth header", async () => {

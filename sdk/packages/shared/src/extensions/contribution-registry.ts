@@ -206,7 +206,7 @@ export interface PluginSetupContext {
 	cwd?: string;
 	/**
 	 * Sends a plugin event (for example `steer_message`) to the session that
-	 * set the plugin up. Replaces `globalThis.__abCodePluginHost.emitEvent`,
+	 * set the plugin up. Replaces `globalThis._ab_codePluginHost.emitEvent`,
 	 * which is kept as a shim.
 	 */
 	emitEvent?: (name: string, payload?: unknown) => void;

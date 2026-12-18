@@ -88,7 +88,7 @@ export const ButtonControl = forwardRef<HTMLButtonElement, ButtonControlProps>(
 		const pressStyle =
 			typeof pressScale === "number"
 				? ({
-						"--abCode-ui-button-press-scale": pressScale,
+						"--ab-code-ui-button-press-scale": pressScale,
 						...style,
 					} as CSSProperties)
 				: style;

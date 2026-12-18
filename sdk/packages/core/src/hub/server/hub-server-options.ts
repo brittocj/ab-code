@@ -37,7 +37,7 @@ export interface HubWebSocketServerOptions {
 	scheduleOptions?: Omit<HubScheduleServiceOptions, "runtimeHandlers">;
 	/**
 	 * File-based cron automation options. When provided, the hub starts a
-	 * `CronService` that watches global `~/.abCode/cron/` by default, reconciles
+	 * `CronService` that watches global `~/.ab-code/cron/` by default, reconciles
 	 * specs into `cron.db`, and executes queued runs through `runtimeHandlers`.
 	 * Pass `cronOptions.specs` to use a different source, including future
 	 * workspace-scoped specs.

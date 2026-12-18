@@ -49,7 +49,7 @@ describe("plugin install service", () => {
 		process.env.AB_CODE_MCP_SETTINGS_PATH = join(
 			home,
 			".ab-code",
-			"abCode_mcp_settings.json",
+			"ab_code_mcp_settings.json",
 		);
 		setHomeDir(home);
 		setAbCodeDir(process.env.AB_CODE_DIR);

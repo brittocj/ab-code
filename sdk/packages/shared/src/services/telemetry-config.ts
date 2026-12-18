@@ -35,7 +35,7 @@ export function createAbCodeTelemetryServiceMetadata(
 ): TelemetryMetadata {
 	return {
 		extension_version: "unknown",
-		abCode_type: "unknown",
+		ab_code_type: "unknown",
 		platform: "terminal",
 		platform_version: process?.version || "unknown",
 		os_type: process?.platform || "unknown",

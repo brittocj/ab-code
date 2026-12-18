@@ -44,7 +44,7 @@ function Spinner() {
 	return (
 		<svg
 			aria-hidden="true"
-			className="abCode-ui-agent-ask-question__spinner mr-1 size-3.5 flex-none fill-none stroke-current [stroke-linecap:round] [stroke-linejoin:round] stroke-2"
+			className="ab-code-ui-agent-ask-question__spinner mr-1 size-3.5 flex-none fill-none stroke-current [stroke-linecap:round] [stroke-linejoin:round] stroke-2"
 			viewBox="0 0 24 24"
 		>
 			<path d="M21 12a9 9 0 1 1-6.219-8.56" />
@@ -69,7 +69,7 @@ export function AgentAskQuestion({
 	return (
 		<section
 			aria-label="Follow-up question"
-			className="abCode-ui-agent-ask-question flex flex-col gap-2"
+			className="ab-code-ui-agent-ask-question flex flex-col gap-2"
 		>
 			{items.map((item, itemIndex) => {
 				const pendingAnswer = pendingAnswers[item.id];
@@ -121,7 +121,7 @@ export function AgentAskQuestion({
 
 					const optionButtons = Array.from(
 						event.currentTarget.querySelectorAll<HTMLButtonElement>(
-							".abCode-ui-agent-ask-question__option:not(:disabled)",
+							".ab-code-ui-agent-ask-question__option:not(:disabled)",
 						),
 					);
 					const activeIndex = optionButtons.indexOf(
@@ -155,29 +155,29 @@ export function AgentAskQuestion({
 				return (
 					<div
 						aria-busy={isPending || undefined}
-						className="abCode-ui-agent-ask-question__item"
+						className="ab-code-ui-agent-ask-question__item"
 						key={item.id}
 					>
-						<div className="abCode-ui-agent-ask-question__item-header flex items-start justify-between gap-3">
+						<div className="ab-code-ui-agent-ask-question__item-header flex items-start justify-between gap-3">
 							<div className="min-w-0 flex-1 mt-1 w-full flex">
 								<div className="flex justify-between gap-1 w-full flex-col">
-									<h5 className="abCode-ui-agent-ask-question__question font-abCode-ui-medium text-abCode-ui-foreground text-abCode-ui-base w-full">
+									<h5 className="ab-code-ui-agent-ask-question__question font-ab-code-ui-medium text-ab-code-ui-foreground text-ab-code-ui-base w-full">
 										{item.question}
 									</h5>
 
 									{item.multiple ? (
-										<div className="abCode-ui-agent-ask-question__multiple-hint text-abCode-ui-sm text-abCode-ui-muted-foreground">
+										<div className="ab-code-ui-agent-ask-question__multiple-hint text-ab-code-ui-sm text-ab-code-ui-muted-foreground">
 											Select all that apply.
 										</div>
 									) : null}
 									{item.description ? (
-										<div className="abCode-ui-agent-ask-question__description text-abCode-ui-sm text-abCode-ui-muted-foreground">
+										<div className="ab-code-ui-agent-ask-question__description text-ab-code-ui-sm text-ab-code-ui-muted-foreground">
 											{item.description}
 										</div>
 									) : null}
 								</div>
 								{item.meta ? (
-									<Badge className="abCode-ui-agent-ask-question__meta h-fit -mt-1">
+									<Badge className="ab-code-ui-agent-ask-question__meta h-fit -mt-1">
 										{item.meta}
 									</Badge>
 								) : null}
@@ -186,7 +186,7 @@ export function AgentAskQuestion({
 
 						<fieldset
 							aria-label="Answer options"
-							className="abCode-ui-agent-ask-question__options m-0 flex min-w-0 flex-col border-0 px-1 py-4"
+							className="ab-code-ui-agent-ask-question__options m-0 flex min-w-0 flex-col border-0 px-1 py-4"
 							onKeyDown={handleOptionKeyDown}
 						>
 							{/* Options are model-supplied and may repeat; repeats submit the same answer. */}
@@ -194,7 +194,7 @@ export function AgentAskQuestion({
 								<Button
 									aria-pressed={selected.includes(option)}
 									autoFocus={itemIndex === 0 && index === 0 && !isPending}
-									className="abCode-ui-agent-ask-question__option h-auto min-h-9.5 w-full max-w-full justify-start gap-3 rounded-abCode-ui-md p-2 text-left text-abCode-ui-sm"
+									className="ab-code-ui-agent-ask-question__option h-auto min-h-9.5 w-full max-w-full justify-start gap-3 rounded-ab-code-ui-md p-2 text-left text-ab-code-ui-sm"
 									disabled={isPending}
 									key={option}
 									onClick={() => selectOption(option)}
@@ -205,21 +205,21 @@ export function AgentAskQuestion({
 									{index < 26 ? (
 										<span
 											aria-hidden="true"
-											className="abCode-ui-agent-ask-question__option-key"
+											className="ab-code-ui-agent-ask-question__option-key"
 										>
 											{optionLabel(index)}
 										</span>
 									) : null}
-									<span className="abCode-ui-agent-ask-question__option-label min-w-0 flex-1 font-abCode-ui-medium text-abCode-ui-foreground">
+									<span className="ab-code-ui-agent-ask-question__option-label min-w-0 flex-1 font-ab-code-ui-medium text-ab-code-ui-foreground">
 										{option}
 									</span>
 								</Button>
 							))}
 						</fieldset>
-						<div className="abCode-ui-agent-ask-question__footer flex flex-col gap-2 border-abCode-ui-border border-t px-2 py-2">
+						<div className="ab-code-ui-agent-ask-question__footer flex flex-col gap-2 border-ab-code-ui-border border-t px-2 py-2">
 							{error ? (
 								<div
-									className="abCode-ui-agent-ask-question__error text-abCode-ui-destructive text-abCode-ui-xs px-2"
+									className="ab-code-ui-agent-ask-question__error text-ab-code-ui-destructive text-ab-code-ui-xs px-2"
 									role="alert"
 								>
 									{error}
@@ -229,7 +229,7 @@ export function AgentAskQuestion({
 								{item.multiple ? null : (
 									<input
 										aria-label="Custom answer"
-										className="abCode-ui-agent-ask-question__custom min-w-0 flex-1 h-8 rounded-abCode-ui-md border border-abCode-ui-border bg-abCode-ui-background px-2 text-abCode-ui-foreground text-abCode-ui-sm outline-none focus:border-[color-mix(in_oklab,var(--primary)_50%,transparent)] focus:shadow-[0_0_0_1px_color-mix(in_oklab,var(--primary)_20%,transparent)]"
+										className="ab-code-ui-agent-ask-question__custom min-w-0 flex-1 h-8 rounded-ab-code-ui-md border border-ab-code-ui-border bg-ab-code-ui-background px-2 text-ab-code-ui-foreground text-ab-code-ui-sm outline-none focus:border-[color-mix(in_oklab,var(--primary)_50%,transparent)] focus:shadow-[0_0_0_1px_color-mix(in_oklab,var(--primary)_20%,transparent)]"
 										disabled={isPending}
 										onChange={(event) => {
 											const value = event.target.value;
@@ -250,7 +250,7 @@ export function AgentAskQuestion({
 									/>
 								)}
 								<Button
-									className="abCode-ui-agent-ask-question__submit"
+									className="ab-code-ui-agent-ask-question__submit"
 									disabled={!canSubmit || isPending}
 									onClick={submit}
 									size="sm"

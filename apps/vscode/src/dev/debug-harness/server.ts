@@ -799,7 +799,7 @@ class DebugHarness {
 
 	/**
 	 * Send a postMessage to the extension host via the webview's exposed vsCodeApi.
-	 * The vsCodeApi is exposed on window.__abCodeVsCodeApi by platform.config.ts.
+	 * The vsCodeApi is exposed on window._ab_codeVsCodeApi by platform.config.ts.
 	 * This works even though acquireVsCodeApi() can only be called once.
 	 */
 	async webPostMessage(params: { message: any }): Promise<any> {
@@ -807,10 +807,10 @@ class DebugHarness {
 		if (!sidebar) throw new Error("Sidebar not found")
 		try {
 			const result = await sidebar.evaluate((msg: any) => {
-				const api = (window as any).__abCodeVsCodeApi
+				const api = (window as any)._ab_codeVsCodeApi
 				if (!api) {
 					throw new Error(
-						"window.__abCodeVsCodeApi not found. " +
+						"window._ab_codeVsCodeApi not found. " +
 							"The webview may not have loaded yet, or the extension was built without the debug bridge.",
 					)
 				}
@@ -1014,9 +1014,9 @@ class DebugHarness {
 				files: string[]
 				responseType?: string
 			}) => {
-				const api = (window as any).__abCodeVsCodeApi
+				const api = (window as any)._ab_codeVsCodeApi
 				if (!api) {
-					throw new Error("window.__abCodeVsCodeApi not found")
+					throw new Error("window._ab_codeVsCodeApi not found")
 				}
 
 				// Send as a gRPC request via postMessage, which the extension host

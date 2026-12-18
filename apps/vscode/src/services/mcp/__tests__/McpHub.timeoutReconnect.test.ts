@@ -51,7 +51,7 @@ describe("McpHub timeout reconciliation", () => {
 		const tempDir = await mkdtemp(join(tmpdir(), "mcp-timeout-rpc-"))
 		try {
 			await writeFile(
-				join(tempDir, "abCode_mcp_settings.json"),
+				join(tempDir, "ab_code_mcp_settings.json"),
 				JSON.stringify({
 					mcpServers: {
 						"slow-server": {

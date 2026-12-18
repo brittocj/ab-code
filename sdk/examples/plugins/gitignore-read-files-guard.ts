@@ -5,7 +5,7 @@
  * workspace .gitignore file.
  *
  * CLI usage:
- *   abCode plugin install https://github.com/abCode/abCode/blob/main/sdk/examples/plugins/gitignore-read-files-guard.ts --cwd .
+ *   abCode plugin install https://github.com/ab-code/ab-code/blob/main/sdk/examples/plugins/gitignore-read-files-guard.ts --cwd .
  *   abCode -i "Read the ignored .env file"
  */
 

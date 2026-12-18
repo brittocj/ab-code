@@ -11,7 +11,7 @@ export const Kbd = forwardRef<HTMLElement, KbdProps>(
 		<kbd
 			{...props}
 			className={clsx(
-				"pointer-events-none inline-flex h-5 w-fit min-w-5 select-none items-center justify-center gap-1 rounded-abCode-ui-sm bg-abCode-ui-surface-hover-lighter px-1 font-sans font-medium text-abCode-ui-muted-foreground text-abCode-ui-xs [&_svg:not([class*='size-'])]:size-3",
+				"pointer-events-none inline-flex h-5 w-fit min-w-5 select-none items-center justify-center gap-1 rounded-ab-code-ui-sm bg-ab-code-ui-surface-hover-lighter px-1 font-sans font-medium text-ab-code-ui-muted-foreground text-ab-code-ui-xs [&_svg:not([class*='size-'])]:size-3",
 				className,
 			)}
 			data-slot="kbd"

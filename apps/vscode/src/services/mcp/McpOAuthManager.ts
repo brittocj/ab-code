@@ -1,5 +1,5 @@
 // MCP OAuth state is stored in the shared MCP settings file
-// (~/.ab-code/data/settings/abCode_mcp_settings.json) under each server's `oauth`
+// (~/.ab-code/data/settings/ab_code_mcp_settings.json) under each server's `oauth`
 // key, in the format @ab-code/core (CLI, JetBrains) reads and writes:
 //
 //   { "mcpServers": { "linear": { "transport": {...}, "oauth": { "tokens": {...}, ... } } } }

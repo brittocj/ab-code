@@ -557,7 +557,7 @@ describe("runCli lightweight command dispatch", () => {
 			"src/index.ts",
 			"connect",
 			"--restart-instance",
-			"abCode_bot",
+			"ab_code_bot",
 			"telegram",
 			"-k",
 			"token",
@@ -571,7 +571,7 @@ describe("runCli lightweight command dispatch", () => {
 			"telegram",
 			["-k", "token"],
 			expect.any(Object),
-			"abCode_bot",
+			"ab_code_bot",
 		);
 	});
 

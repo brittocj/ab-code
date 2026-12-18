@@ -42,7 +42,7 @@ function getActiveProviderAndModelId(apiConfiguration: ReturnType<typeof useExte
 
 	const providerSpecificModelIds: Partial<Record<string, string | undefined>> = {
 		abCode: modeFields.abCodeModelId,
-		"abCode-pass": modeFields.abCodePassModelId,
+		"ab-code-pass": modeFields.abCodePassModelId,
 		deepseek: modeFields.apiModelId,
 		openai: modeFields.openAiModelId,
 		openrouter: modeFields.openRouterModelId,

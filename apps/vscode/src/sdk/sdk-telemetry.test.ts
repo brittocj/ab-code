@@ -91,7 +91,7 @@ describe("VscodeTelemetryPolicyService", () => {
 		expect(coreTelemetryMocks.createConfig).toHaveBeenCalledWith(
 			expect.objectContaining({
 				metadata: expect.objectContaining({
-					abCode_type: "unknown",
+					ab_code_type: "unknown",
 					platform: "unknown",
 					platform_version: "unknown",
 				}),
@@ -227,7 +227,7 @@ describe("VscodeTelemetryPolicyService", () => {
 
 		expect(handle.telemetry.updateMetadata).toHaveBeenCalledWith({
 			host_plugin_version: "1.1.61",
-			abCode_type: "AB Code for JetBrains",
+			ab_code_type: "AB Code for JetBrains",
 			platform: "IntelliJ IDEA Ultimate",
 			platform_version: "2026.1.1",
 		})
@@ -248,7 +248,7 @@ describe("VscodeTelemetryPolicyService", () => {
 		service.capture({ event: "task.created" })
 
 		expect(handle.telemetry.updateMetadata).toHaveBeenCalledWith({
-			abCode_type: "VSCode Extension",
+			ab_code_type: "VSCode Extension",
 			platform: "VS Code",
 			platform_version: "1.103.0",
 		})

@@ -1,4 +1,4 @@
-import { abCodeProviderStageTitle } from "@shared/abCode-provider-stage";
+import { abCodeProviderStageTitle } from "@shared/ab-code-provider-stage";
 import type { ApiConfiguration } from "@shared/api";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";

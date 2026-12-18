@@ -17,7 +17,7 @@ const catalogTools = Array.from(
 
 function LoadingContent() {
 	return (
-		<output className="flex min-h-48 flex-col items-center justify-center gap-3 text-abCode-ui-muted-foreground text-abCode-ui-sm">
+		<output className="flex min-h-48 flex-col items-center justify-center gap-3 text-ab-code-ui-muted-foreground text-ab-code-ui-sm">
 			<LoaderCircle
 				aria-hidden="true"
 				className="size-5 motion-safe:animate-spin"
@@ -70,7 +70,7 @@ const meta = {
 		showCloseButton: true,
 		dismissible: true,
 		children: (
-			<p className="text-abCode-ui-sm">
+			<p className="text-ab-code-ui-sm">
 				This session is saved locally and can be continued from your history.
 			</p>
 		),
@@ -194,11 +194,11 @@ export const LongContent: Story = {
 			"Available actions depend on your connected account’s permissions.",
 		size: "lg",
 		children: (
-			<ul className="divide-y divide-abCode-ui-border text-abCode-ui-sm">
+			<ul className="divide-y divide-ab-code-ui-border text-ab-code-ui-sm">
 				{catalogTools.map((tool) => (
 					<li className="space-y-1 py-3" key={tool}>
-						<h3 className="font-abCode-ui-medium">{tool}</h3>
-						<p className="text-abCode-ui-muted-foreground">
+						<h3 className="font-ab-code-ui-medium">{tool}</h3>
+						<p className="text-ab-code-ui-muted-foreground">
 							Search and organize information from your connected account.
 						</p>
 					</li>

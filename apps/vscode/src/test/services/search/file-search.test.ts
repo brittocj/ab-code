@@ -247,10 +247,10 @@ describe("File Search", () => {
 
 			const paths = result.map((item) => item.path)
 			should(paths.some((p) => p.includes("\\"))).be.false()
-			should(paths).containEql("abCode/evals/README.md")
-			should(paths).containEql("abCode/evals")
+			should(paths).containEql("ab-code/evals/README.md")
+			should(paths).containEql("ab-code/evals")
 			should(paths).containEql("abCode")
-			should(result.find((item) => item.path === "abCode/evals/README.md")).have.property("label", "README.md")
+			should(result.find((item) => item.path === "ab-code/evals/README.md")).have.property("label", "README.md")
 		})
 
 		it("falls back to a system ripgrep when the bundled binary path is missing", async () => {
@@ -365,16 +365,16 @@ describe("File Search", () => {
 				],
 			})
 			sandbox.stub(HostProvider.workspace, "searchWorkspaceItems").resolves(hostResponse)
-			sandbox.stub(HostProvider.window, "getOpenTabs").resolves({ paths: ["/workspace/abCode/sdk/README.md"] } as any)
+			sandbox.stub(HostProvider.window, "getOpenTabs").resolves({ paths: ["/workspace/ab-code/sdk/README.md"] } as any)
 
 			const result = await fileSearch.searchWorkspaceFiles("", "/workspace", 20)
 
 			should(result.source).equal("host_index")
 			const paths = result.items.map((item) => item.path)
 			should(paths.some((p) => p.includes("\\"))).be.false()
-			should(paths.filter((p) => p === "abCode/sdk/README.md")).have.length(1)
-			should(paths).containEql("abCode/evals/README.md")
-			should(paths.filter((p) => p === "abCode/evals")).have.length(1)
+			should(paths.filter((p) => p === "ab-code/sdk/README.md")).have.length(1)
+			should(paths).containEql("ab-code/evals/README.md")
+			should(paths.filter((p) => p === "ab-code/evals")).have.length(1)
 			should(paths).containEql("abCode")
 		})
 

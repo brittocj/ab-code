@@ -86,21 +86,21 @@ describe("reconnectDaemonConnectors", () => {
 		mocks.reconnectPersistedConnectors.mockImplementation(async (options) => {
 			const ok = await options.start({
 				channel: "telegram",
-				instanceId: "abCode_bot",
+				instanceId: "ab_code_bot",
 				args: ["-k", "token"],
 			});
-			return [{ channel: "telegram", instanceId: "abCode_bot", ok }];
+			return [{ channel: "telegram", instanceId: "ab_code_bot", ok }];
 		});
 
 		await expect(
 			reconnectDaemonConnectors(vi.fn(), supervisor),
 		).resolves.toEqual([
-			{ channel: "telegram", instanceId: "abCode_bot", ok: true },
+			{ channel: "telegram", instanceId: "ab_code_bot", ok: true },
 		]);
 		expect(starts).toEqual([
 			{
 				channel: "telegram",
-				instanceId: "abCode_bot",
+				instanceId: "ab_code_bot",
 				args: ["-k", "token"],
 				restart: false,
 			},
@@ -110,13 +110,13 @@ describe("reconnectDaemonConnectors", () => {
 	it("restarts a connector that survived the previous hub", async () => {
 		delete process.env[AB_CODE_CONNECTOR_STARTING_INSTANCE_ENV];
 		const { supervisor, starts } = createSupervisor({
-			supervised: [{ channel: "telegram", instanceId: "abCode_bot" }],
+			supervised: [{ channel: "telegram", instanceId: "ab_code_bot" }],
 		});
 		const log = vi.fn();
 		mocks.reconnectPersistedConnectors.mockImplementation(async (options) => {
 			await options.start({
 				channel: "telegram",
-				instanceId: "abCode_bot",
+				instanceId: "ab_code_bot",
 				args: ["-k", "token"],
 			});
 			return [];
@@ -128,14 +128,14 @@ describe("reconnectDaemonConnectors", () => {
 		// back rather than keep running.
 		expect(starts[0]?.restart).toBe(true);
 		expect(log).toHaveBeenCalledWith(
-			"[connect] restarting surviving telegram connector abCode_bot for the new hub session",
+			"[connect] restarting surviving telegram connector ab_code_bot for the new hub session",
 		);
 	});
 
 	it("does not reconnect the connector instance that is starting this daemon", async () => {
 		process.env[AB_CODE_CONNECTOR_STARTING_INSTANCE_ENV] = JSON.stringify({
 			channel: "telegram",
-			instanceId: "abCode_bot",
+			instanceId: "ab_code_bot",
 		});
 		const { supervisor } = createSupervisor();
 		let isHealthy:
@@ -148,14 +148,14 @@ describe("reconnectDaemonConnectors", () => {
 
 		await reconnectDaemonConnectors(vi.fn(), supervisor);
 
-		expect(isHealthy?.({ channel: "telegram", instanceId: "abCode_bot" })).toBe(
+		expect(isHealthy?.({ channel: "telegram", instanceId: "ab_code_bot" })).toBe(
 			true,
 		);
 		// A different instance of the same channel still needs reconnecting.
 		expect(isHealthy?.({ channel: "telegram", instanceId: "other_bot" })).toBe(
 			false,
 		);
-		expect(isHealthy?.({ channel: "slack", instanceId: "abCode_bot" })).toBe(
+		expect(isHealthy?.({ channel: "slack", instanceId: "ab_code_bot" })).toBe(
 			false,
 		);
 	});
@@ -173,7 +173,7 @@ describe("reconnectDaemonConnectors", () => {
 
 		await reconnectDaemonConnectors(vi.fn(), supervisor);
 
-		expect(isHealthy?.({ channel: "telegram", instanceId: "abCode_bot" })).toBe(
+		expect(isHealthy?.({ channel: "telegram", instanceId: "ab_code_bot" })).toBe(
 			false,
 		);
 	});

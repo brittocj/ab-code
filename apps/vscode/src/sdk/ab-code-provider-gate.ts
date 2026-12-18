@@ -1,6 +1,6 @@
 import { featureFlagsService } from "@/services/feature-flags"
-import { abCodeProviderCapabilities, abCodeProviderRemovedMessage } from "@/shared/abCode-provider-stage"
-import { isAbCodeManagedProvider } from "@/shared/utils/abCode"
+import { abCodeProviderCapabilities, abCodeProviderRemovedMessage } from "@/shared/ab-code-provider-stage"
+import { isAbCodeManagedProvider } from "@/shared/utils/ab-code"
 
 export class AbCodeProviderRemovedError extends Error {
 	constructor(stage = featureFlagsService.getAbCodeProviderStage()) {

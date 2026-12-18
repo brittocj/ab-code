@@ -1,8 +1,8 @@
 /**
  * Adapter from the new `AgentRuntimeEvent` union (defined
- * in `@abCode/shared/src/agent.ts`) to the legacy `AgentEvent` union
+ * in `@ab-code/shared/src/agent.ts`) to the legacy `AgentEvent` union
  * (9 top-level types, defined in
- * `@abCode/shared/src/agents/types.ts`) consumed by today's
+ * `@ab-code/shared/src/agents/types.ts`) consumed by today's
  * `Agent.subscribeEvents` callback.
  *
  * @see PLAN.md §3.1  — new file introduced alongside the core runtime port.

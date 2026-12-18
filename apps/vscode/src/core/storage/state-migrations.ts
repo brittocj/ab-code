@@ -159,7 +159,7 @@ export async function migrateWelcomeViewCompleted(context: vscode.ExtensionConte
 			const actModeVsCodeLmModelSelector = context.globalState.get("actModeVsCodeLmModelSelector")
 
 			// ENG-2346: The live 4.x extension persists provider config in the shared
-			// file-backed stores (~/.abCode/data/globalState.json + secrets.json), not in
+			// file-backed stores (~/.ab-code/data/globalState.json + secrets.json), not in
 			// VS Code storage — so for users upgrading from it, every value above is
 			// undefined. Also consider the file-backed stores (same signals: the
 			// completed flag itself, any provider secret, or the keyless provider

@@ -23,7 +23,7 @@ export function AgentQuickActions({
 	return (
 		<div
 			className={[
-				"abCode-ui-agent-quick-actions w-full overflow-hidden rounded-abCode-ui-xl border border-abCode-ui-border/60 bg-abCode-ui-background/95 px-2 shadow-sm",
+				"ab-code-ui-agent-quick-actions w-full overflow-hidden rounded-ab-code-ui-xl border border-ab-code-ui-border/60 bg-ab-code-ui-background/95 px-2 shadow-sm",
 				className,
 			]
 				.filter(Boolean)
@@ -31,23 +31,23 @@ export function AgentQuickActions({
 		>
 			{actions.map((action) => (
 				<button
-					className="abCode-ui-agent-quick-actions__item flex w-full cursor-pointer items-center justify-between gap-5 rounded-none border-0 bg-transparent p-3 text-left text-inherit transition-[background-color] duration-150 ease-in-out not-last:border-b not-last:border-abCode-ui-border/80 focus-visible:outline-none focus-visible:shadow-[inset_0_0_0_2px_var(--ring)] disabled:cursor-not-allowed disabled:opacity-50"
+					className="ab-code-ui-agent-quick-actions__item flex w-full cursor-pointer items-center justify-between gap-5 rounded-none border-0 bg-transparent p-3 text-left text-inherit transition-[background-color] duration-150 ease-in-out not-last:border-b not-last:border-ab-code-ui-border/80 focus-visible:outline-none focus-visible:shadow-[inset_0_0_0_2px_var(--ring)] disabled:cursor-not-allowed disabled:opacity-50"
 					disabled={disabled}
 					key={action.id}
 					onClick={() => onSelect(action)}
 					type="button"
 				>
-					<span className="abCode-ui-agent-quick-actions__copy min-w-0">
-						<span className="abCode-ui-agent-quick-actions__label block font-abCode-ui-medium text-[0.9375rem] text-abCode-ui-foreground">
+					<span className="ab-code-ui-agent-quick-actions__copy min-w-0">
+						<span className="ab-code-ui-agent-quick-actions__label block font-ab-code-ui-medium text-[0.9375rem] text-ab-code-ui-foreground">
 							{action.label}
 						</span>
-						<span className="abCode-ui-agent-quick-actions__description mt-0.5 block overflow-hidden text-ellipsis whitespace-nowrap text-abCode-ui-muted-foreground text-abCode-ui-sm">
+						<span className="ab-code-ui-agent-quick-actions__description mt-0.5 block overflow-hidden text-ellipsis whitespace-nowrap text-ab-code-ui-muted-foreground text-ab-code-ui-sm">
 							{action.description}
 						</span>
 					</span>
 					<span
 						aria-hidden="true"
-						className="abCode-ui-agent-quick-actions__arrow flex size-7 shrink-0 items-center justify-center rounded-abCode-ui-md bg-abCode-ui-primary/10 text-abCode-ui-primary transition-[background-color,color] duration-150 ease-in-out"
+						className="ab-code-ui-agent-quick-actions__arrow flex size-7 shrink-0 items-center justify-center rounded-ab-code-ui-md bg-ab-code-ui-primary/10 text-ab-code-ui-primary transition-[background-color,color] duration-150 ease-in-out"
 					>
 						<svg
 							aria-hidden="true"
