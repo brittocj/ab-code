@@ -36,9 +36,9 @@ const runtime = () => ({
 });
 beforeEach(async () => {
 	root = await mkdtemp(join(tmpdir(), "hub-mcp-management-"));
-	path = join(root, "settings", "cline_mcp_settings.json");
-	vi.stubEnv("CLINE_DATA_DIR", root);
-	vi.stubEnv("CLINE_MCP_SETTINGS_PATH", path);
+	path = join(root, "settings", "abCode_mcp_settings.json");
+	vi.stubEnv("AB_CODE_DATA_DIR", root);
+	vi.stubEnv("AB_CODE_MCP_SETTINGS_PATH", path);
 	stopped = false;
 	transport = new HubServerTransport({ ...runtime(), workspaceRoot: root });
 	send.mockReset();

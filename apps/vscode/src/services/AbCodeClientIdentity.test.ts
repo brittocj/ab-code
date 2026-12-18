@@ -1,21 +1,21 @@
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
 const identityMocks = vi.hoisted(() => ({
-	setClineClientIdentity: vi.fn(),
+	setAbCodeClientIdentity: vi.fn(),
 }))
 
 const hostState = vi.hoisted(() => ({
 	hostVersion: {} as {
 		platform?: string
 		version?: string
-		clineType?: string
-		clineVersion?: string
+		abCodeType?: string
+		abCodeVersion?: string
 	},
 	hostVersionError: undefined as Error | undefined,
 }))
 
 vi.mock("@ab-code/shared", () => ({
-	setClineClientIdentity: identityMocks.setClineClientIdentity,
+	setAbCodeClientIdentity: identityMocks.setAbCodeClientIdentity,
 }))
 
 vi.mock("@/hosts/host-provider", () => ({
@@ -39,24 +39,24 @@ vi.mock("@/registry", () => ({
 	ExtensionRegistryInfo: { version: "9.9.9" },
 }))
 
-import { registerClineClientIdentity } from "./AbCodeClientIdentity"
+import { registerAbCodeClientIdentity } from "./AbCodeClientIdentity"
 
-describe("registerClineClientIdentity", () => {
+describe("registerAbCodeClientIdentity", () => {
 	beforeEach(() => {
-		identityMocks.setClineClientIdentity.mockClear()
+		identityMocks.setAbCodeClientIdentity.mockClear()
 		hostState.hostVersionError = undefined
 		hostState.hostVersion = {
 			platform: "Visual Studio Code",
 			version: "1.103.0",
-			clineType: "VSCode Extension",
-			clineVersion: "3.40.0",
+			abCodeType: "VSCode Extension",
+			abCodeVersion: "3.40.0",
 		}
 	})
 
 	it("publishes the host-reported client identity", async () => {
-		await registerClineClientIdentity()
+		await registerAbCodeClientIdentity()
 
-		expect(identityMocks.setClineClientIdentity).toHaveBeenCalledWith({
+		expect(identityMocks.setAbCodeClientIdentity).toHaveBeenCalledWith({
 			name: "VSCode Extension",
 			version: "3.40.0",
 			platform: "Visual Studio Code",
@@ -67,9 +67,9 @@ describe("registerClineClientIdentity", () => {
 	it("falls back to the extension's own identity when the host bridge fails", async () => {
 		hostState.hostVersionError = new Error("host bridge unavailable")
 
-		await registerClineClientIdentity()
+		await registerAbCodeClientIdentity()
 
-		expect(identityMocks.setClineClientIdentity).toHaveBeenCalledWith({
+		expect(identityMocks.setAbCodeClientIdentity).toHaveBeenCalledWith({
 			name: "VSCode Extension",
 			version: "9.9.9",
 		})

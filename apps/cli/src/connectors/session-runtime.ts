@@ -6,7 +6,7 @@ import {
 	ProviderSettingsManager,
 	SqliteSessionStore,
 } from "@ab-code/core";
-import { CLINE_DEFAULT_MODEL_ID } from "@ab-code/shared";
+import { AB_CODE_DEFAULT_MODEL_ID } from "@ab-code/shared";
 import type { Thread } from "chat";
 import {
 	ensureOAuthProviderApiKey,
@@ -16,7 +16,7 @@ import {
 } from "../commands/auth";
 import type { CliLoggerAdapter } from "../logging/adapter";
 import { resolveSystemPrompt } from "../runtime/prompt";
-import { assertClineProviderAvailable } from "../utils/ab-code-provider-stage";
+import { assertAbCodeProviderAvailable } from "../utils/ab-code-provider-stage";
 import { resolveCliSessionMetadata } from "../utils/enterprise";
 import { resolveWorkspaceRoot } from "../utils/helpers";
 import {
@@ -65,14 +65,14 @@ export async function buildConnectorStartRequest(input: {
 	const providerSettingsManager = new ProviderSettingsManager();
 	const lastUsedProviderSettings =
 		providerSettingsManager.getLastUsedProviderSettings({
-			isClinePassEnabled: true,
+			isAbCodePassEnabled: true,
 		});
 	const provider = normalizeProviderId(
 		input.options.provider?.trim() ||
 			lastUsedProviderSettings?.provider ||
 			"ab-code",
 	);
-	assertClineProviderAvailable(provider);
+	assertAbCodeProviderAvailable(provider);
 	let selectedProviderSettings =
 		providerSettingsManager.getProviderSettings(provider);
 	const persistedApiKey = getPersistedProviderApiKey(
@@ -122,7 +122,7 @@ export async function buildConnectorStartRequest(input: {
 			selectedProviderSettings?.model ||
 			input.defaultModel ||
 			usableProviderDefault ||
-			CLINE_DEFAULT_MODEL_ID,
+			AB_CODE_DEFAULT_MODEL_ID,
 		mode: input.options.mode,
 		apiKey,
 		systemPrompt,

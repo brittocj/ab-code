@@ -737,7 +737,7 @@ export function McpServersContent({
 				<PageHeader
 					description={
 						hasSettingsFile
-							? "Editing this list updates cline_mcp_settings.json."
+							? "Editing this list updates abCode_mcp_settings.json."
 							: "No MCP settings file found yet. Add a server to create it."
 					}
 					title="MCP Servers"
@@ -755,7 +755,7 @@ export function McpServersContent({
 				<div className="mb-4 flex items-center justify-between gap-3">
 					<p className="text-sm text-muted-foreground">
 						{hasSettingsFile
-							? "Editing this list updates cline_mcp_settings.json."
+							? "Editing this list updates abCode_mcp_settings.json."
 							: "No MCP settings file found yet. Add a server to create it."}
 					</p>
 					<div className="flex shrink-0 items-center gap-2">
@@ -807,7 +807,7 @@ export function McpServersContent({
 								? "Update the MCP server stored in "
 								: "The server is saved to "}
 							<code className="font-mono">
-								{settingsPath || "cline_mcp_settings.json"}
+								{settingsPath || "abCode_mcp_settings.json"}
 							</code>
 							.
 						</DialogDescription>

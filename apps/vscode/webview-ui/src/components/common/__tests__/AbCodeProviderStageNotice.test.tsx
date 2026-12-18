@@ -1,14 +1,14 @@
 import {
-	type ClineProviderStage,
-	clineProviderStageNotice,
-} from "@shared/cline-provider-stage";
+	type AbCodeProviderStage,
+	abCodeProviderStageNotice,
+} from "@shared/abCode-provider-stage";
 import type { ApiConfiguration } from "@shared/api";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { useExtensionState } from "@/context/ExtensionStateContext";
 import { StateServiceClient } from "@/services/grpc-client";
 import { clearSessionBannerDismissalsForTesting } from "@/utils/sessionBannerDismissals";
-import ClineProviderStageNotice from "../AbCodeProviderStageNotice";
+import AbCodeProviderStageNotice from "../AbCodeProviderStageNotice";
 
 vi.mock("@/context/ExtensionStateContext", () => ({
 	useExtensionState: vi.fn(),
@@ -26,7 +26,7 @@ const navigateToSettings = vi.fn();
 
 function configure(
 	apiConfiguration?: Partial<ApiConfiguration>,
-	clineProviderStage: ClineProviderStage | null = {
+	abCodeProviderStage: AbCodeProviderStage | null = {
 		stage: "warning",
 		announcement,
 	},
@@ -34,7 +34,7 @@ function configure(
 ) {
 	vi.mocked(useExtensionState).mockReturnValue({
 		apiConfiguration,
-		clineProviderStage: clineProviderStage ?? undefined,
+		abCodeProviderStage: abCodeProviderStage ?? undefined,
 		dismissedBanners,
 		navigateToSettings,
 	} as unknown as ReturnType<typeof useExtensionState>);

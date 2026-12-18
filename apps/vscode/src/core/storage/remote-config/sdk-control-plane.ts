@@ -3,10 +3,10 @@ import type {
 	RemoteConfigManagedInstructionFile,
 } from "@ab-code/shared";
 import axios, { type AxiosRequestConfig, type AxiosResponse } from "axios";
-import { ClineEnv } from "@/config";
+import { AbCodeEnv } from "@/config";
 import { AuthService } from "@/services/auth/AuthService";
-import { buildBasicClineHeaders } from "@/services/EnvUtils";
-import { CLINE_API_ENDPOINT } from "@/shared/cline/api";
+import { buildBasicAbCodeHeaders } from "@/services/EnvUtils";
+import { AB_CODE_API_ENDPOINT } from "@/shared/abCode/api";
 import { getAxiosSettings } from "@/shared/net";
 import {
 	APIKeySchema,
@@ -31,7 +31,7 @@ export interface SdkRemoteConfigControlPlaneController {
 	accountService: {
 		switchAccount(organizationId: string): Promise<unknown>;
 		fetchUserRemoteConfig(): Promise<
-			| import("@/shared/ClineAccount").UserRemoteConfigDiscoveryResponse
+			| import("@/shared/AbCodeAccount").UserRemoteConfigDiscoveryResponse
 			| null
 			| undefined
 		>;
@@ -82,13 +82,13 @@ async function makeAuthenticatedRequest<T>(
 	}
 
 	const apiEndpoint = endpoint.replace("{id}", organizationId);
-	const url = new URL(apiEndpoint, ClineEnv.config().apiBaseUrl).toString();
+	const url = new URL(apiEndpoint, AbCodeEnv.config().apiBaseUrl).toString();
 	const requestConfig: AxiosRequestConfig = {
 		timeout: 10_000,
 		headers: {
 			Authorization: `Bearer ${authToken}`,
 			"Content-Type": "application/json",
-			...(await buildBasicClineHeaders()),
+			...(await buildBasicAbCodeHeaders()),
 		},
 		...getAxiosSettings(),
 	};
@@ -121,7 +121,7 @@ async function fetchRemoteConfigForOrganization(
 		const configData = await makeAuthenticatedRequest<{
 			value: string;
 			enabled: boolean;
-		}>(CLINE_API_ENDPOINT.REMOTE_CONFIG, organizationId);
+		}>(AB_CODE_API_ENDPOINT.REMOTE_CONFIG, organizationId);
 		if (!configData.enabled) {
 			await deleteRemoteConfigFromCache(organizationId);
 			return undefined;
@@ -156,7 +156,7 @@ async function fetchApiKeysForOrganization(
 	try {
 		const response = await makeAuthenticatedRequest<{
 			providerApiKeys: string;
-		}>(CLINE_API_ENDPOINT.API_KEYS, organizationId);
+		}>(AB_CODE_API_ENDPOINT.API_KEYS, organizationId);
 		return parseApiKeys(response?.providerApiKeys);
 	} catch (error) {
 		Logger.error(

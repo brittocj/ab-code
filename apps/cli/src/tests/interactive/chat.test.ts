@@ -19,8 +19,8 @@
 
 import { expect, test } from "@microsoft/tui-test";
 import type { Terminal } from "@microsoft/tui-test/lib/terminal/term";
-import { CLINE_BIN, TERMINAL_WIDE } from "../helpers/constants.js";
-import { clineEnv } from "../helpers/env.js";
+import { AB_CODE_BIN, TERMINAL_WIDE } from "../helpers/constants.js";
+import { abCodeEnv } from "../helpers/env.js";
 import {
 	toggleAutoApproveAll,
 	waitForChatReady,
@@ -33,9 +33,9 @@ import {
 
 test.describe("ab-code (authenticated) - shows chat view", () => {
 	test.use({
-		program: { file: CLINE_BIN, args: [] },
+		program: { file: AB_CODE_BIN, args: [] },
 		...TERMINAL_WIDE,
-		env: clineEnv("default"),
+		env: abCodeEnv("default"),
 	});
 
 	test("shows interactive chat view", async ({ terminal }) => {
@@ -45,9 +45,9 @@ test.describe("ab-code (authenticated) - shows chat view", () => {
 
 test.describe("Auto-approve all - Shift+Tab toggle", () => {
 	test.use({
-		program: { file: CLINE_BIN, args: [] },
+		program: { file: AB_CODE_BIN, args: [] },
 		...TERMINAL_WIDE,
-		env: clineEnv("default"),
+		env: abCodeEnv("default"),
 	});
 
 	test("Shift+Tab toggles auto-approve-all setting", async ({ terminal }) => {
@@ -61,9 +61,9 @@ test.describe("Auto-approve all - Shift+Tab toggle", () => {
 
 test.describe("Dialog dismissal - panel is fully removed", () => {
 	test.use({
-		program: { file: CLINE_BIN, args: [] },
+		program: { file: AB_CODE_BIN, args: [] },
 		...TERMINAL_WIDE,
-		env: clineEnv("default"),
+		env: abCodeEnv("default"),
 	});
 
 	type Background = {

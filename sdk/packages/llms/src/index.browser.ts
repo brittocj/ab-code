@@ -1,7 +1,7 @@
 /** @deprecated Import from `@ab-code/shared`; kept for compatibility. */
 export {
 	ANTHROPIC_DEFAULT_MODEL_ID,
-	CLINE_DEFAULT_MODEL_ID,
+	AB_CODE_DEFAULT_MODEL_ID,
 	type ProviderLocalCli,
 	resolveProviderLocalCli,
 } from "@ab-code/shared";
@@ -19,7 +19,7 @@ export {
 	CODEX_EFFECTIVE_CONTEXT_WINDOW_PERCENT,
 	filterImageOutputModels,
 	filterOpenAICodexModels,
-	GENERATED_CLINE_RECOMMENDED_MODELS,
+	GENERATED_AB_CODE_RECOMMENDED_MODELS,
 	getAllProviders,
 	getGeneratedModelsForProvider,
 	getModelOverridesForProvider,
@@ -38,7 +38,7 @@ export {
 	unregisterProvider,
 	VERCEL_OPENROUTER_MODEL_ID_ALIAS_RULES,
 } from "./models";
-export { buildClineClientHeaders } from "./providers/ab-code-client-headers";
+export { buildAbCodeClientHeaders } from "./providers/ab-code-client-headers";
 export {
 	type ProviderUsageCostDisplay,
 	resolveProviderUsageCostDisplay,
@@ -69,22 +69,22 @@ export type {
 	ProviderId,
 } from "./providers.browser";
 export {
-	ClineFreeModelLimitError,
-	ClineNotSubscribedError,
-	ClineOrgIndividualInferenceSubscriptionError,
-	ClinePassLimitError,
-	extractClineFreeModelLimitResetTime,
-	getClineNotSubscribedMessage,
-	getClineOrgIndividualInferenceSubscriptionMessage,
-	getClinePassSubscriptionUrl,
-	isClineFreeModelLimitError,
-	isClineFreeModelLimitMessage,
-	isClineModelNotFoundMessage,
-	isClineNotSubscribedError,
-	isClineNotSubscribedMessage,
-	isClineOrgIndividualInferenceSubscriptionError,
-	isClineOrgIndividualInferenceSubscriptionMessage,
-	isClinePassLimitError,
-	isClinePassLimitMessage,
+	AbCodeFreeModelLimitError,
+	AbCodeNotSubscribedError,
+	AbCodeOrgIndividualInferenceSubscriptionError,
+	AbCodePassLimitError,
+	extractAbCodeFreeModelLimitResetTime,
+	getAbCodeNotSubscribedMessage,
+	getAbCodeOrgIndividualInferenceSubscriptionMessage,
+	getAbCodePassSubscriptionUrl,
+	isAbCodeFreeModelLimitError,
+	isAbCodeFreeModelLimitMessage,
+	isAbCodeModelNotFoundMessage,
+	isAbCodeNotSubscribedError,
+	isAbCodeNotSubscribedMessage,
+	isAbCodeOrgIndividualInferenceSubscriptionError,
+	isAbCodeOrgIndividualInferenceSubscriptionMessage,
+	isAbCodePassLimitError,
+	isAbCodePassLimitMessage,
 	normalizeProviderId,
 } from "./providers.browser";

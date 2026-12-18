@@ -28,11 +28,11 @@ vi.mock("@ab-code/llms", () => ({
  */
 const beta = vi.hoisted(() => ({ enabled: true }));
 vi.mock("../../services/feature-flags/ab-code-account-feature-flags", () => ({
-	isClineConnectorsEnabled: async () => beta.enabled,
+	isAbCodeConnectorsEnabled: async () => beta.enabled,
 }));
 
 const auth = vi.hoisted(() => ({
-	token: "cline_token_123" as string | undefined,
+	token: "abCode_token_123" as string | undefined,
 	accountId: "account-a" as string | undefined,
 	baseUrl: "https://api.ab-code.bot",
 	forbidLocal: false,
@@ -47,7 +47,7 @@ vi.mock("../../runtime/orchestration/runtime-oauth-token-manager", () => ({
 	},
 }));
 vi.mock("../../services/providers/local-provider-service", () => ({
-	resolveLocalClineAuthToken: () => auth.token,
+	resolveLocalAbCodeAuthToken: () => auth.token,
 }));
 vi.mock("../../services/storage/provider-settings-manager", () => ({
 	ProviderSettingsManager: class {
@@ -84,7 +84,7 @@ type RegisteredTool = {
 	execute: (input: unknown, context?: unknown) => Promise<unknown>;
 };
 
-const originalDataDir = process.env.CLINE_DATA_DIR;
+const originalDataDir = process.env.AB_CODE_DATA_DIR;
 let tempDataDir: string;
 
 function writeState(state: unknown): void {
@@ -116,8 +116,8 @@ async function setupTools(
 beforeEach(() => {
 	beta.enabled = true;
 	tempDataDir = mkdtempSync(join(tmpdir(), "composio-ext-test-"));
-	process.env.CLINE_DATA_DIR = tempDataDir;
-	auth.token = "cline_token_123";
+	process.env.AB_CODE_DATA_DIR = tempDataDir;
+	auth.token = "abCode_token_123";
 	auth.accountId = "account-a";
 	auth.baseUrl = "https://api.ab-code.bot";
 	auth.forbidLocal = false;
@@ -134,9 +134,9 @@ beforeEach(() => {
 
 afterEach(() => {
 	if (originalDataDir === undefined) {
-		delete process.env.CLINE_DATA_DIR;
+		delete process.env.AB_CODE_DATA_DIR;
 	} else {
-		process.env.CLINE_DATA_DIR = originalDataDir;
+		process.env.AB_CODE_DATA_DIR = originalDataDir;
 	}
 	vi.unstubAllGlobals();
 	rmSync(tempDataDir, { recursive: true, force: true });
@@ -404,7 +404,7 @@ describe("createComposioToolsExtension", () => {
 		for (const [, init] of fetchMock.mock.calls) {
 			expect(init?.method).toBe("POST");
 			expect(new Headers(init?.headers).get("authorization")).toBe(
-				hostTransport ? null : "Bearer cline_token_123",
+				hostTransport ? null : "Bearer abCode_token_123",
 			);
 		}
 		for (const [index, step] of steps.entries()) {
@@ -443,7 +443,7 @@ describe("createComposioToolsExtension", () => {
 			"https://api.ab-code.bot/api/v1/connectors/meta-tools/COMPOSIO_MANAGE_CONNECTIONS/execute",
 		);
 		expect(new Headers(init.headers).get("authorization")).toBe(
-			"Bearer cline_token_123",
+			"Bearer abCode_token_123",
 		);
 		expect(JSON.parse(init.body as string)).toEqual({
 			sessionId: "trs_1",

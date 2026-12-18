@@ -7,15 +7,15 @@
 // ---------------------------------------------------------------------------
 
 import { test } from "@microsoft/tui-test";
-import { CLINE_BIN, TERMINAL_WIDE } from "../helpers/constants.js";
-import { clineEnv } from "../helpers/env.js";
+import { AB_CODE_BIN, TERMINAL_WIDE } from "../helpers/constants.js";
+import { abCodeEnv } from "../helpers/env.js";
 import { expectVisible } from "../helpers/terminal.js";
 
 test.describe("ab-code config --help", () => {
 	test.use({
-		program: { file: CLINE_BIN, args: ["config", "--help"] },
+		program: { file: AB_CODE_BIN, args: ["config", "--help"] },
 		...TERMINAL_WIDE,
-		env: clineEnv("default"),
+		env: abCodeEnv("default"),
 	});
 
 	test("shows config help page", async ({ terminal }) => {

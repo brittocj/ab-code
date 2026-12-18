@@ -6,21 +6,21 @@ import { useState } from "react"
 import { useExtensionState } from "@/context/ExtensionStateContext"
 import { ModelsServiceClient } from "@/services/grpc-client"
 
-interface ClinePassLimitErrorProps {
+interface AbCodePassLimitErrorProps {
 	message: string
 }
 
-const CLINE_PROVIDER_ID = "ab-code"
+const AB_CODE_PROVIDER_ID = "ab-code"
 
 const getProviderSwitchConfig = (apiConfiguration: ApiConfiguration): ApiConfiguration => {
 	return {
 		...apiConfiguration,
-		planModeApiProvider: CLINE_PROVIDER_ID,
-		actModeApiProvider: CLINE_PROVIDER_ID,
+		planModeApiProvider: AB_CODE_PROVIDER_ID,
+		actModeApiProvider: AB_CODE_PROVIDER_ID,
 	}
 }
 
-const ClinePassLimitError = ({ message }: ClinePassLimitErrorProps) => {
+const AbCodePassLimitError = ({ message }: AbCodePassLimitErrorProps) => {
 	const { apiConfiguration } = useExtensionState()
 	const [isSwitching, setIsSwitching] = useState(false)
 	const [didSwitch, setDidSwitch] = useState(false)
@@ -49,7 +49,7 @@ const ClinePassLimitError = ({ message }: ClinePassLimitErrorProps) => {
 		<div
 			className="p-2 border-none rounded-md mb-2 bg-(--vscode-textBlockQuote-background)"
 			data-testid="ab-code-pass-limit-error">
-			<div className="text-error mb-2">ClinePass limit reached</div>
+			<div className="text-error mb-2">AbCodePass limit reached</div>
 			<div className="text-(--vscode-descriptionForeground) text-xs wrap-anywhere">{message}</div>
 			<div className="text-(--vscode-descriptionForeground) text-xs mt-2">
 				Would you like to switch to Usage-Based billing and retry with the AB Code provider?
@@ -69,4 +69,4 @@ const ClinePassLimitError = ({ message }: ClinePassLimitErrorProps) => {
 	)
 }
 
-export default ClinePassLimitError
+export default AbCodePassLimitError

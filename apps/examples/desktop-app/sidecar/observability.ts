@@ -1,6 +1,6 @@
 import {
 	captureExtensionActivated,
-	createClineTelemetryServiceConfig,
+	createAbCodeTelemetryServiceConfig,
 	createConfiguredTelemetryHandle,
 	type ITelemetryService,
 	identifyAccount,
@@ -31,7 +31,7 @@ export function createDesktopObservability(): DesktopObservability {
 	setSdkLogger(logger);
 
 	const telemetryHandle = createConfiguredTelemetryHandle({
-		...createClineTelemetryServiceConfig({
+		...createAbCodeTelemetryServiceConfig({
 			metadata: DESKTOP_TELEMETRY_METADATA,
 		}),
 		logger,

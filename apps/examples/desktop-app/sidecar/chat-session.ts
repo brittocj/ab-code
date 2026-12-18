@@ -4,8 +4,8 @@ import { isDeepStrictEqual } from "node:util";
 import {
 	buildConnectionUpdate,
 	buildWorkspaceMetadata,
-	type ClineCore,
-	type ClineCoreStartConfig,
+	type AbCodeCore,
+	type AbCodeCoreStartConfig,
 	createContextCompactionPrepareTurn,
 	createSessionCompactionState,
 	createUserInstructionConfigService,
@@ -34,14 +34,14 @@ import {
 	type MessageWithMetadata,
 } from "@ab-code/llms";
 import {
-	buildClineSystemPrompt,
+	buildAbCodeSystemPrompt,
 	type ConsecutiveMistakeLimitContext,
 	type ConsecutiveMistakeLimitDecision,
 	formatUserCommandBlock,
 	type SessionPluginIssue,
 } from "@ab-code/shared";
 import { isWorkspaceTrusted } from "@ab-code/shared/storage";
-import { assertClineProviderAvailable } from "../webview/lib/ab-code-provider-stage";
+import { assertAbCodeProviderAvailable } from "../webview/lib/ab-code-provider-stage";
 import {
 	deleteMaterializedAttachments,
 	discardAllTrackedAttachments,
@@ -97,18 +97,18 @@ async function assertLocalProviderAvailable(
 	ctx: SidecarContext,
 	readConfig: () => JsonRecord | Promise<JsonRecord>,
 ): Promise<void> {
-	const { clineProviderStage } = await refreshDesktopFeatureFlags({
+	const { abCodeProviderStage } = await refreshDesktopFeatureFlags({
 		logger: ctx.logger,
 		telemetry: ctx.telemetry,
 	});
-	assertClineProviderAvailable(
-		clineProviderStage,
+	assertAbCodeProviderAvailable(
+		abCodeProviderStage,
 		readAliasedString(await readConfig(), "provider", "providerId"),
 	);
 }
 
 type SessionConnectionUpdate = Parameters<
-	ClineCore["updateSessionConnection"]
+	AbCodeCore["updateSessionConnection"]
 >[1];
 
 type WorkspaceMetadataLoader = (cwd: string) => Promise<string>;
@@ -152,7 +152,7 @@ const COMPACT_WHILE_RUNNING_MESSAGE =
  */
 async function compactSession(
 	ctx: SidecarContext,
-	manager: ClineCore,
+	manager: AbCodeCore,
 	sessionId: string,
 	config: JsonRecord,
 	abortSignal: AbortSignal,
@@ -850,7 +850,7 @@ async function resolveSystemPrompt(config: JsonRecord): Promise<string> {
 		typeof config.rules === "string" && config.rules.trim().length > 0
 			? config.rules
 			: undefined;
-	return buildClineSystemPrompt({
+	return buildAbCodeSystemPrompt({
 		ide: "Terminal Shell",
 		workspaceRoot: cwd,
 		workspaceName: basename(cwd),
@@ -1016,7 +1016,7 @@ function getSessionManager(
 	ctx: SidecarContext,
 	sessionId?: string,
 	config?: JsonRecord,
-): ClineCore {
+): AbCodeCore {
 	return getSessionRuntimeBinding(ctx, sessionId, readEnvironmentId(config))
 		.sessionManager;
 }
@@ -1110,7 +1110,7 @@ async function handleStart(
 		modelId: String(coreConfig.modelId ?? ""),
 	});
 	const startResult = await manager.start({
-		...splitCoreSessionConfig(coreConfig as unknown as ClineCoreStartConfig),
+		...splitCoreSessionConfig(coreConfig as unknown as AbCodeCoreStartConfig),
 		source: SessionSource.DESKTOP,
 		interactive: true,
 		...(initialMessages ? { initialMessages } : {}),
@@ -1263,7 +1263,7 @@ async function handleAttach(
 }
 
 async function startRebuiltSession(
-	manager: ClineCore,
+	manager: AbCodeCore,
 	ctx: SidecarContext,
 	sessionId: string,
 	config: JsonRecord,
@@ -1284,7 +1284,7 @@ async function startRebuiltSession(
 				},
 				ctx.telemetryUser,
 				createDesktopMistakeRecovery(ctx, () => sessionId),
-			) as unknown as ClineCoreStartConfig,
+			) as unknown as AbCodeCoreStartConfig,
 		),
 		source: SessionSource.DESKTOP,
 		interactive: true,
@@ -1471,7 +1471,7 @@ type HubReconnectOutcome = "rebuilt" | "survived" | "failed";
  */
 async function reconnectSessionAfterHubLoss(
 	ctx: SidecarContext,
-	manager: ClineCore,
+	manager: AbCodeCore,
 	sessionId: string,
 	session: LiveSession | undefined,
 ): Promise<HubReconnectOutcome> {
@@ -1551,7 +1551,7 @@ function waitForHubRecovery(
 
 async function recoverSessionAfterHubLoss(
 	ctx: SidecarContext,
-	manager: ClineCore,
+	manager: AbCodeCore,
 	sessionId: string,
 	session: LiveSession,
 	signal: AbortSignal,
@@ -1846,7 +1846,7 @@ async function handleSendOnce(
 			request.attachments?.userFiles,
 		);
 		if (session?.attachedViaHub) {
-			// Once ClineCore sends a turn it owns the session: the attach-time
+			// Once AbCodeCore sends a turn it owns the session: the attach-time
 			// connection refresh above has happened and the observer projection is
 			// muted by its subscription, so the session is no longer attach-only.
 			session.attachedViaHub = false;
@@ -1913,7 +1913,7 @@ async function handleSendOnce(
 			promptLength: prompt.length,
 			delivery,
 		});
-		let result: Awaited<ReturnType<ClineCore["send"]>>;
+		let result: Awaited<ReturnType<AbCodeCore["send"]>>;
 		try {
 			result = await manager.send({
 				sessionId,
@@ -2225,7 +2225,7 @@ async function handleForkUnlocked(
 				},
 				ctx.telemetryUser,
 				createDesktopMistakeRecovery(ctx, () => newSessionId),
-			) as unknown as ClineCoreStartConfig,
+			) as unknown as AbCodeCoreStartConfig,
 		),
 		source: SessionSource.DESKTOP,
 		interactive: true,
@@ -2394,7 +2394,7 @@ async function handleRestoreCheckpoint(
 						},
 						ctx.telemetryUser,
 						createDesktopMistakeRecovery(ctx, () => restoredSessionId),
-					) as unknown as ClineCoreStartConfig,
+					) as unknown as AbCodeCoreStartConfig,
 				),
 				source: SessionSource.DESKTOP,
 				interactive: true,

@@ -4,9 +4,9 @@ import path from "node:path";
 import * as LlmsModels from "@ab-code/llms";
 import { afterEach, describe, expect, it } from "vitest";
 import {
-	type LegacyClineUserInfo,
+	type LegacyAbCodeUserInfo,
 	migrateLegacyProviderSettings,
-	resolveLegacyClineAuth,
+	resolveLegacyAbCodeAuth,
 } from "./provider-settings-legacy-migration";
 import { ProviderSettingsManager } from "./provider-settings-manager";
 
@@ -469,7 +469,7 @@ describe("migrateLegacyProviderSettings", () => {
 		);
 	});
 
-	it("migrates legacy AB Code OAuth account auth even without a clineApiKey", () => {
+	it("migrates legacy AB Code OAuth account auth even without a abCodeApiKey", () => {
 		const tempDir = mkdtempSync(
 			path.join(os.tmpdir(), "core-legacy-provider-"),
 		);
@@ -492,7 +492,7 @@ describe("migrateLegacyProviderSettings", () => {
 			path.join(tempDir, "secrets.json"),
 			JSON.stringify(
 				{
-					"ab-code:clineAccountId": makeClineAccountJson({
+					"ab-code:abCodeAccountId": makeAbCodeAccountJson({
 						idToken: "legacy-ab-code-access",
 						refreshToken: "legacy-ab-code-refresh",
 						expiresAt: 1_750_000_000,
@@ -533,7 +533,7 @@ describe("migrateLegacyProviderSettings", () => {
 				{
 					mode: "act",
 					actModeApiProvider: "ab-code",
-					actModeClineModelId: "some-model/that-no-longer-exists",
+					actModeAbCodeModelId: "some-model/that-no-longer-exists",
 				},
 				null,
 				2,
@@ -541,7 +541,7 @@ describe("migrateLegacyProviderSettings", () => {
 		);
 		writeFileSync(
 			path.join(tempDir, "secrets.json"),
-			JSON.stringify({ clineApiKey: "legacy-ab-code-key" }, null, 2),
+			JSON.stringify({ abCodeApiKey: "legacy-ab-code-key" }, null, 2),
 		);
 
 		migrateLegacyProviderSettings({
@@ -569,7 +569,7 @@ describe("migrateLegacyProviderSettings", () => {
 				{
 					mode: "act",
 					actModeApiProvider: "ab-code",
-					actModeClineModelId: "openai/gpt-5.5",
+					actModeAbCodeModelId: "openai/gpt-5.5",
 				},
 				null,
 				2,
@@ -577,7 +577,7 @@ describe("migrateLegacyProviderSettings", () => {
 		);
 		writeFileSync(
 			path.join(tempDir, "secrets.json"),
-			JSON.stringify({ clineApiKey: "legacy-ab-code-key" }, null, 2),
+			JSON.stringify({ abCodeApiKey: "legacy-ab-code-key" }, null, 2),
 		);
 
 		migrateLegacyProviderSettings({
@@ -602,7 +602,7 @@ describe("migrateLegacyProviderSettings", () => {
 				{
 					mode: "act",
 					actModeApiProvider: "ab-code",
-					actModeClineModelId: "anthropic/claude-sonnet-4.5:1m",
+					actModeAbCodeModelId: "anthropic/claude-sonnet-4.5:1m",
 				},
 				null,
 				2,
@@ -610,7 +610,7 @@ describe("migrateLegacyProviderSettings", () => {
 		);
 		writeFileSync(
 			path.join(tempDir, "secrets.json"),
-			JSON.stringify({ clineApiKey: "legacy-ab-code-key" }, null, 2),
+			JSON.stringify({ abCodeApiKey: "legacy-ab-code-key" }, null, 2),
 		);
 
 		migrateLegacyProviderSettings({
@@ -649,7 +649,7 @@ describe("migrateLegacyProviderSettings", () => {
 				{
 					mode: "act",
 					actModeApiProvider: "ab-code",
-					actModeClineModelId: aliasModelId,
+					actModeAbCodeModelId: aliasModelId,
 				},
 				null,
 				2,
@@ -657,7 +657,7 @@ describe("migrateLegacyProviderSettings", () => {
 		);
 		writeFileSync(
 			path.join(tempDir, "secrets.json"),
-			JSON.stringify({ clineApiKey: "legacy-ab-code-key" }, null, 2),
+			JSON.stringify({ abCodeApiKey: "legacy-ab-code-key" }, null, 2),
 		);
 
 		migrateLegacyProviderSettings({
@@ -1488,12 +1488,12 @@ describe("migrateLegacyProviderSettings", () => {
 });
 
 // =============================================================================
-// resolveLegacyClineAuth – pure in-memory tests
+// resolveLegacyAbCodeAuth – pure in-memory tests
 // =============================================================================
 
-/** Builds a realistic LegacyClineUserInfo JSON string. */
-function makeClineAccountJson(
-	overrides: Partial<LegacyClineUserInfo> & { userId?: string } = {},
+/** Builds a realistic LegacyAbCodeUserInfo JSON string. */
+function makeAbCodeAccountJson(
+	overrides: Partial<LegacyAbCodeUserInfo> & { userId?: string } = {},
 ): string {
 	return JSON.stringify({
 		idToken: overrides.idToken ?? "id-token-abc",
@@ -1504,19 +1504,19 @@ function makeClineAccountJson(
 			email: "test@example.com",
 			displayName: "Test User",
 			termsAcceptedAt: "2025-01-01T00:00:00Z",
-			clineBenchConsent: false,
+			abCodeBenchConsent: false,
 			createdAt: "2025-01-01T00:00:00Z",
 			updatedAt: "2025-01-01T00:00:00Z",
 		},
 		provider: overrides.provider ?? "google",
 		startedAt: overrides.startedAt ?? Date.now(),
-	} satisfies LegacyClineUserInfo);
+	} satisfies LegacyAbCodeUserInfo);
 }
 
-describe("resolveLegacyClineAuth", () => {
+describe("resolveLegacyAbCodeAuth", () => {
 	it("extracts all auth fields from a complete legacy account JSON", () => {
-		const result = resolveLegacyClineAuth(
-			makeClineAccountJson({
+		const result = resolveLegacyAbCodeAuth(
+			makeAbCodeAccountJson({
 				idToken: "my-id-token",
 				expiresAt: 1750000000000,
 				refreshToken: "my-refresh",
@@ -1533,30 +1533,30 @@ describe("resolveLegacyClineAuth", () => {
 	});
 
 	it("maps idToken to accessToken", () => {
-		const result = resolveLegacyClineAuth(
-			makeClineAccountJson({ idToken: "tok-abc" }),
+		const result = resolveLegacyAbCodeAuth(
+			makeAbCodeAccountJson({ idToken: "tok-abc" }),
 		);
 		expect(result?.accessToken).toBe("tok-abc");
 	});
 
 	it("preserves millisecond expiresAt values", () => {
-		const result = resolveLegacyClineAuth(
-			makeClineAccountJson({ expiresAt: 9999999999999 }),
+		const result = resolveLegacyAbCodeAuth(
+			makeAbCodeAccountJson({ expiresAt: 9999999999999 }),
 		);
 		expect(result?.expiresAt).toBe(9999999999999);
 		expect(typeof result?.expiresAt).toBe("number");
 	});
 
 	it("normalizes classic second-based expiresAt values to milliseconds", () => {
-		const result = resolveLegacyClineAuth(
-			makeClineAccountJson({ expiresAt: 1_750_000_000 }),
+		const result = resolveLegacyAbCodeAuth(
+			makeAbCodeAccountJson({ expiresAt: 1_750_000_000 }),
 		);
 		expect(result?.expiresAt).toBe(1_750_000_000_000);
 	});
 
 	it("maps userInfo.id to accountId", () => {
-		const result = resolveLegacyClineAuth(
-			makeClineAccountJson({ userId: "uid-xyz" }),
+		const result = resolveLegacyAbCodeAuth(
+			makeAbCodeAccountJson({ userId: "uid-xyz" }),
 		);
 		expect(result?.accountId).toBe("uid-xyz");
 	});
@@ -1570,7 +1570,7 @@ describe("resolveLegacyClineAuth", () => {
 			startedAt: 1,
 		});
 
-		const result = resolveLegacyClineAuth(raw);
+		const result = resolveLegacyAbCodeAuth(raw);
 		expect(result).toBeDefined();
 		expect(result?.accessToken).toBe("tok");
 		expect(result?.accountId).toBeUndefined();
@@ -1585,7 +1585,7 @@ describe("resolveLegacyClineAuth", () => {
 				email: "x@y.com",
 				displayName: "X",
 				termsAcceptedAt: "2025-01-01T00:00:00Z",
-				clineBenchConsent: false,
+				abCodeBenchConsent: false,
 				createdAt: "2025-01-01T00:00:00Z",
 				updatedAt: "2025-01-01T00:00:00Z",
 			},
@@ -1593,17 +1593,17 @@ describe("resolveLegacyClineAuth", () => {
 			startedAt: 1,
 		});
 
-		const result = resolveLegacyClineAuth(raw);
+		const result = resolveLegacyAbCodeAuth(raw);
 		expect(result).toBeDefined();
 		expect(result?.accountId).toBeUndefined();
 	});
 
 	it("returns undefined for invalid json", () => {
-		expect(resolveLegacyClineAuth(undefined)).toBeUndefined();
-		expect(resolveLegacyClineAuth("")).toBeUndefined();
-		expect(resolveLegacyClineAuth("   \n\t  ")).toBeUndefined();
-		expect(resolveLegacyClineAuth("not-json{{{")).toBeUndefined();
-		expect(resolveLegacyClineAuth("null")).toBeUndefined();
+		expect(resolveLegacyAbCodeAuth(undefined)).toBeUndefined();
+		expect(resolveLegacyAbCodeAuth("")).toBeUndefined();
+		expect(resolveLegacyAbCodeAuth("   \n\t  ")).toBeUndefined();
+		expect(resolveLegacyAbCodeAuth("not-json{{{")).toBeUndefined();
+		expect(resolveLegacyAbCodeAuth("null")).toBeUndefined();
 	});
 
 	it("returns undefined fields when idToken/refreshToken are missing from JSON", () => {
@@ -1613,7 +1613,7 @@ describe("resolveLegacyClineAuth", () => {
 			startedAt: 1,
 		});
 
-		const result = resolveLegacyClineAuth(raw);
+		const result = resolveLegacyAbCodeAuth(raw);
 		expect(result).toBeDefined();
 		expect(result?.accessToken).toBeUndefined();
 		expect(result?.refreshToken).toBeUndefined();

@@ -7,8 +7,8 @@ import type {
 	ProviderLocalCli,
 } from "../../../utils/local-cli";
 import {
-	ClineModelPicker,
-	type ClineModelPickerEntry,
+	AbCodeModelPicker,
+	type AbCodeModelPickerEntry,
 } from "../../components/model-selector/ab-code-model-picker";
 import {
 	type SearchableItem,
@@ -23,8 +23,8 @@ import { useTheme } from "../../hooks/use-theme";
 import { getInputRuleColor, getUserMessageBackground } from "../../palette";
 import { FIELD_ORDER } from "./fields";
 import {
-	type ClinePassSubscriptionOption,
-	type ClinePassSubscriptionStatus,
+	type AbCodePassSubscriptionOption,
+	type AbCodePassSubscriptionStatus,
 	canContinueLocalCliSetup,
 	type MenuOption,
 	THINKING_LEVELS,
@@ -53,7 +53,7 @@ function useOnboardingColors() {
 	};
 }
 
-function getClinePassSubscriptionOptionId(index: number): string {
+function getAbCodePassSubscriptionOptionId(index: number): string {
 	return `ab-code-pass-subscription-option-${index}`;
 }
 
@@ -476,9 +476,9 @@ export function OnboardingProviderPickerScreen(props: {
 	);
 }
 
-export function OnboardingClineModelScreen(props: {
-	clineEntries: ClineModelPickerEntry[];
-	clineModelSelected: number;
+export function OnboardingAbCodeModelScreen(props: {
+	abCodeEntries: AbCodeModelPickerEntry[];
+	abCodeModelSelected: number;
 	compact: boolean;
 	contentWidth: number;
 	mouse: MouseTrackerState;
@@ -498,9 +498,9 @@ export function OnboardingClineModelScreen(props: {
 				You can change this anytime
 			</text>
 
-			<ClineModelPicker
-				entries={props.clineEntries}
-				selected={props.clineModelSelected}
+			<AbCodeModelPicker
+				entries={props.abCodeEntries}
+				selected={props.abCodeModelSelected}
 				loading={props.recommendedLoading}
 			/>
 
@@ -511,17 +511,17 @@ export function OnboardingClineModelScreen(props: {
 	);
 }
 
-export function OnboardingClinePassSubscriptionScreen(props: {
+export function OnboardingAbCodePassSubscriptionScreen(props: {
 	compact: boolean;
 	contentWidth: number;
 	currentPlanName: string;
 	error: string;
 	mouse: MouseTrackerState;
 	openStatus: string;
-	options: ClinePassSubscriptionOption[];
+	options: AbCodePassSubscriptionOption[];
 	planFeatures: string[];
 	selected: number;
-	status: ClinePassSubscriptionStatus;
+	status: AbCodePassSubscriptionStatus;
 	subscriptionUrl: string;
 }) {
 	const defaultFg = useDefaultFg();
@@ -539,7 +539,7 @@ export function OnboardingClinePassSubscriptionScreen(props: {
 		}
 		const scrollSelectedOptionIntoView = () => {
 			scrollRef.current?.scrollChildIntoView(
-				getClinePassSubscriptionOptionId(props.selected),
+				getAbCodePassSubscriptionOptionId(props.selected),
 			);
 		};
 		scrollSelectedOptionIntoView();
@@ -579,32 +579,32 @@ export function OnboardingClinePassSubscriptionScreen(props: {
 							flexShrink={0}
 						>
 							{isSubscribed
-								? "ClinePass subscription active"
-								: "ClinePass subscription required"}
+								? "AbCodePass subscription active"
+								: "AbCodePass subscription required"}
 						</text>
 
 						{isLoading ? (
 							<box flexDirection="row" gap={1} flexShrink={0}>
 								<spinner name="dots" color="gray" />
-								<text fg="gray">Checking your ClinePass subscription...</text>
+								<text fg="gray">Checking your AbCodePass subscription...</text>
 							</box>
 						) : isSubscribed ? (
 							<text fg={defaultFg} selectable flexShrink={0}>
-								Current plan: {props.currentPlanName || "ClinePass"}
+								Current plan: {props.currentPlanName || "AbCodePass"}
 							</text>
 						) : isError ? (
 							<text
 								fg={defaultFg}
 								selectable
 								flexShrink={0}
-								content="Could not verify your ClinePass subscription. Re-check before choosing a ClinePass model."
+								content="Could not verify your AbCodePass subscription. Re-check before choosing a AbCodePass model."
 							/>
 						) : (
 							<text
 								fg={defaultFg}
 								selectable
 								flexShrink={0}
-								content="No access to ClinePass subscription models yet. Subscribe to ClinePass, the low cost open weights model coding plan."
+								content="No access to AbCodePass subscription models yet. Subscribe to AbCodePass, the low cost open weights model coding plan."
 							/>
 						)}
 
@@ -648,7 +648,7 @@ export function OnboardingClinePassSubscriptionScreen(props: {
 									const isSel = i === props.selected;
 									return (
 										<box
-											id={getClinePassSubscriptionOptionId(i)}
+											id={getAbCodePassSubscriptionOptionId(i)}
 											key={option.value}
 											paddingX={1}
 											flexDirection="row"

@@ -2,8 +2,8 @@
 
 import { useCallback, useEffect, useState } from "react";
 import {
-	type ClineProviderStage,
-	clineProviderCapabilities,
+	type AbCodeProviderStage,
+	abCodeProviderCapabilities,
 } from "@/lib/ab-code-provider-stage";
 import { desktopClient } from "@/lib/desktop-client";
 
@@ -17,13 +17,13 @@ export type FeatureFlagValue =
 
 type FeatureFlagsSnapshot = {
 	flags: Record<string, FeatureFlagValue>;
-	clineProviderStage?: ClineProviderStage;
+	abCodeProviderStage?: AbCodeProviderStage;
 };
 
 export type FeatureFlagsState = {
-	clineProviderStage?: ClineProviderStage;
-	/** What the AB Code provider stage allows; see clineProviderCapabilities. */
-	capabilities: ReturnType<typeof clineProviderCapabilities>;
+	abCodeProviderStage?: AbCodeProviderStage;
+	/** What the AB Code provider stage allows; see abCodeProviderCapabilities. */
+	capabilities: ReturnType<typeof abCodeProviderCapabilities>;
 	flags: Record<string, FeatureFlagValue>;
 	loaded: boolean;
 	refresh: () => Promise<void>;
@@ -32,15 +32,15 @@ export type FeatureFlagsState = {
 export function useFeatureFlags(): FeatureFlagsState {
 	const [flags, setFlags] = useState<Record<string, FeatureFlagValue>>({});
 	const [loaded, setLoaded] = useState(false);
-	const [clineProviderStage, setClineProviderStage] =
-		useState<ClineProviderStage>();
+	const [abCodeProviderStage, setAbCodeProviderStage] =
+		useState<AbCodeProviderStage>();
 
 	const load = useCallback(async () => {
 		try {
 			const snapshot =
 				await desktopClient.invoke<FeatureFlagsSnapshot>("get_feature_flags");
 			setFlags(snapshot?.flags ?? {});
-			setClineProviderStage(snapshot?.clineProviderStage);
+			setAbCodeProviderStage(snapshot?.abCodeProviderStage);
 		} catch {
 			// Sidecar down or still starting. Leave the previous values in place;
 			// every consumer falls back to `false`, matching the registry default
@@ -64,8 +64,8 @@ export function useFeatureFlags(): FeatureFlagsState {
 	return {
 		flags,
 		loaded,
-		clineProviderStage,
-		capabilities: clineProviderCapabilities(clineProviderStage),
+		abCodeProviderStage,
+		capabilities: abCodeProviderCapabilities(abCodeProviderStage),
 		refresh: load,
 	};
 }

@@ -217,7 +217,7 @@ const WorktreesView = ({ onDone }: WorktreesViewProps) => {
 	}, [mergeWorktree, getMainBranch, deleteAfterMerge, loadWorktrees])
 
 	// Ask AB Code to resolve conflicts
-	const handleAskClineToResolve = useCallback(async () => {
+	const handleAskAbCodeToResolve = useCallback(async () => {
 		if (!mergeResult || !mergeResult.hasConflicts) return
 
 		const conflictList = mergeResult.conflictingFiles.join(", ")
@@ -573,7 +573,7 @@ Please help me resolve these merge conflicts, then complete the merge, and delet
 								</div>
 
 								<div className="flex flex-col gap-2">
-									<VSCodeButton onClick={handleAskClineToResolve} style={{ width: "100%" }}>
+									<VSCodeButton onClick={handleAskAbCodeToResolve} style={{ width: "100%" }}>
 										Ask AB Code to Resolve
 									</VSCodeButton>
 									<VSCodeButton appearance="secondary" onClick={closeMergeModal} style={{ width: "100%" }}>

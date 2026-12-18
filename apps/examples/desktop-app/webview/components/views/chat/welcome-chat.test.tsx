@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 
-import type { ClineAccountOrganization } from "@ab-code/core";
+import type { AbCodeAccountOrganization } from "@ab-code/core";
 import type { AgendaTaskRecord } from "@ab-code/shared";
-import { getClineEnvironmentConfig } from "@ab-code/shared/browser";
+import { getAbCodeEnvironmentConfig } from "@ab-code/shared/browser";
 import { act, type ComponentProps, type ReactNode } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -25,7 +25,7 @@ const { invokeMock, subscribeMock, accountRef, openExternalUrlMock } =
 		),
 		accountRef: {
 			user: null as { id: string } | null,
-			activeOrganization: null as ClineAccountOrganization | null,
+			activeOrganization: null as AbCodeAccountOrganization | null,
 		},
 	}));
 
@@ -220,7 +220,7 @@ describe("WelcomeScreen", () => {
 	])("remembers the Cloud repository and branch (failure recovery: %s)", async (recovery) => {
 		accountRef.user = { id: "user-1" };
 		const scope = JSON.stringify([
-			getClineEnvironmentConfig().appBaseUrl,
+			getAbCodeEnvironmentConfig().appBaseUrl,
 			"user-1",
 			null,
 		]);
@@ -342,7 +342,7 @@ describe("WelcomeScreen", () => {
 	])("does not restore over a changed %s context", async (scenario) => {
 		accountRef.user = { id: "user-1" };
 		const scope = JSON.stringify([
-			getClineEnvironmentConfig().appBaseUrl,
+			getAbCodeEnvironmentConfig().appBaseUrl,
 			"user-1",
 			null,
 		]);
@@ -428,7 +428,7 @@ describe("WelcomeScreen", () => {
 					repositories: [],
 				};
 			}
-			if (command === "cline_integrations") {
+			if (command === "abCode_integrations") {
 				return { url: "https://github.com/apps/ab-code/installations/new" };
 			}
 			return {};
@@ -442,7 +442,7 @@ describe("WelcomeScreen", () => {
 		});
 		await clickButton("Connect GitHub");
 
-		expect(invokeMock).toHaveBeenCalledWith("cline_integrations", {
+		expect(invokeMock).toHaveBeenCalledWith("abCode_integrations", {
 			operation: "githubInstallUrl",
 		});
 		expect(openExternalUrlMock).toHaveBeenCalledWith(

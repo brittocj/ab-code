@@ -1,6 +1,6 @@
 import { type ProviderSettings, ProviderSettingsManager } from "@ab-code/core";
-import { CLINE_DEFAULT_MODEL_ID } from "@ab-code/shared";
-import { assertClineProviderAvailable } from "../../utils/ab-code-provider-stage";
+import { AB_CODE_DEFAULT_MODEL_ID } from "@ab-code/shared";
+import { assertAbCodeProviderAvailable } from "../../utils/ab-code-provider-stage";
 
 export const DEFAULT_SCHEDULE_PROVIDER = "ab-code";
 
@@ -24,7 +24,7 @@ export function resolveScheduleModelSelection(
 	const explicitProvider = trimToUndefined(options.provider);
 	const explicitModel = trimToUndefined(options.model);
 	if (explicitProvider && explicitModel) {
-		assertClineProviderAvailable(explicitProvider);
+		assertAbCodeProviderAvailable(explicitProvider);
 		return { provider: explicitProvider, model: explicitModel };
 	}
 
@@ -41,7 +41,7 @@ export function resolveScheduleModelSelection(
 		explicitModel ??
 		trimToUndefined(selectedProviderSettings?.model) ??
 		(provider === DEFAULT_SCHEDULE_PROVIDER
-			? CLINE_DEFAULT_MODEL_ID
+			? AB_CODE_DEFAULT_MODEL_ID
 			: undefined);
 
 	if (!model) {
@@ -50,6 +50,6 @@ export function resolveScheduleModelSelection(
 		);
 	}
 
-	assertClineProviderAvailable(provider);
+	assertAbCodeProviderAvailable(provider);
 	return { provider, model };
 }

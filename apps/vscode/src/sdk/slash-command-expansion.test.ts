@@ -33,7 +33,7 @@ describe("expandSlashCommands", () => {
 
 	it("resolves a typed filename to a frontmatter-renamed workflow via records", () => {
 		const renamed = [workflow("ship-it", "Ship it carefully.")]
-		const records = [{ name: "ship-it", filePath: "/repo/.clinerules/workflows/release.md" }]
+		const records = [{ name: "ship-it", filePath: "/repo/.abCoderules/workflows/release.md" }]
 		expect(expandSlashCommands("/release.md", renamed, { workflowRecords: records })).toBe("Ship it carefully.")
 		// The renamed command stays governed by its file's toggle.
 		expect(
@@ -51,7 +51,7 @@ describe("expandSlashCommands", () => {
 		const renamed: AvailableRuntimeCommand[] = [
 			{ id: "ship it", name: "ship-it", instructions: "Ship it carefully.", kind: "workflow" },
 		]
-		const records = [{ id: "ship it", name: "Ship It", filePath: "/repo/.clinerules/workflows/release.md" }]
+		const records = [{ id: "ship it", name: "Ship It", filePath: "/repo/.abCoderules/workflows/release.md" }]
 		expect(expandSlashCommands("/release.md", renamed, { workflowRecords: records })).toBe("Ship it carefully.")
 		// The renamed command stays governed by its file's toggle.
 		expect(
@@ -140,8 +140,8 @@ describe("buildDisabledWorkflowNames", () => {
 
 	it("matches the toggle by file basename even when frontmatter renames the command", () => {
 		const disabled = buildDisabledWorkflowNames({
-			records: [{ name: "ship-it", filePath: "/repo/.clinerules/workflows/release.md" }],
-			workspaceToggles: { "/repo/.clinerules/workflows/release.md": false },
+			records: [{ name: "ship-it", filePath: "/repo/.abCoderules/workflows/release.md" }],
+			workspaceToggles: { "/repo/.abCoderules/workflows/release.md": false },
 		})
 		expect(disabled).toEqual(new Set(["ship-it"]))
 	})
@@ -149,19 +149,19 @@ describe("buildDisabledWorkflowNames", () => {
 	it("keeps a name enabled when any scope has it enabled", () => {
 		// Legacy expansion searched enabled workflows across scopes, so a
 		// disabled workspace file must not shadow an enabled global one.
-		const records = [{ name: "release", filePath: "/repo/.clinerules/workflows/release.md" }]
+		const records = [{ name: "release", filePath: "/repo/.abCoderules/workflows/release.md" }]
 		expect(
 			buildDisabledWorkflowNames({
 				records,
 				globalToggles: { "/global/dir/release.md": true },
-				workspaceToggles: { "/repo/.clinerules/workflows/release.md": false },
+				workspaceToggles: { "/repo/.abCoderules/workflows/release.md": false },
 			}),
 		).toEqual(new Set())
 		expect(
 			buildDisabledWorkflowNames({
 				records,
 				globalToggles: { "/global/dir/release.md": false },
-				workspaceToggles: { "/repo/.clinerules/workflows/release.md": true },
+				workspaceToggles: { "/repo/.abCoderules/workflows/release.md": true },
 			}),
 		).toEqual(new Set())
 	})
@@ -171,20 +171,20 @@ describe("buildDisabledWorkflowNames", () => {
 		// influence each other: the disabled remote command stays disabled even
 		// though the similarly-named local one is enabled, and vice versa.
 		const records = [
-			{ name: "Release", filePath: "/repo/.clinerules/workflows/Release.md" },
+			{ name: "Release", filePath: "/repo/.abCoderules/workflows/Release.md" },
 			{ name: "release", filePath: "/repo/.ab-code/remote-config/workflows/release.md" },
 		]
 		expect(
 			buildDisabledWorkflowNames({
 				records,
-				workspaceToggles: { "/repo/.clinerules/workflows/Release.md": true },
+				workspaceToggles: { "/repo/.abCoderules/workflows/Release.md": true },
 				remoteToggles: { release: false },
 			}),
 		).toEqual(new Set(["release"]))
 		expect(
 			buildDisabledWorkflowNames({
 				records,
-				workspaceToggles: { "/repo/.clinerules/workflows/Release.md": false },
+				workspaceToggles: { "/repo/.abCoderules/workflows/Release.md": false },
 				remoteAlwaysEnabledNames: ["release"],
 			}),
 		).toEqual(new Set(["Release"]))
@@ -269,11 +269,11 @@ describe("buildDisabledWorkflowNames", () => {
 			records: [
 				{ name: "deploy", filePath: "/global/dir/deploy.md" },
 				{ name: "keep", filePath: "/global/dir/keep.md" },
-				{ name: "hotfix", filePath: "C:\\repo\\.clinerules\\workflows\\hotfix.md" },
+				{ name: "hotfix", filePath: "C:\\repo\\.abCoderules\\workflows\\hotfix.md" },
 				{ name: "org-standards", filePath: "/repo/.ab-code/remote-config/workflows/org-standards.md" },
 			],
 			globalToggles: { "/global/dir/deploy.md": false, "/global/dir/keep.md": true },
-			workspaceToggles: { "C:\\repo\\.clinerules\\workflows\\hotfix.md": false },
+			workspaceToggles: { "C:\\repo\\.abCoderules\\workflows\\hotfix.md": false },
 			remoteToggles: { "org-standards": false },
 		})
 		expect(disabled).toEqual(new Set(["deploy", "hotfix", "org-standards"]))

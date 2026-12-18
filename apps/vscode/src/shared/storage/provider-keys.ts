@@ -6,7 +6,7 @@ import { toSdkProviderId } from "@/sdk/model-catalog/sdk-provider-id";
 import { toLegacyApiProvider } from "@/shared/model-catalog/provider-helpers";
 import {
 	type ApiProvider,
-	clinePassDefaultModelId,
+	abCodePassDefaultModelId,
 	liteLlmDefaultModelId,
 	openRouterDefaultModelId,
 	requestyDefaultModelId,
@@ -14,8 +14,8 @@ import {
 
 const ProviderKeyMap: Partial<Record<ApiProvider, string>> = {
 	openrouter: "OpenRouterModelId",
-	"ab-code": "ClineModelId",
-	"ab-code-pass": "ClinePassModelId",
+	"ab-code": "AbCodeModelId",
+	"ab-code-pass": "AbCodePassModelId",
 	openai: "OpenAiModelId",
 	ollama: "OllamaModelId",
 	lmstudio: "LmStudioModelId",
@@ -48,7 +48,7 @@ const ProviderKeyMap: Partial<Record<ApiProvider, string>> = {
  */
 const NON_SDK_PROVIDER_DEFAULTS: Partial<Record<ApiProvider, string>> = {
 	openrouter: openRouterDefaultModelId,
-	"ab-code-pass": clinePassDefaultModelId,
+	"ab-code-pass": abCodePassDefaultModelId,
 	together: openRouterDefaultModelId,
 	aihubmix: openRouterDefaultModelId,
 	"vercel-ai-gateway": openRouterDefaultModelId,

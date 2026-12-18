@@ -9,18 +9,18 @@ const coreTelemetryMocks = vi.hoisted(() => ({
 }))
 
 vi.mock("@ab-code/core", () => ({
-	createClineTelemetryServiceConfig: coreTelemetryMocks.createConfig,
+	createAbCodeTelemetryServiceConfig: coreTelemetryMocks.createConfig,
 	createConfiguredTelemetryHandle: coreTelemetryMocks.createHandle,
 }))
 
 const telemetryState = vi.hoisted(() => ({
-	clineTelemetrySetting: "unset" as string | undefined,
+	abCodeTelemetrySetting: "unset" as string | undefined,
 	hostSetting: 1,
 	hostVersion: {
 		platform: "VS Code",
 		version: "1.103.0",
-		clineType: "VSCode Extension",
-	} as { platform?: string; version?: string; clineType?: string; clineVersion?: string },
+		abCodeType: "VSCode Extension",
+	} as { platform?: string; version?: string; abCodeType?: string; abCodeVersion?: string },
 	hostVersionError: undefined as Error | undefined,
 	hostVersionGate: undefined as Promise<void> | undefined,
 	subscribeCallback: undefined as ((event: { isEnabled: number }) => void) | undefined,
@@ -31,7 +31,7 @@ vi.mock("@/core/storage/StateManager", () => ({
 	StateManager: {
 		get: () => ({
 			getGlobalSettingsKey: (key: string) =>
-				key === "telemetrySetting" ? telemetryState.clineTelemetrySetting : undefined,
+				key === "telemetrySetting" ? telemetryState.abCodeTelemetrySetting : undefined,
 		}),
 	},
 }))
@@ -61,12 +61,12 @@ import { createVscodeSdkTelemetryHandle, VscodeTelemetryPolicyService } from "./
 
 describe("VscodeTelemetryPolicyService", () => {
 	beforeEach(() => {
-		telemetryState.clineTelemetrySetting = "unset"
+		telemetryState.abCodeTelemetrySetting = "unset"
 		telemetryState.hostSetting = Setting.ENABLED
 		telemetryState.hostVersion = {
 			platform: "VS Code",
 			version: "1.103.0",
-			clineType: "VSCode Extension",
+			abCodeType: "VSCode Extension",
 		}
 		telemetryState.hostVersionError = undefined
 		telemetryState.hostVersionGate = undefined
@@ -74,7 +74,7 @@ describe("VscodeTelemetryPolicyService", () => {
 		telemetryState.unsubscribe.mockReset()
 		coreTelemetryMocks.createConfig.mockClear()
 		coreTelemetryMocks.createHandle.mockReset()
-		vi.stubEnv("CLINE_ROLLOUT_VARIANT", "")
+		vi.stubEnv("AB_CODE_ROLLOUT_VARIANT", "")
 	})
 
 	afterEach(() => {
@@ -91,7 +91,7 @@ describe("VscodeTelemetryPolicyService", () => {
 		expect(coreTelemetryMocks.createConfig).toHaveBeenCalledWith(
 			expect.objectContaining({
 				metadata: expect.objectContaining({
-					cline_type: "unknown",
+					abCode_type: "unknown",
 					platform: "unknown",
 					platform_version: "unknown",
 				}),
@@ -112,7 +112,7 @@ describe("VscodeTelemetryPolicyService", () => {
 	})
 
 	it("adds rollout metadata as SDK common properties", () => {
-		vi.stubEnv("CLINE_ROLLOUT_VARIANT", "next")
+		vi.stubEnv("AB_CODE_ROLLOUT_VARIANT", "next")
 		coreTelemetryMocks.createHandle.mockReturnValue(createHandle())
 
 		createVscodeSdkTelemetryHandle()
@@ -158,7 +158,7 @@ describe("VscodeTelemetryPolicyService", () => {
 	})
 
 	it("drops ordinary and required events when AB Code telemetry is disabled", async () => {
-		telemetryState.clineTelemetrySetting = "disabled"
+		telemetryState.abCodeTelemetrySetting = "disabled"
 		const handle = createHandle()
 		const service = new VscodeTelemetryPolicyService(handle)
 		await settlePromises()
@@ -201,7 +201,7 @@ describe("VscodeTelemetryPolicyService", () => {
 	})
 
 	it("drops ordinary and required metrics when AB Code telemetry is disabled", async () => {
-		telemetryState.clineTelemetrySetting = "disabled"
+		telemetryState.abCodeTelemetrySetting = "disabled"
 		const handle = createHandle()
 		const service = new VscodeTelemetryPolicyService(handle)
 		await settlePromises()
@@ -216,8 +216,8 @@ describe("VscodeTelemetryPolicyService", () => {
 		telemetryState.hostVersion = {
 			platform: "IntelliJ IDEA Ultimate",
 			version: "2026.1.1",
-			clineType: "AB Code for JetBrains",
-			clineVersion: "1.1.61",
+			abCodeType: "AB Code for JetBrains",
+			abCodeVersion: "1.1.61",
 		}
 		const handle = createHandle()
 		const service = new VscodeTelemetryPolicyService(handle)
@@ -227,7 +227,7 @@ describe("VscodeTelemetryPolicyService", () => {
 
 		expect(handle.telemetry.updateMetadata).toHaveBeenCalledWith({
 			host_plugin_version: "1.1.61",
-			cline_type: "AB Code for JetBrains",
+			abCode_type: "AB Code for JetBrains",
 			platform: "IntelliJ IDEA Ultimate",
 			platform_version: "2026.1.1",
 		})
@@ -240,7 +240,7 @@ describe("VscodeTelemetryPolicyService", () => {
 	})
 
 	it("omits the metadata fields the host does not report", async () => {
-		// The default host version has no clineVersion, so host_plugin_version must be absent.
+		// The default host version has no abCodeVersion, so host_plugin_version must be absent.
 		const handle = createHandle()
 		const service = new VscodeTelemetryPolicyService(handle)
 		await settlePromises()
@@ -248,7 +248,7 @@ describe("VscodeTelemetryPolicyService", () => {
 		service.capture({ event: "task.created" })
 
 		expect(handle.telemetry.updateMetadata).toHaveBeenCalledWith({
-			cline_type: "VSCode Extension",
+			abCode_type: "VSCode Extension",
 			platform: "VS Code",
 			platform_version: "1.103.0",
 		})

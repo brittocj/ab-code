@@ -1,50 +1,50 @@
 import {
-	type ClineProviderStage,
-	clineProviderCapabilities,
-	clineProviderStageTitle,
+	type AbCodeProviderStage,
+	abCodeProviderCapabilities,
+	abCodeProviderStageTitle,
 } from "@ab-code/shared/browser";
 
 export {
-	type ClineProviderStage,
-	clineProviderCapabilities,
-	resolveClineProviderStage,
+	type AbCodeProviderStage,
+	abCodeProviderCapabilities,
+	resolveAbCodeProviderStage,
 } from "@ab-code/shared/browser";
 
-export const CLINE_PROVIDER_STAGE_FLAG = "code-ab-code-provider-stage";
+export const AB_CODE_PROVIDER_STAGE_FLAG = "code-ab-code-provider-stage";
 
-export function isClineManagedProvider(provider: string | undefined): boolean {
+export function isAbCodeManagedProvider(provider: string | undefined): boolean {
 	return provider === "ab-code" || provider === "ab-code-pass";
 }
 
 /** The end of every removed-provider message; the transcript matches on it. */
-export const CLINE_PROVIDER_REMOVED_GUIDANCE =
+export const AB_CODE_PROVIDER_REMOVED_GUIDANCE =
 	"Choose another provider to continue. Your conversations and settings are not affected.";
 
 /** Led by the PostHog title when one is set, so it names the notice's date. */
-export function clineProviderRemovedMessage(
-	state?: ClineProviderStage,
+export function abCodeProviderRemovedMessage(
+	state?: AbCodeProviderStage,
 ): string {
-	return `${clineProviderStageTitle("removed", state)}. ${CLINE_PROVIDER_REMOVED_GUIDANCE}`;
+	return `${abCodeProviderStageTitle("removed", state)}. ${AB_CODE_PROVIDER_REMOVED_GUIDANCE}`;
 }
 
 /** The message without a PostHog title. */
-export const CLINE_PROVIDER_REMOVED_MESSAGE = clineProviderRemovedMessage();
+export const AB_CODE_PROVIDER_REMOVED_MESSAGE = abCodeProviderRemovedMessage();
 
-export class ClineProviderRemovedError extends Error {
-	constructor(state?: ClineProviderStage) {
-		super(clineProviderRemovedMessage(state));
-		this.name = "ClineProviderRemovedError";
+export class AbCodeProviderRemovedError extends Error {
+	constructor(state?: AbCodeProviderStage) {
+		super(abCodeProviderRemovedMessage(state));
+		this.name = "AbCodeProviderRemovedError";
 	}
 }
 
-export function assertClineProviderAvailable(
-	state: ClineProviderStage | undefined,
+export function assertAbCodeProviderAvailable(
+	state: AbCodeProviderStage | undefined,
 	providerId: string | undefined,
 ): void {
 	if (
-		!clineProviderCapabilities(state).canUseClineProvider &&
-		isClineManagedProvider(providerId)
+		!abCodeProviderCapabilities(state).canUseAbCodeProvider &&
+		isAbCodeManagedProvider(providerId)
 	) {
-		throw new ClineProviderRemovedError(state);
+		throw new AbCodeProviderRemovedError(state);
 	}
 }

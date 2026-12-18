@@ -5,7 +5,7 @@ import type { ModelInfo } from "./types";
  *
  * This includes both dedicated image-generation models and language models
  * that can return mixed text-and-image output. AB Code deliberately applies
- * this temporary backend limitation in both `buildClineModels` (the bundled
+ * this temporary backend limitation in both `buildAbCodeModels` (the bundled
  * catalog) and `mergeKnownModels` (the merged runtime sources, including
  * user model overrides — the backend rejects image output regardless of
  * where the model was configured). Remove both filter call sites together

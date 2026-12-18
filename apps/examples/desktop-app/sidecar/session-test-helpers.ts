@@ -53,13 +53,13 @@ const handoffOptInDataDirs: string[] = [];
 export function enableCloudHandoffGates(): void {
 	const dataDir = mkdtempSync(join(tmpdir(), "ab-code-handoff-optin-"));
 	handoffOptInDataDirs.push(dataDir);
-	process.env.CLINE_DATA_DIR = dataDir;
-	process.env.CLINE_CODE_CLOUD_AGENTS = "1";
+	process.env.AB_CODE_DATA_DIR = dataDir;
+	process.env.AB_CODE_CODE_CLOUD_AGENTS = "1";
 }
 
 export function cleanupCloudHandoffGates(): void {
-	delete process.env.CLINE_CODE_CLOUD_AGENTS;
-	delete process.env.CLINE_DATA_DIR;
+	delete process.env.AB_CODE_CODE_CLOUD_AGENTS;
+	delete process.env.AB_CODE_DATA_DIR;
 	for (const dataDir of handoffOptInDataDirs.splice(0)) {
 		rmSync(dataDir, { recursive: true, force: true });
 	}
@@ -70,11 +70,11 @@ export function useIsolatedTrustList(trusted: string[] = []): void {
 	let dataDir = "";
 	beforeEach(() => {
 		dataDir = mkdtempSync(join(tmpdir(), "ab-code-trust-list-"));
-		process.env.CLINE_DATA_DIR = dataDir;
+		process.env.AB_CODE_DATA_DIR = dataDir;
 		for (const workspacePath of trusted) trustWorkspace(workspacePath);
 	});
 	afterEach(() => {
-		delete process.env.CLINE_DATA_DIR;
+		delete process.env.AB_CODE_DATA_DIR;
 		rmSync(dataDir, { recursive: true, force: true });
 	});
 }

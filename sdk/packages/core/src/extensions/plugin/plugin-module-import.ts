@@ -213,7 +213,7 @@ function getPackageExportPath(specifier: string): string {
 	return `.${specifier.slice(packageName.length)}`;
 }
 
-function isClineSdkSpecifier(specifier: string): boolean {
+function isAbCodeSdkSpecifier(specifier: string): boolean {
 	return getPackageName(specifier).startsWith("@ab-code/");
 }
 
@@ -303,7 +303,7 @@ function getHostPackageSearchRoots(): string[] {
 	const roots = [MODULE_DIR];
 	const runtimeDirectory = resolvePluginRuntimeDirectory();
 	if (runtimeDirectory) roots.unshift(runtimeDirectory);
-	const wrapperPath = process.env.CLINE_WRAPPER_PATH?.trim();
+	const wrapperPath = process.env.AB_CODE_WRAPPER_PATH?.trim();
 	if (wrapperPath) {
 		roots.push(dirname(dirname(wrapperPath)));
 	}
@@ -470,7 +470,7 @@ function assertPluginDependenciesInstalled(
 				Object.hasOwn(WORKSPACE_ALIASES, specifier) ||
 				Object.hasOwn(WORKSPACE_ALIASES, getPackageName(specifier)) ||
 				hasInstalledDependency(pluginPath, specifier) ||
-				(isClineSdkSpecifier(specifier) &&
+				(isAbCodeSdkSpecifier(specifier) &&
 					resolvesFromHostRuntime(specifier)) ||
 				(preferHostRuntimeDependencies && resolvesFromHostRuntime(specifier))
 			) {
@@ -586,7 +586,7 @@ function collectPluginImportAliases(
 	for (const specifier of staticSpecifiers) {
 		if (
 			isBareSpecifier(specifier) &&
-			(isClineSdkSpecifier(specifier) || preferHostRuntimeDependencies)
+			(isAbCodeSdkSpecifier(specifier) || preferHostRuntimeDependencies)
 		) {
 			hostRuntimeSpecifiers.add(specifier);
 		}
@@ -734,7 +734,7 @@ export async function importPluginModule(
 	const runtimeDirectory = resolvePluginRuntimeDirectory();
 	const nativeSdkModules = Object.entries(sortedAliases)
 		.filter(([specifier, target]) => {
-			if (!runtimeDirectory || !isClineSdkSpecifier(specifier)) return false;
+			if (!runtimeDirectory || !isAbCodeSdkSpecifier(specifier)) return false;
 			const path = relative(runtimeDirectory, target);
 			return !path.startsWith("..") && !isAbsolute(path);
 		})

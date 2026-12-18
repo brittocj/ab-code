@@ -13,7 +13,7 @@ import { type LocalCloudEnvironment, startLocalCloudEnvironment } from "./local-
 // Only the IDE window and model-catalog refresh are replaced; transport, runtime,
 // status tracking, registry and History conversion are the shipped implementations.
 vi.mock("@/hosts/host-provider", () => ({ HostProvider: { window: { showMessage: vi.fn(async () => ({})) } } }))
-vi.mock("@/core/controller/models/refreshClineRecommendedModels", () => ({ refreshClineRecommendedModels: vi.fn() }))
+vi.mock("@/core/controller/models/refreshAbCodeRecommendedModels", () => ({ refreshAbCodeRecommendedModels: vi.fn() }))
 
 function deferred<T>() {
 	let resolve!: (value: T) => void

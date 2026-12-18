@@ -17,17 +17,17 @@ import {
 	resolveCoreDistinctId,
 } from "@ab-code/core";
 import {
-	buildClinePostHogClient,
+	buildAbCodePostHogClient,
 	PostHogFeatureFlagsProvider,
 } from "@ab-code/core/services/feature-flags/posthog";
 import { FeatureFlag as SharedFeatureFlag } from "@ab-code/shared";
-import { resolveClineDataDir } from "@ab-code/shared/storage";
+import { resolveAbCodeDataDir } from "@ab-code/shared/storage";
 
 import {
-	CLINE_PROVIDER_STAGE_FLAG,
-	type ClineProviderStage,
-	clineProviderCapabilities,
-	resolveClineProviderStage,
+	AB_CODE_PROVIDER_STAGE_FLAG,
+	type AbCodeProviderStage,
+	abCodeProviderCapabilities,
+	resolveAbCodeProviderStage,
 } from "../webview/lib/ab-code-provider-stage";
 
 const FEATURE_FLAG_CODE_CLOUD_AGENTS = SharedFeatureFlag.CODE_CLOUD_AGENTS;
@@ -42,7 +42,7 @@ let desktopFeatureFlagsService: FeatureFlagsService | undefined;
 let desktopAccountContextHydrated = false;
 
 function resolveDesktopFeatureFlagsCachePath(): string {
-	return join(resolveClineDataDir(), "cache", "feature-flags.ab-code-code.json");
+	return join(resolveAbCodeDataDir(), "cache", "feature-flags.ab-code-code.json");
 }
 
 /**
@@ -52,7 +52,7 @@ function resolveDesktopFeatureFlagsCachePath(): string {
  */
 function resolveDesktopAccountContextPath(): string {
 	return join(
-		resolveClineDataDir(),
+		resolveAbCodeDataDir(),
 		"cache",
 		"feature-flags-account.ab-code-code.json",
 	);
@@ -148,7 +148,7 @@ export function getDesktopFeatureFlagsService(options?: {
 			process.env.IS_TEST !== "true" &&
 			process.env.E2E_TEST !== "true"
 				? new PostHogFeatureFlagsProvider({
-						client: buildClinePostHogClient(apiKey),
+						client: buildAbCodePostHogClient(apiKey),
 						config: {
 							logger: options?.logger,
 						},
@@ -163,7 +163,7 @@ export function getDesktopFeatureFlagsService(options?: {
 					const result = await provider.getAllFlagsAndPayloads({
 						...options,
 						// Desktop-only flag, so it is not in the shared registry.
-						flagKeys: [...(options.flagKeys ?? []), CLINE_PROVIDER_STAGE_FLAG],
+						flagKeys: [...(options.flagKeys ?? []), AB_CODE_PROVIDER_STAGE_FLAG],
 					});
 					// PostHog reports fetch failures as `{}` or empty flag maps; throwing
 					// keeps the last good cache instead of caching an empty result.
@@ -245,7 +245,7 @@ export function setDesktopFeatureFlagsAccountContext(
 
 export type FeatureFlagsSnapshot = {
 	flags: Record<string, FeatureFlagPayload>;
-	clineProviderStage?: ClineProviderStage;
+	abCodeProviderStage?: AbCodeProviderStage;
 };
 
 export function buildFeatureFlagsSnapshot(
@@ -259,9 +259,9 @@ export function buildFeatureFlagsSnapshot(
 	return {
 		flags,
 		// Read the variant, not getFlagPayload, which prefers the payload.
-		clineProviderStage: resolveClineProviderStage(
-			cached?.featureFlags?.[CLINE_PROVIDER_STAGE_FLAG],
-			cached?.featureFlagPayloads?.[CLINE_PROVIDER_STAGE_FLAG],
+		abCodeProviderStage: resolveAbCodeProviderStage(
+			cached?.featureFlags?.[AB_CODE_PROVIDER_STAGE_FLAG],
+			cached?.featureFlagPayloads?.[AB_CODE_PROVIDER_STAGE_FLAG],
 		),
 	};
 }
@@ -311,7 +311,7 @@ export function resetDesktopFeatureFlagsForTesting(): void {
 }
 
 export function readCloudAgentsEnvOverride(): boolean | undefined {
-	const override = process.env.CLINE_CODE_CLOUD_AGENTS?.trim().toLowerCase();
+	const override = process.env.AB_CODE_CODE_CLOUD_AGENTS?.trim().toLowerCase();
 	if (override === "1" || override === "true") return true;
 	if (override === "0" || override === "false") return false;
 	return undefined;
@@ -324,8 +324,8 @@ export function isCloudAgentsEnabled(options?: {
 }): boolean {
 	const service = getDesktopFeatureFlagsService(options);
 	// The stage overrides the env too.
-	const { clineProviderStage } = buildFeatureFlagsSnapshot(service);
-	if (!clineProviderCapabilities(clineProviderStage).canStartCloud) {
+	const { abCodeProviderStage } = buildFeatureFlagsSnapshot(service);
+	if (!abCodeProviderCapabilities(abCodeProviderStage).canStartCloud) {
 		return false;
 	}
 	const override = readCloudAgentsEnvOverride();

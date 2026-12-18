@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it } from "vitest"
 import { CloudSessionHost } from "@/sdk/cloud-session-host"
 import { MessageTranslatorState, translateSessionEvent } from "@/sdk/message-translator"
 import { CloudSessionsService } from "@/services/cloud/CloudSessionsService"
-import type { ClineMessage } from "@/shared/ExtensionMessage"
+import type { AbCodeMessage } from "@/shared/ExtensionMessage"
 import { type LocalCloudEnvironment, startLocalCloudEnvironment } from "./local-cloud-environment"
 
 describe("cloud insufficient-credit failures through the real Hub", () => {
@@ -59,7 +59,7 @@ describe("cloud insufficient-credit failures through the real Hub", () => {
 		expect(host.status).toBe("failed")
 
 		const state = new MessageTranslatorState()
-		const messages: ClineMessage[] = []
+		const messages: AbCodeMessage[] = []
 		let turnComplete = false
 		for (const event of events) {
 			const result = translateSessionEvent(event, state)

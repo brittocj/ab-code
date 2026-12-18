@@ -1,9 +1,9 @@
 import { randomUUID } from "node:crypto";
 import { isAbsolute } from "node:path";
 import type { BasicLogger, ITelemetryService } from "@ab-code/shared";
-import { FeatureFlag, getClineEnvironmentConfig } from "@ab-code/shared";
+import { FeatureFlag, getAbCodeEnvironmentConfig } from "@ab-code/shared";
 import { z } from "zod";
-import { ClineAccountService } from "../../account";
+import { AbCodeAccountService } from "../../account";
 import { getProviderAuthHandler } from "../../auth/provider-auth-registry";
 import { CloudSessionApi } from "../../cloud/api";
 import { CLOUD_COMPUTER_USE_ENV } from "../../cloud/computer-use-prompt";
@@ -22,7 +22,7 @@ import {
 } from "../../runtime/orchestration/runtime-oauth-token-manager";
 import { normalizeGitHubRemoteUrl } from "../../services/cloud-handoff/git-preflight";
 import { publishCloudHandoff } from "../../services/cloud-handoff/publication";
-import { isClineAccountFeatureEnabled } from "../../services/feature-flags/ab-code-account-feature-flags";
+import { isAbCodeAccountFeatureEnabled } from "../../services/feature-flags/ab-code-account-feature-flags";
 import { ProviderSettingsManager } from "../../services/storage/provider-settings-manager";
 import { captureAuthRefreshSoftFailure } from "../../services/telemetry/core-events";
 
@@ -329,7 +329,7 @@ export class HubCloudSessionService {
 		return controller;
 	}
 	private createController(): CloudSessionController {
-		const environment = getClineEnvironmentConfig();
+		const environment = getAbCodeEnvironmentConfig();
 		const scope = this.scope;
 		const apiBaseUrl =
 			this.settings
@@ -385,7 +385,7 @@ export class HubCloudSessionService {
 			if (!this.isCurrentScope(scope)) throw new Error("AB Code account changed");
 			return token;
 		};
-		const account = new ClineAccountService({ apiBaseUrl, getAuthToken });
+		const account = new AbCodeAccountService({ apiBaseUrl, getAuthToken });
 		return new CloudSessionController({
 			api: new CloudSessionApi({
 				apiBaseUrl,
@@ -404,7 +404,7 @@ export class HubCloudSessionService {
 			lateCreateDisposition: "preserve",
 			isComputerUseEnabled: async () =>
 				process.env[CLOUD_COMPUTER_USE_ENV] === "1" ||
-				(await isClineAccountFeatureEnabled(FeatureFlag.CLOUD_COMPUTER_USE)),
+				(await isAbCodeAccountFeatureEnabled(FeatureFlag.CLOUD_COMPUTER_USE)),
 			getActiveOrganizationId: async (options) => {
 				if (options?.fresh) this.invalidateOrganization();
 				const organization = this.organization;

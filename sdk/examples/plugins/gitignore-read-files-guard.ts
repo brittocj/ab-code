@@ -5,8 +5,8 @@
  * workspace .gitignore file.
  *
  * CLI usage:
- *   cline plugin install https://github.com/cline/cline/blob/main/sdk/examples/plugins/gitignore-read-files-guard.ts --cwd .
- *   cline -i "Read the ignored .env file"
+ *   abCode plugin install https://github.com/abCode/abCode/blob/main/sdk/examples/plugins/gitignore-read-files-guard.ts --cwd .
+ *   abCode -i "Read the ignored .env file"
  */
 
 import { spawn } from "node:child_process";

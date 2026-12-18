@@ -2,7 +2,7 @@ import { render, screen } from "@testing-library/react"
 import { describe, expect, it, vi } from "vitest"
 import { CreditBalance } from "./CreditBalance"
 
-const extensionState = vi.hoisted(() => ({ clineProviderStage: undefined as { stage: string } | undefined }))
+const extensionState = vi.hoisted(() => ({ abCodeProviderStage: undefined as { stage: string } | undefined }))
 vi.mock("@/context/ExtensionStateContext", () => ({ useExtensionState: () => extensionState }))
 
 describe("CreditBalance", () => {
@@ -18,7 +18,7 @@ describe("CreditBalance", () => {
 		expect(screen.getByText("Add Credits")).toBeInTheDocument()
 		expect(screen.queryByText("Credit purchases have ended.")).not.toBeInTheDocument()
 
-		extensionState.clineProviderStage = { stage: "paused" }
+		extensionState.abCodeProviderStage = { stage: "paused" }
 		rerender(<CreditBalance {...props} />)
 		expect(screen.queryByText("Add Credits")).not.toBeInTheDocument()
 		expect(screen.getByText("Credit purchases have ended.")).toBeInTheDocument()

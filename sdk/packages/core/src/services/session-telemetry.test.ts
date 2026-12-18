@@ -26,11 +26,11 @@ describe("captureHookDiscoveryTelemetry", () => {
 				hookEventName: "agent_start",
 			},
 			{
-				path: "/workspace/.clinerules/hooks/TaskStart.sh",
+				path: "/workspace/.abCoderules/hooks/TaskStart.sh",
 				hookEventName: "agent_start",
 			},
 			{
-				path: "/workspace/.clinerules/hooks/PreToolUse.sh",
+				path: "/workspace/.abCoderules/hooks/PreToolUse.sh",
 				hookEventName: "tool_call",
 			},
 		] as ReturnType<typeof hookConfig.listHookConfigFiles>);
@@ -57,7 +57,7 @@ describe("captureHookDiscoveryTelemetry", () => {
 				hookEventName: "agent_start",
 			},
 			{
-				path: "C:\\projects\\my-app\\.clinerules\\hooks\\TaskStart.ps1",
+				path: "C:\\projects\\my-app\\.abCoderules\\hooks\\TaskStart.ps1",
 				hookEventName: "agent_start",
 			},
 			{

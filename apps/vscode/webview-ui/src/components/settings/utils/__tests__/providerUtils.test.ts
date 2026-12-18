@@ -7,7 +7,7 @@ describe("getModeSpecificFields", () => {
 		const fields = getModeSpecificFields(undefined, "plan")
 		expect(fields.apiProvider).toBeUndefined()
 		expect(fields.openRouterModelId).toBeUndefined()
-		expect(fields.clineModelId).toBeUndefined()
+		expect(fields.abCodeModelId).toBeUndefined()
 	})
 
 	it("isolates each provider's saved fields so cross-provider state does not leak", () => {
@@ -25,7 +25,7 @@ describe("getModeSpecificFields", () => {
 
 		expect(fields.apiProvider).toBe("ab-code")
 		expect(fields.openRouterModelId).toBe("openrouter/some-model")
-		expect(fields.clineModelId).toBeUndefined()
-		expect(fields.clineModelInfo).toBeUndefined()
+		expect(fields.abCodeModelId).toBeUndefined()
+		expect(fields.abCodeModelInfo).toBeUndefined()
 	})
 })

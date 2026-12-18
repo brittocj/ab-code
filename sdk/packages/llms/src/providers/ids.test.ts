@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-	createClineProvider,
+	createAbCodeProvider,
 	createOpenAICompatibleProvider,
 	createOpenAIProvider,
 	createSapAiCoreProvider,
@@ -103,14 +103,14 @@ describe("provider-ids", () => {
 		);
 	});
 
-	it("registers ClinePass as a distinct AB Code-compatible built-in provider", async () => {
+	it("registers AbCodePass as a distinct AB Code-compatible built-in provider", async () => {
 		expect(BUILT_IN_PROVIDER_IDS).toContain("ab-code-pass");
 		const models = await getModelsForProvider("ab-code-pass");
 		const provider = await getProvider("ab-code-pass");
 
 		expect(provider).toMatchObject({
 			id: "ab-code-pass",
-			name: "ClinePass",
+			name: "AbCodePass",
 			client: "openai-compatible",
 		});
 		expect(models).toHaveProperty(provider?.defaultModelId ?? "");
@@ -120,7 +120,7 @@ describe("provider-ids", () => {
 				(item) => item.manifest.id === providerId,
 			);
 			await expect(registration?.loadProvider?.()).resolves.toMatchObject({
-				createProvider: createClineProvider,
+				createProvider: createAbCodeProvider,
 			});
 		}
 	});

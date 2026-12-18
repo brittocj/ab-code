@@ -1,6 +1,6 @@
 import type {
-	ClineGitHubRepository,
-	ClineIntegration,
+	AbCodeGitHubRepository,
+	AbCodeIntegration,
 } from "../webview/lib/ab-code-integrations-types";
 
 const DEFAULT_TIMEOUT_MS = 30_000;
@@ -27,7 +27,7 @@ function resolveInstallRedirect(location: string, requestUrl: URL): string {
 	return resolved.toString();
 }
 
-export interface ClineIntegrationsRequestOptions {
+export interface AbCodeIntegrationsRequestOptions {
 	apiBaseUrl: string;
 	/** Frontend origin the browser install flow returns to when it finishes. */
 	appBaseUrl: string;
@@ -36,25 +36,25 @@ export interface ClineIntegrationsRequestOptions {
 	fetchImpl?: typeof fetch;
 }
 
-export async function listClineIntegrations(
-	options: ClineIntegrationsRequestOptions,
-): Promise<ClineIntegration[]> {
-	const data = await requestClineApiJson("/api/v1/integrations", options);
-	return Array.isArray(data) ? (data as ClineIntegration[]) : [];
+export async function listAbCodeIntegrations(
+	options: AbCodeIntegrationsRequestOptions,
+): Promise<AbCodeIntegration[]> {
+	const data = await requestAbCodeApiJson("/api/v1/integrations", options);
+	return Array.isArray(data) ? (data as AbCodeIntegration[]) : [];
 }
 
-export async function listClineGitHubRepositories(
-	options: ClineIntegrationsRequestOptions,
-): Promise<ClineGitHubRepository[]> {
-	const data = await requestClineApiJson(
+export async function listAbCodeGitHubRepositories(
+	options: AbCodeIntegrationsRequestOptions,
+): Promise<AbCodeGitHubRepository[]> {
+	const data = await requestAbCodeApiJson(
 		"/api/v1/integrations/github/repositories",
 		options,
 	);
-	return Array.isArray(data) ? (data as ClineGitHubRepository[]) : [];
+	return Array.isArray(data) ? (data as AbCodeGitHubRepository[]) : [];
 }
 
 export async function resolveGitHubInstallUrl(
-	options: ClineIntegrationsRequestOptions,
+	options: AbCodeIntegrationsRequestOptions,
 ): Promise<{ url: string }> {
 	const fetchImpl = options.fetchImpl ?? fetch;
 	const installUrl = new URL(
@@ -122,9 +122,9 @@ function formatRequestFailure(
 	return `AB Code integrations request failed with status ${status}`;
 }
 
-async function requestClineApiJson(
+async function requestAbCodeApiJson(
 	endpoint: string,
-	options: ClineIntegrationsRequestOptions,
+	options: AbCodeIntegrationsRequestOptions,
 ): Promise<unknown> {
 	const fetchImpl = options.fetchImpl ?? fetch;
 	const controller = new AbortController();

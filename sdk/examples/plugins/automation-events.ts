@@ -2,14 +2,14 @@
  * Automation Event Plugin Example
  *
  * Shows how a plugin can declare normalized event types and emit events into
- * ClineCore automation without importing cron internals.
+ * AbCodeCore automation without importing cron internals.
  *
  * Local demo:
- *   cline plugin install https://github.com/cline/cline/blob/main/sdk/examples/plugins/automation-events.ts --cwd .
- *   mkdir -p .cline/cron/events
- *   cp examples/cron/events/local-plugin-event.event.md .cline/cron/events/local-plugin-event.event.md
- *   perl -0pi -e "s#/absolute/path/to/repo#$PWD#g" .cline/cron/events/local-plugin-event.event.md
- *   CLINE_LOCAL_EVENT_INTERVAL_MS=2000 cline -i "wait for the plugin event"
+ *   abCode plugin install https://github.com/abCode/abCode/blob/main/sdk/examples/plugins/automation-events.ts --cwd .
+ *   mkdir -p .abCode/cron/events
+ *   cp examples/cron/events/local-plugin-event.event.md .abCode/cron/events/local-plugin-event.event.md
+ *   perl -0pi -e "s#/absolute/path/to/repo#$PWD#g" .abCode/cron/events/local-plugin-event.event.md
+ *   AB_CODE_LOCAL_EVENT_INTERVAL_MS=2000 abCode -i "wait for the plugin event"
  */
 
 import type { AgentPlugin } from "@ab-code/core";
@@ -48,7 +48,7 @@ export const plugin: AgentPlugin = {
 			client: ctx.client?.name,
 		});
 
-		const intervalMs = Number(process.env.CLINE_LOCAL_EVENT_INTERVAL_MS ?? 0);
+		const intervalMs = Number(process.env.AB_CODE_LOCAL_EVENT_INTERVAL_MS ?? 0);
 		if (!ctx.automation || !Number.isFinite(intervalMs) || intervalMs <= 0) {
 			return;
 		}

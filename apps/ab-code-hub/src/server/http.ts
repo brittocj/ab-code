@@ -28,7 +28,7 @@ const THEME_BOOTSTRAP_SCRIPT = `<script id="ab-code-hub-theme-bootstrap">
       const theme = window.localStorage.getItem("ab-code-hub-theme");
       if (theme === "dark" || theme === "light") {
         document.documentElement.classList.toggle("dark", theme === "dark");
-        document.documentElement.dataset.clineHubTheme = theme;
+        document.documentElement.dataset.abCodeHubTheme = theme;
       }
     } catch {}
   })();

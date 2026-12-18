@@ -1,10 +1,10 @@
 import { Logger } from "../services/Logger"
 
-interface ClineStorageChangeEvent {
+interface AbCodeStorageChangeEvent {
 	readonly key: string
 }
 
-export type StorageEventListener = (event: ClineStorageChangeEvent) => Promise<void>
+export type StorageEventListener = (event: AbCodeStorageChangeEvent) => Promise<void>
 
 // ============================================================================
 // Interfaces for VSCode compatibility (removes vscode import dependency)
@@ -12,9 +12,9 @@ export type StorageEventListener = (event: ClineStorageChangeEvent) => Promise<v
 
 /**
  * Memento-compatible interface for sync key-value storage.
- * VSCode's Memento and ClineSyncStorage both satisfy this interface.
+ * VSCode's Memento and AbCodeSyncStorage both satisfy this interface.
  */
-export interface ClineMemento {
+export interface AbCodeMemento {
 	get<T>(key: string): T | undefined
 	get<T>(key: string, defaultValue: T): T
 	update(key: string, value: any): Thenable<void>
@@ -31,11 +31,11 @@ export interface ClineMemento {
  * Subclasses must implement the protected abstract methods to define their storage logic.
  * The public methods (get, store, delete) are final and cannot be overridden.
  */
-export abstract class ClineStorage {
+export abstract class AbCodeStorage {
 	/**
 	 * The name of the storage, used for logging purposes.
 	 */
-	protected name = "ClineStorage"
+	protected name = "AbCodeStorage"
 	/**
 	 * List of subscribers to storage change events.
 	 */
@@ -118,13 +118,13 @@ export abstract class ClineStorage {
 
 /**
  * Abstract base class for synchronous JSON storage.
- * Unlike ClineStorage (string key-value, async), this stores any JSON-serializable
+ * Unlike AbCodeStorage (string key-value, async), this stores any JSON-serializable
  * values and provides synchronous access - required for VSCode Memento compatibility.
  */
 
-export type SyncStorageEventListener = (event: ClineStorageChangeEvent) => void
+export type SyncStorageEventListener = (event: AbCodeStorageChangeEvent) => void
 
-export abstract class ClineSyncStorage<T = any> {
+export abstract class AbCodeSyncStorage<T = any> {
 	protected abstract name: string
 
 	/**

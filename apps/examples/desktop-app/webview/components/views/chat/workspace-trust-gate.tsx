@@ -63,19 +63,19 @@ export function useWorkspaceTrust(path: string) {
 export function WorkspaceTrustGate({
 	path,
 	onTrust,
-	onDecline,
+	onDeabCode,
 }: {
 	path: string;
 	onTrust: () => void;
 	/** Omitted when the thread is tied to this folder and cannot leave it. */
-	onDecline?: () => void;
+	onDeabCode?: () => void;
 }) {
 	return (
 		<div className="flex h-full flex-1 items-center justify-center bg-background p-6">
 			<Banner
 				actions={[
-					...(onDecline
-						? [{ id: "decline", label: "Don't trust", onClick: onDecline }]
+					...(onDeabCode
+						? [{ id: "deabCode", label: "Don't trust", onClick: onDeabCode }]
 						: []),
 					{ id: "trust", label: "Trust folder", onClick: onTrust },
 				]}

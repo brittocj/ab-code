@@ -15,13 +15,13 @@ export {
 	FeatureFlagDefaultValue,
 } from "@ab-code/shared";
 export type {
-	ClineCoreListHistoryOptions,
-	ClineCoreOptions,
-	ClineCoreStartInput,
+	AbCodeCoreListHistoryOptions,
+	AbCodeCoreOptions,
+	AbCodeCoreStartInput,
 	HubOptions,
 	RemoteOptions,
 } from "./ab-code-core/types";
-export { ClineCore } from "./AbCodeCore";
+export { AbCodeCore } from "./AbCodeCore";
 export type {
 	AgentPluginPackageDiagnostic,
 	AgentPluginPackageDiagnosticScope,

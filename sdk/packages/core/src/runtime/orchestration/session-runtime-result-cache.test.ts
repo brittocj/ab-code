@@ -66,7 +66,7 @@ describe("runtime memory result recovery", () => {
 							?.artifactId ?? "";
 					expect(omittedId).not.toBe("");
 					const uri =
-						preview.match(/cline:\/\/cache\/[^ ]+\.result\.txt/)?.[0] ?? "";
+						preview.match(/abCode:\/\/cache\/[^ ]+\.result\.txt/)?.[0] ?? "";
 					expect(uri).not.toBe("");
 					const lines =
 						prepareToolResultRecovery({ files }).text?.split("\n") ?? [];
@@ -146,7 +146,7 @@ describe("runtime memory result recovery", () => {
 					);
 					expect(projected).toContain("truncated");
 					uri =
-						projected.match(/cline:\/\/cache\/[^ ]+\.result\.txt/)?.[0] ?? "";
+						projected.match(/abCode:\/\/cache\/[^ ]+\.result\.txt/)?.[0] ?? "";
 					expect(uri).not.toBe("");
 				} else if (call === 2) {
 					const recovered = findResult(request.messages, "read_files")
@@ -233,7 +233,7 @@ describe("runtime memory result recovery", () => {
 						output
 							.map((entry) => entry.text ?? "")
 							.join("\n")
-							.match(/cline:\/\/cache\/[^ ]+\.result\.txt/)?.[0] ?? "";
+							.match(/abCode:\/\/cache\/[^ ]+\.result\.txt/)?.[0] ?? "";
 					expect(uri).not.toBe("");
 					expect(JSON.stringify(output)).not.toContain("row_2000:");
 					toolName = "read_files";

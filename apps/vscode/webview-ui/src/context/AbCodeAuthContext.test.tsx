@@ -1,7 +1,7 @@
 import type { AuthState, UserOrganizationsResponse } from "@shared/proto/ab-code/account"
 import { act, fireEvent, render, screen } from "@testing-library/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
-import { ClineAuthProvider, useClineAuth } from "./AbCodeAuthContext"
+import { AbCodeAuthProvider, useAbCodeAuth } from "./AbCodeAuthContext"
 
 type AuthStatusCallbacks = {
 	onResponse: (response: AuthState) => void
@@ -31,11 +31,11 @@ function createDeferred<T>() {
 }
 
 function AuthStateProbe() {
-	const { clineUser, organizations, switchOrganization, accountSwitch, accountSwitchError } = useClineAuth()
+	const { abCodeUser, organizations, switchOrganization, accountSwitch, accountSwitchError } = useAbCodeAuth()
 	return (
 		<>
-			<div data-testid="user-state">{clineUser?.uid ?? "signed-out"}</div>
-			<div data-testid="privacy-path-state">{clineUser?.dataPrivacyPath ?? "none"}</div>
+			<div data-testid="user-state">{abCodeUser?.uid ?? "signed-out"}</div>
+			<div data-testid="privacy-path-state">{abCodeUser?.dataPrivacyPath ?? "none"}</div>
 			<button onClick={() => void switchOrganization("org-next")} type="button">
 				Switch
 			</button>
@@ -48,7 +48,7 @@ function AuthStateProbe() {
 	)
 }
 
-describe("ClineAuthProvider", () => {
+describe("AbCodeAuthProvider", () => {
 	afterEach(() => vi.useRealTimers())
 	beforeEach(() => {
 		vi.clearAllMocks()
@@ -64,9 +64,9 @@ describe("ClineAuthProvider", () => {
 		grpcMocks.getUserOrganizations.mockReturnValue(organizationsRequest.promise)
 
 		render(
-			<ClineAuthProvider>
+			<AbCodeAuthProvider>
 				<AuthStateProbe />
-			</ClineAuthProvider>,
+			</AbCodeAuthProvider>,
 		)
 
 		act(() => {
@@ -97,9 +97,9 @@ describe("ClineAuthProvider", () => {
 		grpcMocks.setUserOrganization.mockReturnValue(switching.promise)
 		grpcMocks.getUserOrganizations.mockResolvedValue({ organizations: [] })
 		render(
-			<ClineAuthProvider>
+			<AbCodeAuthProvider>
 				<AuthStateProbe />
-			</ClineAuthProvider>,
+			</AbCodeAuthProvider>,
 		)
 		await act(async () => {
 			grpcMocks.authStatusCallbacks?.onResponse({ user: { uid: "user-1" } })
@@ -129,9 +129,9 @@ describe("ClineAuthProvider", () => {
 		grpcMocks.setUserOrganization.mockReturnValueOnce(first.promise).mockReturnValueOnce(second.promise)
 		grpcMocks.getUserOrganizations.mockResolvedValue({ organizations: [] })
 		render(
-			<ClineAuthProvider>
+			<AbCodeAuthProvider>
 				<AuthStateProbe />
-			</ClineAuthProvider>,
+			</AbCodeAuthProvider>,
 		)
 		await act(async () => {
 			grpcMocks.authStatusCallbacks?.onResponse({ user: { uid: "user-a" } })
@@ -165,7 +165,7 @@ describe("ClineAuthProvider", () => {
 		grpcMocks.setUserOrganization.mockResolvedValue({})
 		let result: Promise<boolean> | undefined
 		function SwitchProbe() {
-			const { switchOrganization } = useClineAuth()
+			const { switchOrganization } = useAbCodeAuth()
 			return (
 				<button
 					onClick={() => {
@@ -177,9 +177,9 @@ describe("ClineAuthProvider", () => {
 			)
 		}
 		render(
-			<ClineAuthProvider>
+			<AbCodeAuthProvider>
 				<SwitchProbe />
-			</ClineAuthProvider>,
+			</AbCodeAuthProvider>,
 		)
 		await act(async () => {
 			grpcMocks.authStatusCallbacks?.onResponse({ user: { uid: "user-1" } })
@@ -208,9 +208,9 @@ describe("ClineAuthProvider", () => {
 		grpcMocks.getUserOrganizations.mockResolvedValue(activeOld)
 		grpcMocks.setUserOrganization.mockRejectedValue(new Error("Account switch was not confirmed within 10 seconds"))
 		render(
-			<ClineAuthProvider>
+			<AbCodeAuthProvider>
 				<AuthStateProbe />
-			</ClineAuthProvider>,
+			</AbCodeAuthProvider>,
 		)
 		await act(async () => {
 			grpcMocks.authStatusCallbacks?.onResponse({ user: { uid: "user-1" } })
@@ -241,9 +241,9 @@ describe("ClineAuthProvider", () => {
 		})
 		grpcMocks.setUserOrganization.mockRejectedValue(new Error("Account switch was not confirmed within 10 seconds"))
 		render(
-			<ClineAuthProvider>
+			<AbCodeAuthProvider>
 				<AuthStateProbe />
-			</ClineAuthProvider>,
+			</AbCodeAuthProvider>,
 		)
 		await act(async () => {
 			grpcMocks.authStatusCallbacks?.onResponse({ user: { uid: "user-1" } })
@@ -266,9 +266,9 @@ describe("ClineAuthProvider", () => {
 			.mockResolvedValue(activeOld)
 		grpcMocks.setUserOrganization.mockRejectedValue(new Error("Account switch was not confirmed within 10 seconds"))
 		render(
-			<ClineAuthProvider>
+			<AbCodeAuthProvider>
 				<AuthStateProbe />
-			</ClineAuthProvider>,
+			</AbCodeAuthProvider>,
 		)
 		await act(async () => {
 			grpcMocks.authStatusCallbacks?.onResponse({ user: { uid: "user-1" } })
@@ -295,9 +295,9 @@ describe("ClineAuthProvider", () => {
 	it("does not report a background profile read as a failed account switch", async () => {
 		grpcMocks.getUserOrganizations.mockRejectedValue(new Error("offline"))
 		render(
-			<ClineAuthProvider>
+			<AbCodeAuthProvider>
 				<AuthStateProbe />
-			</ClineAuthProvider>,
+			</AbCodeAuthProvider>,
 		)
 		await act(async () => {
 			grpcMocks.authStatusCallbacks?.onResponse({ user: { uid: "user-a" } })
@@ -308,9 +308,9 @@ describe("ClineAuthProvider", () => {
 	it("picks up updated user info for the same signed-in user", async () => {
 		grpcMocks.getUserOrganizations.mockResolvedValue({ organizations: [] })
 		render(
-			<ClineAuthProvider>
+			<AbCodeAuthProvider>
 				<AuthStateProbe />
-			</ClineAuthProvider>,
+			</AbCodeAuthProvider>,
 		)
 		await act(async () => {
 			grpcMocks.authStatusCallbacks?.onResponse({ user: { uid: "user-1" } })

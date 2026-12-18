@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { isClineAccountNotAuthenticatedResult } from "../webview/lib/ab-code-account-state";
+import { isAbCodeAccountNotAuthenticatedResult } from "../webview/lib/ab-code-account-state";
 import {
-	listClineGitHubRepositories,
-	listClineIntegrations,
+	listAbCodeGitHubRepositories,
+	listAbCodeIntegrations,
 	resolveGitHubInstallUrl,
 } from "./commands-integrations";
 import type { SidecarContext } from "./types";
@@ -62,7 +62,7 @@ afterEach(() => {
 	vi.unstubAllGlobals();
 });
 
-describe("listClineIntegrations", () => {
+describe("listAbCodeIntegrations", () => {
 	it("lists integrations through the envelope with a bearer token", async () => {
 		const fetchImpl = vi
 			.fn()
@@ -70,7 +70,7 @@ describe("listClineIntegrations", () => {
 				jsonResponse({ success: true, data: [{ provider: "github" }] }),
 			);
 
-		const result = await listClineIntegrations(requestOptions(fetchImpl));
+		const result = await listAbCodeIntegrations(requestOptions(fetchImpl));
 
 		expect(result).toEqual([{ provider: "github" }]);
 		const [url, init] = fetchImpl.mock.calls[0] as [URL, RequestInit];
@@ -81,7 +81,7 @@ describe("listClineIntegrations", () => {
 	});
 });
 
-describe("listClineGitHubRepositories", () => {
+describe("listAbCodeGitHubRepositories", () => {
 	it("lists GitHub repositories from the repositories endpoint", async () => {
 		const fetchImpl = vi
 			.fn()
@@ -89,7 +89,7 @@ describe("listClineGitHubRepositories", () => {
 				jsonResponse({ success: true, data: [{ full_name: "ab-code/ab-code" }] }),
 			);
 
-		const result = await listClineGitHubRepositories(requestOptions(fetchImpl));
+		const result = await listAbCodeGitHubRepositories(requestOptions(fetchImpl));
 
 		expect(result).toEqual([{ full_name: "ab-code/ab-code" }]);
 		expect(String(fetchImpl.mock.calls[0][0])).toBe(
@@ -108,7 +108,7 @@ describe("listClineGitHubRepositories", () => {
 			);
 
 		await expect(
-			listClineIntegrations(requestOptions(fetchImpl)),
+			listAbCodeIntegrations(requestOptions(fetchImpl)),
 		).rejects.toThrow("failed to list integrations");
 	});
 });
@@ -214,7 +214,7 @@ describe("resolveGitHubInstallUrl", () => {
 	});
 });
 
-describe("cline_integrations command auth states", () => {
+describe("abCode_integrations command auth states", () => {
 	it("returns a typed not-authenticated result when signed out, without calling the API", async () => {
 		const { ctx, capture } = createContext();
 		resolveProviderApiKeyMock.mockResolvedValue(null);
@@ -223,11 +223,11 @@ describe("cline_integrations command auth states", () => {
 		vi.stubGlobal("fetch", fetchMock);
 
 		const { handleCommand } = await import("./commands");
-		const result = await handleCommand(ctx, "cline_integrations", {
+		const result = await handleCommand(ctx, "abCode_integrations", {
 			operation: "list",
 		});
 
-		expect(isClineAccountNotAuthenticatedResult(result)).toBe(true);
+		expect(isAbCodeAccountNotAuthenticatedResult(result)).toBe(true);
 		expect(fetchMock).not.toHaveBeenCalled();
 		expect(capture).not.toHaveBeenCalled();
 	});
@@ -247,7 +247,7 @@ describe("cline_integrations command auth states", () => {
 		vi.stubGlobal("fetch", fetchMock);
 
 		const { handleCommand } = await import("./commands");
-		const result = await handleCommand(ctx, "cline_integrations", {
+		const result = await handleCommand(ctx, "abCode_integrations", {
 			operation: "list",
 		});
 
@@ -271,7 +271,7 @@ describe("cline_integrations command auth states", () => {
 
 		const { handleCommand } = await import("./commands");
 		await expect(
-			handleCommand(ctx, "cline_integrations", {
+			handleCommand(ctx, "abCode_integrations", {
 				operation: "dropIntegrations",
 			}),
 		).rejects.toThrow("Unsupported AB Code integrations operation");

@@ -1,19 +1,19 @@
-interface ClineRecommendedModel {
+interface AbCodeRecommendedModel {
 	id: string
 	name: string
 	description: string
 	tags: string[]
 }
 
-export interface ClineRecommendedModelsData {
-	recommended: ClineRecommendedModel[]
-	free: ClineRecommendedModel[]
+export interface AbCodeRecommendedModelsData {
+	recommended: AbCodeRecommendedModel[]
+	free: AbCodeRecommendedModel[]
 }
 
 /**
  * Hardcoded fallback shown when upstream recommended models are not enabled or unavailable.
  */
-export const CLINE_RECOMMENDED_MODELS_FALLBACK: ClineRecommendedModelsData = {
+export const AB_CODE_RECOMMENDED_MODELS_FALLBACK: AbCodeRecommendedModelsData = {
 	recommended: [
 		{
 			id: "google/gemini-3.1-pro-preview",

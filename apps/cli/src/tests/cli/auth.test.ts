@@ -11,20 +11,20 @@
 
 import { test } from "@microsoft/tui-test";
 import {
-	CLINE_BIN,
+	AB_CODE_BIN,
 	EXIT_CODE_FAIL,
 	EXIT_CODE_SUCCESS,
 	TERMINAL_WIDE,
 } from "../helpers/constants.js";
-import { clineEnv } from "../helpers/env.js";
+import { abCodeEnv } from "../helpers/env.js";
 import { waitForAuthScreen } from "../helpers/page-objects/auth.js";
 import { expectExitCode, expectVisible } from "../helpers/terminal.js";
 
 test.describe("ab-code auth (interactive screen)", () => {
 	test.use({
-		program: { file: CLINE_BIN, args: ["auth"] },
+		program: { file: AB_CODE_BIN, args: ["auth"] },
 		...TERMINAL_WIDE,
-		env: clineEnv("unauthenticated"),
+		env: abCodeEnv("unauthenticated"),
 	});
 
 	test("shows all auth options", async ({ terminal }) => {
@@ -41,9 +41,9 @@ test.describe("ab-code auth (interactive screen)", () => {
 
 test.describe("ab-code auth --help", () => {
 	test.use({
-		program: { file: CLINE_BIN, args: ["auth", "--help"] },
+		program: { file: AB_CODE_BIN, args: ["auth", "--help"] },
 		...TERMINAL_WIDE,
-		env: clineEnv("unauthenticated"),
+		env: abCodeEnv("unauthenticated"),
 	});
 
 	test("shows auth help page", async ({ terminal }) => {
@@ -62,9 +62,9 @@ test.describe("ab-code auth --help", () => {
 // ---------------------------------------------------------------------------
 test.describe("ab-code auth --provider only (partial flags)", () => {
 	test.use({
-		program: { file: CLINE_BIN, args: ["auth", "--provider", "openai"] },
+		program: { file: AB_CODE_BIN, args: ["auth", "--provider", "openai"] },
 		...TERMINAL_WIDE,
-		env: clineEnv("unauthenticated"),
+		env: abCodeEnv("unauthenticated"),
 	});
 
 	test("exits with failure", async ({ terminal }) => {
@@ -76,11 +76,11 @@ test.describe("ab-code auth --provider only (partial flags)", () => {
 test.describe("ab-code auth --apikey only (partial flags)", () => {
 	test.use({
 		program: {
-			file: CLINE_BIN,
+			file: AB_CODE_BIN,
 			args: ["auth", "--apikey", "sk-test-key"],
 		},
 		...TERMINAL_WIDE,
-		env: clineEnv("unauthenticated"),
+		env: abCodeEnv("unauthenticated"),
 	});
 
 	test("exits with error requiring --provider", async ({ terminal }) => {
@@ -92,11 +92,11 @@ test.describe("ab-code auth --apikey only (partial flags)", () => {
 test.describe("ab-code auth --modelid only (partial flags)", () => {
 	test.use({
 		program: {
-			file: CLINE_BIN,
+			file: AB_CODE_BIN,
 			args: ["auth", "--modelid", "gpt-4o"],
 		},
 		...TERMINAL_WIDE,
-		env: clineEnv("unauthenticated"),
+		env: abCodeEnv("unauthenticated"),
 	});
 
 	test("exits with error requiring --provider", async ({ terminal }) => {
@@ -108,11 +108,11 @@ test.describe("ab-code auth --modelid only (partial flags)", () => {
 test.describe("ab-code auth --baseurl only (partial flags)", () => {
 	test.use({
 		program: {
-			file: CLINE_BIN,
+			file: AB_CODE_BIN,
 			args: ["auth", "--baseurl", "https://api.example.com"],
 		},
 		...TERMINAL_WIDE,
-		env: clineEnv("unauthenticated"),
+		env: abCodeEnv("unauthenticated"),
 	});
 
 	test("exits with error requiring --provider", async ({ terminal }) => {
@@ -124,11 +124,11 @@ test.describe("ab-code auth --baseurl only (partial flags)", () => {
 test.describe("ab-code auth --verbose only", () => {
 	test.use({
 		program: {
-			file: CLINE_BIN,
+			file: AB_CODE_BIN,
 			args: ["auth", "--verbose"],
 		},
 		...TERMINAL_WIDE,
-		env: clineEnv("unauthenticated"),
+		env: abCodeEnv("unauthenticated"),
 	});
 
 	test("accepts --verbose and shows interactive auth screen", async ({
@@ -141,11 +141,11 @@ test.describe("ab-code auth --verbose only", () => {
 test.describe("ab-code auth --cwd", () => {
 	test.use({
 		program: {
-			file: CLINE_BIN,
+			file: AB_CODE_BIN,
 			args: ["auth", "--cwd", "/tmp"],
 		},
 		...TERMINAL_WIDE,
-		env: clineEnv("unauthenticated"),
+		env: abCodeEnv("unauthenticated"),
 	});
 
 	test("accepts --cwd and shows interactive auth screen", async ({
@@ -158,11 +158,11 @@ test.describe("ab-code auth --cwd", () => {
 test.describe("ab-code auth --config", () => {
 	test.use({
 		program: {
-			file: CLINE_BIN,
+			file: AB_CODE_BIN,
 			args: ["auth", "--config", "configs/unauthenticated"],
 		},
 		...TERMINAL_WIDE,
-		env: clineEnv("unauthenticated"),
+		env: abCodeEnv("unauthenticated"),
 	});
 
 	test("accepts --config and shows interactive auth screen", async ({
@@ -175,7 +175,7 @@ test.describe("ab-code auth --config", () => {
 test.describe("ab-code auth -p -k -m (golden path)", () => {
 	test.use({
 		program: {
-			file: CLINE_BIN,
+			file: AB_CODE_BIN,
 			args: [
 				"auth",
 				"--provider",
@@ -187,7 +187,7 @@ test.describe("ab-code auth -p -k -m (golden path)", () => {
 			],
 		},
 		...TERMINAL_WIDE,
-		env: clineEnv("unauthenticated"),
+		env: abCodeEnv("unauthenticated"),
 	});
 
 	test("exits successfully with valid provider, key, and model", async ({
@@ -201,7 +201,7 @@ test.describe("ab-code auth -p -k -m (golden path)", () => {
 test.describe("ab-code auth with invalid key (still exits 0)", () => {
 	test.use({
 		program: {
-			file: CLINE_BIN,
+			file: AB_CODE_BIN,
 			args: [
 				"auth",
 				"--provider",
@@ -213,7 +213,7 @@ test.describe("ab-code auth with invalid key (still exits 0)", () => {
 			],
 		},
 		...TERMINAL_WIDE,
-		env: clineEnv("unauthenticated"),
+		env: abCodeEnv("unauthenticated"),
 	});
 
 	test("accepts invalid key without error at auth time", async ({
@@ -226,7 +226,7 @@ test.describe("ab-code auth with invalid key (still exits 0)", () => {
 test.describe("ab-code auth -p -k -m -b (golden path with baseUrl)", () => {
 	test.use({
 		program: {
-			file: CLINE_BIN,
+			file: AB_CODE_BIN,
 			args: [
 				"auth",
 				"--provider",
@@ -240,7 +240,7 @@ test.describe("ab-code auth -p -k -m -b (golden path with baseUrl)", () => {
 			],
 		},
 		...TERMINAL_WIDE,
-		env: clineEnv("unauthenticated"),
+		env: abCodeEnv("unauthenticated"),
 	});
 
 	test("exits successfully with baseUrl for OpenAI Compatible provider", async ({
@@ -253,7 +253,7 @@ test.describe("ab-code auth -p -k -m -b (golden path with baseUrl)", () => {
 test.describe("ab-code auth --baseurl with non-OpenAI-compatible provider", () => {
 	test.use({
 		program: {
-			file: CLINE_BIN,
+			file: AB_CODE_BIN,
 			args: [
 				"auth",
 				"--provider",
@@ -267,7 +267,7 @@ test.describe("ab-code auth --baseurl with non-OpenAI-compatible provider", () =
 			],
 		},
 		...TERMINAL_WIDE,
-		env: clineEnv("unauthenticated"),
+		env: abCodeEnv("unauthenticated"),
 	});
 
 	test("shows error for baseUrl with non-OpenAI provider", async ({
@@ -283,7 +283,7 @@ test.describe("ab-code auth --baseurl with non-OpenAI-compatible provider", () =
 test.describe("ab-code auth with invalid provider", () => {
 	test.use({
 		program: {
-			file: CLINE_BIN,
+			file: AB_CODE_BIN,
 			args: [
 				"auth",
 				"--provider",
@@ -295,7 +295,7 @@ test.describe("ab-code auth with invalid provider", () => {
 			],
 		},
 		...TERMINAL_WIDE,
-		env: clineEnv("unauthenticated"),
+		env: abCodeEnv("unauthenticated"),
 	});
 
 	test("shows invalid provider error", async ({ terminal }) => {

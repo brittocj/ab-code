@@ -61,7 +61,7 @@ const EMBEDDED_INPUT_CLASS =
 const FAVORITE_MODELS_STORAGE_KEY = "ab-code.favorite-provider-models.v1";
 
 // Providers whose model lists carry recommended-feed tiers (see the SDK's
-// applyClineFeaturedModels). Only these are worth a per-card list fetch.
+// applyAbCodeFeaturedModels). Only these are worth a per-card list fetch.
 const FEATURED_PROVIDER_IDS = new Set(["ab-code", "ab-code-pass"]);
 
 /** Tier + feed tags rendered as small pills next to the model name. */

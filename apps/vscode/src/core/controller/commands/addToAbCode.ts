@@ -8,7 +8,7 @@ import { sendAddToInputEvent } from "../ui/subscribeToAddToInput"
 
 // 'Add to AB Code' context menu in editor and code action
 // Inserts the selected code into the chat.
-export async function addToCline(controller: Controller, request: CommandContext, notebookContext?: string): Promise<Empty> {
+export async function addToAbCode(controller: Controller, request: CommandContext, notebookContext?: string): Promise<Empty> {
 	if (!request.selectedText?.trim() && !notebookContext) {
 		Logger.log("❌ No text selected and no notebook context - returning early")
 		return {}
@@ -39,7 +39,7 @@ export async function addToCline(controller: Controller, request: CommandContext
 		await sendAddToInputEvent(input)
 	}
 
-	Logger.log("addToCline", request.selectedText, filePath, request.language)
+	Logger.log("addToAbCode", request.selectedText, filePath, request.language)
 	telemetryService.captureButtonClick("codeAction_addToChat", controller.task?.ulid)
 
 	return {}

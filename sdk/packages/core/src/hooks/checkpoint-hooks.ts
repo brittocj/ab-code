@@ -4,7 +4,7 @@ import { mkdir, readdir, rm, stat, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { promisify } from "node:util";
 import type { AgentHooks, BasicLogger, ITelemetryService } from "@ab-code/shared";
-import { resolveClineDataDir } from "@ab-code/shared/storage";
+import { resolveAbCodeDataDir } from "@ab-code/shared/storage";
 import { countUserRunMessages } from "../session/user-run-messages";
 
 const execFile = promisify(execFileCallback);
@@ -23,7 +23,7 @@ export function isCheckpointStashMessage(message: string): boolean {
 }
 
 function checkpointScratchBaseDir(): string {
-	return join(resolveClineDataDir(), "checkpoint-scratch");
+	return join(resolveAbCodeDataDir(), "checkpoint-scratch");
 }
 
 /**

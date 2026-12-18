@@ -5,7 +5,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { getInitialChatConfig } from "@/hooks/chat-session/constants";
 import { useFeatureFlags } from "@/hooks/use-feature-flags";
-import { clineProviderCapabilities as realCapabilities } from "@/lib/ab-code-provider-stage";
+import { abCodeProviderCapabilities as realCapabilities } from "@/lib/ab-code-provider-stage";
 import {
 	EXECUTION_TARGET_STORAGE_KEY,
 	writeExecutionTargetToWindow,
@@ -200,7 +200,7 @@ describe("EnvironmentSelector", () => {
 		true,
 	])("hides Cloud in any AB Code provider stage (cloudEnabled: %s)", async (cloudEnabled) => {
 		vi.mocked(useFeatureFlags).mockReturnValue({
-			clineProviderStage: { stage: "paused" },
+			abCodeProviderStage: { stage: "paused" },
 			capabilities: realCapabilities({ stage: "paused" }),
 		} as ReturnType<typeof useFeatureFlags>);
 		await act(async () =>

@@ -7,7 +7,7 @@ import {
 	CloudSessionError as CoreCloudSessionError,
 	type CloudSessionRecord as CoreCloudSessionRecord,
 } from "@ab-code/core/cloud"
-import { ClineEnv } from "@/config"
+import { AbCodeEnv } from "@/config"
 import { fetch } from "@/shared/net"
 import { Logger } from "@/shared/services/Logger"
 
@@ -62,7 +62,7 @@ export interface CloudSessionsServiceOptions {
 	getAuthToken: () => Promise<string | null | undefined>
 	getActiveOrganizationId: () => string | null | undefined
 	fetch?: typeof fetch
-	/** Explicit endpoints for hermetic hosts and tests. Production uses ClineEnv. */
+	/** Explicit endpoints for hermetic hosts and tests. Production uses AbCodeEnv. */
 	apiBaseUrl?: string
 	appBaseUrl?: string
 }
@@ -75,11 +75,11 @@ export class CloudSessionsService {
 	}
 
 	get apiBaseUrl(): string {
-		return trimTrailingSlash(this.options.apiBaseUrl ?? ClineEnv.config().apiBaseUrl)
+		return trimTrailingSlash(this.options.apiBaseUrl ?? AbCodeEnv.config().apiBaseUrl)
 	}
 
 	get appBaseUrl(): string {
-		return trimTrailingSlash(this.options.appBaseUrl ?? ClineEnv.config().appBaseUrl)
+		return trimTrailingSlash(this.options.appBaseUrl ?? AbCodeEnv.config().appBaseUrl)
 	}
 
 	dashboardUrl(sessionId: string): string {

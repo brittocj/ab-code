@@ -1,32 +1,32 @@
 import { featureFlagsService } from "@/services/feature-flags"
-import { clineProviderCapabilities, clineProviderRemovedMessage } from "@/shared/cline-provider-stage"
-import { isClineManagedProvider } from "@/shared/utils/cline"
+import { abCodeProviderCapabilities, abCodeProviderRemovedMessage } from "@/shared/abCode-provider-stage"
+import { isAbCodeManagedProvider } from "@/shared/utils/abCode"
 
-export class ClineProviderRemovedError extends Error {
-	constructor(stage = featureFlagsService.getClineProviderStage()) {
-		super(clineProviderRemovedMessage(stage))
-		this.name = "ClineProviderRemovedError"
+export class AbCodeProviderRemovedError extends Error {
+	constructor(stage = featureFlagsService.getAbCodeProviderStage()) {
+		super(abCodeProviderRemovedMessage(stage))
+		this.name = "AbCodeProviderRemovedError"
 	}
 }
 
 /** True once the provider stage reaches "removed" and the provider is AB Code-managed. */
-export function isClineProviderRemoved(providerId: string | undefined): boolean {
+export function isAbCodeProviderRemoved(providerId: string | undefined): boolean {
 	return (
-		!clineProviderCapabilities(featureFlagsService.getClineProviderStage()).canUseClineProvider &&
-		isClineManagedProvider(providerId)
+		!abCodeProviderCapabilities(featureFlagsService.getAbCodeProviderStage()).canUseAbCodeProvider &&
+		isAbCodeManagedProvider(providerId)
 	)
 }
 
 /** Chat text for a task that failed to start or resume. The removal notice is guidance, so it gets no prefix. */
 export function taskErrorText(prefix: string, error: unknown): string {
-	if (error instanceof ClineProviderRemovedError) {
+	if (error instanceof AbCodeProviderRemovedError) {
 		return error.message
 	}
 	return `${prefix}: ${error instanceof Error ? error.message : String(error)}`
 }
 
-export function assertClineProviderAvailable(providerId: string | undefined): void {
-	if (isClineProviderRemoved(providerId)) {
-		throw new ClineProviderRemovedError()
+export function assertAbCodeProviderAvailable(providerId: string | undefined): void {
+	if (isAbCodeProviderRemoved(providerId)) {
+		throw new AbCodeProviderRemovedError()
 	}
 }

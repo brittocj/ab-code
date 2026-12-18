@@ -40,13 +40,13 @@ const SKILL_ENTRY = {
 	install: { args: ["https://github.com/ab-code/skills.git"] },
 };
 
-let tempClineDir: string;
-let previousClineDir: string | undefined;
+let tempAbCodeDir: string;
+let previousAbCodeDir: string | undefined;
 
 beforeEach(async () => {
-	tempClineDir = await mkdtemp(join(tmpdir(), "desktop-marketplace-"));
-	previousClineDir = process.env.CLINE_DIR;
-	process.env.CLINE_DIR = tempClineDir;
+	tempAbCodeDir = await mkdtemp(join(tmpdir(), "desktop-marketplace-"));
+	previousAbCodeDir = process.env.AB_CODE_DIR;
+	process.env.AB_CODE_DIR = tempAbCodeDir;
 	installPluginMock.mockReset().mockImplementation(async (options) => ({
 		source: options.source,
 		installPath: goalInstallDir(),
@@ -58,12 +58,12 @@ beforeEach(async () => {
 
 afterEach(async () => {
 	vi.unstubAllEnvs();
-	if (previousClineDir === undefined) {
-		delete process.env.CLINE_DIR;
+	if (previousAbCodeDir === undefined) {
+		delete process.env.AB_CODE_DIR;
 	} else {
-		process.env.CLINE_DIR = previousClineDir;
+		process.env.AB_CODE_DIR = previousAbCodeDir;
 	}
-	await rm(tempClineDir, { recursive: true, force: true });
+	await rm(tempAbCodeDir, { recursive: true, force: true });
 });
 
 function goalInstallDir(): string {
@@ -175,9 +175,9 @@ describe("official plugin install detection", () => {
 	});
 
 	it("registers MCP servers through the Hub API, honoring the -- args separator", async () => {
-		const settingsPath = join(tempClineDir, "cline_mcp_settings.json");
-		const previousSettingsPath = process.env.CLINE_MCP_SETTINGS_PATH;
-		process.env.CLINE_MCP_SETTINGS_PATH = settingsPath;
+		const settingsPath = join(tempAbCodeDir, "abCode_mcp_settings.json");
+		const previousSettingsPath = process.env.AB_CODE_MCP_SETTINGS_PATH;
+		process.env.AB_CODE_MCP_SETTINGS_PATH = settingsPath;
 		try {
 			const install = vi.fn(async (args: string[]) =>
 				installMcpServer(parseMcpInstallArgs(args)),
@@ -217,9 +217,9 @@ describe("official plugin install detection", () => {
 			});
 		} finally {
 			if (previousSettingsPath === undefined) {
-				delete process.env.CLINE_MCP_SETTINGS_PATH;
+				delete process.env.AB_CODE_MCP_SETTINGS_PATH;
 			} else {
-				process.env.CLINE_MCP_SETTINGS_PATH = previousSettingsPath;
+				process.env.AB_CODE_MCP_SETTINGS_PATH = previousSettingsPath;
 			}
 		}
 	});
@@ -263,7 +263,7 @@ describe("official plugin install detection", () => {
 
 describe("skill install failures", () => {
 	it("explains the missing Git dependency when the skills CLI cannot spawn git", async () => {
-		vi.stubEnv("HOME", tempClineDir);
+		vi.stubEnv("HOME", tempAbCodeDir);
 		const spawnCommand = vi.fn().mockResolvedValue({
 			exitCode: 1,
 			stdout: "",
@@ -289,7 +289,7 @@ describe("skill install failures", () => {
 	});
 
 	it("keeps unrelated CLI errors without Git guidance", async () => {
-		vi.stubEnv("HOME", tempClineDir);
+		vi.stubEnv("HOME", tempAbCodeDir);
 		const spawnCommand = vi.fn().mockResolvedValue({
 			exitCode: 1,
 			stdout: "",

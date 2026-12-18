@@ -22,7 +22,7 @@ import {
 } from "@ab-code/shared";
 import {
 	resolveChatWorkspacePath,
-	setClineDir,
+	setAbCodeDir,
 	setHomeDir,
 } from "@ab-code/shared/storage";
 import simpleGit from "simple-git";
@@ -176,30 +176,30 @@ function normalizeStartInput(
 describe("LocalRuntimeHost", () => {
 	const envSnapshot = {
 		HOME: process.env.HOME,
-		CLINE_DIR: process.env.CLINE_DIR,
-		CLINE_DATA_DIR: process.env.CLINE_DATA_DIR,
+		AB_CODE_DIR: process.env.AB_CODE_DIR,
+		AB_CODE_DATA_DIR: process.env.AB_CODE_DATA_DIR,
 	};
 	let isolatedHomeDir = "";
 
 	beforeEach(() => {
 		isolatedHomeDir = mkdtempSync(join(tmpdir(), "core-session-home-"));
 		process.env.HOME = isolatedHomeDir;
-		process.env.CLINE_DIR = join(isolatedHomeDir, ".ab-code");
-		delete process.env.CLINE_DATA_DIR;
+		process.env.AB_CODE_DIR = join(isolatedHomeDir, ".ab-code");
+		delete process.env.AB_CODE_DATA_DIR;
 		setHomeDir(isolatedHomeDir);
-		setClineDir(process.env.CLINE_DIR);
+		setAbCodeDir(process.env.AB_CODE_DIR);
 	});
 
 	afterEach(() => {
 		process.env.HOME = envSnapshot.HOME;
-		process.env.CLINE_DIR = envSnapshot.CLINE_DIR;
-		if (envSnapshot.CLINE_DATA_DIR === undefined) {
-			delete process.env.CLINE_DATA_DIR;
+		process.env.AB_CODE_DIR = envSnapshot.AB_CODE_DIR;
+		if (envSnapshot.AB_CODE_DATA_DIR === undefined) {
+			delete process.env.AB_CODE_DATA_DIR;
 		} else {
-			process.env.CLINE_DATA_DIR = envSnapshot.CLINE_DATA_DIR;
+			process.env.AB_CODE_DATA_DIR = envSnapshot.AB_CODE_DATA_DIR;
 		}
 		setHomeDir(envSnapshot.HOME ?? "~");
-		setClineDir(envSnapshot.CLINE_DIR ?? join("~", ".ab-code"));
+		setAbCodeDir(envSnapshot.AB_CODE_DIR ?? join("~", ".ab-code"));
 		rmSync(isolatedHomeDir, { recursive: true, force: true });
 	});
 
@@ -685,8 +685,8 @@ describe("LocalRuntimeHost", () => {
 			}),
 		);
 
-		// `session.started` is emitted from `ClineCore.start` (see
-		// `ClineCore.test.ts`), not from `LocalRuntimeHost`, so that the
+		// `session.started` is emitted from `AbCodeCore.start` (see
+		// `AbCodeCore.test.ts`), not from `LocalRuntimeHost`, so that the
 		// signal fires for every backend. We assert that it is NOT emitted
 		// here and only transport-scoped events remain.
 		expect(adapter.emit).not.toHaveBeenCalledWith(

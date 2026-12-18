@@ -13,16 +13,16 @@ const state = vi.hoisted(() => ({
 
 vi.mock("@ab-code/core", () => ({
 	isTelemetryOptedOutGlobally: () => {
-		const filePath = process.env.CLINE_GLOBAL_SETTINGS_PATH
+		const filePath = process.env.AB_CODE_GLOBAL_SETTINGS_PATH
 		if (!filePath || !existsSync(filePath)) {
 			return false
 		}
 		return JSON.parse(readFileSync(filePath, "utf8")).telemetryOptOut === true
 	},
 	setTelemetryOptOutGlobally: (telemetryOptOut: boolean) => {
-		const filePath = process.env.CLINE_GLOBAL_SETTINGS_PATH
+		const filePath = process.env.AB_CODE_GLOBAL_SETTINGS_PATH
 		if (!filePath) {
-			throw new Error("CLINE_GLOBAL_SETTINGS_PATH is not set")
+			throw new Error("AB_CODE_GLOBAL_SETTINGS_PATH is not set")
 		}
 		mkdirSync(dirname(filePath), { recursive: true })
 		writeFileSync(filePath, `${JSON.stringify({ autoUpdateEnabled: true, telemetryOptOut }, null, 2)}\n`)
@@ -43,10 +43,10 @@ describe("syncTelemetrySettingFromSharedGlobalSettings", () => {
 	let settingsPath: string
 
 	beforeEach(() => {
-		previousSettingsPath = process.env.CLINE_GLOBAL_SETTINGS_PATH
+		previousSettingsPath = process.env.AB_CODE_GLOBAL_SETTINGS_PATH
 		tempDir = mkdtempSync(join(tmpdir(), "ab-code-vscode-telemetry-sync-"))
 		settingsPath = join(tempDir, "global-settings.json")
-		process.env.CLINE_GLOBAL_SETTINGS_PATH = settingsPath
+		process.env.AB_CODE_GLOBAL_SETTINGS_PATH = settingsPath
 		state.telemetrySetting = undefined
 		state.remoteTelemetrySetting = undefined
 		state.setGlobalState.mockReset()
@@ -54,9 +54,9 @@ describe("syncTelemetrySettingFromSharedGlobalSettings", () => {
 
 	afterEach(() => {
 		if (previousSettingsPath === undefined) {
-			delete process.env.CLINE_GLOBAL_SETTINGS_PATH
+			delete process.env.AB_CODE_GLOBAL_SETTINGS_PATH
 		} else {
-			process.env.CLINE_GLOBAL_SETTINGS_PATH = previousSettingsPath
+			process.env.AB_CODE_GLOBAL_SETTINGS_PATH = previousSettingsPath
 		}
 		rmSync(tempDir, { force: true, recursive: true })
 	})

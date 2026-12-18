@@ -10,13 +10,13 @@ import {
 	resolveCoreDistinctId,
 } from "@ab-code/core";
 import {
-	buildClinePostHogClient,
+	buildAbCodePostHogClient,
 	PostHogFeatureFlagsProvider,
 } from "@ab-code/core/services/feature-flags/posthog";
-import { resolveClineDataDir } from "@ab-code/shared/storage";
+import { resolveAbCodeDataDir } from "@ab-code/shared/storage";
 
 // Multivariate: the variant is the AB Code provider stage (see ab-code-provider-stage.ts).
-export const CLINE_PROVIDER_STAGE_FLAG = "cli-ab-code-provider-stage";
+export const AB_CODE_PROVIDER_STAGE_FLAG = "cli-ab-code-provider-stage";
 
 let cliFeatureFlagsContext: FeatureFlagsContext = { clientName: "ab-code-cli" };
 let cliFeatureFlagsService: FeatureFlagsService | undefined;
@@ -24,7 +24,7 @@ let cliFeatureFlagsService: FeatureFlagsService | undefined;
 const CLI_FEATURE_FLAGS_CACHE_MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000;
 
 function resolveCliFeatureFlagsCachePath(): string {
-	return join(resolveClineDataDir(), "cache", "feature-flags.json");
+	return join(resolveAbCodeDataDir(), "cache", "feature-flags.json");
 }
 
 function ensureCliDistinctId(): string {
@@ -57,7 +57,7 @@ export function withCliFeatureFlags(
 		getAllFlagsAndPayloads: async (options) => {
 			const result = await provider.getAllFlagsAndPayloads({
 				...options,
-				flagKeys: [...(options.flagKeys ?? []), CLINE_PROVIDER_STAGE_FLAG],
+				flagKeys: [...(options.flagKeys ?? []), AB_CODE_PROVIDER_STAGE_FLAG],
 			});
 			if (provider.enabled && !Object.keys(result?.featureFlags ?? {}).length) {
 				throw new Error("Feature flag fetch returned no flags");
@@ -79,7 +79,7 @@ export function getCliFeatureFlagsService(options?: {
 			process.env.IS_TEST !== "true" &&
 			process.env.E2E_TEST !== "true"
 				? new PostHogFeatureFlagsProvider({
-						client: buildClinePostHogClient(apiKey),
+						client: buildAbCodePostHogClient(apiKey),
 						config: {
 							logger: options?.logger,
 						},

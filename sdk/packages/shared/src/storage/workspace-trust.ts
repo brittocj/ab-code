@@ -1,6 +1,6 @@
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve, sep } from "node:path";
-import { resolveClineDataDir, resolveClineDir } from "./paths";
+import { resolveAbCodeDataDir, resolveAbCodeDir } from "./paths";
 
 /**
  * Folders the user has agreed to let AB Code work in. A workspace can carry
@@ -9,7 +9,7 @@ import { resolveClineDataDir, resolveClineDir } from "./paths";
  * shared by the CLI, the desktop app, and the VS Code extension.
  */
 export function resolveTrustedWorkspacesPath(): string {
-	return join(resolveClineDataDir(), "settings", "trusted-workspaces.json");
+	return join(resolveAbCodeDataDir(), "settings", "trusted-workspaces.json");
 }
 
 function normalize(path: string): string {
@@ -40,7 +40,7 @@ export function isWorkspaceTrusted(workspacePath: string): boolean {
 	const target = normalize(workspacePath);
 	return (
 		readTrustedWorkspaces().some((entry) => normalize(entry) === target) ||
-		[resolveClineDir(), resolveClineDataDir()]
+		[resolveAbCodeDir(), resolveAbCodeDataDir()]
 			.map(normalize)
 			.some((root) => target === root || target.startsWith(root + sep))
 	);

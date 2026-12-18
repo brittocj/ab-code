@@ -3,7 +3,7 @@ import { basename, join } from "node:path";
 import {
 	type BasicLogger,
 	buildWorkspaceMetadata,
-	ClineCore,
+	AbCodeCore,
 	captureExtensionActivated,
 	createConfiguredTelemetryService,
 	createLocalHubScheduleRuntimeHandlers,
@@ -24,9 +24,9 @@ import {
 } from "@ab-code/core";
 import {
 	type AgentTool,
-	buildClineSystemPrompt,
-	createClineTelemetryServiceConfig,
-	createClineTelemetryServiceMetadata,
+	buildAbCodeSystemPrompt,
+	createAbCodeTelemetryServiceConfig,
+	createAbCodeTelemetryServiceMetadata,
 	formatDisplayUserInput,
 	isGeneratedMedia,
 	type MessageWithMetadata,
@@ -69,12 +69,12 @@ export function activate(context: vscode.ExtensionContext): void {
 	const outputChannel = vscode.window.createOutputChannel("AB Code");
 	extensionTelemetryHandle = createVscodeTelemetry({
 		extensionVersion: version,
-		clineType: displayName,
+		abCodeType: displayName,
 		platform: vscode.env.appName,
 		platformVersion: vscode.version,
 	});
 	captureExtensionActivated(extensionTelemetryHandle.telemetry);
-	const sidebarProvider = new ClineChatViewProvider(
+	const sidebarProvider = new AbCodeChatViewProvider(
 		context.extensionUri,
 		outputChannel,
 		extensionTelemetryHandle.telemetry,
@@ -82,13 +82,13 @@ export function activate(context: vscode.ExtensionContext): void {
 	context.subscriptions.push(
 		outputChannel,
 		vscode.window.registerWebviewViewProvider(
-			"clineVscode.chatView",
+			"abCodeVscode.chatView",
 			sidebarProvider,
 			{ webviewOptions: { retainContextWhenHidden: true } },
 		),
-		vscode.commands.registerCommand("clineVscode.openChat", () => {
+		vscode.commands.registerCommand("abCodeVscode.openChat", () => {
 			const panel = vscode.window.createWebviewPanel(
-				"clineChat",
+				"abCodeChat",
 				"AB Code Chat",
 				vscode.ViewColumn.One,
 				{
@@ -118,7 +118,7 @@ export function deactivate(): Promise<void> {
 	return handle.flush().finally(() => handle.dispose());
 }
 
-class ClineChatViewProvider implements vscode.WebviewViewProvider {
+class AbCodeChatViewProvider implements vscode.WebviewViewProvider {
 	constructor(
 		private readonly extensionUri: vscode.Uri,
 		private readonly outputChannel: vscode.OutputChannel,
@@ -640,7 +640,7 @@ class CoreChatWebviewController implements vscode.Disposable {
 	private readonly disposables: vscode.Disposable[] = [];
 	private readonly providerSettingsManager = new ProviderSettingsManager();
 	private readonly telemetry: ITelemetryService;
-	private host: ClineCore | undefined;
+	private host: AbCodeCore | undefined;
 	private hubClient: NodeHubClient | undefined;
 	private stopHostSubscription: (() => void) | undefined;
 	private stopSessionRefreshInterval: (() => void) | undefined;
@@ -672,10 +672,10 @@ class CoreChatWebviewController implements vscode.Disposable {
 			this.telemetry = sharedTelemetry;
 		} else {
 			const { telemetry } = createConfiguredTelemetryService(
-				createClineTelemetryServiceConfig({
-					metadata: createClineTelemetryServiceMetadata({
+				createAbCodeTelemetryServiceConfig({
+					metadata: createAbCodeTelemetryServiceMetadata({
 						extension_version: version,
-						cline_type: displayName,
+						abCode_type: displayName,
 						platform: vscode.env.appName,
 						platform_version: vscode.version,
 						os_type: os.platform(),
@@ -1152,7 +1152,7 @@ class CoreChatWebviewController implements vscode.Disposable {
 	}
 
 	private async buildStartConfigFromSession(
-		session: NonNullable<Awaited<ReturnType<ClineCore["get"]>>>,
+		session: NonNullable<Awaited<ReturnType<AbCodeCore["get"]>>>,
 	): Promise<StartConfig> {
 		const mode: "act" | "plan" =
 			session.metadata?.mode === "plan" ? "plan" : "act";
@@ -1300,7 +1300,7 @@ class CoreChatWebviewController implements vscode.Disposable {
 		mode: "act" | "plan" | "yolo" = "act",
 	): Promise<string> {
 		const metadata = await buildWorkspaceMetadata(cwd);
-		return buildClineSystemPrompt({
+		return buildAbCodeSystemPrompt({
 			overridePrompt: explicitSystemPrompt,
 			ide: "VS Code",
 			mode,
@@ -1412,11 +1412,11 @@ class CoreChatWebviewController implements vscode.Disposable {
 		this.stopSessionSubscription = undefined;
 	}
 
-	private async getSessionHost(): Promise<ClineCore> {
+	private async getSessionHost(): Promise<AbCodeCore> {
 		if (!this.host) {
 			await this.ensureHub();
 			const defaults = this.resolveWorkspaceDefaults();
-			this.host = await ClineCore.create({
+			this.host = await AbCodeCore.create({
 				backendMode: "hub",
 				capabilities: this.createRuntimeCapabilities(),
 				hub: {

@@ -1,13 +1,13 @@
 import type { ProviderSettingsManager } from "@ab-code/core";
 import {
-	completeClineDeviceAuth,
+	completeAbCodeDeviceAuth,
 	getProviderAuthStorageId,
 	loginLocalProvider,
 	markLocalProviderEnabled,
 	saveLocalProviderOAuthCredentials,
-	startClineDeviceAuth,
+	startAbCodeDeviceAuth,
 } from "@ab-code/core";
-import { getClineEnvironmentConfig } from "@ab-code/shared";
+import { getAbCodeEnvironmentConfig } from "@ab-code/shared";
 
 export class OAuthLoginCancelledError extends Error {
 	constructor(providerId: string) {
@@ -50,17 +50,17 @@ async function loginProviderForDesktop(
 	if (providerId !== "ab-code" && providerId !== "ab-code-pass") {
 		return loginLocalProvider(providerId, existing, openUrl);
 	}
-	const device = await startClineDeviceAuth({ signal });
+	const device = await startAbCodeDeviceAuth({ signal });
 	signal?.throwIfAborted();
 	onUserCode?.(device.userCode);
 	openUrl(device.verificationUriComplete ?? device.verificationUri);
-	return completeClineDeviceAuth({
+	return completeAbCodeDeviceAuth({
 		signal,
 		deviceCode: device.deviceCode,
 		expiresInSeconds: device.expiresInSeconds,
 		pollIntervalSeconds: device.pollIntervalSeconds,
 		apiBaseUrl:
-			existing?.baseUrl?.trim() || getClineEnvironmentConfig().apiBaseUrl,
+			existing?.baseUrl?.trim() || getAbCodeEnvironmentConfig().apiBaseUrl,
 		provider: providerId,
 	});
 }

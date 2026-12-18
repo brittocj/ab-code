@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import type { ClineAccountUser } from "@ab-code/core";
+import type { AbCodeAccountUser } from "@ab-code/core";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -15,7 +15,7 @@ import {
 const { invoke } = vi.hoisted(() => ({ invoke: vi.fn() }));
 vi.mock("@/lib/desktop-client", () => ({ desktopClient: { invoke } }));
 
-function makeUser(overrides: Partial<ClineAccountUser> = {}): ClineAccountUser {
+function makeUser(overrides: Partial<AbCodeAccountUser> = {}): AbCodeAccountUser {
 	return {
 		id: "user-1",
 		email: "beatrix@ab-code.bot",
@@ -113,8 +113,8 @@ describe("account context", () => {
 			expect(probeText("account-name")).toBe("Beatrix");
 			expect(probeText("account-org")).toBe("AB Code Bot Inc");
 		});
-		expect(invoke).toHaveBeenCalledWith("cline_account", {
-			action: "clineAccount",
+		expect(invoke).toHaveBeenCalledWith("abCode_account", {
+			action: "abCodeAccount",
 			operation: "fetchMe",
 		});
 		expect(

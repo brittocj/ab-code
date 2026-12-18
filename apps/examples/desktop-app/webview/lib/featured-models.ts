@@ -13,8 +13,8 @@ export type ModelPickerData = {
 
 // Section copy mirrors the CLI's featured picker so the products read the same.
 const FREE_SECTION_DESCRIPTION = "Try with limited usage at no cost";
-const CLINE_PASS_FREE_SECTION_DESCRIPTION =
-	"Try with limited usage, separate from ClinePass quota";
+const AB_CODE_PASS_FREE_SECTION_DESCRIPTION =
+	"Try with limited usage, separate from AbCodePass quota";
 
 function displayName(model: ProviderModel): string {
 	return model.name?.trim() || model.id;
@@ -63,7 +63,7 @@ function tierOptions(
 /**
  * Builds the sectioned model picker for a provider from the tier data the SDK
  * stamps onto `ProviderModel.featured` (see @ab-code/core's
- * applyClineFeaturedModels). The `ab-code` provider gets Recommended / Free /
+ * applyAbCodeFeaturedModels). The `ab-code` provider gets Recommended / Free /
  * All models; `ab-code-pass` gets Subscribed / Free only — its offer is exactly
  * those tiers, and stale catalog leftovers must not be advertised (the full
  * catalog returns in the same two groups when the subscribed tier is empty, so a subscriber is
@@ -111,7 +111,7 @@ export function buildModelPickerData(
 		const subscribed = tierOptions(models, "subscribed", "subscribed");
 		const free = tierOptions(models, "free", "free");
 		if (subscribed.length === 0) {
-			// ClinePass catalogs contain subscription routes under ab-code-pass/
+			// AbCodePass catalogs contain subscription routes under ab-code-pass/
 			// plus the free feed overlay (ab-code-free/ or upstream IDs). Keep those
 			// groups separate offline too; live featured tiers remain authoritative.
 			const fallback = models.filter((model) => !model.featured);
@@ -131,7 +131,7 @@ export function buildModelPickerData(
 			sections: [
 				{ id: "subscribed", label: "Subscribed" },
 				{
-					description: CLINE_PASS_FREE_SECTION_DESCRIPTION,
+					description: AB_CODE_PASS_FREE_SECTION_DESCRIPTION,
 					id: "free",
 					label: "Free",
 				},

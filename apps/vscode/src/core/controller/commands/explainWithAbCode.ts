@@ -6,7 +6,7 @@ import { ShowMessageType } from "@/shared/proto/index.host"
 import { Logger } from "@/shared/services/Logger"
 import type { Controller } from "../index"
 
-export async function explainWithCline(
+export async function explainWithAbCode(
 	controller: Controller,
 	request: CommandContext,
 	notebookContext?: string,
@@ -26,7 +26,7 @@ export async function explainWithCline(
 
 	// Add notebook context if provided (includes cell JSON)
 	if (notebookContext) {
-		Logger.log("Adding notebook context to explainWithCline task")
+		Logger.log("Adding notebook context to explainWithAbCode task")
 		prompt += notebookContext
 	}
 

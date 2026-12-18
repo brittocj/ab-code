@@ -26,9 +26,9 @@ import {
 	saveProviderOAuthCredentials,
 } from "../../auth/provider-auth-registry";
 import {
-	applyClineFeaturedModels,
-	getCachedClineRecommendedModels,
-	peekClineRecommendedModels,
+	applyAbCodeFeaturedModels,
+	getCachedAbCodeRecommendedModels,
+	peekAbCodeRecommendedModels,
 } from "../llms/ab-code-recommended-models";
 import {
 	getLiveModelsCatalog,
@@ -62,11 +62,11 @@ import { isProviderSettingsUsable } from "./provider-readiness";
 
 export { ensureCustomProvidersLoaded } from "./local-provider-registry";
 
-const CLINE_PROVIDER_ID = "ab-code";
-const CLINE_PASS_PROVIDER_ID = "ab-code-pass";
+const AB_CODE_PROVIDER_ID = "ab-code";
+const AB_CODE_PASS_PROVIDER_ID = "ab-code-pass";
 
 export interface ListLocalProvidersOptions {
-	isClinePassEnabled?: boolean;
+	isAbCodePassEnabled?: boolean;
 }
 
 export interface UpdateLocalProviderRequest {
@@ -189,13 +189,13 @@ async function resolveProviderModelMap(
 	const provider = await LlmsModels.getProvider(providerId);
 	const shouldLoadLiveCatalog =
 		!isPrivateModelCatalogProvider(providerId) && !provider?.modelsSourceUrl;
-	const isClinePass = providerId === CLINE_PASS_PROVIDER_ID;
+	const isAbCodePass = providerId === AB_CODE_PASS_PROVIDER_ID;
 
 	const resolved = await resolveProviderConfig(
 		providerId,
 		{
 			loadLatestOnInit: shouldLoadLiveCatalog || options.loadLatest,
-			includeClineCloudModels: options.loadLatest,
+			includeAbCodeCloudModels: options.loadLatest,
 			loadPrivateOnAuth: true,
 			// Endpoint-owned catalogs (LiteLLM, Baseten, Ollama, custom
 			// `modelsSourceUrl` providers, ...) have no bundled fallback, so a
@@ -211,7 +211,7 @@ async function resolveProviderModelMap(
 	if (providerId === "litellm" && resolved?.knownModels) {
 		return resolved.knownModels;
 	}
-	if (isClinePass && resolved?.knownModels) {
+	if (isAbCodePass && resolved?.knownModels) {
 		return resolved.knownModels;
 	}
 
@@ -963,7 +963,7 @@ export async function listLocalProviders(
 	// feed, else the bundled fallback). This keeps even the very first picker
 	// paint after a cold boot sectioned; the per-provider model-list path
 	// (getLocalProviderModels) then refreshes with live feed data.
-	const featuredData = peekClineRecommendedModels();
+	const featuredData = peekAbCodeRecommendedModels();
 
 	const providerEntries = await Promise.all(
 		ids.map(
@@ -972,14 +972,14 @@ export async function listLocalProviders(
 					LlmsModels.getProvider(id),
 					LlmsModels.getModelsForProvider(id),
 				]);
-				const modelList = applyClineFeaturedModels(
+				const modelList = applyAbCodeFeaturedModels(
 					id,
 					toSortedProviderModels(registeredModels),
 					featuredData,
 				);
 				const directSettings = state.providers[id]?.settings;
 				// Providers that store their credentials under another provider
-				// (ClinePass signs in as "ab-code") are enabled whenever that
+				// (AbCodePass signs in as "ab-code") are enabled whenever that
 				// provider is: one AB Code sign-in configures both, so both must
 				// show wherever `enabled` gates a picker.
 				const storageProviderId = getProviderAuthHandler(id)?.storageProviderId;
@@ -1063,9 +1063,9 @@ export async function listLocalProviders(
 		);
 	});
 	let providers = providerEntries.map((entry) => entry.provider);
-	if (options.isClinePassEnabled !== true) {
+	if (options.isAbCodePassEnabled !== true) {
 		providers = providers.filter(
-			(provider) => provider.id !== CLINE_PASS_PROVIDER_ID,
+			(provider) => provider.id !== AB_CODE_PASS_PROVIDER_ID,
 		);
 	}
 
@@ -1092,19 +1092,19 @@ export async function getLocalProviderModels(
 	const id = providerId.trim();
 	const modelMap = await resolveProviderModelMap(id, config, options);
 	let models = toSortedProviderModels(modelMap);
-	if (id === CLINE_PROVIDER_ID || id === CLINE_PASS_PROVIDER_ID) {
+	if (id === AB_CODE_PROVIDER_ID || id === AB_CODE_PASS_PROVIDER_ID) {
 		// Stamp the recommended-feed tiers onto the list so every client's
 		// picker gets Recommended/Free/Subscribed data without fetching and
 		// joining the feed itself. A miss only means models without tier
 		// decoration.
-		models = applyClineFeaturedModels(
+		models = applyAbCodeFeaturedModels(
 			id,
 			models,
-			await getCachedClineRecommendedModels(
+			await getCachedAbCodeRecommendedModels(
 				options?.loadLatest
 					? {
 							catalogLoader: () =>
-								getLiveModelsCatalog({ includeClineCloudModels: true }),
+								getLiveModelsCatalog({ includeAbCodeCloudModels: true }),
 						}
 					: undefined,
 			),
@@ -1552,7 +1552,7 @@ export async function loginAndSaveLocalProviderOAuthCredentials(
 	});
 }
 
-export function resolveLocalClineAuthToken(
+export function resolveLocalAbCodeAuthToken(
 	settings: ProviderSettings | undefined,
 ): string | undefined {
 	const token = settings?.auth?.accessToken?.trim() || settings?.apiKey?.trim();

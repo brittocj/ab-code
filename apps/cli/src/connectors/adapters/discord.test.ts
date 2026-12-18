@@ -386,7 +386,7 @@ describe("discordConnector", () => {
 						nick: "ab-code-test-bot",
 						user: {
 							id: "1509620637721821224",
-							username: "clinetestbot",
+							username: "abCodetestbot",
 							bot: true,
 						},
 					},
@@ -415,7 +415,7 @@ describe("discordConnector", () => {
 						nick: "ab-code-test-bot",
 						user: {
 							id: "1509620637721821224",
-							username: "clinetestbot",
+							username: "abCodetestbot",
 							bot: true,
 						},
 					},

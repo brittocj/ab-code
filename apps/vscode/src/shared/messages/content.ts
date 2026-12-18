@@ -1,11 +1,11 @@
 import type { Anthropic } from "@anthropic-ai/sdk"
-import type { ClineMessageMetricsInfo, ClineMessageModelInfo } from "./metrics"
+import type { AbCodeMessageMetricsInfo, AbCodeMessageModelInfo } from "./metrics"
 
-export type ClinePromptInputContent = string
+export type AbCodePromptInputContent = string
 
-export type ClineMessageRole = "user" | "assistant"
+export type AbCodeMessageRole = "user" | "assistant"
 
-export interface ClineReasoningDetailParam {
+export interface AbCodeReasoningDetailParam {
 	type: "reasoning.text" | string
 	text: string
 	signature: string
@@ -13,7 +13,7 @@ export interface ClineReasoningDetailParam {
 	index: number
 }
 
-interface ClineSharedMessageParam {
+interface AbCodeSharedMessageParam {
 	// The id of the response that the block belongs to
 	call_id?: string
 }
@@ -25,54 +25,54 @@ export const REASONING_DETAILS_PROVIDERS = ["ab-code", "openrouter"]
  * This ensures backward compatibility where the messages were stored in Anthropic format with additional
  * fields unknown to Anthropic SDK.
  */
-export interface ClineTextContentBlock extends Anthropic.TextBlockParam, ClineSharedMessageParam {
+export interface AbCodeTextContentBlock extends Anthropic.TextBlockParam, AbCodeSharedMessageParam {
 	// reasoning_details only exists for providers listed in REASONING_DETAILS_PROVIDERS
-	reasoning_details?: ClineReasoningDetailParam[]
+	reasoning_details?: AbCodeReasoningDetailParam[]
 	// Thought Signature associates with Gemini
 	signature?: string
 }
 
-export interface ClineImageContentBlock extends Anthropic.ImageBlockParam, ClineSharedMessageParam {}
+export interface AbCodeImageContentBlock extends Anthropic.ImageBlockParam, AbCodeSharedMessageParam {}
 
-export interface ClineDocumentContentBlock extends Anthropic.DocumentBlockParam, ClineSharedMessageParam {}
+export interface AbCodeDocumentContentBlock extends Anthropic.DocumentBlockParam, AbCodeSharedMessageParam {}
 
-export interface ClineUserToolResultContentBlock extends Anthropic.ToolResultBlockParam, ClineSharedMessageParam {}
+export interface AbCodeUserToolResultContentBlock extends Anthropic.ToolResultBlockParam, AbCodeSharedMessageParam {}
 
 /**
  * Assistant only content types
  */
-export interface ClineAssistantToolUseBlock extends Anthropic.ToolUseBlockParam, ClineSharedMessageParam {
+export interface AbCodeAssistantToolUseBlock extends Anthropic.ToolUseBlockParam, AbCodeSharedMessageParam {
 	// reasoning_details only exists for providers listed in REASONING_DETAILS_PROVIDERS
-	reasoning_details?: unknown[] | ClineReasoningDetailParam[]
+	reasoning_details?: unknown[] | AbCodeReasoningDetailParam[]
 	// Thought Signature associates with Gemini
 	signature?: string
 }
 
-export interface ClineAssistantThinkingBlock extends Anthropic.ThinkingBlock, ClineSharedMessageParam {
+export interface AbCodeAssistantThinkingBlock extends Anthropic.ThinkingBlock, AbCodeSharedMessageParam {
 	// The summary items returned by OpenAI response API
 	// The reasoning details that will be moved to the text block when finalized
-	summary?: unknown[] | ClineReasoningDetailParam[]
+	summary?: unknown[] | AbCodeReasoningDetailParam[]
 }
 
-export interface ClineAssistantRedactedThinkingBlock extends Anthropic.RedactedThinkingBlockParam, ClineSharedMessageParam {}
+export interface AbCodeAssistantRedactedThinkingBlock extends Anthropic.RedactedThinkingBlockParam, AbCodeSharedMessageParam {}
 
-export type ClineToolResponseContent = ClinePromptInputContent | Array<ClineTextContentBlock | ClineImageContentBlock>
+export type AbCodeToolResponseContent = AbCodePromptInputContent | Array<AbCodeTextContentBlock | AbCodeImageContentBlock>
 
-export type ClineUserContent =
-	| ClineTextContentBlock
-	| ClineImageContentBlock
-	| ClineDocumentContentBlock
-	| ClineUserToolResultContentBlock
+export type AbCodeUserContent =
+	| AbCodeTextContentBlock
+	| AbCodeImageContentBlock
+	| AbCodeDocumentContentBlock
+	| AbCodeUserToolResultContentBlock
 
-export type ClineAssistantContent =
-	| ClineTextContentBlock
-	| ClineImageContentBlock
-	| ClineDocumentContentBlock
-	| ClineAssistantToolUseBlock
-	| ClineAssistantThinkingBlock
-	| ClineAssistantRedactedThinkingBlock
+export type AbCodeAssistantContent =
+	| AbCodeTextContentBlock
+	| AbCodeImageContentBlock
+	| AbCodeDocumentContentBlock
+	| AbCodeAssistantToolUseBlock
+	| AbCodeAssistantThinkingBlock
+	| AbCodeAssistantRedactedThinkingBlock
 
-export type ClineContent = ClineUserContent | ClineAssistantContent
+export type AbCodeContent = AbCodeUserContent | AbCodeAssistantContent
 
 /**
  * An extension of Anthropic.MessageParam that includes AB Code-specific fields.
@@ -80,24 +80,24 @@ export type ClineContent = ClineUserContent | ClineAssistantContent
  * while allowing for additional metadata specific to AB Code to avoid unknown fields in Anthropic SDK
  * added by ignoring the type checking for those fields.
  */
-export interface ClineStorageMessage extends Anthropic.MessageParam {
+export interface AbCodeStorageMessage extends Anthropic.MessageParam {
 	/**
 	 * Response ID associated with this message
 	 */
 	id?: string
-	role: ClineMessageRole
-	content: ClinePromptInputContent | ClineContent[]
+	role: AbCodeMessageRole
+	content: AbCodePromptInputContent | AbCodeContent[]
 	/**
 	 * NOTE: model information used when generating this message.
 	 * Internal use for message conversion only.
 	 * MUST be removed before sending message to any LLM provider.
 	 */
-	modelInfo?: ClineMessageModelInfo
+	modelInfo?: AbCodeMessageModelInfo
 	/**
 	 * LLM operational and performance metrics for this message
 	 * Includes token counts, costs.
 	 */
-	metrics?: ClineMessageMetricsInfo
+	metrics?: AbCodeMessageMetricsInfo
 	/**
 	 * Timestamp of when the message was created
 	 */
@@ -105,14 +105,14 @@ export interface ClineStorageMessage extends Anthropic.MessageParam {
 }
 
 /**
- * Converts ClineStorageMessage to Anthropic.MessageParam by removing AB Code-specific fields
+ * Converts AbCodeStorageMessage to Anthropic.MessageParam by removing AB Code-specific fields
  * AB Code-specific fields (like modelInfo, reasoning_details) are properly omitted.
  */
-export function convertClineStorageToAnthropicMessage(
-	clineMessage: ClineStorageMessage,
+export function convertAbCodeStorageToAnthropicMessage(
+	abCodeMessage: AbCodeStorageMessage,
 	provider = "anthropic",
 ): Anthropic.MessageParam {
-	const { role, content } = clineMessage
+	const { role, content } = abCodeMessage
 
 	// Handle string content - fast path
 	if (typeof content === "string") {
@@ -155,15 +155,15 @@ export function getImageDataUrl(source: Anthropic.ImageBlockParam["source"]): st
 /**
  * Clean a content block by removing AB Code-specific fields and returning only Anthropic-compatible fields
  */
-export function cleanContentBlock(block: ClineContent): Anthropic.ContentBlock {
+export function cleanContentBlock(block: AbCodeContent): Anthropic.ContentBlock {
 	// Fast path: if no AB Code-specific fields exist, return as-is
-	const hasClineFields =
+	const hasAbCodeFields =
 		"reasoning_details" in block ||
 		"call_id" in block ||
 		"summary" in block ||
 		(block.type !== "thinking" && "signature" in block)
 
-	if (!hasClineFields) {
+	if (!hasAbCodeFields) {
 		return block as Anthropic.ContentBlock
 	}
 

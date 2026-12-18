@@ -1,6 +1,6 @@
-import { resolveClineAppUrl } from "@ab-code/shared/browser"
-import type { UsageTransaction as ClineAccountUsageTransaction, PaymentTransaction } from "@shared/ClineAccount"
-import { isClineInternalTester } from "@shared/internal/account"
+import { resolveAbCodeAppUrl } from "@ab-code/shared/browser"
+import type { UsageTransaction as AbCodeAccountUsageTransaction, PaymentTransaction } from "@shared/AbCodeAccount"
+import { isAbCodeInternalTester } from "@shared/internal/account"
 import type { UserOrganization } from "@shared/proto/ab-code/account"
 import { EmptyRequest } from "@shared/proto/ab-code/common"
 import { VSCodeButton, VSCodeDivider, VSCodeDropdown, VSCodeOption, VSCodeTag } from "@vscode/webview-ui-toolkit/react"
@@ -9,55 +9,55 @@ import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { useInterval } from "react-use"
 import { CloudGitHubCard } from "@/components/cloud/CloudGitHubCard"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
-import { type ClineUser, handleSignOut, useClineAuth } from "@/context/ClineAuthContext"
+import { type AbCodeUser, handleSignOut, useAbCodeAuth } from "@/context/AbCodeAuthContext"
 import { useExtensionState } from "@/context/ExtensionStateContext"
 import { AccountServiceClient } from "@/services/grpc-client"
 import ViewHeader from "../common/ViewHeader"
 import VSCodeButtonLink from "../common/VSCodeButtonLink"
 import { updateSetting } from "../settings/utils/settingsHandlers"
 import { AccountWelcomeView } from "./AccountWelcomeView"
-import { ClinePassCard } from "./AbCodePassCard"
+import { AbCodePassCard } from "./AbCodePassCard"
 import { CreditBalance } from "./CreditBalance"
 import CreditsHistoryTable from "./CreditsHistoryTable"
-import { convertProtoUsageTransactions, getClineUris, getMainRole } from "./helpers"
+import { convertProtoUsageTransactions, getAbCodeUris, getMainRole } from "./helpers"
 import { RemoteConfigToggle } from "./RemoteConfigToggle"
 
 type AccountViewProps = {
-	clineUser: ClineUser | null
+	abCodeUser: AbCodeUser | null
 	organizations: UserOrganization[] | null
 	activeOrganization: UserOrganization | null
 	onDone: () => void
 }
 
-type ClineAccountViewProps = {
-	clineUser: ClineUser
+type AbCodeAccountViewProps = {
+	abCodeUser: AbCodeUser
 	userOrganizations: UserOrganization[] | null
 	activeOrganization: UserOrganization | null
-	clineEnv: "Production" | "Staging" | "Local"
+	abCodeEnv: "Production" | "Staging" | "Local"
 }
 
 type CachedData = {
 	balance: number | null
-	usageData: ClineAccountUsageTransaction[]
+	usageData: AbCodeAccountUsageTransaction[]
 	paymentsData: PaymentTransaction[]
 	lastFetchTime: number
 }
 
-const ClineEnvOptions = ["Production", "Staging", "Local"] as const
+const AbCodeEnvOptions = ["Production", "Staging", "Local"] as const
 
-const AccountView = ({ onDone, clineUser, organizations, activeOrganization }: AccountViewProps) => {
+const AccountView = ({ onDone, abCodeUser, organizations, activeOrganization }: AccountViewProps) => {
 	const { environment } = useExtensionState()
 
 	return (
 		<div className="fixed inset-0 flex flex-col overflow-hidden">
 			<ViewHeader environment={environment} onDone={onDone} showEnvironmentSuffix title="Account" />
 			<div className="grow flex flex-col px-5 overflow-y-auto">
-				{clineUser?.uid ? (
-					<ClineAccountView
+				{abCodeUser?.uid ? (
+					<AbCodeAccountView
 						activeOrganization={activeOrganization}
-						clineEnv={environment === "local" ? "Local" : environment === "staging" ? "Staging" : "Production"}
-						clineUser={clineUser}
-						key={clineUser.uid}
+						abCodeEnv={environment === "local" ? "Local" : environment === "staging" ? "Staging" : "Production"}
+						abCodeUser={abCodeUser}
+						key={abCodeUser.uid}
 						userOrganizations={organizations}
 					/>
 				) : (
@@ -68,14 +68,14 @@ const AccountView = ({ onDone, clineUser, organizations, activeOrganization }: A
 	)
 }
 
-const ClineAccountView = ({ clineUser, userOrganizations, activeOrganization, clineEnv }: ClineAccountViewProps) => {
-	const { email, displayName, appBaseUrl, uid } = clineUser
+const AbCodeAccountView = ({ abCodeUser, userOrganizations, activeOrganization, abCodeEnv }: AbCodeAccountViewProps) => {
+	const { email, displayName, appBaseUrl, uid } = abCodeUser
 	const { remoteConfigSettings, environment, cloudSessionsEnabled } = useExtensionState()
 
 	// Determine if dropdown should be locked by remote config
 	const isLockedByRemoteConfig = Object.keys(remoteConfigSettings || {}).length > 0
 
-	const { accountSwitch, accountSwitchError, switchOrganization } = useClineAuth()
+	const { accountSwitch, accountSwitchError, switchOrganization } = useAbCodeAuth()
 	const dropdownValue = activeOrganization?.organizationId || uid
 	const [isLoading, setIsLoading] = useState(false)
 
@@ -83,9 +83,9 @@ const ClineAccountView = ({ clineUser, userOrganizations, activeOrganization, cl
 	const creditRequest = useRef<object | null>(null)
 	const activeAccount = useRef(dropdownValue)
 	activeAccount.current = dropdownValue
-	const isClineTester = useMemo(() => (email ? isClineInternalTester(email) : false), [email])
-	const clineUrl = appBaseUrl || "https://app.ab-code.bot"
-	const privacySettingsUrl = resolveClineAppUrl(clineUser.dataPrivacyPath, clineUrl)
+	const isAbCodeTester = useMemo(() => (email ? isAbCodeInternalTester(email) : false), [email])
+	const abCodeUrl = appBaseUrl || "https://app.ab-code.bot"
+	const privacySettingsUrl = resolveAbCodeAppUrl(abCodeUser.dataPrivacyPath, abCodeUrl)
 
 	const fetchCreditBalance = useCallback(
 		async (accountId: string) => {
@@ -209,7 +209,7 @@ const ClineAccountView = ({ clineUser, userOrganizations, activeOrganization, cl
 
 				<div className="w-full flex gap-2 flex-col min-[225px]:flex-row">
 					<div className="w-full min-[225px]:w-1/2">
-						<VSCodeButtonLink appearance="primary" className="w-full" href={getClineUris(clineUrl, "dashboard").href}>
+						<VSCodeButtonLink appearance="primary" className="w-full" href={getAbCodeUris(abCodeUrl, "dashboard").href}>
 							Dashboard
 						</VSCodeButtonLink>
 					</div>
@@ -233,13 +233,13 @@ const ClineAccountView = ({ clineUser, userOrganizations, activeOrganization, cl
 
 				<CreditBalance
 					balance={balance}
-					creditUrl={getClineUris(clineUrl, "credits", dropdownValue === uid ? "account" : "organization")}
+					creditUrl={getAbCodeUris(abCodeUrl, "credits", dropdownValue === uid ? "account" : "organization")}
 					fetchCreditBalance={() => fetchCreditBalance(dropdownValue)}
 					isLoading={isLoading || !!accountSwitch}
 					lastFetchTime={lastFetchTime}
 				/>
 
-				<ClinePassCard />
+				<AbCodePassCard />
 
 				<VSCodeDivider className="mt-6 mb-3 w-full" />
 
@@ -253,21 +253,21 @@ const ClineAccountView = ({ clineUser, userOrganizations, activeOrganization, cl
 				</div>
 
 				{/* Hide environment switching UI when in self-hosted mode */}
-				{isClineTester && environment !== "selfHosted" && (
+				{isAbCodeTester && environment !== "selfHosted" && (
 					<div className="w-full gap-1 items-end">
 						<VSCodeDivider className="w-full my-3" />
 						<div className="text-sm font-semibold">AB Code Environment</div>
 						<VSCodeDropdown
 							className="w-full mt-1"
-							currentValue={clineEnv}
+							currentValue={abCodeEnv}
 							onChange={async (e) => {
 								const target = e.target as HTMLSelectElement
 								if (target?.value) {
 									const value = target.value as "Local" | "Staging" | "Production"
-									updateSetting("clineEnv", value.toLowerCase())
+									updateSetting("abCodeEnv", value.toLowerCase())
 								}
 							}}>
-							{ClineEnvOptions.map((env) => (
+							{AbCodeEnvOptions.map((env) => (
 								<VSCodeOption key={env} value={env}>
 									{env}
 								</VSCodeOption>

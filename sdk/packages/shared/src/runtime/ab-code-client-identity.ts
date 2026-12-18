@@ -1,24 +1,24 @@
-export interface ClineClientIdentity {
+export interface AbCodeClientIdentity {
 	name?: string;
 	version?: string;
 	platform?: string;
 	platformVersion?: string;
 }
 
-interface ClineClientIdentityGlobal {
-	__clineClientIdentity?: ClineClientIdentity;
+interface AbCodeClientIdentityGlobal {
+	__abCodeClientIdentity?: AbCodeClientIdentity;
 }
 
-function identityHolder(): ClineClientIdentityGlobal {
-	return globalThis as ClineClientIdentityGlobal;
+function identityHolder(): AbCodeClientIdentityGlobal {
+	return globalThis as AbCodeClientIdentityGlobal;
 }
 
-export function setClineClientIdentity(
-	identity: ClineClientIdentity | undefined,
+export function setAbCodeClientIdentity(
+	identity: AbCodeClientIdentity | undefined,
 ): void {
-	identityHolder().__clineClientIdentity = identity;
+	identityHolder().__abCodeClientIdentity = identity;
 }
 
-export function getClineClientIdentity(): ClineClientIdentity | undefined {
-	return identityHolder().__clineClientIdentity;
+export function getAbCodeClientIdentity(): AbCodeClientIdentity | undefined {
+	return identityHolder().__abCodeClientIdentity;
 }

@@ -44,8 +44,8 @@ export function getModeSpecificFields(apiConfiguration: ApiConfiguration | undef
 			requestyModelId: undefined,
 			openAiModelId: undefined,
 			openRouterModelId: undefined,
-			clineModelId: undefined,
-			clinePassModelId: undefined,
+			abCodeModelId: undefined,
+			abCodePassModelId: undefined,
 			groqModelId: undefined,
 			basetenModelId: undefined,
 			huggingFaceModelId: undefined,
@@ -59,7 +59,7 @@ export function getModeSpecificFields(apiConfiguration: ApiConfiguration | undef
 			openAiModelInfo: undefined,
 			liteLlmModelInfo: undefined,
 			openRouterModelInfo: undefined,
-			clineModelInfo: undefined,
+			abCodeModelInfo: undefined,
 			requestyModelInfo: undefined,
 			groqModelInfo: undefined,
 			basetenModelInfo: undefined,
@@ -85,12 +85,12 @@ export function getModeSpecificFields(apiConfiguration: ApiConfiguration | undef
 	const openRouterModelInfo =
 		mode === "plan" ? apiConfiguration.planModeOpenRouterModelInfo : apiConfiguration.actModeOpenRouterModelInfo
 
-	const clineModelId = mode === "plan" ? apiConfiguration.planModeClineModelId : apiConfiguration.actModeClineModelId
-	const clineModelInfo = mode === "plan" ? apiConfiguration.planModeClineModelInfo : apiConfiguration.actModeClineModelInfo
-	const clinePassModelId =
-		mode === "plan" ? apiConfiguration.planModeClinePassModelId : apiConfiguration.actModeClinePassModelId
-	const clinePassModelInfo =
-		mode === "plan" ? apiConfiguration.planModeClinePassModelInfo : apiConfiguration.actModeClinePassModelInfo
+	const abCodeModelId = mode === "plan" ? apiConfiguration.planModeAbCodeModelId : apiConfiguration.actModeAbCodeModelId
+	const abCodeModelInfo = mode === "plan" ? apiConfiguration.planModeAbCodeModelInfo : apiConfiguration.actModeAbCodeModelInfo
+	const abCodePassModelId =
+		mode === "plan" ? apiConfiguration.planModeAbCodePassModelId : apiConfiguration.actModeAbCodePassModelId
+	const abCodePassModelInfo =
+		mode === "plan" ? apiConfiguration.planModeAbCodePassModelInfo : apiConfiguration.actModeAbCodePassModelInfo
 
 	return {
 		// Core fields
@@ -106,8 +106,8 @@ export function getModeSpecificFields(apiConfiguration: ApiConfiguration | undef
 		requestyModelId: mode === "plan" ? apiConfiguration.planModeRequestyModelId : apiConfiguration.actModeRequestyModelId,
 		openAiModelId: mode === "plan" ? apiConfiguration.planModeOpenAiModelId : apiConfiguration.actModeOpenAiModelId,
 		openRouterModelId,
-		clineModelId,
-		clinePassModelId,
+		abCodeModelId,
+		abCodePassModelId,
 		groqModelId: mode === "plan" ? apiConfiguration.planModeGroqModelId : apiConfiguration.actModeGroqModelId,
 		basetenModelId: mode === "plan" ? apiConfiguration.planModeBasetenModelId : apiConfiguration.actModeBasetenModelId,
 		huggingFaceModelId:
@@ -126,8 +126,8 @@ export function getModeSpecificFields(apiConfiguration: ApiConfiguration | undef
 		openAiModelInfo: mode === "plan" ? apiConfiguration.planModeOpenAiModelInfo : apiConfiguration.actModeOpenAiModelInfo,
 		liteLlmModelInfo: mode === "plan" ? apiConfiguration.planModeLiteLlmModelInfo : apiConfiguration.actModeLiteLlmModelInfo,
 		openRouterModelInfo,
-		clineModelInfo,
-		clinePassModelInfo,
+		abCodeModelInfo,
+		abCodePassModelInfo,
 		requestyModelInfo:
 			mode === "plan" ? apiConfiguration.planModeRequestyModelInfo : apiConfiguration.actModeRequestyModelInfo,
 		groqModelInfo: mode === "plan" ? apiConfiguration.planModeGroqModelInfo : apiConfiguration.actModeGroqModelInfo,
@@ -210,17 +210,17 @@ export async function syncModeConfigurations(
 			break
 
 		case "ab-code":
-			updates.planModeClineModelId = sourceFields.clineModelId
-			updates.actModeClineModelId = sourceFields.clineModelId
-			updates.planModeClineModelInfo = sourceFields.clineModelInfo
-			updates.actModeClineModelInfo = sourceFields.clineModelInfo
+			updates.planModeAbCodeModelId = sourceFields.abCodeModelId
+			updates.actModeAbCodeModelId = sourceFields.abCodeModelId
+			updates.planModeAbCodeModelInfo = sourceFields.abCodeModelInfo
+			updates.actModeAbCodeModelInfo = sourceFields.abCodeModelInfo
 			break
 
 		case "ab-code-pass":
-			updates.planModeClinePassModelId = sourceFields.clinePassModelId
-			updates.actModeClinePassModelId = sourceFields.clinePassModelId
-			updates.planModeClinePassModelInfo = sourceFields.clinePassModelInfo
-			updates.actModeClinePassModelInfo = sourceFields.clinePassModelInfo
+			updates.planModeAbCodePassModelId = sourceFields.abCodePassModelId
+			updates.actModeAbCodePassModelId = sourceFields.abCodePassModelId
+			updates.planModeAbCodePassModelInfo = sourceFields.abCodePassModelInfo
+			updates.actModeAbCodePassModelInfo = sourceFields.abCodePassModelInfo
 			break
 
 		case "requesty":

@@ -1,7 +1,7 @@
 import type { WorkspaceContext } from "../extensions/context";
-import { isClineProvider } from "../providers/utils";
+import { isAbCodeProvider } from "../providers/utils";
 import type { WorkspaceInfo } from "../session/workspace";
-import { DEFAULT_CLINE_SYSTEM_PROMPTS } from "./system";
+import { DEFAULT_AB_CODE_SYSTEM_PROMPTS } from "./system";
 
 const WORKSPACE_CONFIGURATION_MARKER = "# Workspace Configuration";
 
@@ -126,7 +126,7 @@ function buildWorkspaceMetadata(
  * directly. `workspaceRoot` is accepted as an alias for `rootPath` to support
  * existing call sites that set it explicitly.
  */
-export interface ClineSystemPromptOptions
+export interface AbCodeSystemPromptOptions
 	extends Omit<WorkspaceContext, "rootPath"> {
 	/**
 	 * Workspace root path. Accepts either `rootPath` (from WorkspaceContext/WorkspaceInfo)
@@ -149,8 +149,8 @@ export interface ClineSystemPromptOptions
 	planModeSwitchTool?: boolean;
 }
 
-export function buildClineSystemPrompt(
-	options: ClineSystemPromptOptions,
+export function buildAbCodeSystemPrompt(
+	options: AbCodeSystemPromptOptions,
 ): string {
 	const {
 		ide = "Terminal Shell",
@@ -164,12 +164,12 @@ export function buildClineSystemPrompt(
 		planModeSwitchTool = true,
 	} = options;
 	const workspaceRoot = options.workspaceRoot ?? options.rootPath ?? "";
-	const isCline = isClineProvider(providerId || "");
+	const isAbCode = isAbCodeProvider(providerId || "");
 
 	if (overridePrompt?.trim()) {
 		const trimmed = overridePrompt.trim();
 		if (
-			isCline &&
+			isAbCode &&
 			metadata?.trim() &&
 			!trimmed.includes(WORKSPACE_CONFIGURATION_MARKER)
 		) {
@@ -180,8 +180,8 @@ export function buildClineSystemPrompt(
 
 	const basePrompt =
 		mode === "yolo"
-			? DEFAULT_CLINE_SYSTEM_PROMPTS.YOLO
-			: DEFAULT_CLINE_SYSTEM_PROMPTS.ACT;
+			? DEFAULT_AB_CODE_SYSTEM_PROMPTS.YOLO
+			: DEFAULT_AB_CODE_SYSTEM_PROMPTS.ACT;
 
 	// Keep mode semantics shared across hosts, but omit the plan/act workflow
 	// instructions in YOLO mode. Caller rules apply in every mode.
@@ -203,11 +203,11 @@ export function buildClineSystemPrompt(
 		.replace("{{CURRENT_DATE}}", new Date().toLocaleDateString())
 		.replace("{{IDE_NAME}}", ide)
 		.replace(
-			"{{CLINE_METADATA}}",
-			isCline
+			"{{AB_CODE_METADATA}}",
+			isAbCode
 				? buildWorkspaceMetadata(workspaceRoot, workspaceName, metadata)
 				: "",
 		)
-		.replace("{{CLINE_RULES}}", effectiveRules)
+		.replace("{{AB_CODE_RULES}}", effectiveRules)
 		.trim();
 }

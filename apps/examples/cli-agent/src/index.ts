@@ -4,8 +4,8 @@ import { z } from "zod";
 
 const agent = new Agent({
 	providerId: "ab-code",
-	modelId: Llms.CLINE_DEFAULT_MODEL_ID,
-	apiKey: process.env.CLINE_API_KEY,
+	modelId: Llms.AB_CODE_DEFAULT_MODEL_ID,
+	apiKey: process.env.AB_CODE_API_KEY,
 	systemPrompt: "You are a helpful assistant in a terminal chat. Be concise.",
 	maxIterations: 10,
 	tools: [

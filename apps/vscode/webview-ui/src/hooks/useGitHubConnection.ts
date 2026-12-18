@@ -1,6 +1,6 @@
 import { type GitHubConnection, GitHubConnectionRequest } from "@shared/proto/ab-code/cloud"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
-import { useClineAuth } from "@/context/ClineAuthContext"
+import { useAbCodeAuth } from "@/context/AbCodeAuthContext"
 import { CloudServiceClient } from "@/services/grpc-client"
 
 const DISCONNECTED_POLL_MS = 6_000
@@ -13,11 +13,11 @@ const DISCONNECTED_POLL_MS = 6_000
  * focus so finishing the connect flow in the browser flips the UI on its own.
  */
 export function useGitHubConnection(enabled: boolean) {
-	const { clineUser, activeOrganization, accountSwitch } = useClineAuth()
-	const available = enabled && !!clineUser?.uid && !accountSwitch
+	const { abCodeUser, activeOrganization, accountSwitch } = useAbCodeAuth()
+	const available = enabled && !!abCodeUser?.uid && !accountSwitch
 	const scope = useMemo(
-		() => ({ available, userId: clineUser?.uid, organizationId: activeOrganization?.organizationId }),
-		[available, clineUser?.uid, activeOrganization?.organizationId],
+		() => ({ available, userId: abCodeUser?.uid, organizationId: activeOrganization?.organizationId }),
+		[available, abCodeUser?.uid, activeOrganization?.organizationId],
 	)
 	const [snapshot, setSnapshot] = useState<{ scope: object; connection: GitHubConnection }>()
 	const connection = available && snapshot?.scope === scope ? snapshot.connection : undefined

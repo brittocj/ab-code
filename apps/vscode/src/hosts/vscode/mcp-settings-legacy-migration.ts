@@ -9,7 +9,7 @@ import type { StorageContext } from "@/shared/storage/storage-context"
 import { getServerAuthHash } from "@/utils/mcpAuth"
 import { arePathsEqual } from "@/utils/path"
 
-const MCP_SETTINGS_FILE_NAME = "cline_mcp_settings.json"
+const MCP_SETTINGS_FILE_NAME = "abCode_mcp_settings.json"
 const MCP_SETTINGS_MIGRATION_KEY = "__vscodeLegacyMcpSettingsMigration"
 
 type JsonRecord = Record<string, unknown>
@@ -245,23 +245,23 @@ export async function getLegacyMcpSettingsSources(vscodeContext: vscode.Extensio
 	}
 	const documentsDir = await getDocumentsPath()
 	sources.push({
-		id: "documentsClineMcp",
+		id: "documentsAbCodeMcp",
 		path: path.join(documentsDir, "AB Code", "MCP", MCP_SETTINGS_FILE_NAME),
 	})
 	return sources
 }
 
 export function getSharedMcpSettingsPath(storage: StorageContext): string {
-	const explicitPath = process.env.CLINE_MCP_SETTINGS_PATH?.trim()
+	const explicitPath = process.env.AB_CODE_MCP_SETTINGS_PATH?.trim()
 	if (explicitPath) {
 		return explicitPath
 	}
-	const explicitDataDir = process.env.CLINE_DATA_DIR?.trim()
+	const explicitDataDir = process.env.AB_CODE_DATA_DIR?.trim()
 	if (explicitDataDir) {
 		return path.join(explicitDataDir, "settings", MCP_SETTINGS_FILE_NAME)
 	}
-	const clineDir = process.env.CLINE_DIR?.trim() || path.join(os.homedir(), ".ab-code")
-	return path.join(clineDir, "data", "settings", MCP_SETTINGS_FILE_NAME)
+	const abCodeDir = process.env.AB_CODE_DIR?.trim() || path.join(os.homedir(), ".ab-code")
+	return path.join(abCodeDir, "data", "settings", MCP_SETTINGS_FILE_NAME)
 }
 
 function readMigrationState(storage: StorageContext): JsonRecord {

@@ -19,7 +19,7 @@ import {
 	vi,
 } from "vitest";
 import {
-	CLINE_PLUGIN_IDLE_TIMEOUT_MS_ENV,
+	AB_CODE_PLUGIN_IDLE_TIMEOUT_MS_ENV,
 	loadSandboxedPlugins,
 } from "./plugin-sandbox";
 
@@ -109,7 +109,7 @@ describe.each([
 				"      description: 'emit host event',",
 				"      inputSchema: { type: 'object', properties: { value: { type: 'string' } }, required: ['value'] },",
 				"      execute: async (input) => {",
-				"        globalThis.__clinePluginHost?.emitEvent?.('test_event', { value: input.value });",
+				"        globalThis.__abCodePluginHost?.emitEvent?.('test_event', { value: input.value });",
 				"        return { ok: true };",
 				"      },",
 				"    });",
@@ -126,7 +126,7 @@ describe.each([
 				"  name: 'sandbox-run-end',",
 				"  manifest: { capabilities: ['hooks'] },",
 				"  hooks: { afterRun(ctx) {",
-				"    globalThis.__clinePluginHost?.emitEvent?.('run_end_hook', {",
+				"    globalThis.__abCodePluginHost?.emitEvent?.('run_end_hook', {",
 				"      finishReason: ctx.result?.status,",
 				"      iterations: ctx.result?.iterations,",
 				"    });",
@@ -326,10 +326,10 @@ describe.each([
 		await writeFile(
 			join(dir, "plugin-host-dep.ts"),
 			[
-				"import { resolveClineDataDir } from '@ab-code/shared/storage';",
+				"import { resolveAbCodeDataDir } from '@ab-code/shared/storage';",
 				"import YAML from 'yaml';",
 				"export default {",
-				"  name: YAML.stringify({ host: !!resolveClineDataDir() }).trim(),",
+				"  name: YAML.stringify({ host: !!resolveAbCodeDataDir() }).trim(),",
 				"  manifest: { capabilities: ['tools'] },",
 				"};",
 			].join("\n"),
@@ -476,7 +476,7 @@ describe.each([
 			emitUpdate: () => {},
 			metadata: {
 				modelSupportsImages: true,
-				__clineInternalTelemetry: cyclicTelemetry,
+				__abCodeInternalTelemetry: cyclicTelemetry,
 			},
 		} as unknown as AgentToolContext);
 		expect(result).toEqual({ echoed: "ok" });
@@ -633,7 +633,7 @@ describe.each([
 		}
 	});
 
-	it("respects CLINE_PLUGIN_IMPORT_TIMEOUT_MS env var when options.importTimeoutMs is unset", async () => {
+	it("respects AB_CODE_PLUGIN_IMPORT_TIMEOUT_MS env var when options.importTimeoutMs is unset", async () => {
 		const envDir = await mkdtemp(
 			join(tmpdir(), "core-plugin-sandbox-import-env-"),
 		);
@@ -656,7 +656,7 @@ describe.each([
 			// Set env override well below the 4000 ms hardcoded default.
 			// If the env var isn't read, this test would block for ~4 s and
 			// the per-test timeout (3000 ms below) would fail it.
-			vi.stubEnv("CLINE_PLUGIN_IMPORT_TIMEOUT_MS", "150");
+			vi.stubEnv("AB_CODE_PLUGIN_IMPORT_TIMEOUT_MS", "150");
 			await expect(
 				loadSandboxedPlugins({ pluginPaths: [pluginPath], transport }),
 			).rejects.toThrow(/timed out/i);
@@ -691,7 +691,7 @@ describe.each([
 				"utf8",
 			);
 
-			vi.stubEnv(CLINE_PLUGIN_IDLE_TIMEOUT_MS_ENV, "1000");
+			vi.stubEnv(AB_CODE_PLUGIN_IDLE_TIMEOUT_MS_ENV, "1000");
 			vi.useFakeTimers();
 			sandboxed = await loadSandboxedPlugins({
 				transport,
@@ -798,8 +798,8 @@ describe.each([
 	});
 
 	it("ignores packaged runtime and npm wrapper bootstraps when running from source", async () => {
-		const previousWrapperPath = process.env.CLINE_WRAPPER_PATH;
-		const previousRuntimeDirectory = process.env.CLINE_PLUGIN_RUNTIME_DIR;
+		const previousWrapperPath = process.env.AB_CODE_WRAPPER_PATH;
+		const previousRuntimeDirectory = process.env.AB_CODE_PLUGIN_RUNTIME_DIR;
 		const wrapperRoot = await mkdtemp(
 			join(tmpdir(), "core-plugin-sandbox-wrapper-"),
 		);
@@ -861,7 +861,7 @@ describe.each([
 				"utf8",
 			);
 
-			process.env.CLINE_WRAPPER_PATH = wrapperPath;
+			process.env.AB_CODE_WRAPPER_PATH = wrapperPath;
 			// A complete packaged runtime must not bypass the source bootstrap.
 			const runtimeDirectory = join(wrapperRoot, "plugin-runtime");
 			const corePackageDirectory = join(
@@ -883,7 +883,7 @@ describe.each([
 				bootstrapPath,
 				join(runtimeDirectory, "plugin-sandbox-bootstrap.js"),
 			);
-			process.env.CLINE_PLUGIN_RUNTIME_DIR = runtimeDirectory;
+			process.env.AB_CODE_PLUGIN_RUNTIME_DIR = runtimeDirectory;
 			vi.resetModules();
 			const { loadSandboxedPlugins: loadSandboxedPluginsFromWrapper } =
 				await import("./plugin-sandbox");
@@ -912,14 +912,14 @@ describe.each([
 			}
 		} finally {
 			if (previousRuntimeDirectory === undefined) {
-				delete process.env.CLINE_PLUGIN_RUNTIME_DIR;
+				delete process.env.AB_CODE_PLUGIN_RUNTIME_DIR;
 			} else {
-				process.env.CLINE_PLUGIN_RUNTIME_DIR = previousRuntimeDirectory;
+				process.env.AB_CODE_PLUGIN_RUNTIME_DIR = previousRuntimeDirectory;
 			}
 			if (previousWrapperPath === undefined) {
-				delete process.env.CLINE_WRAPPER_PATH;
+				delete process.env.AB_CODE_WRAPPER_PATH;
 			} else {
-				process.env.CLINE_WRAPPER_PATH = previousWrapperPath;
+				process.env.AB_CODE_WRAPPER_PATH = previousWrapperPath;
 			}
 			vi.resetModules();
 			await rm(wrapperRoot, { recursive: true, force: true });
@@ -1236,7 +1236,7 @@ describe("plugin-sandbox (worker only)", () => {
 	});
 
 	it("does not need a JavaScript runtime executable", async () => {
-		vi.stubEnv("CLINE_JS_RUNTIME_PATH", join(dir, "missing-node"));
+		vi.stubEnv("AB_CODE_JS_RUNTIME_PATH", join(dir, "missing-node"));
 		try {
 			const { sandboxed, tool } = await loadToolPlugin(
 				"worker_no_runtime",

@@ -107,7 +107,7 @@ async function main() {
 				config: {
 					provider: "ab-code",
 					model: "claude-sonnet-4-20250514",
-					apiKey: process.env.CLINE_API_KEY || "",
+					apiKey: process.env.AB_CODE_API_KEY || "",
 					workspaceRoot: cwd,
 					cwd: cwd,
 					mode: "act",

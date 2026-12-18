@@ -109,28 +109,28 @@ export const Banner = forwardRef<HTMLDivElement, BannerProps>(function Banner(
 			{...props}
 			ref={ref}
 			role={role}
-			className={clsx("cline-ui-banner", className)}
+			className={clsx("abCode-ui-banner", className)}
 			data-slot="banner"
 			data-tone={tone}
 			data-size={size}
 			data-dismissible={onDismiss ? "true" : undefined}
 		>
 			{hasBody ? (
-				<div ref={bodyRef} className="cline-ui-banner__body">
+				<div ref={bodyRef} className="abCode-ui-banner__body">
 					{hasIcon ? (
-						<div className="cline-ui-banner__icon" data-slot="banner-icon">
+						<div className="abCode-ui-banner__icon" data-slot="banner-icon">
 							{icon}
 						</div>
 					) : null}
-					<div className="cline-ui-banner__content">
+					<div className="abCode-ui-banner__content">
 						{hasTitle ? (
-							<div className="cline-ui-banner__title" data-slot="banner-title">
+							<div className="abCode-ui-banner__title" data-slot="banner-title">
 								{title}
 							</div>
 						) : null}
 						{hasDescription ? (
 							<div
-								className="cline-ui-banner__description"
+								className="abCode-ui-banner__description"
 								data-slot="banner-description"
 							>
 								{description}
@@ -142,7 +142,7 @@ export const Banner = forwardRef<HTMLDivElement, BannerProps>(function Banner(
 			{actions?.length ? (
 				<div
 					ref={actionsRef}
-					className="cline-ui-banner__actions"
+					className="abCode-ui-banner__actions"
 					data-slot="banner-actions"
 					data-wrapped={actionsWrapped ? "true" : undefined}
 				>
@@ -150,7 +150,7 @@ export const Banner = forwardRef<HTMLDivElement, BannerProps>(function Banner(
 						<Button
 							{...buttonProps}
 							key={id}
-							className="cline-ui-banner__action"
+							className="abCode-ui-banner__action"
 							size={size === "sm" ? "sm" : "md"}
 							tone={destructive ? "destructive" : "neutral"}
 							variant="ghost"
@@ -164,7 +164,7 @@ export const Banner = forwardRef<HTMLDivElement, BannerProps>(function Banner(
 				<IconButton
 					icon={X}
 					aria-label={dismissLabel}
-					className="cline-ui-banner__dismiss"
+					className="abCode-ui-banner__dismiss"
 					onClick={onDismiss}
 					size={size === "sm" ? "xs" : "sm"}
 					tone="neutral"

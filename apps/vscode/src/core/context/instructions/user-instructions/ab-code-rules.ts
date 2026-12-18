@@ -10,7 +10,7 @@ import {
 	ensureRulesDirectoryExists,
 	GlobalFileNames,
 } from "@core/storage/disk";
-import type { ClineRulesToggles } from "@shared/cline-rules";
+import type { AbCodeRulesToggles } from "@shared/abCode-rules";
 import { getCwd, getDesktopDir } from "@utils/path";
 import * as fs from "fs/promises";
 import path from "path";
@@ -30,18 +30,18 @@ import {
 const RULE_FILE_EXTENSIONS = new Set([".md", ".markdown", ".txt"]);
 
 /**
- * Sub-directories of `.clinerules` that hold non-rule config and must not be
+ * Sub-directories of `.abCoderules` that hold non-rule config and must not be
  * surfaced as rules.
  */
-const CLINERULES_EXCLUDED_SUBDIRECTORIES: string[][] = [
-	[".clinerules", "workflows"],
-	[".clinerules", "hooks"],
-	[".clinerules", "skills"],
+const AB_CODERULES_EXCLUDED_SUBDIRECTORIES: string[][] = [
+	[".abCoderules", "workflows"],
+	[".abCoderules", "hooks"],
+	[".abCoderules", "skills"],
 ];
 
 /**
  * The SDK loader reads only the files directly inside a rules directory (or
- * the root itself when it is the single legacy `.clinerules` file); nested
+ * the root itself when it is the single legacy `.abCoderules` file); nested
  * files never reach the model, so they are never written either.
  */
 function isRuleFileOfRoot(rootPath: string, filePath: string): boolean {
@@ -89,7 +89,7 @@ export async function resolveWritableRuleFile(
 	}
 	const fileName = path.basename(rulePath);
 	if (
-		fileName !== GlobalFileNames.clineRules &&
+		fileName !== GlobalFileNames.abCodeRules &&
 		!RULE_FILE_EXTENSIONS.has(path.extname(fileName).toLowerCase())
 	) {
 		return null;
@@ -185,10 +185,10 @@ export async function setRuleDisabledInFrontmatter(
  * their stored toggle.
  */
 export async function syncRuleTogglesFromFrontmatter(
-	toggles: ClineRulesToggles,
+	toggles: AbCodeRulesToggles,
 	allowedRoots: ReadonlyArray<string>,
-): Promise<ClineRulesToggles> {
-	const updated: ClineRulesToggles = { ...toggles };
+): Promise<AbCodeRulesToggles> {
+	const updated: AbCodeRulesToggles = { ...toggles };
 	for (const rulePath of Object.keys(toggles)) {
 		const filePath = await resolveWritableRuleFile(rulePath, allowedRoots);
 		if (!filePath) {
@@ -220,10 +220,10 @@ export async function syncRuleTogglesFromFrontmatter(
  */
 async function synchronizeRuleTogglesAcrossDirectories(
 	directories: string[],
-	currentToggles: ClineRulesToggles,
+	currentToggles: AbCodeRulesToggles,
 	excludedPaths: string[][] = [],
-): Promise<ClineRulesToggles> {
-	let combined: ClineRulesToggles = {};
+): Promise<AbCodeRulesToggles> {
+	let combined: AbCodeRulesToggles = {};
 	for (const directory of directories) {
 		const synchronized = await synchronizeRuleToggles(
 			directory,
@@ -236,51 +236,51 @@ async function synchronizeRuleTogglesAcrossDirectories(
 	return combined;
 }
 
-export async function refreshClineRulesToggles(
+export async function refreshAbCodeRulesToggles(
 	controller: Controller,
 	workingDirectory: string,
 ): Promise<{
-	globalToggles: ClineRulesToggles;
-	localToggles: ClineRulesToggles;
+	globalToggles: AbCodeRulesToggles;
+	localToggles: AbCodeRulesToggles;
 }> {
 	// Global toggles: the Documents-based directory the Rules tab creates files
 	// in (resolved through the OS, so it follows redirected Documents folders),
 	// plus every global location the shared SDK resolver loads rules from
 	// (e.g. ~/.ab-code/rules), so the panel shows what actually reaches the model.
-	const globalClineRulesToggles = controller.stateManager.getGlobalSettingsKey(
-		"globalClineRulesToggles",
+	const globalAbCodeRulesToggles = controller.stateManager.getGlobalSettingsKey(
+		"globalAbCodeRulesToggles",
 	);
 	const globalRuleDirectories = await resolveGlobalRuleDirectories();
 	const updatedGlobalToggles = await syncRuleTogglesFromFrontmatter(
 		await synchronizeRuleTogglesAcrossDirectories(
 			globalRuleDirectories,
-			globalClineRulesToggles,
+			globalAbCodeRulesToggles,
 		),
 		globalRuleDirectories,
 	);
 	controller.stateManager.setGlobalState(
-		"globalClineRulesToggles",
+		"globalAbCodeRulesToggles",
 		updatedGlobalToggles,
 	);
 
 	// Local toggles: both supported workspace layouts — the legacy
-	// `.clinerules` directory (or single file) and `.ab-code/rules` — via the
+	// `.abCoderules` directory (or single file) and `.ab-code/rules` — via the
 	// same shared resolver the SDK runtime loads rules with (ab-code/ab-code#14186).
-	const localClineRulesToggles = controller.stateManager.getWorkspaceStateKey(
-		"localClineRulesToggles",
+	const localAbCodeRulesToggles = controller.stateManager.getWorkspaceStateKey(
+		"localAbCodeRulesToggles",
 	);
 	const localRuleDirectories =
 		resolveWorkspaceRulesConfigPaths(workingDirectory);
 	const updatedLocalToggles = await syncRuleTogglesFromFrontmatter(
 		await synchronizeRuleTogglesAcrossDirectories(
 			localRuleDirectories,
-			localClineRulesToggles,
-			CLINERULES_EXCLUDED_SUBDIRECTORIES,
+			localAbCodeRulesToggles,
+			AB_CODERULES_EXCLUDED_SUBDIRECTORIES,
 		),
 		localRuleDirectories,
 	);
 	controller.stateManager.setWorkspaceState(
-		"localClineRulesToggles",
+		"localAbCodeRulesToggles",
 		updatedLocalToggles,
 	);
 

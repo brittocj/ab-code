@@ -3,7 +3,7 @@ import {
 	captureSdkError,
 	ensureLoopbackProxyBypass,
 	initVcr,
-	resolveClineBuildEnv,
+	resolveAbCodeBuildEnv,
 } from "@ab-code/shared";
 import {
 	resolveAgentPluginPathsWithDiagnostics,
@@ -34,7 +34,7 @@ import {
 } from "./shutdown-coordinator";
 import { createHubDaemonTelemetry } from "./telemetry";
 
-initVcr(process.env.CLINE_VCR);
+initVcr(process.env.AB_CODE_VCR);
 
 let resolveHubDaemonReady!: () => void;
 let rejectHubDaemonReady!: (error: unknown) => void;
@@ -277,7 +277,7 @@ async function main(): Promise<void> {
 			port: endpoint.port,
 			pathname: endpoint.pathname,
 			owner:
-				resolveClineBuildEnv() === "production"
+				resolveAbCodeBuildEnv() === "production"
 					? resolveProductionHubOwnerContext()
 					: resolveSharedHubOwnerContext(),
 			telemetry: daemonTelemetry.telemetry,

@@ -16,7 +16,7 @@ export async function executeCommandInTerminal(
 			name: "AB Code",
 			iconPath: new vscode.ThemeIcon("ab-code-icon"),
 			env: {
-				CLINE_ACTIVE: "true",
+				AB_CODE_ACTIVE: "true",
 			},
 		}
 

@@ -790,7 +790,7 @@ function delay(ms: number): Promise<void> {
 export { buildSettingsFragment, parseArgs, TestServer, type TestServerOptions }
 
 /**
- * Build a paste-ready `mcpServers` fragment for cline_mcp_settings.json from a
+ * Build a paste-ready `mcpServers` fragment for abCode_mcp_settings.json from a
  * set of running test-server endpoints.
  *
  * Uses the nested `transport` shape the CLI/SDK writes (and the extension also
@@ -830,7 +830,7 @@ if (isMain) {
 		}
 		// Emit a paste-ready settings fragment so you don't have to hand-write
 		// the JSON (handy with random ports / multiple instances).
-		console.log("\nPaste into ~/.ab-code/data/settings/cline_mcp_settings.json (merge under mcpServers):\n")
+		console.log("\nPaste into ~/.ab-code/data/settings/abCode_mcp_settings.json (merge under mcpServers):\n")
 		console.log(buildSettingsFragment(servers.map((server) => server.mcpEndpoint)))
 	})()
 

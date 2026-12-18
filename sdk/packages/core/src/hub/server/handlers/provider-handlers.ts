@@ -9,7 +9,7 @@ import {
 } from "@ab-code/shared";
 import { z } from "zod";
 import { getProviderAuthHandler } from "../../../auth/provider-auth-registry";
-import { fetchClineRecommendedModels } from "../../../services/llms/ab-code-recommended-models";
+import { fetchAbCodeRecommendedModels } from "../../../services/llms/ab-code-recommended-models";
 import { ProviderSettingsSchema } from "../../../services/llms/provider-settings";
 import { clearLegacyProviderCredentials } from "../../../services/providers/legacy-provider-credentials";
 import {
@@ -25,7 +25,7 @@ import { errorReply, okReply } from "./context";
 
 const providerId = z.string().trim().min(1);
 const listSchema = z
-	.object({ isClinePassEnabled: z.boolean().optional() })
+	.object({ isAbCodePassEnabled: z.boolean().optional() })
 	.strict();
 const modelsSchema = z
 	.object({
@@ -137,7 +137,7 @@ export async function handleProviderCommand(
 			case "providers.models.recommended": {
 				z.object({}).strict().parse(payload);
 				return okReply(envelope, {
-					...(await fetchClineRecommendedModels({
+					...(await fetchAbCodeRecommendedModels({
 						providerSettingsManager: manager,
 					})),
 				});
@@ -192,7 +192,7 @@ export async function handleProviderCommand(
 						: undefined;
 				return okReply(envelope, {
 					...saved,
-					clineCredentialsChanged:
+					abCodeCredentialsChanged:
 						storageProviderId === "ab-code" &&
 						(previous?.apiKey !== current?.apiKey ||
 							!isDeepStrictEqual(previous?.auth, current?.auth)),

@@ -19,7 +19,7 @@ import {
 import {
 	getInitialChatConfig,
 	isUntouchedDefaultModel,
-	loadLiveClineDefaultModelId,
+	loadLiveAbCodeDefaultModelId,
 } from "@/hooks/chat-session/constants";
 import {
 	buildToolPayloadString,
@@ -614,7 +614,7 @@ export function useChatSession(environmentId: string) {
 	hasSessionRef.current = sessionId !== null;
 	useEffect(() => {
 		let cancelled = false;
-		void loadLiveClineDefaultModelId().then((model) => {
+		void loadLiveAbCodeDefaultModelId().then((model) => {
 			if (cancelled || !model || hasSessionRef.current) return;
 			setConfig((prev) =>
 				isUntouchedDefaultModel(prev) ? { ...prev, model } : prev,

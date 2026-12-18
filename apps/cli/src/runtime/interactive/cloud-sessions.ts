@@ -1,15 +1,15 @@
 import { NodeHubClient } from "@ab-code/core";
 import { HubCloudSessionClient } from "@ab-code/core/cloud";
-import { getClineProviderCapabilities } from "../../utils/ab-code-provider-stage";
+import { getAbCodeProviderCapabilities } from "../../utils/ab-code-provider-stage";
 import { ensureCliHubServer } from "../../utils/hub-runtime";
 
-/** Cloud sessions are experimental; `CLINE_CLOUD_SESSIONS=1` opts in. */
+/** Cloud sessions are experimental; `AB_CODE_CLOUD_SESSIONS=1` opts in. */
 export function isCloudSessionsEnabled(
 	env: NodeJS.ProcessEnv = process.env,
-	capabilities = getClineProviderCapabilities(),
+	capabilities = getAbCodeProviderCapabilities(),
 ): boolean {
 	if (!capabilities.canStartCloud) return false;
-	const value = env.CLINE_CLOUD_SESSIONS?.trim().toLowerCase();
+	const value = env.AB_CODE_CLOUD_SESSIONS?.trim().toLowerCase();
 	return value === "1" || value === "true";
 }
 

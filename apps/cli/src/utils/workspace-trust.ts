@@ -5,7 +5,7 @@ import { writeErr } from "./output";
  * Checks the allow list before AB Code starts in a folder, since the folder's
  * rules, skills, hooks, and plugins load automatically. In a terminal an
  * untrusted folder is asked about; with nobody there to answer it is refused.
- * `CLINE_TRUST_WORKSPACE=1` opts a run in without either. Resolves to false
+ * `AB_CODE_TRUST_WORKSPACE=1` opts a run in without either. Resolves to false
  * when the run should not continue.
  */
 export async function ensureWorkspaceTrusted(
@@ -13,14 +13,14 @@ export async function ensureWorkspaceTrusted(
 	interactive: boolean,
 ): Promise<boolean> {
 	if (
-		process.env.CLINE_TRUST_WORKSPACE === "1" ||
+		process.env.AB_CODE_TRUST_WORKSPACE === "1" ||
 		isWorkspaceTrusted(workspaceRoot)
 	) {
 		return true;
 	}
 	if (!interactive) {
 		writeErr(
-			`${workspaceRoot} is not a trusted folder. Run \`ab-code\` there in a terminal to trust it, or set CLINE_TRUST_WORKSPACE=1.`,
+			`${workspaceRoot} is not a trusted folder. Run \`ab-code\` there in a terminal to trust it, or set AB_CODE_TRUST_WORKSPACE=1.`,
 		);
 		return false;
 	}

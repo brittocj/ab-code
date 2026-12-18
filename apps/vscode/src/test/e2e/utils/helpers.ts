@@ -5,7 +5,7 @@ import * as path from "node:path"
 import { type ElectronApplication, expect, type Frame, type Page, test } from "@playwright/test"
 import { downloadAndUnzipVSCode, SilentReporter } from "@vscode/test-electron"
 import { _electron } from "playwright"
-import { ClineApiServerMock } from "../fixtures/server"
+import { AbCodeApiServerMock } from "../fixtures/server"
 
 interface E2ETestDirectories {
 	workspaceDir: string
@@ -271,7 +271,7 @@ export class E2ETestHelper {
 		}
 	}
 
-	public static async openClineSidebar(page: Page): Promise<void> {
+	public static async openAbCodeSidebar(page: Page): Promise<void> {
 		await page.getByRole("tab", { name: /AB Code/ }).locator("a").click()
 	}
 
@@ -305,7 +305,7 @@ export class E2ETestHelper {
  * @extends test - Base Playwright test with multiple fixture extensions
  *
  * Fixtures provided:
- * - `server`: Shared ClineApiServerMock instance for API mocking (reused across all tests)
+ * - `server`: Shared AbCodeApiServerMock instance for API mocking (reused across all tests)
  * - `workspaceDir`: Path to the test workspace directory
  * - `userDataDir`: Temporary directory for VS Code user data
  * - `extensionsDir`: Temporary directory for VS Code extensions
@@ -316,7 +316,7 @@ export class E2ETestHelper {
  * - `sidebar`: Playwright Frame object representing the AB Code extension's sidebar iframe
  *
  * @returns Extended test object with all fixtures available for E2E test scenarios:
- * - **server**: Automatically starts and manages a ClineApiServerMock instance
+ * - **server**: Automatically starts and manages a AbCodeApiServerMock instance
  * - **workspaceDir**: Sets up a test workspace directory from fixtures
  * - **userDataDir**: Creates a temporary directory for VS Code user data
  * - **extensionsDir**: Creates a temporary directory for VS Code extensions
@@ -341,13 +341,13 @@ export class E2ETestHelper {
  * - Configures VS Code with disabled updates, workspace trust, and welcome screens
  */
 export const e2e = test
-	.extend<{ server: ClineApiServerMock | null }>({
+	.extend<{ server: AbCodeApiServerMock | null }>({
 		server: async ({}, use) => {
 			// Start server if it doesn't exist
-			if (!ClineApiServerMock.globalSharedServer) {
-				await ClineApiServerMock.startGlobalServer()
+			if (!AbCodeApiServerMock.globalSharedServer) {
+				await AbCodeApiServerMock.startGlobalServer()
 			}
-			await use(ClineApiServerMock.globalSharedServer)
+			await use(AbCodeApiServerMock.globalSharedServer)
 		},
 	})
 	.extend<E2ETestDirectories>({
@@ -385,13 +385,13 @@ export const e2e = test
 
 			await use(async (workspacePath: string) => {
 				// Create isolated AB Code data directory for this test
-				const clineTestDir = mkdtempSync(path.join(os.tmpdir(), "ab-code-e2e-"))
-				const clineDataDir = path.join(clineTestDir, "data")
+				const abCodeTestDir = mkdtempSync(path.join(os.tmpdir(), "ab-code-e2e-"))
+				const abCodeDataDir = path.join(abCodeTestDir, "data")
 				// Trust the opened folder (both roots of the multi-root workspace
 				// file) so the trust prompt stays out of the way.
-				mkdirSync(path.join(clineDataDir, "settings"), { recursive: true })
+				mkdirSync(path.join(abCodeDataDir, "settings"), { recursive: true })
 				writeFileSync(
-					path.join(clineDataDir, "settings", "trusted-workspaces.json"),
+					path.join(abCodeDataDir, "settings", "trusted-workspaces.json"),
 					JSON.stringify({
 						trustedWorkspaces: [
 							workspacePath,
@@ -408,11 +408,11 @@ export const e2e = test
 						...process.env,
 						TEMP_PROFILE: "true",
 						E2E_TEST: "true",
-						CLINE_ENVIRONMENT: "local",
+						AB_CODE_ENVIRONMENT: "local",
 						// Prevent OAuth E2E from launching a browser that can outlive VS Code on Linux.
-						CLINE_CAPTURE_BROWSER: "true",
-						CLINE_DIR: clineTestDir, // Isolate test data from user's ~/.ab-code
-						CLINE_DATA_DIR: clineDataDir, // Keep SDK/shared storage off the user's real AB Code data dir
+						AB_CODE_CAPTURE_BROWSER: "true",
+						AB_CODE_DIR: abCodeTestDir, // Isolate test data from user's ~/.ab-code
+						AB_CODE_DATA_DIR: abCodeDataDir, // Keep SDK/shared storage off the user's real AB Code data dir
 						GRPC_RECORDER_FILE_NAME: E2ETestHelper.generateTestFileName(testInfo.title, testInfo.project.name),
 						// GRPC_RECORDER_ENABLED: "true",
 						// GRPC_RECORDER_TESTS_FILTERS_ENABLED: "true"
@@ -445,7 +445,7 @@ export const e2e = test
 			})
 		},
 	})
-	.extend<{ app: ElectronApplication; clineTestDir: string }>({
+	.extend<{ app: ElectronApplication; abCodeTestDir: string }>({
 		app: async ({ openVSCode, userDataDir, extensionsDir, workspaceType, workspaceDir, multiRootWorkspaceDir }, use) => {
 			const workspacePath = workspaceType === "single" ? workspaceDir : multiRootWorkspaceDir
 
@@ -478,7 +478,7 @@ export const e2e = test
 				await Promise.allSettled(cleanupTasks)
 			}
 		},
-		clineTestDir: async ({}, use) => {
+		abCodeTestDir: async ({}, use) => {
 			// This will be set by the openVSCode fixture
 			await use("")
 		},
@@ -503,7 +503,7 @@ export const e2e = test
 	})
 	.extend<{ sidebar: Frame }>({
 		sidebar: async ({ page, helper, server }, use) => {
-			await E2ETestHelper.openClineSidebar(page)
+			await E2ETestHelper.openAbCodeSidebar(page)
 			const sidebar = await helper.getSidebar(page)
 			await use(sidebar)
 		},

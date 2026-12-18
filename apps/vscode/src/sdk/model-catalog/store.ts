@@ -80,7 +80,7 @@ const providerConfigStateKeys: Record<ProviderSettingsPatchKey, Partial<Record<s
 		"vercel-ai-gateway": "vercelAiGatewayApiKey",
 		wandb: "wandbApiKey",
 		oca: "ocaApiKey",
-		cline: "clineApiKey",
+		abCode: "abCodeApiKey",
 	},
 	baseUrl: {
 		anthropic: "anthropicBaseUrl",
@@ -107,7 +107,7 @@ const providerConfigStateKeys: Record<ProviderSettingsPatchKey, Partial<Record<s
 
 const modelInfoKeysByProvider: Partial<Record<string, ModelInfoKeys>> = {
 	openrouter: { plan: "planModeOpenRouterModelInfo", act: "actModeOpenRouterModelInfo" },
-	cline: { plan: "planModeClineModelInfo", act: "actModeClineModelInfo" },
+	abCode: { plan: "planModeAbCodeModelInfo", act: "actModeAbCodeModelInfo" },
 	openai: { plan: "planModeOpenAiModelInfo", act: "actModeOpenAiModelInfo" },
 	litellm: { plan: "planModeLiteLlmModelInfo", act: "actModeLiteLlmModelInfo" },
 	requesty: { plan: "planModeRequestyModelInfo", act: "actModeRequestyModelInfo" },
@@ -559,9 +559,9 @@ function writeStateFields(providerId: ProviderId, patch: ProviderConfigPatch): v
 		}
 	}
 
-	if (provider === "cline" && "auth" in patch) {
-		writeStateKey("clineApiKey", patch.auth?.accessToken)
-		writeStateKey("clineAccountId", patch.auth?.accountId)
+	if (provider === "abCode" && "auth" in patch) {
+		writeStateKey("abCodeApiKey", patch.auth?.accessToken)
+		writeStateKey("abCodeAccountId", patch.auth?.accountId)
 	}
 
 	// Mirror the Ollama context window to the legacy state key so older

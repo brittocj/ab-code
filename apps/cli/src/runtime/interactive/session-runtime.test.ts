@@ -27,7 +27,7 @@ const featureFlags = vi.hoisted(() => ({
 }));
 
 vi.mock("../../utils/feature-flags", () => ({
-	CLINE_PROVIDER_STAGE_FLAG: "cli-ab-code-provider-stage",
+	AB_CODE_PROVIDER_STAGE_FLAG: "cli-ab-code-provider-stage",
 	getCliFeatureFlagsService: () => ({
 		getCacheSnapshot: () => ({
 			flagsPayload: { featureFlags: featureFlags.value },
@@ -290,12 +290,12 @@ describe("createInteractiveSessionRuntime", () => {
 		manager.getAccumulatedUsage.mockResolvedValue(undefined);
 		const config = { ...createConfig(), providerId: "ab-code" };
 		const runtime = await makeRuntime(manager, { config });
-		const { ClineProviderRemovedError } = await import(
+		const { AbCodeProviderRemovedError } = await import(
 			"../../utils/ab-code-provider-stage"
 		);
 
 		await expect(runtime.ensureReady()).rejects.toBeInstanceOf(
-			ClineProviderRemovedError,
+			AbCodeProviderRemovedError,
 		);
 		expect(manager.start).not.toHaveBeenCalled();
 
@@ -322,13 +322,13 @@ describe("createInteractiveSessionRuntime", () => {
 		]);
 
 		await expect(runtime.restartWithMessages([])).rejects.toThrow(
-			"AB Code credits and ClinePass ended on",
+			"AB Code credits and AbCodePass ended on",
 		);
 		await expect(runtime.resetForNewSession()).rejects.toThrow(
-			"AB Code credits and ClinePass ended on",
+			"AB Code credits and AbCodePass ended on",
 		);
 		await expect(runtime.resumeSession("other")).rejects.toThrow(
-			"AB Code credits and ClinePass ended on",
+			"AB Code credits and AbCodePass ended on",
 		);
 		expect(manager.stop).not.toHaveBeenCalled();
 		expect(runtime.getActiveSessionId()).toBe("session-1");

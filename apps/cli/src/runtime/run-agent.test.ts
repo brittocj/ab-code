@@ -38,51 +38,51 @@ const sessionEventsMocks = vi.hoisted(() => ({
 	),
 }));
 
-const CLINE_PASS_SUBSCRIPTION_URL =
+const AB_CODE_PASS_SUBSCRIPTION_URL =
 	"https://app.ab-code.bot/dashboard/subscription?personal=true";
-const SDK_CLINE_PASS_SUBSCRIPTION_MESSAGE = `No access to ClinePass subscription models yet. Subscribe to ClinePass, the low cost open weights model coding plan: ${CLINE_PASS_SUBSCRIPTION_URL}`;
-const CLI_CLINE_PASS_SUBSCRIPTION_MESSAGE = `No access to ClinePass subscription models yet. Subscribe to ClinePass, the low cost open weights model coding plan: ${getCliSubscriptionUrl()}`;
-const CLINE_PASS_LIMIT_DETAIL_MESSAGE =
-	"You have reached your 5-hour Clinepass limit. The limit resets in 5h, please try again later.";
-const CLI_CLINE_PASS_LIMIT_MESSAGE = [
-	"ClinePass limit reached",
-	CLINE_PASS_LIMIT_DETAIL_MESSAGE,
+const SDK_AB_CODE_PASS_SUBSCRIPTION_MESSAGE = `No access to AbCodePass subscription models yet. Subscribe to AbCodePass, the low cost open weights model coding plan: ${AB_CODE_PASS_SUBSCRIPTION_URL}`;
+const CLI_AB_CODE_PASS_SUBSCRIPTION_MESSAGE = `No access to AbCodePass subscription models yet. Subscribe to AbCodePass, the low cost open weights model coding plan: ${getCliSubscriptionUrl()}`;
+const AB_CODE_PASS_LIMIT_DETAIL_MESSAGE =
+	"You have reached your 5-hour AbCodepass limit. The limit resets in 5h, please try again later.";
+const CLI_AB_CODE_PASS_LIMIT_MESSAGE = [
+	"AbCodePass limit reached",
+	AB_CODE_PASS_LIMIT_DETAIL_MESSAGE,
 	"Switch to AB Code usage-based billing and retry with the AB Code provider.",
 	"Interactive CLI: open the model selector with /model, choose AB Code, then retry.",
 	"Headless CLI: rerun with --provider ab-code.",
 ].join("\n");
-const CLINE_ORG_INDIVIDUAL_INFERENCE_SUBSCRIPTION_MESSAGE =
-	"Organization accounts cannot use ClinePass subscriptions. Go to /account -> change account to switch to your personal account for ClinePass";
+const AB_CODE_ORG_INDIVIDUAL_INFERENCE_SUBSCRIPTION_MESSAGE =
+	"Organization accounts cannot use AbCodePass subscriptions. Go to /account -> change account to switch to your personal account for AbCodePass";
 
 vi.mock(
 	"@ab-code/core",
 	async (importActual: () => Promise<typeof import("@ab-code/core")>) => ({
 		...(await importActual()),
-		getClineOrgIndividualInferenceSubscriptionMessage: () =>
-			CLINE_ORG_INDIVIDUAL_INFERENCE_SUBSCRIPTION_MESSAGE,
-		getClinePassSubscriptionUrl: () => CLINE_PASS_SUBSCRIPTION_URL,
-		isClineNotSubscribedError: (error: unknown) =>
-			error instanceof Error && error.name === "ClineNotSubscribedError",
-		isClineNotSubscribedMessage: (text: string) =>
+		getAbCodeOrgIndividualInferenceSubscriptionMessage: () =>
+			AB_CODE_ORG_INDIVIDUAL_INFERENCE_SUBSCRIPTION_MESSAGE,
+		getAbCodePassSubscriptionUrl: () => AB_CODE_PASS_SUBSCRIPTION_URL,
+		isAbCodeNotSubscribedError: (error: unknown) =>
+			error instanceof Error && error.name === "AbCodeNotSubscribedError",
+		isAbCodeNotSubscribedMessage: (text: string) =>
 			text
 				.toLowerCase()
 				.includes("the user is not subscribed to required model plan"),
-		isClineOrgIndividualInferenceSubscriptionError: (error: unknown) =>
+		isAbCodeOrgIndividualInferenceSubscriptionError: (error: unknown) =>
 			error instanceof Error &&
-			error.name === "ClineOrgIndividualInferenceSubscriptionError",
-		isClineOrgIndividualInferenceSubscriptionMessage: (text: string) =>
+			error.name === "AbCodeOrgIndividualInferenceSubscriptionError",
+		isAbCodeOrgIndividualInferenceSubscriptionMessage: (text: string) =>
 			text
 				.toLowerCase()
 				.includes(
 					"organization accounts cannot use individual model inference subscriptions",
 				),
-		isClinePassLimitError: (error: unknown) =>
-			error instanceof Error && error.name === "ClinePassLimitError",
-		isClinePassLimitMessage: (text: string) => {
+		isAbCodePassLimitError: (error: unknown) =>
+			error instanceof Error && error.name === "AbCodePassLimitError",
+		isAbCodePassLimitMessage: (text: string) => {
 			const normalized = text.toLowerCase();
 			return (
 				normalized.includes("you have reached your") &&
-				normalized.includes("clinepass limit") &&
+				normalized.includes("abCodepass limit") &&
 				normalized.includes("please try again later.")
 			);
 		},
@@ -124,7 +124,7 @@ vi.mock("./format", () => ({
 }));
 
 vi.mock("./interactive-welcome", () => ({
-	resolveClineWelcomeLine: vi.fn(async () => undefined),
+	resolveAbCodeWelcomeLine: vi.fn(async () => undefined),
 }));
 
 vi.mock("./prompt", () => ({
@@ -651,9 +651,9 @@ describe("runAgent", () => {
 		expect(outputMocks.writeErr).toHaveBeenCalledWith("Missing API key");
 	});
 
-	it("renders ClinePass subscription errors with friendly copy when startup throws", async () => {
-		const error = new Error(SDK_CLINE_PASS_SUBSCRIPTION_MESSAGE);
-		error.name = "ClineNotSubscribedError";
+	it("renders AbCodePass subscription errors with friendly copy when startup throws", async () => {
+		const error = new Error(SDK_AB_CODE_PASS_SUBSCRIPTION_MESSAGE);
+		error.name = "AbCodeNotSubscribedError";
 		sessionManagerMocks.start.mockRejectedValue(error);
 
 		const { runAgent } = await import("./run-agent");
@@ -680,7 +680,7 @@ describe("runAgent", () => {
 
 		expect(process.exitCode).toBe(1);
 		expect(outputMocks.writeErr).toHaveBeenCalledWith(
-			CLI_CLINE_PASS_SUBSCRIPTION_MESSAGE,
+			CLI_AB_CODE_PASS_SUBSCRIPTION_MESSAGE,
 		);
 	});
 
@@ -749,7 +749,7 @@ describe("runAgent", () => {
 		);
 	});
 
-	it("renders ClinePass subscription errors with friendly copy for failed results", async () => {
+	it("renders AbCodePass subscription errors with friendly copy for failed results", async () => {
 		const startedAt = new Date("2026-03-22T00:00:00.000Z");
 		const endedAt = new Date("2026-03-22T00:00:01.000Z");
 		sessionManagerMocks.start.mockResolvedValue({
@@ -758,7 +758,7 @@ describe("runAgent", () => {
 			messagesPath: "/tmp/messages.json",
 			manifest: { session_id: "session-1" },
 			result: {
-				text: SDK_CLINE_PASS_SUBSCRIPTION_MESSAGE,
+				text: SDK_AB_CODE_PASS_SUBSCRIPTION_MESSAGE,
 				usage: {
 					inputTokens: 0,
 					outputTokens: 0,
@@ -802,17 +802,17 @@ describe("runAgent", () => {
 
 		expect(process.exitCode).toBe(1);
 		expect(outputMocks.writeErr).toHaveBeenCalledWith(
-			CLI_CLINE_PASS_SUBSCRIPTION_MESSAGE,
+			CLI_AB_CODE_PASS_SUBSCRIPTION_MESSAGE,
 		);
 	});
 
-	it("does not duplicate ClinePass subscription errors already displayed by agent events", async () => {
+	it("does not duplicate AbCodePass subscription errors already displayed by agent events", async () => {
 		const startedAt = new Date("2026-03-22T00:00:00.000Z");
 		const endedAt = new Date("2026-03-22T00:00:01.000Z");
 		sessionManagerMocks.start.mockImplementation(async () => {
 			sessionEventsMocks.listener?.({
 				type: "error",
-				error: new Error(SDK_CLINE_PASS_SUBSCRIPTION_MESSAGE),
+				error: new Error(SDK_AB_CODE_PASS_SUBSCRIPTION_MESSAGE),
 				recoverable: false,
 			});
 
@@ -822,7 +822,7 @@ describe("runAgent", () => {
 				messagesPath: "/tmp/messages.json",
 				manifest: { session_id: "session-1" },
 				result: {
-					text: SDK_CLINE_PASS_SUBSCRIPTION_MESSAGE,
+					text: SDK_AB_CODE_PASS_SUBSCRIPTION_MESSAGE,
 					usage: {
 						inputTokens: 0,
 						outputTokens: 0,
@@ -869,7 +869,7 @@ describe("runAgent", () => {
 		expect(outputMocks.writeErr).not.toHaveBeenCalled();
 	});
 
-	it("formats ClinePass limit errors with usage-based billing guidance", async () => {
+	it("formats AbCodePass limit errors with usage-based billing guidance", async () => {
 		const startedAt = new Date("2026-03-22T00:00:00.000Z");
 		const endedAt = new Date("2026-03-22T00:00:01.000Z");
 		sessionManagerMocks.start.mockResolvedValue({
@@ -878,7 +878,7 @@ describe("runAgent", () => {
 			messagesPath: "/tmp/messages.json",
 			manifest: { session_id: "session-1" },
 			result: {
-				text: `Error: ${CLINE_PASS_LIMIT_DETAIL_MESSAGE}`,
+				text: `Error: ${AB_CODE_PASS_LIMIT_DETAIL_MESSAGE}`,
 				usage: {
 					inputTokens: 0,
 					outputTokens: 0,
@@ -922,17 +922,17 @@ describe("runAgent", () => {
 
 		expect(process.exitCode).toBe(1);
 		expect(outputMocks.writeErr).toHaveBeenCalledWith(
-			CLI_CLINE_PASS_LIMIT_MESSAGE,
+			CLI_AB_CODE_PASS_LIMIT_MESSAGE,
 		);
 	});
 
-	it("does not duplicate ClinePass limit errors already displayed by agent events", async () => {
+	it("does not duplicate AbCodePass limit errors already displayed by agent events", async () => {
 		const startedAt = new Date("2026-03-22T00:00:00.000Z");
 		const endedAt = new Date("2026-03-22T00:00:01.000Z");
 		sessionManagerMocks.start.mockImplementation(async () => {
 			sessionEventsMocks.listener?.({
 				type: "error",
-				error: new Error(`Error: ${CLINE_PASS_LIMIT_DETAIL_MESSAGE}`),
+				error: new Error(`Error: ${AB_CODE_PASS_LIMIT_DETAIL_MESSAGE}`),
 				recoverable: false,
 			});
 
@@ -942,7 +942,7 @@ describe("runAgent", () => {
 				messagesPath: "/tmp/messages.json",
 				manifest: { session_id: "session-1" },
 				result: {
-					text: `Error: ${CLINE_PASS_LIMIT_DETAIL_MESSAGE}`,
+					text: `Error: ${AB_CODE_PASS_LIMIT_DETAIL_MESSAGE}`,
 					usage: {
 						inputTokens: 0,
 						outputTokens: 0,

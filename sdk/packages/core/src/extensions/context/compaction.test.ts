@@ -1355,7 +1355,7 @@ describe("createContextCompactionPrepareTurn", () => {
 		/**
 		 * Runs basic compaction against a budget expressed as a multiple of the
 		 * character estimate, so the trigger arithmetic stays readable.
-		 * Returns undefined when the pipeline declined to compact.
+		 * Returns undefined when the pipeline deabCoded to compact.
 		 */
 		const run = async (opts: {
 			maxInputTokensMultiple: number;
@@ -1628,7 +1628,7 @@ describe("createContextCompactionPrepareTurn", () => {
 	});
 
 	it("skips with a diagnostic warning when the summarizer only produced reasoning output", async () => {
-		// Repro for CLINE-2911: a reasoning model can spend the entire output
+		// Repro for AB_CODE-2911: a reasoning model can spend the entire output
 		// budget thinking. Reasoning chunks are discarded, so no summary text
 		// arrives and compaction is skipped — that skip must be diagnosable.
 		const logger = { debug: vi.fn(), log: vi.fn() };
@@ -3340,7 +3340,7 @@ describe("createContextCompactionPrepareTurn", () => {
 		assertBasicCompactionResult(result);
 	});
 
-	it("falls back to basic compaction when a custom compactor declines during overflow recovery", async () => {
+	it("falls back to basic compaction when a custom compactor deabCodes during overflow recovery", async () => {
 		const compact = vi.fn(async () => undefined);
 		const prepareTurn = createContextCompactionPrepareTurn({
 			providerId: "anthropic",

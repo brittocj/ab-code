@@ -4,7 +4,7 @@ import type {
 	CloudRepositoryOption,
 	CloudSessionSnapshot,
 } from "@ab-code/core/cloud";
-import { CLINE_DEFAULT_MODEL_ID } from "@ab-code/shared";
+import { AB_CODE_DEFAULT_MODEL_ID } from "@ab-code/shared";
 import type { ChoiceContext } from "@opentui-ui/dialog";
 import type { DialogActions } from "@opentui-ui/dialog/react";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -67,7 +67,7 @@ export function useCloudSessions(input: {
 	hasLocalConversation: boolean;
 	/** Cloud sessions run in Act mode, so a Plan-mode UI switches over. */
 	onEnterCloud: () => void;
-	loadClineAccount: TuiProps["loadClineAccount"];
+	loadAbCodeAccount: TuiProps["loadAbCodeAccount"];
 	onAccountChange: TuiProps["onAccountChange"];
 	replaceEntries: (entries: ChatEntry[]) => void;
 	setIsRunning: (running: boolean) => void;
@@ -124,8 +124,8 @@ export function useCloudSessions(input: {
 		const offered = (id: string | undefined) =>
 			id ? models.find((candidate) => candidate.id === id) : undefined;
 		// An explicit pick wins while the catalog still offers it. Otherwise the
-		// default is recomputed each time: the local AB Code/ClinePass model if it's
-		// offered, then ClinePass for ClinePass users, then AB Code's default
+		// default is recomputed each time: the local AB Code/AbCodePass model if it's
+		// offered, then AbCodePass for AbCodePass users, then AB Code's default
 		// usage-billed model.
 		const next =
 			offered(explicitModelId) ??
@@ -135,7 +135,7 @@ export function useCloudSessions(input: {
 			(localProviderId === "ab-code-pass"
 				? models.find((candidate) => candidate.catalogId === "ab-code-pass")
 				: undefined) ??
-			offered(CLINE_DEFAULT_MODEL_ID) ??
+			offered(AB_CODE_DEFAULT_MODEL_ID) ??
 			models.find((candidate) => candidate.catalogId === "ab-code") ??
 			models[0];
 		if (!next)
@@ -166,7 +166,7 @@ export function useCloudSessions(input: {
 		for (;;) {
 			let stage: CloudSetupStage;
 			let connectUrl: string | undefined;
-			const signedIn = await inputRef.current.loadClineAccount().then(
+			const signedIn = await inputRef.current.loadAbCodeAccount().then(
 				() => true,
 				() => false,
 			);

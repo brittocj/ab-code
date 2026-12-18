@@ -41,13 +41,13 @@ describe("Provider key mapping", () => {
 	})
 
 	it("uses provider-specific model key behavior for AB Code", () => {
-		expect(getProviderModelIdKey("ab-code", "act")).to.equal("actModeClineModelId")
-		expect(getProviderModelIdKey("ab-code", "plan")).to.equal("planModeClineModelId")
+		expect(getProviderModelIdKey("ab-code", "act")).to.equal("actModeAbCodeModelId")
+		expect(getProviderModelIdKey("ab-code", "plan")).to.equal("planModeAbCodeModelId")
 	})
 
-	it("uses separate model keys for ClinePass", () => {
-		expect(getProviderModelIdKey("ab-code-pass", "act")).to.equal("actModeClinePassModelId")
-		expect(getProviderModelIdKey("ab-code-pass", "plan")).to.equal("planModeClinePassModelId")
+	it("uses separate model keys for AbCodePass", () => {
+		expect(getProviderModelIdKey("ab-code-pass", "act")).to.equal("actModeAbCodePassModelId")
+		expect(getProviderModelIdKey("ab-code-pass", "plan")).to.equal("planModeAbCodePassModelId")
 	})
 
 	it("uses the SDK-declared default for Nous Research through SDK-boundary casing", () => {

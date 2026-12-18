@@ -1,7 +1,7 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, isAbsolute, resolve } from "node:path";
 import type { Command } from "commander";
-import { assertClineProviderAvailable } from "../../utils/ab-code-provider-stage";
+import { assertAbCodeProviderAvailable } from "../../utils/ab-code-provider-stage";
 import { ensureSchedulerHub } from "./client";
 import {
 	addSharedOptions,
@@ -302,7 +302,7 @@ export function registerScheduleUpdateCommand(
 						flags: opts,
 					});
 				}
-				assertClineProviderAvailable(opts.provider);
+				assertAbCodeProviderAvailable(opts.provider);
 				const updated = await client.updateSchedule(scheduleId, {
 					name: opts.name,
 					cronPattern: opts.cron,

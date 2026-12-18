@@ -628,8 +628,8 @@ function buildAiSdkRuntimeContext(
 		...(typeof metadata.clientVersion === "string"
 			? { clientVersion: metadata.clientVersion }
 			: {}),
-		...(typeof metadata.clineCoreVersion === "string"
-			? { clineCoreVersion: metadata.clineCoreVersion }
+		...(typeof metadata.abCodeCoreVersion === "string"
+			? { abCodeCoreVersion: metadata.abCodeCoreVersion }
 			: {}),
 		...(tags && tags.length > 0 ? { tags } : {}),
 		...(typeof metadata.conversationId === "string"
@@ -1255,7 +1255,7 @@ export function normalizeUsage(
 	const pricing = pricingValue as Record<string, unknown> | undefined;
 	// AB Code's included models have no per-request charge, even when the
 	// response includes the upstream inference or market cost.
-	const includedClineUsage =
+	const includedAbCodeUsage =
 		selection?.providerId === "ab-code-pass" ||
 		(selection?.providerId === "ab-code" &&
 			(selection.modelId.startsWith("ab-code-pass/") ||
@@ -1265,7 +1265,7 @@ export function normalizeUsage(
 					pricing?.output === 0 &&
 					(pricing.cacheRead ?? 0) === 0 &&
 					(pricing.cacheWrite ?? 0) === 0)));
-	const resolvedTotalCost = includedClineUsage
+	const resolvedTotalCost = includedAbCodeUsage
 		? 0
 		: totalCost !== undefined
 			? totalCost
@@ -1977,8 +1977,8 @@ async function createProviderModule(
 ): Promise<ProviderFactoryResult> {
 	switch (kind) {
 		case "ab-code": {
-			const { createClineProviderModule } = await import("./vendors/ab-code");
-			return createClineProviderModule(config, context);
+			const { createAbCodeProviderModule } = await import("./vendors/ab-code");
+			return createAbCodeProviderModule(config, context);
 		}
 		case "openai": {
 			const { createOpenAIProviderModule } = await import("./vendors/openai");
@@ -2411,7 +2411,7 @@ function resolveModelProviderKind(
 }
 
 export const createOpenAIProvider = createAiSdkProvider("openai");
-export const createClineProvider = createAiSdkProvider("ab-code");
+export const createAbCodeProvider = createAiSdkProvider("ab-code");
 export const createOpenAICompatibleProvider =
 	createAiSdkProvider("openai-compatible");
 export const createAnthropicProvider = createAiSdkProvider("anthropic");

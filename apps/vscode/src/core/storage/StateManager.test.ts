@@ -3,7 +3,7 @@ import fs from "node:fs/promises"
 import os from "node:os"
 import path from "node:path"
 import chokidar from "chokidar"
-import { ClineFileStorage } from "@/shared/storage/ClineFileStorage"
+import { AbCodeFileStorage } from "@/shared/storage/AbCodeFileStorage"
 import { createStorageContext } from "@/shared/storage/storage-context"
 
 // Keep host services out of this node-side storage test.
@@ -37,24 +37,24 @@ describe("StateManager initialization", () => {
 		const watch = spyOn(chokidar, "watch").mockImplementation(() => {
 			throw new Error("State initialization must not start an agent config watcher")
 		})
-		const storage = createStorageContext({ clineDir: path.join(temporaryDirectory, ".ab-code") })
-		storage.globalStateBackingStore.set("clineVersion", "saved-version")
+		const storage = createStorageContext({ abCodeDir: path.join(temporaryDirectory, ".ab-code") })
+		storage.globalStateBackingStore.set("abCodeVersion", "saved-version")
 		storage.secrets.set("apiKey", "test-api-key")
-		storage.workspaceState.set("localClineRulesToggles", { "rule.md": true })
+		storage.workspaceState.set("localAbCodeRulesToggles", { "rule.md": true })
 
 		const { StateManager } = await import("./StateManager")
 		const stateManager = await StateManager.initialize(storage)
-		expect(stateManager.getGlobalStateKey("clineVersion")).toBe("saved-version")
+		expect(stateManager.getGlobalStateKey("abCodeVersion")).toBe("saved-version")
 		expect(stateManager.getSecretKey("apiKey")).toBe("test-api-key")
-		expect(stateManager.getWorkspaceStateKey("localClineRulesToggles")).toEqual({ "rule.md": true })
+		expect(stateManager.getWorkspaceStateKey("localAbCodeRulesToggles")).toEqual({ "rule.md": true })
 
-		stateManager.setGlobalState("clineVersion", "updated-version")
+		stateManager.setGlobalState("abCodeVersion", "updated-version")
 		await stateManager.flushPendingState()
-		const savedState = new ClineFileStorage<string>(path.join(storage.dataDir, "globalState.json"))
-		const savedVersion = savedState.get("clineVersion")
+		const savedState = new AbCodeFileStorage<string>(path.join(storage.dataDir, "globalState.json"))
+		const savedVersion = savedState.get("abCodeVersion")
 		expect(savedVersion).toBe("updated-version")
 		await stateManager.reInitialize()
-		expect(stateManager.getGlobalStateKey("clineVersion")).toBe("updated-version")
+		expect(stateManager.getGlobalStateKey("abCodeVersion")).toBe("updated-version")
 
 		expect(readDirectory).not.toHaveBeenCalled()
 		expect(watch).not.toHaveBeenCalled()

@@ -30,7 +30,7 @@ import {
 } from "@ab-code/core";
 import {
 	discoverPluginModulePaths,
-	resolveClineDir,
+	resolveAbCodeDir,
 } from "@ab-code/shared/storage";
 import type { JsonRecord } from "./types";
 
@@ -96,7 +96,7 @@ const MAX_OUTPUT_CHARS = 12_000;
 const INSTALL_COMMAND_TIMEOUT_MS = 120_000;
 const OFFICIAL_PLUGINS_REPO = "https://github.com/ab-code/plugins.git";
 const MARKETPLACE_CATALOG_URL =
-	process.env.CLINE_MARKETPLACE_CATALOG_URL?.trim() ||
+	process.env.AB_CODE_MARKETPLACE_CATALOG_URL?.trim() ||
 	"https://ab-code.github.io/marketplace/catalog.json";
 const SECRET_PATTERN =
 	/(api[_ -]?key|access[_ -]?token|refresh[_ -]?token|auth(?:orization)?[_ -]?token|token|secret|password|authorization|credential)/i;
@@ -590,7 +590,7 @@ export function getOfficialPluginInstallPath(
 	if (!isOfficialPluginSlug(slug)) return undefined;
 	const sourceKey = `official:${OFFICIAL_PLUGINS_REPO}#plugins/${slug}`;
 	return join(
-		resolveClineDir(),
+		resolveAbCodeDir(),
 		"plugins",
 		"_installed",
 		"official",
@@ -668,7 +668,7 @@ function getSkillInstallCandidates(entry: MarketplaceInstallInput): string[] {
 
 function getGlobalSkillPaths(skillName: string): string[] {
 	return [
-		join(resolveClineDir(), "skills", skillName, "SKILL.md"),
+		join(resolveAbCodeDir(), "skills", skillName, "SKILL.md"),
 		join(resolveHomeDir(), ".agents", "skills", skillName, "SKILL.md"),
 	].filter((path, index, paths) => paths.indexOf(path) === index);
 }

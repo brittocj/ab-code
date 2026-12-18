@@ -5,7 +5,7 @@ import os from "os"
 import path from "path"
 import type { Controller } from "@/core/controller"
 import {
-	refreshClineRulesToggles,
+	refreshAbCodeRulesToggles,
 	resolveWritableRuleFile,
 	setRuleDisabledInFrontmatter,
 	syncRuleTogglesFromFrontmatter,
@@ -40,9 +40,9 @@ describe("setRuleDisabledInFrontmatter", () => {
 		expect(await fs.readFile(rulePath, "utf-8")).to.equal("Follow this rule")
 	})
 
-	it("accepts the legacy single .clinerules file as its own root", async () => {
+	it("accepts the legacy single .abCoderules file as its own root", async () => {
 		const workspace = await makeTempDir()
-		const rulePath = path.join(workspace, ".clinerules")
+		const rulePath = path.join(workspace, ".abCoderules")
 		await fs.writeFile(rulePath, "Single-file rules")
 
 		expect(await setRuleDisabledInFrontmatter(rulePath, false, [rulePath])).to.equal("written")
@@ -203,15 +203,15 @@ describe("syncRuleTogglesFromFrontmatter", () => {
 	})
 })
 
-describe("refreshClineRulesToggles", () => {
+describe("refreshAbCodeRulesToggles", () => {
 	it("derives workspace toggles from the rule files", async () => {
 		const workspace = await makeTempDir()
-		const offPath = path.join(workspace, ".clinerules", "off.md")
-		const stalePath = path.join(workspace, ".clinerules", "stale.md")
+		const offPath = path.join(workspace, ".abCoderules", "off.md")
+		const stalePath = path.join(workspace, ".abCoderules", "stale.md")
 		await fs.mkdir(path.dirname(offPath), { recursive: true })
 		await fs.writeFile(offPath, "---\ndisabled: true\n---\nOff")
 		await fs.writeFile(stalePath, "Toggled off before the fix")
-		const workspaceState = new Map<string, unknown>([["localClineRulesToggles", { [stalePath]: false }]])
+		const workspaceState = new Map<string, unknown>([["localAbCodeRulesToggles", { [stalePath]: false }]])
 		const controller = {
 			stateManager: {
 				getGlobalSettingsKey: () => ({}),
@@ -221,7 +221,7 @@ describe("refreshClineRulesToggles", () => {
 			},
 		} as unknown as Controller
 
-		const { localToggles } = await refreshClineRulesToggles(controller, workspace)
+		const { localToggles } = await refreshAbCodeRulesToggles(controller, workspace)
 
 		expect(localToggles).to.deep.equal({ [offPath]: false, [stalePath]: true })
 		expect(await fs.readFile(stalePath, "utf-8")).to.equal("Toggled off before the fix")

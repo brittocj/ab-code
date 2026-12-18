@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSyn
 import * as os from "node:os"
 import path from "node:path"
 import { CloudCreationUnconfirmedError, type CloudModel } from "@ab-code/core/cloud"
-import { CLINE_DEFAULT_MODEL_ID } from "@ab-code/shared"
+import { AB_CODE_DEFAULT_MODEL_ID } from "@ab-code/shared"
 import { CLOUD_CREATION_UNCONFIRMED_ERROR_CODE, type CloudSessionStatus } from "@shared/cloud/cloud-sessions"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { HostProvider } from "@/hosts/host-provider"
@@ -13,7 +13,7 @@ import {
 	type CloudSessionRecord,
 	type CreateCloudSessionInput,
 } from "@/services/cloud/CloudSessionsService"
-import { ClineError } from "@/services/error/ClineError"
+import { AbCodeError } from "@/services/error/AbCodeError"
 import type { McpHub } from "@/services/mcp/McpHub"
 import { getButtonConfigFromState } from "../../webview-ui/src/components/chat/chat-view/shared/buttonConfig"
 import { CloudSessionHost } from "./cloud-session-host"
@@ -57,7 +57,7 @@ const record: CloudSessionRecord = {
 /** In-memory global state shared by coordinators that stand in for one extension install. */
 function makeStateManager(globalState: Record<string, unknown> = {}) {
 	return {
-		getApiConfiguration: () => ({ actModeApiProvider: "ab-code", actModeClineModelId: "fixture-model" }),
+		getApiConfiguration: () => ({ actModeApiProvider: "ab-code", actModeAbCodeModelId: "fixture-model" }),
 		getGlobalSettingsKey: () => "act",
 		getGlobalStateKey: (key: string) => globalState[key],
 		setGlobalState: (key: string, value: unknown) => {
@@ -142,9 +142,9 @@ describe("SdkCloudSessionCoordinator ownership", () => {
 				...makeStateManager(),
 				getApiConfiguration: () => ({
 					actModeApiProvider: "ab-code",
-					actModeClineModelId: "act-cloud-model",
+					actModeAbCodeModelId: "act-cloud-model",
 					planModeApiProvider: "ab-code",
-					planModeClineModelId: "plan-local-model",
+					planModeAbCodeModelId: "plan-local-model",
 				}),
 				getGlobalSettingsKey: () => "plan",
 			} as never,
@@ -699,7 +699,7 @@ describe("SdkCloudSessionCoordinator ownership", () => {
 		const { coordinator, cloudSessions, options } = makeCoordinator({
 			stateManager: {
 				...makeStateManager(),
-				getApiConfiguration: () => ({ actModeApiProvider: "ab-code", actModeClineModelId: "local/retired" }),
+				getApiConfiguration: () => ({ actModeApiProvider: "ab-code", actModeAbCodeModelId: "local/retired" }),
 			} as never,
 			sessions: {
 				startNewSession: vi.fn(async () => ({ sdkHost: host, startResult: { sessionId: record.id } })),
@@ -725,7 +725,7 @@ describe("SdkCloudSessionCoordinator ownership", () => {
 		// The catalog is for the next task: once the displayed task is gone the composer offers the default.
 		await vi.waitFor(() => expect(options.postStateToWebview).toHaveBeenCalled())
 		options.setTask(undefined)
-		expect(coordinator.getCloudModelId()).toBe(CLINE_DEFAULT_MODEL_ID)
+		expect(coordinator.getCloudModelId()).toBe(AB_CODE_DEFAULT_MODEL_ID)
 		await coordinator.dispose()
 	})
 
@@ -733,7 +733,7 @@ describe("SdkCloudSessionCoordinator ownership", () => {
 		const loadCloudModels = vi.fn(async (): Promise<CloudModel[]> => {
 			throw new Error("offline")
 		})
-		let apiConfig: Record<string, unknown> = { actModeApiProvider: "ab-code", actModeClineModelId: "local/model" }
+		let apiConfig: Record<string, unknown> = { actModeApiProvider: "ab-code", actModeAbCodeModelId: "local/model" }
 		const { coordinator, options } = makeCoordinator({
 			stateManager: { ...makeStateManager(), getApiConfiguration: () => apiConfig } as never,
 			getAccountScope: () => "user-1:",
@@ -743,26 +743,26 @@ describe("SdkCloudSessionCoordinator ownership", () => {
 		for (let read = 0; read < 5; read++) expect(coordinator.nextCloudModelId()).toBe("local/model")
 		await vi.waitFor(() => expect(loadCloudModels).toHaveBeenCalledTimes(1))
 		expect(coordinator.nextCloudModelId()).toBe("local/model")
-		// The local ClinePass provider's free models don't run in the cloud.
-		apiConfig = { actModeApiProvider: "ab-code-pass", actModeClinePassModelId: "ab-code-free/local" }
-		expect(coordinator.nextCloudModelId()).toBe(CLINE_DEFAULT_MODEL_ID)
+		// The local AbCodePass provider's free models don't run in the cloud.
+		apiConfig = { actModeApiProvider: "ab-code-pass", actModeAbCodePassModelId: "ab-code-free/local" }
+		expect(coordinator.nextCloudModelId()).toBe(AB_CODE_DEFAULT_MODEL_ID)
 		apiConfig = { actModeApiProvider: "anthropic" }
-		expect(coordinator.nextCloudModelId()).toBe(CLINE_DEFAULT_MODEL_ID)
+		expect(coordinator.nextCloudModelId()).toBe(AB_CODE_DEFAULT_MODEL_ID)
 		expect(loadCloudModels).toHaveBeenCalledTimes(1)
 		expect(options.postStateToWebview).not.toHaveBeenCalled()
 		await coordinator.dispose()
 	})
 
-	it("starts from the saved or local model the catalog offers, else ClinePass for a local ClinePass user, else AB Code's default", async () => {
+	it("starts from the saved or local model the catalog offers, else AbCodePass for a local AbCodePass user, else AB Code's default", async () => {
 		const catalog = deferred<CloudModel[]>()
 		const globalState: Record<string, unknown> = { cloudModelId: "usage/retired-pick" }
-		let apiConfig: Record<string, unknown> = { actModeApiProvider: "ab-code-pass", actModeClinePassModelId: "ab-code-free/local" }
+		let apiConfig: Record<string, unknown> = { actModeApiProvider: "ab-code-pass", actModeAbCodePassModelId: "ab-code-free/local" }
 		const { coordinator, options } = makeCoordinator({
 			stateManager: { ...makeStateManager(globalState), getApiConfiguration: () => apiConfig } as never,
 			getAccountScope: () => "user-1:",
 			loadCloudModels: () => catalog.promise,
-			// An unanswered plan check leaves the ClinePass default in place.
-			checkClinePassSubscription: async () => undefined,
+			// An unanswered plan check leaves the AbCodePass default in place.
+			checkAbCodePassSubscription: async () => undefined,
 		})
 
 		// Until the catalog is known, the Settings pick is assumed to be offered.
@@ -774,26 +774,26 @@ describe("SdkCloudSessionCoordinator ownership", () => {
 		])
 		await vi.waitFor(() => expect(options.postStateToWebview).toHaveBeenCalled())
 
-		// A pick the catalog no longer offers falls through; a ClinePass provider user's free model isn't offered either.
+		// A pick the catalog no longer offers falls through; a AbCodePass provider user's free model isn't offered either.
 		expect(coordinator.nextCloudModelId()).toBe("ab-code-pass/first")
 		globalState.cloudModelId = "usage/model"
 		expect(coordinator.nextCloudModelId()).toBe("usage/model")
 		delete globalState.cloudModelId
 
-		apiConfig = { actModeApiProvider: "ab-code-pass", actModeClinePassModelId: "ab-code-pass/local" }
+		apiConfig = { actModeApiProvider: "ab-code-pass", actModeAbCodePassModelId: "ab-code-pass/local" }
 		expect(coordinator.nextCloudModelId()).toBe("ab-code-pass/local")
-		apiConfig = { actModeApiProvider: "ab-code", actModeClineModelId: "usage/model" }
+		apiConfig = { actModeApiProvider: "ab-code", actModeAbCodeModelId: "usage/model" }
 		expect(coordinator.nextCloudModelId()).toBe("usage/model")
-		apiConfig = { actModeApiProvider: "ab-code", actModeClineModelId: "usage/retired" }
-		expect(coordinator.nextCloudModelId()).toBe(CLINE_DEFAULT_MODEL_ID)
+		apiConfig = { actModeApiProvider: "ab-code", actModeAbCodeModelId: "usage/retired" }
+		expect(coordinator.nextCloudModelId()).toBe(AB_CODE_DEFAULT_MODEL_ID)
 		apiConfig = { actModeApiProvider: "anthropic" }
-		expect(coordinator.nextCloudModelId()).toBe(CLINE_DEFAULT_MODEL_ID)
+		expect(coordinator.nextCloudModelId()).toBe(AB_CODE_DEFAULT_MODEL_ID)
 		await coordinator.dispose()
 	})
 
-	it("sends a local ClinePass user without a plan to AB Code's default instead of a ClinePass model", async () => {
+	it("sends a local AbCodePass user without a plan to AB Code's default instead of a AbCodePass model", async () => {
 		const plan = deferred<boolean | undefined>()
-		let apiConfig: Record<string, unknown> = { actModeApiProvider: "ab-code-pass", actModeClinePassModelId: "ab-code-free/local" }
+		let apiConfig: Record<string, unknown> = { actModeApiProvider: "ab-code-pass", actModeAbCodePassModelId: "ab-code-free/local" }
 		const { coordinator, options } = makeCoordinator({
 			stateManager: { ...makeStateManager(), getApiConfiguration: () => apiConfig } as never,
 			getAccountScope: () => "user-1:",
@@ -802,74 +802,74 @@ describe("SdkCloudSessionCoordinator ownership", () => {
 				{ id: "ab-code-pass/local", name: "Local", catalogId: "ab-code-pass" },
 				{ id: "usage/model", name: "Usage", catalogId: "ab-code" },
 			],
-			checkClinePassSubscription: () => plan.promise,
+			checkAbCodePassSubscription: () => plan.promise,
 		})
 
 		coordinator.nextCloudModelId()
 		await vi.waitFor(() => expect(options.postStateToWebview).toHaveBeenCalledTimes(1))
-		// With the plan unknown, the ClinePass default stands.
+		// With the plan unknown, the AbCodePass default stands.
 		expect(coordinator.nextCloudModelId()).toBe("ab-code-pass/first")
 		plan.resolve(false)
-		await vi.waitFor(() => expect(coordinator.clinePassSubscribed()).toBe(false))
-		expect(coordinator.nextCloudModelId()).toBe(CLINE_DEFAULT_MODEL_ID)
+		await vi.waitFor(() => expect(coordinator.abCodePassSubscribed()).toBe(false))
+		expect(coordinator.nextCloudModelId()).toBe(AB_CODE_DEFAULT_MODEL_ID)
 		expect(options.postStateToWebview).toHaveBeenCalledTimes(2)
-		// A lapsed plan keeps even an offered local ClinePass model out of the cloud.
-		apiConfig = { actModeApiProvider: "ab-code-pass", actModeClinePassModelId: "ab-code-pass/local" }
-		expect(coordinator.nextCloudModelId()).toBe(CLINE_DEFAULT_MODEL_ID)
+		// A lapsed plan keeps even an offered local AbCodePass model out of the cloud.
+		apiConfig = { actModeApiProvider: "ab-code-pass", actModeAbCodePassModelId: "ab-code-pass/local" }
+		expect(coordinator.nextCloudModelId()).toBe(AB_CODE_DEFAULT_MODEL_ID)
 		await coordinator.dispose()
 	})
 
 	it("re-asks for the plan on request, once the last answer is stale, and re-posts state only when it changes", async () => {
 		let subscribed: boolean | undefined = false
-		const checkClinePassSubscription = vi.fn(async () => subscribed)
+		const checkAbCodePassSubscription = vi.fn(async () => subscribed)
 		const { coordinator, options } = makeCoordinator({
 			stateManager: {
 				...makeStateManager(),
-				getApiConfiguration: () => ({ actModeApiProvider: "ab-code-pass", actModeClinePassModelId: "ab-code-free/local" }),
+				getApiConfiguration: () => ({ actModeApiProvider: "ab-code-pass", actModeAbCodePassModelId: "ab-code-free/local" }),
 			} as never,
 			getAccountScope: () => "user-1:",
 			loadCloudModels: async () => [{ id: "ab-code-pass/first", name: "First", catalogId: "ab-code-pass" }],
-			checkClinePassSubscription,
+			checkAbCodePassSubscription,
 		})
 
 		coordinator.nextCloudModelId()
-		await vi.waitFor(() => expect(coordinator.clinePassSubscribed()).toBe(false))
+		await vi.waitFor(() => expect(coordinator.abCodePassSubscribed()).toBe(false))
 		await vi.waitFor(() => expect(options.postStateToWebview).toHaveBeenCalledTimes(2))
 
 		// A fresh answer is not re-asked.
-		await coordinator.refreshClinePassSubscription()
-		expect(checkClinePassSubscription).toHaveBeenCalledTimes(1)
+		await coordinator.refreshAbCodePassSubscription()
+		expect(checkAbCodePassSubscription).toHaveBeenCalledTimes(1)
 
 		// A stale answer is, and the same answer doesn't re-post state.
 		vi.spyOn(Date, "now").mockReturnValue(Date.now() + 120_000)
-		await coordinator.refreshClinePassSubscription()
-		expect(checkClinePassSubscription).toHaveBeenCalledTimes(2)
+		await coordinator.refreshAbCodePassSubscription()
+		expect(checkAbCodePassSubscription).toHaveBeenCalledTimes(2)
 		expect(options.postStateToWebview).toHaveBeenCalledTimes(2)
 
 		// The user subscribed in the browser: the notice clears and the default follows.
 		subscribed = true
 		vi.spyOn(Date, "now").mockReturnValue(Date.now() + 240_000)
-		await coordinator.refreshClinePassSubscription()
-		expect(coordinator.clinePassSubscribed()).toBe(true)
+		await coordinator.refreshAbCodePassSubscription()
+		expect(coordinator.abCodePassSubscribed()).toBe(true)
 		expect(coordinator.nextCloudModelId()).toBe("ab-code-pass/first")
 		expect(options.postStateToWebview).toHaveBeenCalledTimes(3)
 		await coordinator.dispose()
 	})
 
-	it("keeps a local ClinePass model out of the cloud when the catalog doesn't offer ClinePass", async () => {
+	it("keeps a local AbCodePass model out of the cloud when the catalog doesn't offer AbCodePass", async () => {
 		const { coordinator } = makeCoordinator({
 			stateManager: {
 				...makeStateManager(),
-				getApiConfiguration: () => ({ actModeApiProvider: "ab-code-pass", actModeClinePassModelId: "ab-code-pass/local" }),
+				getApiConfiguration: () => ({ actModeApiProvider: "ab-code-pass", actModeAbCodePassModelId: "ab-code-pass/local" }),
 			} as never,
 			getAccountScope: () => "user-1:org-1",
 			loadCloudModels: async () => [{ id: "usage/model", name: "Usage", catalogId: "ab-code" }],
-			checkClinePassSubscription: async () => false,
+			checkAbCodePassSubscription: async () => false,
 		})
 
 		coordinator.nextCloudModelId()
-		await vi.waitFor(() => expect(coordinator.clinePassSubscribed()).toBe(false))
-		await vi.waitFor(() => expect(coordinator.nextCloudModelId()).toBe(CLINE_DEFAULT_MODEL_ID))
+		await vi.waitFor(() => expect(coordinator.abCodePassSubscribed()).toBe(false))
+		await vi.waitFor(() => expect(coordinator.nextCloudModelId()).toBe(AB_CODE_DEFAULT_MODEL_ID))
 		await coordinator.dispose()
 	})
 
@@ -881,7 +881,7 @@ describe("SdkCloudSessionCoordinator ownership", () => {
 
 		await coordinator.openCloudTask(withoutTaskId.id)
 
-		expect(options.getTask()?.messageStateHandler.getClineMessages().at(-1)?.text).toBe(
+		expect(options.getTask()?.messageStateHandler.getAbCodeMessages().at(-1)?.text).toBe(
 			`Could not connect to this cloud session: Cloud session ${withoutTaskId.id} has no canonical task id.`,
 		)
 		expect(connect).not.toHaveBeenCalled()
@@ -898,7 +898,7 @@ describe("SdkCloudSessionCoordinator ownership", () => {
 			const connect = vi.spyOn(CloudSessionHost, "connect")
 			await coordinator.openCloudTask(expired.id)
 			expect(connect).not.toHaveBeenCalled()
-			const messages = options.getTask()!.messageStateHandler.getClineMessages()
+			const messages = options.getTask()!.messageStateHandler.getAbCodeMessages()
 			await coordinator.dispose()
 			return messages
 		}
@@ -953,7 +953,7 @@ describe("SdkCloudSessionCoordinator ownership", () => {
 			cloudSessions.getHistory.mockResolvedValue(null)
 			vi.spyOn(CloudSessionHost, "connect").mockRejectedValue(new Error("Unexpected server response: 410"))
 			await coordinator.openCloudTask(record.id)
-			const messages = options.getTask()!.messageStateHandler.getClineMessages()
+			const messages = options.getTask()!.messageStateHandler.getAbCodeMessages()
 			expect(messages).toHaveLength(1)
 			expect(messages[0].say).toBe("info")
 			expect(messages[0].text).toContain("retired after 24 hours")
@@ -969,7 +969,7 @@ describe("SdkCloudSessionCoordinator ownership", () => {
 			cloudSessions.getHistory.mockResolvedValue(null)
 			vi.spyOn(CloudSessionHost, "connect").mockRejectedValue(new Error("Unexpected server response: 410"))
 			await coordinator.openCloudTask(record.id)
-			const messages = options.getTask()!.messageStateHandler.getClineMessages()
+			const messages = options.getTask()!.messageStateHandler.getAbCodeMessages()
 			expect(messages).toHaveLength(1)
 			expect(messages[0].say).toBe("info")
 			expect(messages[0].text).toContain("retired after 24 hours")
@@ -985,7 +985,7 @@ describe("SdkCloudSessionCoordinator ownership", () => {
 			vi.spyOn(CloudSessionHost, "connect").mockRejectedValue(new Error("Unexpected server response: 404"))
 			await coordinator.openCloudTask(record.id)
 			expect(options.getTask()?.taskId).toBe(record.id)
-			expect(options.getTask()!.messageStateHandler.getClineMessages()[0].text).toContain("was deleted")
+			expect(options.getTask()!.messageStateHandler.getAbCodeMessages()[0].text).toContain("was deleted")
 			expect(options.invalidateHistoryCache).toHaveBeenCalled()
 			expect(await coordinator.findHistoryRecord(record.id)).toBeUndefined()
 			await coordinator.dispose()
@@ -1212,7 +1212,7 @@ describe("SdkCloudSessionCoordinator ownership", () => {
 			// The resume notice is brought in front of History; a plain open leaves navigation to the caller.
 			expect(options.showChatView).toHaveBeenCalledTimes(recordStatus === "suspended" ? 1 : 0)
 			expect(connect).toHaveBeenCalledOnce()
-			const shown = JSON.stringify(options.getTask()?.messageStateHandler.getClineMessages())
+			const shown = JSON.stringify(options.getTask()?.messageStateHandler.getAbCodeMessages())
 			expect(shown).toContain("original prompt")
 			expect(shown).not.toContain("failed to start")
 			await coordinator.dispose()
@@ -1393,7 +1393,7 @@ describe("SdkCloudSessionCoordinator ownership", () => {
 		})
 		cloudSessions.listSessions.mockResolvedValue([record])
 		await coordinator.openCloudTask(record.id)
-		expect(options.getTask()?.messageStateHandler.getClineMessages().at(-1)?.ask).toBe(
+		expect(options.getTask()?.messageStateHandler.getAbCodeMessages().at(-1)?.ask).toBe(
 			status === "completed" ? "resume_completed_task" : "resume_task",
 		)
 		expect(options.setTurnPhase).toHaveBeenLastCalledWith(
@@ -1807,7 +1807,7 @@ describe("SdkCloudSessionCoordinator ownership", () => {
 		const ask = emitted.find((message) => message.type === "ask" && message.ask === "api_req_failed")
 		expect(ask).toBeDefined()
 		if (!ask) throw new Error("Missing cloud creation recovery marker")
-		const error = ClineError.parse(ask.text)
+		const error = AbCodeError.parse(ask.text)
 		expect(error?._error.code).toBe(CLOUD_CREATION_UNCONFIRMED_ERROR_CODE)
 		expect(error?.message).toContain("History")
 		expect(error?.message).toContain("https://example.test/agents")

@@ -10,7 +10,7 @@
 import * as assert from "assert";
 import { after, before, describe, it } from "mocha";
 import * as sinon from "sinon";
-import { ClineEndpoint } from "@/config";
+import { AbCodeEndpoint } from "@/config";
 import { HostProvider } from "@/hosts/host-provider";
 import * as otelConfigModule from "@/shared/services/config/otel-config";
 import * as posthogConfigModule from "@/shared/services/config/posthog-config";

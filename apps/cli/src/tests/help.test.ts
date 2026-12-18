@@ -1,6 +1,6 @@
 import { test } from "@microsoft/tui-test";
-import { CLINE_BIN } from "./helpers/constants.js";
-import { clineEnv } from "./helpers/env.js";
+import { AB_CODE_BIN } from "./helpers/constants.js";
+import { abCodeEnv } from "./helpers/env.js";
 import { expectVisible } from "./helpers/terminal.js";
 
 const HELP_TERMINAL = { columns: 120, rows: 50 };
@@ -10,8 +10,8 @@ const HELP_TERMINAL = { columns: 120, rows: 50 };
 // ===========================================================================
 test.describe("ab-code --help", () => {
 	test.use({
-		program: { file: CLINE_BIN, args: ["--help"] },
-		env: clineEnv("claude-sonnet-4.6"),
+		program: { file: AB_CODE_BIN, args: ["--help"] },
+		env: abCodeEnv("claude-sonnet-4.6"),
 		...HELP_TERMINAL,
 	});
 
@@ -48,8 +48,8 @@ test.describe("ab-code --help", () => {
 // ===========================================================================
 test.describe("ab-code -h", () => {
 	test.use({
-		program: { file: CLINE_BIN, args: ["-h"] },
-		env: clineEnv("claude-sonnet-4.6"),
+		program: { file: AB_CODE_BIN, args: ["-h"] },
+		env: abCodeEnv("claude-sonnet-4.6"),
 		...HELP_TERMINAL,
 	});
 
@@ -63,8 +63,8 @@ test.describe("ab-code -h", () => {
 // ===========================================================================
 test.describe("ab-code history --help", () => {
 	test.use({
-		program: { file: CLINE_BIN, args: ["history", "--help"] },
-		env: clineEnv("claude-sonnet-4.6"),
+		program: { file: AB_CODE_BIN, args: ["history", "--help"] },
+		env: abCodeEnv("claude-sonnet-4.6"),
 		...HELP_TERMINAL,
 	});
 
@@ -78,8 +78,8 @@ test.describe("ab-code history --help", () => {
 // ===========================================================================
 test.describe("ab-code h --help (history alias)", () => {
 	test.use({
-		program: { file: CLINE_BIN, args: ["h", "--help"] },
-		env: clineEnv("claude-sonnet-4.6"),
+		program: { file: AB_CODE_BIN, args: ["h", "--help"] },
+		env: abCodeEnv("claude-sonnet-4.6"),
 		...HELP_TERMINAL,
 	});
 
@@ -93,8 +93,8 @@ test.describe("ab-code h --help (history alias)", () => {
 // ===========================================================================
 test.describe("ab-code config --help", () => {
 	test.use({
-		program: { file: CLINE_BIN, args: ["config", "--help"] },
-		env: clineEnv("claude-sonnet-4.6"),
+		program: { file: AB_CODE_BIN, args: ["config", "--help"] },
+		env: abCodeEnv("claude-sonnet-4.6"),
 		...HELP_TERMINAL,
 	});
 
@@ -108,8 +108,8 @@ test.describe("ab-code config --help", () => {
 // ===========================================================================
 test.describe("ab-code auth --help", () => {
 	test.use({
-		program: { file: CLINE_BIN, args: ["auth", "--help"] },
-		env: clineEnv("claude-sonnet-4.6"),
+		program: { file: AB_CODE_BIN, args: ["auth", "--help"] },
+		env: abCodeEnv("claude-sonnet-4.6"),
 		...HELP_TERMINAL,
 	});
 
@@ -130,8 +130,8 @@ test.describe("ab-code auth --help", () => {
 // ===========================================================================
 test.describe("ab-code version --help", () => {
 	test.use({
-		program: { file: CLINE_BIN, args: ["version", "--help"] },
-		env: clineEnv("claude-sonnet-4.6"),
+		program: { file: AB_CODE_BIN, args: ["version", "--help"] },
+		env: abCodeEnv("claude-sonnet-4.6"),
 		...HELP_TERMINAL,
 	});
 
@@ -145,8 +145,8 @@ test.describe("ab-code version --help", () => {
 // ===========================================================================
 test.describe("ab-code update --help", () => {
 	test.use({
-		program: { file: CLINE_BIN, args: ["update", "--help"] },
-		env: clineEnv("claude-sonnet-4.6"),
+		program: { file: AB_CODE_BIN, args: ["update", "--help"] },
+		env: abCodeEnv("claude-sonnet-4.6"),
 		...HELP_TERMINAL,
 	});
 
@@ -160,8 +160,8 @@ test.describe("ab-code update --help", () => {
 // ===========================================================================
 test.describe("ab-code doctor --help", () => {
 	test.use({
-		program: { file: CLINE_BIN, args: ["doctor", "--help"] },
-		env: clineEnv("claude-sonnet-4.6"),
+		program: { file: AB_CODE_BIN, args: ["doctor", "--help"] },
+		env: abCodeEnv("claude-sonnet-4.6"),
 		...HELP_TERMINAL,
 	});
 

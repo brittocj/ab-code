@@ -25,7 +25,7 @@ vi.mock("@ab-code/core", async (importOriginal) => {
 	const actual = await importOriginal<typeof import("@ab-code/core")>();
 	return {
 		...actual,
-		ClineAccountService: class {
+		AbCodeAccountService: class {
 			constructor(options: {
 				apiBaseUrl: string;
 				getAuthToken: () => Promise<string | undefined | null>;
@@ -101,7 +101,7 @@ function mockFetchJson(body: unknown, status = 200): void {
 	);
 }
 
-describe("createClineAccountService", () => {
+describe("createAbCodeAccountService", () => {
 	beforeEach(() => {
 		vi.restoreAllMocks();
 		vi.unstubAllGlobals();
@@ -134,7 +134,7 @@ describe("createClineAccountService", () => {
 					subject: "sub-new",
 					email: "new@example.com",
 					name: "New User",
-					clineUserId: "acct-new",
+					abCodeUserId: "acct-new",
 					accounts: [],
 				},
 			},
@@ -149,8 +149,8 @@ describe("createClineAccountService", () => {
 			},
 		});
 
-		const { createClineAccountService } = await import("./ab-code-account");
-		const service = await createClineAccountService({ config: makeConfig() });
+		const { createAbCodeAccountService } = await import("./ab-code-account");
+		const service = await createAbCodeAccountService({ config: makeConfig() });
 
 		expect(service).toBeDefined();
 		expect(globalThis.fetch).toHaveBeenCalled();
@@ -189,17 +189,17 @@ describe("createClineAccountService", () => {
 			},
 		});
 
-		const { createClineAccountService } = await import("./ab-code-account");
+		const { createAbCodeAccountService } = await import("./ab-code-account");
 
 		await expect(
-			createClineAccountService({ config: makeConfig() }),
+			createAbCodeAccountService({ config: makeConfig() }),
 		).rejects.toThrow(
 			"AB Code account requires re-authentication. Run ab-code auth ab-code.",
 		);
 	});
 });
 
-describe("loadClineAccountSnapshot", () => {
+describe("loadAbCodeAccountSnapshot", () => {
 	beforeEach(() => {
 		vi.restoreAllMocks();
 		vi.unstubAllGlobals();
@@ -225,7 +225,7 @@ describe("loadClineAccountSnapshot", () => {
 			provider: "ab-code",
 			apiKey: "account-token",
 		});
-		const { loadClineAccountSnapshot } = await import("./ab-code-account");
+		const { loadAbCodeAccountSnapshot } = await import("./ab-code-account");
 		coreMocks.fetchMe.mockResolvedValue({
 			id: "user-1",
 			email: "user@example.com",
@@ -249,7 +249,7 @@ describe("loadClineAccountSnapshot", () => {
 			organizationId: "org-1",
 		});
 
-		await loadClineAccountSnapshot({ config: makeConfig() });
+		await loadAbCodeAccountSnapshot({ config: makeConfig() });
 
 		expect(telemetryMocks.identifyTelemetryAccount).toHaveBeenCalledWith(
 			{
@@ -265,12 +265,12 @@ describe("loadClineAccountSnapshot", () => {
 	});
 
 	it("links to the web app's privacy settings when the account provides a path", async () => {
-		vi.stubEnv("CLINE_ENVIRONMENT", "staging");
+		vi.stubEnv("AB_CODE_ENVIRONMENT", "staging");
 		coreMocks.getProviderSettings.mockReturnValue({
 			provider: "ab-code",
 			apiKey: "account-token",
 		});
-		const { loadClineAccountSnapshot } = await import("./ab-code-account");
+		const { loadAbCodeAccountSnapshot } = await import("./ab-code-account");
 		coreMocks.fetchMe.mockResolvedValue({
 			id: "user-1",
 			email: "user@example.com",
@@ -283,7 +283,7 @@ describe("loadClineAccountSnapshot", () => {
 		});
 		coreMocks.fetchBalance.mockResolvedValue({ balance: 10, userId: "user-1" });
 
-		const snapshot = await loadClineAccountSnapshot({ config: makeConfig() });
+		const snapshot = await loadAbCodeAccountSnapshot({ config: makeConfig() });
 
 		expect(snapshot.privacySettingsUrl).toBe(
 			"https://staging-app.ab-code.bot/dashboard/account?tab=privacy",
@@ -337,61 +337,61 @@ describe("loadIndividualSubscriptionPlans", () => {
 	});
 });
 
-describe("isClineAccountCreditsErrorMessage", () => {
+describe("isAbCodeAccountCreditsErrorMessage", () => {
 	it("matches the raw insufficient_credits JSON payload from the AB Code API 402", async () => {
-		const { isClineAccountCreditsErrorMessage } = await import(
+		const { isAbCodeAccountCreditsErrorMessage } = await import(
 			"./ab-code-account"
 		);
 		expect(
-			isClineAccountCreditsErrorMessage(
+			isAbCodeAccountCreditsErrorMessage(
 				'{"code":"insufficient_credits","current_balance":-0.14,"message":"Not enough credits available"}',
 			),
 		).toBe(true);
 	});
 
 	it("matches the insufficient_credits payload wrapped in an error prefix", async () => {
-		const { isClineAccountCreditsErrorMessage } = await import(
+		const { isAbCodeAccountCreditsErrorMessage } = await import(
 			"./ab-code-account"
 		);
 		expect(
-			isClineAccountCreditsErrorMessage(
+			isAbCodeAccountCreditsErrorMessage(
 				'Error: {"code":"insufficient_credits","current_balance":0,"message":"Not enough credits available"}',
 			),
 		).toBe(true);
 	});
 
 	it("matches the plain human-readable AB Code API message", async () => {
-		const { isClineAccountCreditsErrorMessage } = await import(
+		const { isAbCodeAccountCreditsErrorMessage } = await import(
 			"./ab-code-account"
 		);
 		expect(
-			isClineAccountCreditsErrorMessage("Not enough credits available"),
+			isAbCodeAccountCreditsErrorMessage("Not enough credits available"),
 		).toBe(true);
 	});
 
 	it("matches the legacy insufficient balance phrasing", async () => {
-		const { isClineAccountCreditsErrorMessage } = await import(
+		const { isAbCodeAccountCreditsErrorMessage } = await import(
 			"./ab-code-account"
 		);
 		expect(
-			isClineAccountCreditsErrorMessage(
+			isAbCodeAccountCreditsErrorMessage(
 				"Insufficient balance. Your AB Code credits balance is $0.00.",
 			),
 		).toBe(true);
 	});
 
 	it("does not match unrelated errors", async () => {
-		const { isClineAccountCreditsErrorMessage } = await import(
+		const { isAbCodeAccountCreditsErrorMessage } = await import(
 			"./ab-code-account"
 		);
-		expect(isClineAccountCreditsErrorMessage("Payment Required")).toBe(false);
+		expect(isAbCodeAccountCreditsErrorMessage("Payment Required")).toBe(false);
 		expect(
-			isClineAccountCreditsErrorMessage(
+			isAbCodeAccountCreditsErrorMessage(
 				"Your credit balance is too low to access the Anthropic API.",
 			),
 		).toBe(false);
 		expect(
-			isClineAccountCreditsErrorMessage("insufficient balance on gateway"),
+			isAbCodeAccountCreditsErrorMessage("insufficient balance on gateway"),
 		).toBe(false);
 	});
 });

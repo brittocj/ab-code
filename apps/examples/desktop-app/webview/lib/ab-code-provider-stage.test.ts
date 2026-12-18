@@ -1,23 +1,23 @@
 import { describe, expect, it } from "vitest";
 import {
-	assertClineProviderAvailable,
-	ClineProviderRemovedError,
+	assertAbCodeProviderAvailable,
+	AbCodeProviderRemovedError,
 } from "./ab-code-provider-stage";
 
-describe("assertClineProviderAvailable", () => {
+describe("assertAbCodeProviderAvailable", () => {
 	it.each(["ab-code", "ab-code-pass"])("blocks %s only when removed", (id) => {
 		for (const stage of ["paused", "warning"] as const) {
-			expect(() => assertClineProviderAvailable({ stage }, id)).not.toThrow();
+			expect(() => assertAbCodeProviderAvailable({ stage }, id)).not.toThrow();
 		}
-		expect(() => assertClineProviderAvailable(undefined, id)).not.toThrow();
+		expect(() => assertAbCodeProviderAvailable(undefined, id)).not.toThrow();
 		expect(() =>
-			assertClineProviderAvailable({ stage: "removed" }, id),
-		).toThrow(ClineProviderRemovedError);
+			assertAbCodeProviderAvailable({ stage: "removed" }, id),
+		).toThrow(AbCodeProviderRemovedError);
 	});
 
 	it.each(["anthropic", "openrouter", undefined])("allows %s", (id) => {
 		expect(() =>
-			assertClineProviderAvailable({ stage: "removed" }, id),
+			assertAbCodeProviderAvailable({ stage: "removed" }, id),
 		).not.toThrow();
 	});
 });

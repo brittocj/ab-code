@@ -1,4 +1,4 @@
-import { isClineProvider } from "@ab-code/shared";
+import { isAbCodeProvider } from "@ab-code/shared";
 import { OLLAMA_DEFAULT_CONTEXT_WINDOW } from "../builtins";
 import {
 	getModelReasoningControls,
@@ -156,7 +156,7 @@ const routedAnthropicProviderFallbackRule: ProviderOptionRule = {
 		"OpenRouter and AB Code enable provider failover for Anthropic models.",
 	applies: (input) =>
 		(input.request.providerId === "openrouter" ||
-			isClineProvider(input.request.providerId)) &&
+			isAbCodeProvider(input.request.providerId)) &&
 		isAnthropicCompatibleModel({
 			modelId: input.request.modelId,
 			family: resolveModelFamily(input.context),
@@ -229,11 +229,11 @@ const genericProviderFanoutRule: ProviderOptionRule = {
 				}),
 };
 
-const clineGatewayReasoningRule: ProviderOptionRule = {
+const abCodeGatewayReasoningRule: ProviderOptionRule = {
 	id: "provider.ab-code.reasoning",
 	phase: "provider-reasoning",
 	description: "AB Code gateway accepts the shared gateway reasoning shape.",
-	applies: (input) => isClineProvider(input.request.providerId),
+	applies: (input) => isAbCodeProvider(input.request.providerId),
 	build: (input) =>
 		buildReasoningPatchForProvider(
 			input,
@@ -255,13 +255,13 @@ const openRouterReasoningRule: ProviderOptionRule = {
 		),
 };
 
-const clineMiniMaxM3GatewayReasoningRule: ProviderOptionRule = {
+const abCodeMiniMaxM3GatewayReasoningRule: ProviderOptionRule = {
 	id: "provider.ab-code.minimax-m3.gateway-reasoning",
 	phase: "provider-reasoning",
 	description:
 		"AB Code-routed MiniMax M3 keeps the gateway reasoning shape instead of leaking generic thinking.",
 	applies: (input) =>
-		isClineProvider(input.request.providerId) && isMiniMaxM3(input),
+		isAbCodeProvider(input.request.providerId) && isMiniMaxM3(input),
 	suppresses: { genericThinking: true },
 	build: () => undefined,
 };
@@ -393,13 +393,13 @@ const geminiThinkingRule: ProviderOptionRule = {
 	},
 };
 
-const clineReasoningDisabledThinkingRule: ProviderOptionRule = {
+const abCodeReasoningDisabledThinkingRule: ProviderOptionRule = {
 	id: "provider.ab-code.disable-thinking",
 	phase: "provider",
 	description:
 		"AB Code-routed non-Kimi-K2.6 Moonshot Kimi models use thinking.type=disabled when reasoning is disabled.",
 	applies: (input) =>
-		isClineProvider(input.request.providerId) &&
+		isAbCodeProvider(input.request.providerId) &&
 		isMoonshotKimiModel(input) &&
 		input.request.reasoning?.enabled === false &&
 		!isKimiK26Family(input),
@@ -549,14 +549,14 @@ export const PROVIDER_OPTION_RULES: ReadonlyArray<ProviderOptionRule> = [
 	openAiAdapterRule,
 	openAiCodexRule,
 	genericProviderFanoutRule,
-	clineGatewayReasoningRule,
+	abCodeGatewayReasoningRule,
 	openRouterReasoningRule,
-	clineMiniMaxM3GatewayReasoningRule,
+	abCodeMiniMaxM3GatewayReasoningRule,
 	vercelReasoningRule,
 	directMoonshotReasoningRule,
 	fireworksReasoningRule,
 	geminiThinkingRule,
-	clineReasoningDisabledThinkingRule,
+	abCodeReasoningDisabledThinkingRule,
 	kimiK26ThinkingRule,
 	deepSeekThinkingRule,
 	ollamaNativeOptionsRule,

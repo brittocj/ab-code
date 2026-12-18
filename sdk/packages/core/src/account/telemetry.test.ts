@@ -1,13 +1,13 @@
 import { describe, expect, it, vi } from "vitest";
 import {
-	persistClineAccountTelemetryIdentity,
-	resolveClineAccountTelemetryIdentity,
+	persistAbCodeAccountTelemetryIdentity,
+	resolveAbCodeAccountTelemetryIdentity,
 } from "./telemetry";
-import type { ClineAccountUser } from "./types";
+import type { AbCodeAccountUser } from "./types";
 
 function createUser(
-	overrides: Partial<ClineAccountUser> = {},
-): ClineAccountUser {
+	overrides: Partial<AbCodeAccountUser> = {},
+): AbCodeAccountUser {
 	return {
 		id: "user-1",
 		email: "user@example.com",
@@ -22,7 +22,7 @@ function createUser(
 
 describe("AB Code account telemetry identity", () => {
 	it("resolves the active organization", () => {
-		const identity = resolveClineAccountTelemetryIdentity(
+		const identity = resolveAbCodeAccountTelemetryIdentity(
 			createUser({
 				organizations: [
 					{
@@ -55,7 +55,7 @@ describe("AB Code account telemetry identity", () => {
 			})),
 			saveProviderSettings,
 		};
-		const identity = resolveClineAccountTelemetryIdentity(
+		const identity = resolveAbCodeAccountTelemetryIdentity(
 			createUser({
 				organizations: [
 					{
@@ -69,7 +69,7 @@ describe("AB Code account telemetry identity", () => {
 			}),
 		);
 
-		expect(persistClineAccountTelemetryIdentity(manager, identity)).toBe(true);
+		expect(persistAbCodeAccountTelemetryIdentity(manager, identity)).toBe(true);
 		expect(saveProviderSettings).toHaveBeenCalledWith(
 			{
 				provider: "ab-code",
@@ -95,7 +95,7 @@ describe("AB Code account telemetry identity", () => {
 			saveProviderSettings,
 		};
 
-		persistClineAccountTelemetryIdentity(manager, {
+		persistAbCodeAccountTelemetryIdentity(manager, {
 			id: "new-user",
 			provider: "ab-code",
 		});

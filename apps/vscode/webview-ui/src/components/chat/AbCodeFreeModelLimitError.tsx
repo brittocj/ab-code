@@ -9,12 +9,12 @@ import { useExtensionState } from "@/context/ExtensionStateContext"
 import { useProviderModels } from "@/hooks/useProviderModels"
 import { ModelsServiceClient } from "@/services/grpc-client"
 
-interface ClineFreeModelLimitErrorProps {
+interface AbCodeFreeModelLimitErrorProps {
 	message: string
 }
 
-const CLINE_PROVIDER_ID = "ab-code"
-const CLINE_FREE_MODEL_PREFIX = "ab-code-free/"
+const AB_CODE_PROVIDER_ID = "ab-code"
+const AB_CODE_FREE_MODEL_PREFIX = "ab-code-free/"
 const FREE_MODEL_LIMIT_RETRY_MARKER = "try again in "
 
 function extractFreeModelLimitResetTime(message: string): string | undefined {
@@ -31,24 +31,24 @@ function extractFreeModelLimitResetTime(message: string): string | undefined {
 // Free model ids are ab-code-free/<model-slug>; their paid counterpart is the
 // catalog model with the same slug under its lab prefix (e.g.
 // ab-code-free/deepseek-v4-flash -> deepseek/deepseek-v4-flash).
-function findPaidModelId(freeModelId: string | undefined, clineModelIds: string[]): string | undefined {
-	if (!freeModelId?.startsWith(CLINE_FREE_MODEL_PREFIX)) {
+function findPaidModelId(freeModelId: string | undefined, abCodeModelIds: string[]): string | undefined {
+	if (!freeModelId?.startsWith(AB_CODE_FREE_MODEL_PREFIX)) {
 		return undefined
 	}
 
-	const modelSlug = freeModelId.slice(CLINE_FREE_MODEL_PREFIX.length)
+	const modelSlug = freeModelId.slice(AB_CODE_FREE_MODEL_PREFIX.length)
 	if (!modelSlug) {
 		return undefined
 	}
 
-	return clineModelIds.find(
-		(modelId) => !modelId.startsWith(CLINE_FREE_MODEL_PREFIX) && (modelId === modelSlug || modelId.endsWith(`/${modelSlug}`)),
+	return abCodeModelIds.find(
+		(modelId) => !modelId.startsWith(AB_CODE_FREE_MODEL_PREFIX) && (modelId === modelSlug || modelId.endsWith(`/${modelSlug}`)),
 	)
 }
 
-const ClineFreeModelLimitError = ({ message }: ClineFreeModelLimitErrorProps) => {
+const AbCodeFreeModelLimitError = ({ message }: AbCodeFreeModelLimitErrorProps) => {
 	const { apiConfiguration, mode } = useExtensionState()
-	const { models: clineModels } = useProviderModels(CLINE_PROVIDER_ID)
+	const { models: abCodeModels } = useProviderModels(AB_CODE_PROVIDER_ID)
 	const { handleModeFieldsChange } = useApiConfigurationHandlers()
 	const [isSwitching, setIsSwitching] = useState(false)
 	const [didSwitch, setDidSwitch] = useState(false)
@@ -61,13 +61,13 @@ const ClineFreeModelLimitError = ({ message }: ClineFreeModelLimitErrorProps) =>
 	// read the model id from whichever provider is currently selected.
 	const selectedFreeModelId =
 		modeFields.apiProvider === "ab-code-pass"
-			? modeFields.clinePassModelId
-			: modeFields.apiProvider === CLINE_PROVIDER_ID
-				? modeFields.clineModelId
+			? modeFields.abCodePassModelId
+			: modeFields.apiProvider === AB_CODE_PROVIDER_ID
+				? modeFields.abCodeModelId
 				: undefined
 	const paidModelId = useMemo(
-		() => findPaidModelId(selectedFreeModelId, Object.keys(clineModels ?? {})),
-		[selectedFreeModelId, clineModels],
+		() => findPaidModelId(selectedFreeModelId, Object.keys(abCodeModels ?? {})),
+		[selectedFreeModelId, abCodeModels],
 	)
 
 	const handleSwitchToPaidModel = async () => {
@@ -77,14 +77,14 @@ const ClineFreeModelLimitError = ({ message }: ClineFreeModelLimitErrorProps) =>
 		setIsSwitching(true)
 		setSwitchError(undefined)
 		try {
-			const modelInfo = clineModels?.[paidModelId] ?? {
+			const modelInfo = abCodeModels?.[paidModelId] ?? {
 				...openAiModelInfoSafeDefaults,
 				name: paidModelId,
 			}
 
 			await ModelsServiceClient.commitModelSelection(
 				CommitModelSelectionRequest.create({
-					providerId: CLINE_PROVIDER_ID,
+					providerId: AB_CODE_PROVIDER_ID,
 					mode: currentMode,
 					modelId: paidModelId,
 				}),
@@ -96,19 +96,19 @@ const ClineFreeModelLimitError = ({ message }: ClineFreeModelLimitErrorProps) =>
 						plan: "planModeApiProvider",
 						act: "actModeApiProvider",
 					},
-					clineModelId: {
-						plan: "planModeClineModelId",
-						act: "actModeClineModelId",
+					abCodeModelId: {
+						plan: "planModeAbCodeModelId",
+						act: "actModeAbCodeModelId",
 					},
-					clineModelInfo: {
-						plan: "planModeClineModelInfo",
-						act: "actModeClineModelInfo",
+					abCodeModelInfo: {
+						plan: "planModeAbCodeModelInfo",
+						act: "actModeAbCodeModelInfo",
 					},
 				},
 				{
-					apiProvider: CLINE_PROVIDER_ID,
-					clineModelId: paidModelId,
-					clineModelInfo: modelInfo,
+					apiProvider: AB_CODE_PROVIDER_ID,
+					abCodeModelId: paidModelId,
+					abCodeModelInfo: modelInfo,
 				},
 				currentMode,
 			)
@@ -160,4 +160,4 @@ const ClineFreeModelLimitError = ({ message }: ClineFreeModelLimitErrorProps) =>
 	)
 }
 
-export default ClineFreeModelLimitError
+export default AbCodeFreeModelLimitError

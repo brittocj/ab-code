@@ -13,7 +13,7 @@ import {
 	Loader2,
 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ClineLogo } from "@/components/ab-code-logo";
+import { AbCodeLogo } from "@/components/ab-code-logo";
 import { ImportSessionsDialog } from "@/components/import-sessions-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
@@ -27,17 +27,17 @@ import {
 import { GitHubConnectStep } from "@/components/views/onboarding/onboarding-github-step";
 import { useAccount } from "@/contexts/account-context";
 import { OAUTH_MANAGED_PROVIDERS } from "@/hooks/chat-session/constants";
-import { useClineSignIn } from "@/hooks/use-ab-code-sign-in";
+import { useAbCodeSignIn } from "@/hooks/use-ab-code-sign-in";
 import { isFeatureEnabled, useFeatureFlags } from "@/hooks/use-feature-flags";
 import { useOAuthUserCode } from "@/hooks/use-oauth-user-code";
-import { isClineAccountNotAuthenticatedResult } from "@/lib/ab-code-account-state";
+import { isAbCodeAccountNotAuthenticatedResult } from "@/lib/ab-code-account-state";
 import { desktopClient, openExternalUrl } from "@/lib/desktop-client";
 import {
 	readModelSelectionStorageFromWindow,
 	writeModelSelectionStorageToWindow,
 } from "@/lib/model-selection";
 import {
-	CLINE_DASHBOARD_URL,
+	AB_CODE_DASHBOARD_URL,
 	getProviderApiKeyUrl,
 } from "@/lib/provider-key-urls";
 import {
@@ -54,16 +54,16 @@ import {
 import { cn } from "@/lib/utils";
 
 const CREATE_ACCOUNT_URL = "https://app.ab-code.bot";
-const CLINE_PASS_SUBSCRIBE_URL =
+const AB_CODE_PASS_SUBSCRIBE_URL =
 	"https://app.ab-code.bot/onboarding/individual-plan";
 
-const CLINE_SIGN_IN_BENEFITS = [
+const AB_CODE_SIGN_IN_BENEFITS = [
 	"Regular free model promotions",
-	"Subscribe to ClinePass for generous usage across the best open weights models like DeepSeek, Kimi, and GLM",
+	"Subscribe to AbCodePass for generous usage across the best open weights models like DeepSeek, Kimi, and GLM",
 	"No API key needed",
 ];
 
-type ClineRecommendedModelsResponse = {
+type AbCodeRecommendedModelsResponse = {
 	free?: { id: string; name?: string; description?: string }[];
 };
 
@@ -119,7 +119,7 @@ function isApiKeyOnlyProvider(provider: Provider): boolean {
 
 /**
  * Orders the provider catalog for the API-key setup step: OAuth-managed
- * providers (AB Code itself, ClinePass, ChatGPT, OCA) are excluded because they
+ * providers (AB Code itself, AbCodePass, ChatGPT, OCA) are excluded because they
  * have dedicated sign-in paths, providers needing more than an API key are
  * excluded because this form only collects one, popular API-key providers
  * come first, and the rest follow alphabetically.
@@ -345,17 +345,17 @@ function ConnectStep({
 	const { user, refreshAccount } = useAccount();
 	const { capabilities } = useFeatureFlags();
 	const signUpPaused = !capabilities.canSignUp;
-	const clineRemoved = !capabilities.canUseClineProvider;
+	const abCodeRemoved = !capabilities.canUseAbCodeProvider;
 	const [chosenMethod, setSelectedMethod] = useState<SetupMethod>();
 	const selectedMethod = chosenMethod ?? (signUpPaused ? "api-key" : "ab-code");
-	const [clineKeyFormExpanded, setClineKeyFormExpanded] = useState(false);
+	const [abCodeKeyFormExpanded, setAbCodeKeyFormExpanded] = useState(false);
 	const {
-		signIn: signInWithCline,
-		cancelSignIn: cancelSignInWithCline,
+		signIn: signInWithAbCode,
+		cancelSignIn: cancelSignInWithAbCode,
 		signingIn,
 		cancelling,
 		error: signInError,
-	} = useClineSignIn({
+	} = useAbCodeSignIn({
 		onSuccess: async (signal) => {
 			if (signal.aborted) {
 				// Credentials may have been saved before cancellation reached the backend.
@@ -365,7 +365,7 @@ function ConnectStep({
 			await refreshAccount();
 			if (signal.aborted) return;
 			// Removed stage: sign-in is allowed, but AB Code never becomes the active provider.
-			if (clineRemoved) {
+			if (abCodeRemoved) {
 				setSelectedMethod("api-key");
 				return;
 			}
@@ -375,17 +375,17 @@ function ConnectStep({
 		onSettled: invalidateProviderCatalogCache,
 	});
 	const deviceUserCode = useOAuthUserCode(signingIn);
-	const [clineApiKey, setClineApiKey] = useState("");
-	const [clineKeySaving, setClineKeySaving] = useState(false);
-	const [clineKeyError, setClineKeyError] = useState<string | null>(null);
+	const [abCodeApiKey, setAbCodeApiKey] = useState("");
+	const [abCodeKeySaving, setAbCodeKeySaving] = useState(false);
+	const [abCodeKeyError, setAbCodeKeyError] = useState<string | null>(null);
 
-	const connectWithClineApiKey = useCallback(async () => {
-		const key = clineApiKey.trim();
+	const connectWithAbCodeApiKey = useCallback(async () => {
+		const key = abCodeApiKey.trim();
 		if (!key) {
 			return;
 		}
-		setClineKeySaving(true);
-		setClineKeyError(null);
+		setAbCodeKeySaving(true);
+		setAbCodeKeyError(null);
 		try {
 			await desktopClient.invoke("save_provider_settings", {
 				provider: "ab-code",
@@ -396,13 +396,13 @@ function ConnectStep({
 			// account context swallows errors, so an invalid key would
 			// otherwise onboard the user into a broken signed-in state.
 			try {
-				const verified = await desktopClient.invoke("cline_account", {
-					action: "clineAccount",
+				const verified = await desktopClient.invoke("abCode_account", {
+					action: "abCodeAccount",
 					operation: "fetchMe",
 				});
 				// A typed not-authenticated result means the sidecar found no
 				// usable credential after the save — the key did not stick.
-				if (isClineAccountNotAuthenticatedResult(verified)) {
+				if (isAbCodeAccountNotAuthenticatedResult(verified)) {
 					throw new Error("no AB Code account credentials were found");
 				}
 			} catch (verifyError) {
@@ -419,24 +419,24 @@ function ConnectStep({
 				);
 			}
 			await refreshAccount();
-			if (clineRemoved) {
-				setClineKeyFormExpanded(false);
+			if (abCodeRemoved) {
+				setAbCodeKeyFormExpanded(false);
 				setSelectedMethod("api-key");
 				return;
 			}
 			rememberProviderSelection({ id: "ab-code" });
 			onConnected({ kind: "ab-code" });
 		} catch (error) {
-			setClineKeyError(getErrorMessage(error));
+			setAbCodeKeyError(getErrorMessage(error));
 		} finally {
 			// Credentials may have been saved (or rolled back); drop the
 			// short-lived catalog cache so consumers reload the persisted state.
 			invalidateProviderCatalogCache();
-			setClineKeySaving(false);
+			setAbCodeKeySaving(false);
 		}
-	}, [clineApiKey, clineRemoved, onConnected, refreshAccount]);
+	}, [abCodeApiKey, abCodeRemoved, onConnected, refreshAccount]);
 
-	const clineBusy = signingIn || clineKeySaving;
+	const abCodeBusy = signingIn || abCodeKeySaving;
 
 	const [providers, setProviders] = useState<Provider[]>([]);
 	const [providersLoading, setProvidersLoading] = useState(true);
@@ -520,7 +520,7 @@ function ConnectStep({
 	);
 	// Without sign-ups, AB Code sign-in is for existing accounts and goes last,
 	// and the local model is the recommended start.
-	const clineCard = (
+	const abCodeCard = (
 		<SetupOptionCard
 			id="ab-code"
 			onSelect={() => setSelectedMethod("ab-code")}
@@ -534,7 +534,7 @@ function ConnectStep({
 						"Use your existing AB Code account"
 					) : (
 						<ul className="flex flex-col gap-1">
-							{CLINE_SIGN_IN_BENEFITS.map((benefit) => (
+							{AB_CODE_SIGN_IN_BENEFITS.map((benefit) => (
 								<li className="flex gap-2" key={benefit}>
 									<Check
 										aria-hidden="true"
@@ -546,7 +546,7 @@ function ConnectStep({
 						</ul>
 					)
 				}
-				icon={<ClineLogo className="size-5" />}
+				icon={<AbCodeLogo className="size-5" />}
 				title={signUpPaused ? "Sign in to AB Code" : "Sign in with AB Code"}
 			/>
 			{user ? (
@@ -557,7 +557,7 @@ function ConnectStep({
 							{user.displayName || user.email}
 						</span>
 					</p>
-					{clineRemoved ? (
+					{abCodeRemoved ? (
 						<p className="text-sm text-muted-foreground">
 							Choose another provider to continue.
 						</p>
@@ -579,8 +579,8 @@ function ConnectStep({
 			) : (
 				<div className="mt-8 ml-12 flex flex-wrap items-center gap-1 max-[720px]:ml-0">
 					<Button
-						disabled={clineBusy}
-						onClick={() => void signInWithCline()}
+						disabled={abCodeBusy}
+						onClick={() => void signInWithAbCode()}
 						size="md"
 						tone="accent"
 						type="button"
@@ -592,7 +592,7 @@ function ConnectStep({
 					{signingIn ? (
 						<Button
 							disabled={cancelling}
-							onClick={() => void cancelSignInWithCline()}
+							onClick={() => void cancelSignInWithAbCode()}
 							size="md"
 							tone="neutral"
 							type="button"
@@ -633,11 +633,11 @@ function ConnectStep({
 				<div className="mt-6 ml-10 -mb-2 max-[720px]:ml-0">
 					<Button
 						aria-controls="onboarding-ab-code-key-form"
-						aria-expanded={clineKeyFormExpanded}
-						disabled={clineBusy}
+						aria-expanded={abCodeKeyFormExpanded}
+						disabled={abCodeBusy}
 						onClick={() => {
 							setSelectedMethod("ab-code");
-							setClineKeyFormExpanded(!clineKeyFormExpanded);
+							setAbCodeKeyFormExpanded(!abCodeKeyFormExpanded);
 						}}
 						size="xs"
 						tone="neutral"
@@ -649,7 +649,7 @@ function ConnectStep({
 					</Button>
 					<ExpandablePanel
 						data-onboarding-ab-code-key-form
-						expanded={clineKeyFormExpanded}
+						expanded={abCodeKeyFormExpanded}
 						id="onboarding-ab-code-key-form"
 					>
 						<div className="flex flex-col gap-2 pt-3 ml-2 max-[720px]:ml-0">
@@ -658,42 +658,42 @@ function ConnectStep({
 									aria-label="AB Code API key"
 									autoComplete="off"
 									className="min-w-52 flex-1 bg-background"
-									disabled={clineKeySaving}
+									disabled={abCodeKeySaving}
 									onChange={(event) => {
-										setClineApiKey(event.target.value);
-										setClineKeyError(null);
+										setAbCodeApiKey(event.target.value);
+										setAbCodeKeyError(null);
 									}}
 									onKeyDown={(event) => {
 										if (
 											event.key === "Enter" &&
-											clineApiKey.trim() &&
-											!clineKeySaving
+											abCodeApiKey.trim() &&
+											!abCodeKeySaving
 										) {
-											void connectWithClineApiKey();
+											void connectWithAbCodeApiKey();
 										}
 									}}
 									placeholder="AB Code API key"
 									type="password"
-									value={clineApiKey}
+									value={abCodeApiKey}
 								/>
 								<Button
-									disabled={!clineApiKey.trim() || clineKeySaving}
-									onClick={() => void connectWithClineApiKey()}
+									disabled={!abCodeApiKey.trim() || abCodeKeySaving}
+									onClick={() => void connectWithAbCodeApiKey()}
 									size="md"
 									tone="accent"
 									type="button"
 									variant="fill"
 								>
-									{clineKeySaving ? (
+									{abCodeKeySaving ? (
 										<Loader2 className="size-4 animate-spin" />
 									) : null}
-									{clineKeySaving ? "Connecting..." : "Connect"}
+									{abCodeKeySaving ? "Connecting..." : "Connect"}
 								</Button>
 							</div>
 							<Button
 								className="self-start -ml-1 mt-1"
-								disabled={clineKeySaving}
-								onClick={() => void openExternalUrl(CLINE_DASHBOARD_URL)}
+								disabled={abCodeKeySaving}
+								onClick={() => void openExternalUrl(AB_CODE_DASHBOARD_URL)}
 								size="xs"
 								tone="neutral"
 								type="button"
@@ -702,9 +702,9 @@ function ConnectStep({
 								Find your key
 								<ExternalLink className="size-3" />
 							</Button>
-							{clineKeyError ? (
+							{abCodeKeyError ? (
 								<p className="text-xs text-destructive" role="alert">
-									Failed to save API key: {clineKeyError}
+									Failed to save API key: {abCodeKeyError}
 								</p>
 							) : null}
 						</div>
@@ -738,12 +738,12 @@ function ConnectStep({
 			</div>
 
 			<div className="mt-8 flex flex-col gap-3">
-				{signUpPaused ? null : clineCard}
+				{signUpPaused ? null : abCodeCard}
 				<SetupOptionCard
 					id="local"
 					onSelect={() => {
 						setSelectedMethod("local");
-						setClineKeyFormExpanded(false);
+						setAbCodeKeyFormExpanded(false);
 					}}
 					selectLabel="Run local model"
 					selected={selectedMethod === "local"}
@@ -772,7 +772,7 @@ function ConnectStep({
 					id="api-key"
 					onSelect={() => {
 						setSelectedMethod("api-key");
-						setClineKeyFormExpanded(false);
+						setAbCodeKeyFormExpanded(false);
 					}}
 					selectLabel="Use your own API key"
 					selected={selectedMethod === "api-key"}
@@ -874,7 +874,7 @@ function ConnectStep({
 						</div>
 					</ExpandablePanel>
 				</SetupOptionCard>
-				{signUpPaused ? clineCard : null}
+				{signUpPaused ? abCodeCard : null}
 			</div>
 
 			<div className="mt-5 flex justify-center">
@@ -1044,19 +1044,19 @@ function ImportHistoryStep({
 /**
  * Shown after a AB Code sign-in: the free models available right now (from the
  * same feed as the composer's Free tier, bundled fallback offline) and the
- * ClinePass upsell. The feed is display-only here; the user picks a model in
+ * AbCodePass upsell. The feed is display-only here; the user picks a model in
  * the composer.
  */
-function ClineModelsSummary() {
+function AbCodeModelsSummary() {
 	const { capabilities } = useFeatureFlags();
 	const [freeModels, setFreeModels] = useState<
-		NonNullable<ClineRecommendedModelsResponse["free"]>
+		NonNullable<AbCodeRecommendedModelsResponse["free"]>
 	>([]);
 
 	useEffect(() => {
 		let cancelled = false;
 		desktopClient
-			.invoke<ClineRecommendedModelsResponse>("list_cline_recommended_models")
+			.invoke<AbCodeRecommendedModelsResponse>("list_abCode_recommended_models")
 			.then((response) => {
 				if (!cancelled) {
 					setFreeModels(response?.free ?? []);
@@ -1096,20 +1096,20 @@ function ClineModelsSummary() {
 			) : null}
 			<div className="flex flex-wrap items-center justify-between gap-3">
 				<div className="min-w-0 flex-1">
-					<h2 className="text-sm font-semibold text-foreground">ClinePass</h2>
+					<h2 className="text-sm font-semibold text-foreground">AbCodePass</h2>
 					<p className="mt-1 text-xs text-muted-foreground">
 						Generous usage across the best open weights models like DeepSeek,
 						Kimi, and GLM.
 					</p>
 				</div>
 				<Button
-					onClick={() => void openExternalUrl(CLINE_PASS_SUBSCRIBE_URL)}
+					onClick={() => void openExternalUrl(AB_CODE_PASS_SUBSCRIBE_URL)}
 					size="sm"
 					tone="neutral"
 					type="button"
 					variant="surface"
 				>
-					Get ClinePass
+					Get AbCodePass
 					<ExternalLink className="size-3.5" />
 				</Button>
 			</div>
@@ -1136,7 +1136,7 @@ function DoneStep({
 						? `${connection.providerName} is connected.`
 						: "Your AB Code account is connected."}
 				</p>
-				{connection?.kind === "ab-code" ? <ClineModelsSummary /> : null}
+				{connection?.kind === "ab-code" ? <AbCodeModelsSummary /> : null}
 				<Button
 					className="mt-8 w-full max-w-64"
 					onClick={onFinish}

@@ -3,7 +3,7 @@ import type {
 	HubReplyEnvelope,
 	HubTransportFrame,
 } from "@ab-code/shared";
-import { resolveClineBuildEnv } from "@ab-code/shared";
+import { resolveAbCodeBuildEnv } from "@ab-code/shared";
 import { createHubServerUrl, readHubDiscovery } from "../discovery";
 import {
 	type HubEndpointOverrides,
@@ -73,7 +73,7 @@ function sameHubEndpoint(left: string, right: string): boolean {
 }
 
 function resolveDefaultHubOwnerContext() {
-	return resolveClineBuildEnv() === "production"
+	return resolveAbCodeBuildEnv() === "production"
 		? resolveProductionHubOwnerContext()
 		: resolveSharedHubOwnerContext();
 }

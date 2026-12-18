@@ -60,7 +60,7 @@ describe("user instruction config loader", () => {
 		const workspacePath = "/repo/demo";
 		expect(resolveSkillsConfigSearchPaths(workspacePath)).toEqual(
 			expect.arrayContaining([
-				join(workspacePath, ".clinerules", "skills"),
+				join(workspacePath, ".abCoderules", "skills"),
 				join(workspacePath, ".ab-code", "skills"),
 				join(workspacePath, ".claude", "skills"),
 				join(workspacePath, ".agents", "skills"),
@@ -69,7 +69,7 @@ describe("user instruction config loader", () => {
 		expect(resolveRulesConfigSearchPaths(workspacePath)).toEqual(
 			expect.arrayContaining([
 				join(workspacePath, "AGENTS.md"),
-				join(workspacePath, ".clinerules"),
+				join(workspacePath, ".abCoderules"),
 				join(workspacePath, ".ab-code", "rules"),
 			]),
 		);
@@ -79,7 +79,7 @@ describe("user instruction config loader", () => {
 			),
 		).toBe(true);
 		const paths = resolveWorkflowsConfigSearchPaths(workspacePath);
-		expect(paths).toContain(join(workspacePath, ".clinerules", "workflows"));
+		expect(paths).toContain(join(workspacePath, ".abCoderules", "workflows"));
 		expect(paths).toContain(join(workspacePath, ".ab-code", "workflows"));
 		expect(
 			paths.some(
@@ -276,9 +276,9 @@ Escalation runbook`,
 		}
 	});
 
-	it("still loads all rules when .clinerules is a legacy single file", async () => {
+	it("still loads all rules when .abCoderules is a legacy single file", async () => {
 		const tempRoot = await mkdtemp(
-			join(tmpdir(), "core-user-instructions-clinerules-file-"),
+			join(tmpdir(), "core-user-instructions-abCoderules-file-"),
 		);
 		tempRoots.push(tempRoot);
 
@@ -288,11 +288,11 @@ Escalation runbook`,
 		const globalRulesDir = join(tempRoot, "home", ".ab-code", "rules");
 		await mkdir(workspaceRoot, { recursive: true });
 		await mkdir(globalRulesDir, { recursive: true });
-		// Legacy single-file ruleset: `.clinerules/skills` and
-		// `.clinerules/workflows` now resolve through a file (ENOTDIR), which
+		// Legacy single-file ruleset: `.abCoderules/skills` and
+		// `.abCoderules/workflows` now resolve through a file (ENOTDIR), which
 		// must not abort scanning of the other config sources.
 		await writeFile(
-			join(workspaceRoot, ".clinerules"),
+			join(workspaceRoot, ".abCoderules"),
 			"Never introduce ESM syntax.",
 		);
 		await writeFile(
@@ -562,18 +562,18 @@ Use the security review checklist.`,
 		).toBe(true);
 	});
 
-	it("lets workspace .ab-code workflows override legacy .clinerules workflows with the same name", async () => {
+	it("lets workspace .ab-code workflows override legacy .abCoderules workflows with the same name", async () => {
 		const tempRoot = await mkdtemp(
 			join(tmpdir(), "core-user-instructions-workflow-precedence-"),
 		);
 		tempRoots.push(tempRoot);
 
-		await mkdir(join(tempRoot, ".clinerules", "workflows"), {
+		await mkdir(join(tempRoot, ".abCoderules", "workflows"), {
 			recursive: true,
 		});
 		await mkdir(join(tempRoot, ".ab-code", "workflows"), { recursive: true });
 		await writeFile(
-			join(tempRoot, ".clinerules", "workflows", "release.md"),
+			join(tempRoot, ".abCoderules", "workflows", "release.md"),
 			`---
 name: release
 ---

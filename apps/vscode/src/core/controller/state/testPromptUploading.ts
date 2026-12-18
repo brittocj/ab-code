@@ -1,7 +1,7 @@
 import type { EmptyRequest } from "@shared/proto/ab-code/common"
 import { TestConnectionResult } from "@shared/proto/ab-code/state"
 import { Logger } from "@/shared/services/Logger"
-import { blobStorage } from "@/shared/storage/ClineBlobStorage"
+import { blobStorage } from "@/shared/storage/AbCodeBlobStorage"
 import type { Controller } from ".."
 
 /**

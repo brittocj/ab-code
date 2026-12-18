@@ -1,13 +1,13 @@
 import type {
-	ClineAccountBalance,
-	ClineAccountOrganization,
-	ClineAccountOrganizationBalance,
-	ClineAccountOrganizationUsageTransaction,
-	ClineAccountPaymentTransaction,
-	ClineAccountUsageTransaction,
-	ClineAccountUser,
-	ClineOrganization,
-	ClineSubscriptionPlan,
+	AbCodeAccountBalance,
+	AbCodeAccountOrganization,
+	AbCodeAccountOrganizationBalance,
+	AbCodeAccountOrganizationUsageTransaction,
+	AbCodeAccountPaymentTransaction,
+	AbCodeAccountUsageTransaction,
+	AbCodeAccountUser,
+	AbCodeOrganization,
+	AbCodeSubscriptionPlan,
 	FeaturebaseTokenResponse,
 	UserCurrentPlan,
 	UserRemoteConfigResponse,
@@ -15,13 +15,13 @@ import type {
 
 const DEFAULT_TIMEOUT_MS = 30_000;
 
-interface ClineApiEnvelope<T> {
+interface AbCodeApiEnvelope<T> {
 	success?: boolean;
 	error?: string;
 	data?: T;
 }
 
-function getClineApiEnvelopeError(parsed: unknown): string | undefined {
+function getAbCodeApiEnvelopeError(parsed: unknown): string | undefined {
 	if (typeof parsed !== "object" || parsed === null || !("error" in parsed)) {
 		return undefined;
 	}
@@ -29,12 +29,12 @@ function getClineApiEnvelopeError(parsed: unknown): string | undefined {
 	return typeof error === "string" && error.trim() ? error : undefined;
 }
 
-function formatClineAccountRequestFailure(
+function formatAbCodeAccountRequestFailure(
 	status: number,
 	bodyText: string,
 	parsed: unknown,
 ): string {
-	const envelopeError = getClineApiEnvelopeError(parsed);
+	const envelopeError = getAbCodeApiEnvelopeError(parsed);
 	if (envelopeError) {
 		return envelopeError;
 	}
@@ -48,7 +48,7 @@ function formatClineAccountRequestFailure(
 	return `AB Code account request failed with status ${status}`;
 }
 
-export interface ClineAccountServiceOptions {
+export interface AbCodeAccountServiceOptions {
 	apiBaseUrl: string;
 	getAuthToken: () => Promise<string | undefined | null>;
 	getCurrentUserId?: () =>
@@ -67,16 +67,16 @@ export interface ClineAccountServiceOptions {
 	fetchImpl?: typeof fetch;
 }
 
-export class ClineAccountService {
+export class AbCodeAccountService {
 	private readonly apiBaseUrl: string;
-	private readonly getAuthTokenFn: ClineAccountServiceOptions["getAuthToken"];
-	private readonly getCurrentUserIdFn: ClineAccountServiceOptions["getCurrentUserId"];
-	private readonly getOrganizationMemberIdFn: ClineAccountServiceOptions["getOrganizationMemberId"];
-	private readonly getHeadersFn: ClineAccountServiceOptions["getHeaders"];
+	private readonly getAuthTokenFn: AbCodeAccountServiceOptions["getAuthToken"];
+	private readonly getCurrentUserIdFn: AbCodeAccountServiceOptions["getCurrentUserId"];
+	private readonly getOrganizationMemberIdFn: AbCodeAccountServiceOptions["getOrganizationMemberId"];
+	private readonly getHeadersFn: AbCodeAccountServiceOptions["getHeaders"];
 	private readonly requestTimeoutMs: number;
 	private readonly fetchImpl: typeof fetch;
 
-	constructor(options: ClineAccountServiceOptions) {
+	constructor(options: AbCodeAccountServiceOptions) {
 		const apiBaseUrl = options.apiBaseUrl.trim();
 		if (!apiBaseUrl) {
 			throw new Error("apiBaseUrl is required");
@@ -91,8 +91,8 @@ export class ClineAccountService {
 		this.fetchImpl = options.fetchImpl ?? fetch;
 	}
 
-	public async fetchMe(): Promise<ClineAccountUser> {
-		return this.request<ClineAccountUser>("/api/v1/users/me");
+	public async fetchMe(): Promise<AbCodeAccountUser> {
+		return this.request<AbCodeAccountUser>("/api/v1/users/me");
 	}
 
 	public async fetchRemoteConfig(): Promise<UserRemoteConfigResponse | null> {
@@ -113,46 +113,46 @@ export class ClineAccountService {
 		}
 	}
 
-	public async fetchBalance(userId?: string): Promise<ClineAccountBalance> {
+	public async fetchBalance(userId?: string): Promise<AbCodeAccountBalance> {
 		const resolvedUserId = await this.resolveUserId(userId);
-		return this.request<ClineAccountBalance>(
+		return this.request<AbCodeAccountBalance>(
 			`/api/v1/users/${encodeURIComponent(resolvedUserId)}/balance`,
 		);
 	}
 
 	public async fetchUsageTransactions(
 		userId?: string,
-	): Promise<ClineAccountUsageTransaction[]> {
+	): Promise<AbCodeAccountUsageTransaction[]> {
 		const resolvedUserId = await this.resolveUserId(userId);
 		const response = await this.request<{
-			items: ClineAccountUsageTransaction[];
+			items: AbCodeAccountUsageTransaction[];
 		}>(`/api/v1/users/${encodeURIComponent(resolvedUserId)}/usages`);
 		return response.items ?? [];
 	}
 
 	public async fetchPaymentTransactions(
 		userId?: string,
-	): Promise<ClineAccountPaymentTransaction[]> {
+	): Promise<AbCodeAccountPaymentTransaction[]> {
 		const resolvedUserId = await this.resolveUserId(userId);
 		const response = await this.request<{
-			paymentTransactions: ClineAccountPaymentTransaction[];
+			paymentTransactions: AbCodeAccountPaymentTransaction[];
 		}>(`/api/v1/users/${encodeURIComponent(resolvedUserId)}/payments`);
 		return response.paymentTransactions ?? [];
 	}
 
-	public async fetchUserOrganizations(): Promise<ClineAccountOrganization[]> {
+	public async fetchUserOrganizations(): Promise<AbCodeAccountOrganization[]> {
 		const me = await this.fetchMe();
 		return me.organizations ?? [];
 	}
 
 	public async fetchAvailableSubscriptionPlans(input?: {
 		type?: "individual" | "teams";
-	}): Promise<ClineSubscriptionPlan[]> {
+	}): Promise<AbCodeSubscriptionPlan[]> {
 		const path = new URL("/api/v1/plans", this.apiBaseUrl);
 		if (input?.type) {
 			path.searchParams.set("type", input.type);
 		}
-		return this.request<ClineSubscriptionPlan[]>(
+		return this.request<AbCodeSubscriptionPlan[]>(
 			`${path.pathname}${path.search}`,
 		);
 	}
@@ -163,24 +163,24 @@ export class ClineAccountService {
 
 	public async fetchOrganization(
 		organizationId: string,
-	): Promise<ClineOrganization> {
+	): Promise<AbCodeOrganization> {
 		const orgId = organizationId.trim();
 		if (!orgId) {
 			throw new Error("organizationId is required");
 		}
-		return this.request<ClineOrganization>(
+		return this.request<AbCodeOrganization>(
 			`/api/v1/organizations/${encodeURIComponent(orgId)}`,
 		);
 	}
 
 	public async fetchOrganizationBalance(
 		organizationId: string,
-	): Promise<ClineAccountOrganizationBalance> {
+	): Promise<AbCodeAccountOrganizationBalance> {
 		const orgId = organizationId.trim();
 		if (!orgId) {
 			throw new Error("organizationId is required");
 		}
-		return this.request<ClineAccountOrganizationBalance>(
+		return this.request<AbCodeAccountOrganizationBalance>(
 			`/api/v1/organizations/${encodeURIComponent(orgId)}/balance`,
 		);
 	}
@@ -188,7 +188,7 @@ export class ClineAccountService {
 	public async fetchOrganizationUsageTransactions(input: {
 		organizationId: string;
 		memberId?: string;
-	}): Promise<ClineAccountOrganizationUsageTransaction[]> {
+	}): Promise<AbCodeAccountOrganizationUsageTransaction[]> {
 		const organizationId = input.organizationId.trim();
 		if (!organizationId) {
 			throw new Error("organizationId is required");
@@ -199,7 +199,7 @@ export class ClineAccountService {
 			input.memberId,
 		);
 		const response = await this.request<{
-			items: ClineAccountOrganizationUsageTransaction[];
+			items: AbCodeAccountOrganizationUsageTransaction[];
 		}>(
 			`/api/v1/organizations/${encodeURIComponent(organizationId)}/members/${encodeURIComponent(memberId)}/usages`,
 		);
@@ -316,7 +316,7 @@ export class ClineAccountService {
 				} catch {
 					if (!response.ok) {
 						throw new Error(
-							formatClineAccountRequestFailure(
+							formatAbCodeAccountRequestFailure(
 								response.status,
 								text,
 								undefined,
@@ -329,12 +329,12 @@ export class ClineAccountService {
 
 			if (!response.ok) {
 				throw new Error(
-					formatClineAccountRequestFailure(response.status, text, parsed),
+					formatAbCodeAccountRequestFailure(response.status, text, parsed),
 				);
 			}
 
 			if (typeof parsed === "object" && parsed !== null) {
-				const envelope = parsed as ClineApiEnvelope<T>;
+				const envelope = parsed as AbCodeApiEnvelope<T>;
 				if (typeof envelope.success === "boolean") {
 					if (!envelope.success) {
 						throw new Error(envelope.error || "AB Code account request failed");

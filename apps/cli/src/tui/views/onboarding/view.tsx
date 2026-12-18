@@ -7,8 +7,8 @@ import { LocalModelsView } from "../local-models/view";
 import { useOnboardingController } from "./controller";
 import { getOAuthProviderLabel, type OnboardingResult } from "./model";
 import {
-	OnboardingClineModelScreen,
-	OnboardingClinePassSubscriptionScreen,
+	OnboardingAbCodeModelScreen,
+	OnboardingAbCodePassSubscriptionScreen,
 	OnboardingCustomModelIdScreen,
 	OnboardingDeviceCodeScreen,
 	OnboardingDoneScreen,
@@ -133,11 +133,11 @@ export function OnboardingView(props: OnboardingViewProps) {
 		);
 	}
 
-	if (state.step === "cline_model") {
+	if (state.step === "abCode_model") {
 		return (
-			<OnboardingClineModelScreen
-				clineEntries={state.clineEntries}
-				clineModelSelected={state.clineModelSelected}
+			<OnboardingAbCodeModelScreen
+				abCodeEntries={state.abCodeEntries}
+				abCodeModelSelected={state.abCodeModelSelected}
 				compact={compact}
 				contentWidth={contentWidth}
 				mouse={mouse}
@@ -146,20 +146,20 @@ export function OnboardingView(props: OnboardingViewProps) {
 		);
 	}
 
-	if (state.step === "cline_pass_subscription") {
+	if (state.step === "abCode_pass_subscription") {
 		return (
-			<OnboardingClinePassSubscriptionScreen
+			<OnboardingAbCodePassSubscriptionScreen
 				compact={compact}
 				contentWidth={contentWidth}
-				currentPlanName={state.clinePassCurrentPlanName}
-				error={state.clinePassSubscriptionError}
+				currentPlanName={state.abCodePassCurrentPlanName}
+				error={state.abCodePassSubscriptionError}
 				mouse={mouse}
-				openStatus={state.clinePassSubscriptionOpenStatus}
-				options={state.clinePassSubscriptionOptions}
-				planFeatures={state.clinePassPlanFeatures}
-				selected={state.clinePassSubscriptionSelected}
-				status={state.clinePassSubscriptionStatus}
-				subscriptionUrl={state.clinePassSubscriptionUrl}
+				openStatus={state.abCodePassSubscriptionOpenStatus}
+				options={state.abCodePassSubscriptionOptions}
+				planFeatures={state.abCodePassPlanFeatures}
+				selected={state.abCodePassSubscriptionSelected}
+				status={state.abCodePassSubscriptionStatus}
+				subscriptionUrl={state.abCodePassSubscriptionUrl}
 			/>
 		);
 	}

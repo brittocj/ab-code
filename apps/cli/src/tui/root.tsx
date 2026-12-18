@@ -8,7 +8,7 @@ import {
 } from "@ab-code/core";
 import {
 	formatDisplayUserInput,
-	isClineProvider,
+	isAbCodeProvider,
 	isLocalRuntime,
 } from "@ab-code/shared";
 import type { KeyEvent } from "@opentui/core";
@@ -21,8 +21,8 @@ import {
 } from "@opentui-ui/dialog/react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
-	CLINE_PASS_NOTICE_ID,
-	shouldSuppressClineCliMigrationNoticeForActiveProvider,
+	AB_CODE_PASS_NOTICE_ID,
+	shouldSuppressAbCodeCliMigrationNoticeForActiveProvider,
 } from "../kanban-migration/notice";
 import { MigrationNoticeContent } from "../kanban-migration/notice-dialog";
 import {
@@ -120,7 +120,7 @@ function App(props: TuiProps) {
 		string | null
 	>(null);
 	const [appView, setAppView] = useState<AppView>(() => {
-		if (process.env.CLINE_FORCE_ONBOARDING === "1") return "onboarding";
+		if (process.env.AB_CODE_FORCE_ONBOARDING === "1") return "onboarding";
 		if (!isProviderConfigured(props.config)) return "onboarding";
 		return isChatBackedStartupTarget(props.startupTarget) ||
 			session.entries.length > 0
@@ -349,8 +349,8 @@ function App(props: TuiProps) {
 	const openAccount = useAccountDialog({
 		dialog,
 		termHeight,
-		loadAccount: props.loadClineAccount,
-		switchAccount: props.switchClineAccount,
+		loadAccount: props.loadAbCodeAccount,
+		switchAccount: props.switchAbCodeAccount,
 		onAccountChange: props.onAccountChange,
 		openModelSelector,
 		refocusTextarea: () => refocusTextareaRef.current(),
@@ -368,7 +368,7 @@ function App(props: TuiProps) {
 		onEnterCloud: () => {
 			if (session.uiMode === "plan") toggleMode();
 		},
-		loadClineAccount: props.loadClineAccount,
+		loadAbCodeAccount: props.loadAbCodeAccount,
 		onAccountChange: props.onAccountChange,
 		replaceEntries: session.replaceEntries,
 		setIsRunning: session.setIsRunning,
@@ -522,7 +522,7 @@ function App(props: TuiProps) {
 		}
 	}, [dialog, props, session, showToast, termHeight]);
 
-	const exitCline = useCallback(() => {
+	const exitAbCode = useCallback(() => {
 		session.requestExit();
 	}, [session]);
 
@@ -642,8 +642,8 @@ function App(props: TuiProps) {
 		if (initialNoticeShownRef.current) return;
 		if (appView !== "home" && !(notice.anyView && appView === "chat")) return;
 		if (
-			notice.id === CLINE_PASS_NOTICE_ID &&
-			shouldSuppressClineCliMigrationNoticeForActiveProvider(currentProviderId)
+			notice.id === AB_CODE_PASS_NOTICE_ID &&
+			shouldSuppressAbCodeCliMigrationNoticeForActiveProvider(currentProviderId)
 		) {
 			initialNoticeShownRef.current = true;
 			return;
@@ -781,7 +781,7 @@ function App(props: TuiProps) {
 			})
 			.then((update) => {
 				if (update) {
-					(onHubUpdateRestart ?? exitCline)();
+					(onHubUpdateRestart ?? exitAbCode)();
 					return;
 				}
 				showToast(
@@ -793,7 +793,7 @@ function App(props: TuiProps) {
 			.catch(() => {
 				refocusTextareaRef.current();
 			});
-	}, [dialog, exitCline, hubBuildMismatch, onHubUpdateRestart, showToast]);
+	}, [dialog, exitAbCode, hubBuildMismatch, onHubUpdateRestart, showToast]);
 
 	const {
 		appendEntry: appendSessionEntry,
@@ -877,7 +877,7 @@ function App(props: TuiProps) {
 			onCompact: props.onCompact,
 			onFork: props.onFork,
 			onUndo: openCheckpointRestore,
-			onExit: exitCline,
+			onExit: exitAbCode,
 		});
 	const handleSlashCommand = useCallback<typeof handleLocalSlashCommand>(
 		(command, invocation) => {
@@ -1110,7 +1110,7 @@ function App(props: TuiProps) {
 		setInputKey: promptInput.setInputKey,
 		setInputValue: promptInput.setInputValue,
 		onAbort: cloud.hasSession ? cloud.abort : props.onAbort,
-		onExit: exitCline,
+		onExit: exitAbCode,
 		onToggleMode: toggleMode,
 		isCloudTarget: cloud.active,
 		onToggleCloudTarget: cloud.toggleTarget,
@@ -1194,7 +1194,7 @@ function App(props: TuiProps) {
 					handleModelChange().then(() => setAppView("home"));
 				}}
 				onExit={() => {
-					exitCline();
+					exitAbCode();
 				}}
 			/>
 		);
@@ -1205,7 +1205,7 @@ function App(props: TuiProps) {
 			<HomeView
 				{...viewProps}
 				stageNotice={
-					isClineProvider(currentProviderId) ? stageBanner : undefined
+					isAbCodeProvider(currentProviderId) ? stageBanner : undefined
 				}
 			/>
 		);

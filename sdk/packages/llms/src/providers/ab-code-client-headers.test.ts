@@ -1,15 +1,15 @@
-import { getClineClientIdentity, setClineClientIdentity } from "@ab-code/shared";
+import { getAbCodeClientIdentity, setAbCodeClientIdentity } from "@ab-code/shared";
 import { afterEach, describe, expect, it } from "vitest";
-import { buildClineClientHeaders } from "./ab-code-client-headers";
+import { buildAbCodeClientHeaders } from "./ab-code-client-headers";
 
 afterEach(() => {
-	setClineClientIdentity(undefined);
+	setAbCodeClientIdentity(undefined);
 });
 
-describe("buildClineClientHeaders", () => {
+describe("buildAbCodeClientHeaders", () => {
 	it("falls back to the SDK client type when no identity is registered", () => {
-		expect(getClineClientIdentity()).toBeUndefined();
-		expect(buildClineClientHeaders()).toEqual({
+		expect(getAbCodeClientIdentity()).toBeUndefined();
+		expect(buildAbCodeClientHeaders()).toEqual({
 			"HTTP-Referer": "https://ab-code.bot",
 			"X-Title": "AB Code",
 			"X-IS-MULTIROOT": "false",
@@ -22,14 +22,14 @@ describe("buildClineClientHeaders", () => {
 	});
 
 	it("stamps the registered client identity", () => {
-		setClineClientIdentity({
+		setAbCodeClientIdentity({
 			name: "VSCode Extension",
 			version: "3.40.0",
 			platform: "Visual Studio Code",
 			platformVersion: "1.100.0",
 		});
 
-		expect(buildClineClientHeaders()).toMatchObject({
+		expect(buildAbCodeClientHeaders()).toMatchObject({
 			"User-Agent": "AB Code/3.40.0",
 			"X-CLIENT-TYPE": "VSCode Extension",
 			"X-CLIENT-VERSION": "3.40.0",
@@ -39,16 +39,16 @@ describe("buildClineClientHeaders", () => {
 	});
 
 	it("ignores blank identity fields and honors an explicit override", () => {
-		setClineClientIdentity({ name: "  ", version: "9.9.9" });
+		setAbCodeClientIdentity({ name: "  ", version: "9.9.9" });
 
-		expect(buildClineClientHeaders()).toMatchObject({
+		expect(buildAbCodeClientHeaders()).toMatchObject({
 			"X-CLIENT-TYPE": "ab-code-sdk",
 			"X-CLIENT-VERSION": "9.9.9",
 			"X-PLATFORM": "ab-code-sdk",
 			"X-PLATFORM-VERSION": "9.9.9",
 		});
 		expect(
-			buildClineClientHeaders({ name: "ab-code-cli", version: "1.2.3" }),
+			buildAbCodeClientHeaders({ name: "ab-code-cli", version: "1.2.3" }),
 		).toMatchObject({
 			"X-CLIENT-TYPE": "ab-code-cli",
 			"X-CLIENT-VERSION": "1.2.3",

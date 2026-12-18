@@ -16,18 +16,18 @@ import type { HubSessionClient, HubSessionRow } from "@ab-code/core";
 import {
 	ensureParentDir,
 	getProcessStartToken,
-	resolveClineDataDir,
+	resolveAbCodeDataDir,
 } from "@ab-code/core";
 import {
-	CLINE_RUN_AS_HUB_DAEMON_ENV,
-	withResolvedClineBuildEnv,
+	AB_CODE_RUN_AS_HUB_DAEMON_ENV,
+	withResolvedAbCodeBuildEnv,
 } from "@ab-code/shared";
 import { createCliLoggerAdapter } from "../logging/adapter";
 import { logSpawnedProcess } from "../logging/process";
 import { resolveCliLaunchSpec } from "../utils/internal-launch";
 
-export const CLINE_CONNECTOR_DETACHED_CHILD_ENV =
-	"CLINE_CONNECTOR_DETACHED_CHILD";
+export const AB_CODE_CONNECTOR_DETACHED_CHILD_ENV =
+	"AB_CODE_CONNECTOR_DETACHED_CHILD";
 
 /**
  * Internal success from a detached connect when an instance is already running.
@@ -162,11 +162,11 @@ function buildDetachedConnectorEnv(
 	env: NodeJS.ProcessEnv = process.env,
 ): NodeJS.ProcessEnv {
 	const childEnv = {
-		...withResolvedClineBuildEnv(env),
+		...withResolvedAbCodeBuildEnv(env),
 		[childEnvKey]: "1",
-		[CLINE_CONNECTOR_DETACHED_CHILD_ENV]: "1",
+		[AB_CODE_CONNECTOR_DETACHED_CHILD_ENV]: "1",
 	};
-	delete childEnv[CLINE_RUN_AS_HUB_DAEMON_ENV];
+	delete childEnv[AB_CODE_RUN_AS_HUB_DAEMON_ENV];
 	return childEnv;
 }
 
@@ -177,7 +177,7 @@ export function resolveConnectorDebugLogPath(
 	const safeAdapter = adapterName.replace(/[^a-zA-Z0-9._-]+/g, "_");
 	const safeKey = instanceKey.replace(/[^a-zA-Z0-9._-]+/g, "_");
 	return join(
-		resolveClineDataDir(),
+		resolveAbCodeDataDir(),
 		"logs",
 		"connectors",
 		safeAdapter,

@@ -1,7 +1,7 @@
 import {
 	type BasicLogger,
 	captureExtensionActivated,
-	createClineTelemetryServiceConfig,
+	createAbCodeTelemetryServiceConfig,
 	createConfiguredTelemetryHandle,
 	type ITelemetryService,
 	identifyAccount,
@@ -32,10 +32,10 @@ export function getCliTelemetryService(
 ): ITelemetryService {
 	if (!telemetrySingleton) {
 		const { version, name, os_type, os_version } = getCliBuildInfo();
-		const config = createClineTelemetryServiceConfig({
+		const config = createAbCodeTelemetryServiceConfig({
 			metadata: {
 				extension_version: version,
-				cline_type: "cli",
+				abCode_type: "cli",
 				platform: name,
 				platform_version: process.version,
 				os_type,

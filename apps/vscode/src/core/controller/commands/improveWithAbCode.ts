@@ -6,7 +6,7 @@ import { ShowMessageType } from "@/shared/proto/index.host"
 import { Logger } from "@/shared/services/Logger"
 import type { Controller } from "../index"
 
-export async function improveWithCline(
+export async function improveWithAbCode(
 	controller: Controller,
 	request: CommandContext,
 	notebookContext?: string,
@@ -29,7 +29,7 @@ export async function improveWithCline(
 		: `Improve the current code in the current notebook cell from ${fileMention}. Suggest refactorings, optimizations, or better practices based on the cell context.`
 
 	if (notebookContext) {
-		Logger.log("Adding notebook context to improveWithCline task")
+		Logger.log("Adding notebook context to improveWithAbCode task")
 		prompt += `\n${notebookContext}`
 	}
 

@@ -3,7 +3,7 @@ import {
 	ensureWorkflowsDirectoryExists,
 	GlobalFileNames,
 } from "@core/storage/disk";
-import type { ClineRulesToggles } from "@shared/cline-rules";
+import type { AbCodeRulesToggles } from "@shared/abCode-rules";
 import path from "path";
 import type { Controller } from "@/core/controller";
 
@@ -21,11 +21,11 @@ import type { Controller } from "@/core/controller";
  *   found are pruned (the file was deleted).
  */
 function mergeToggleStateAfterScan(
-	scanned: ClineRulesToggles,
-	preScan: ClineRulesToggles,
-	current: ClineRulesToggles,
-): ClineRulesToggles {
-	const merged: ClineRulesToggles = {};
+	scanned: AbCodeRulesToggles,
+	preScan: AbCodeRulesToggles,
+	current: AbCodeRulesToggles,
+): AbCodeRulesToggles {
+	const merged: AbCodeRulesToggles = {};
 	for (const [key, value] of Object.entries(scanned)) {
 		if (key in current) {
 			merged[key] = current[key];
@@ -60,8 +60,8 @@ export function refreshWorkflowToggles(
 	controller: Controller,
 	workingDirectory: string,
 ): Promise<{
-	globalWorkflowToggles: ClineRulesToggles;
-	localWorkflowToggles: ClineRulesToggles;
+	globalWorkflowToggles: AbCodeRulesToggles;
+	localWorkflowToggles: AbCodeRulesToggles;
 }> {
 	const run = refreshQueue.then(() =>
 		doRefreshWorkflowToggles(controller, workingDirectory),
@@ -74,16 +74,16 @@ async function doRefreshWorkflowToggles(
 	controller: Controller,
 	workingDirectory: string,
 ): Promise<{
-	globalWorkflowToggles: ClineRulesToggles;
-	localWorkflowToggles: ClineRulesToggles;
+	globalWorkflowToggles: AbCodeRulesToggles;
+	localWorkflowToggles: AbCodeRulesToggles;
 }> {
 	// Global workflows
 	const globalWorkflowToggles = controller.stateManager.getGlobalSettingsKey(
 		"globalWorkflowToggles",
 	);
-	const globalClineWorkflowsFilePath = await ensureWorkflowsDirectoryExists();
+	const globalAbCodeWorkflowsFilePath = await ensureWorkflowsDirectoryExists();
 	const scannedGlobalToggles = await synchronizeRuleToggles(
-		globalClineWorkflowsFilePath,
+		globalAbCodeWorkflowsFilePath,
 		globalWorkflowToggles,
 	);
 	// Re-read state after the async scans: no `await` between here and the

@@ -9,7 +9,7 @@ import { dirname, join } from "node:path";
 import {
 	type BasicLogger,
 	type RuntimeLoggerConfig,
-	resolveClineDataDir,
+	resolveAbCodeDataDir,
 } from "@ab-code/core";
 import pino, {
 	type DestinationStream,
@@ -42,14 +42,14 @@ function resolveLogLevel(value: string | undefined): LevelWithSilent {
 }
 
 function resolveRuntimeConfig(): Required<RuntimeLoggerConfig> {
-	const enabledValue = process.env.CLINE_LOG_ENABLED?.trim().toLowerCase();
+	const enabledValue = process.env.AB_CODE_LOG_ENABLED?.trim().toLowerCase();
 	return {
 		enabled: enabledValue !== "0" && enabledValue !== "false",
-		level: resolveLogLevel(process.env.CLINE_LOG_LEVEL),
+		level: resolveLogLevel(process.env.AB_CODE_LOG_LEVEL),
 		destination:
-			process.env.CLINE_LOG_PATH?.trim() ||
-			join(resolveClineDataDir(), "logs", "code.log"),
-		name: process.env.CLINE_LOG_NAME?.trim() || "ab-code-code.sidecar",
+			process.env.AB_CODE_LOG_PATH?.trim() ||
+			join(resolveAbCodeDataDir(), "logs", "code.log"),
+		name: process.env.AB_CODE_LOG_NAME?.trim() || "ab-code-code.sidecar",
 		bindings: {},
 	};
 }

@@ -8,7 +8,7 @@ import {
 	isAnyKeyDismiss,
 } from "../../utils/dialog-keys";
 
-const CLINE_PASS_SUBSCRIPTION_PATH = "/dashboard/subscription";
+const AB_CODE_PASS_SUBSCRIPTION_PATH = "/dashboard/subscription";
 const DEFAULT_APP_BASE_URL = "https://app.ab-code.bot";
 
 /**
@@ -53,7 +53,7 @@ export async function saveManualProviderApiKey(
  * entry when that fallback is available; any other (unmodified) key cancels
  * the pending auth attempt; modifier-held keys are ignored.
  *
- * Like the ClinePass promo dialog, this screen must never depend on Esc
+ * Like the AbCodePass promo dialog, this screen must never depend on Esc
  * alone: it is non-interactive, it may be waiting on a browser flow that
  * never completes, and Esc is the least reliably delivered key across
  * terminals (notably on Windows, where console input layers can swallow it).
@@ -68,11 +68,11 @@ export function resolveOAuthWaitKeyAction(
 	return allowApiKeyFallback && key.name === "k" ? "use_api_key" : "cancel";
 }
 
-export function buildClinePassSubscriptionPageUrl(
+export function buildAbCodePassSubscriptionPageUrl(
 	appBaseUrl: string | undefined,
 ): string {
 	const url = new URL(
-		CLINE_PASS_SUBSCRIPTION_PATH,
+		AB_CODE_PASS_SUBSCRIPTION_PATH,
 		appBaseUrl || DEFAULT_APP_BASE_URL,
 	);
 	url.searchParams.set("personal", "true");

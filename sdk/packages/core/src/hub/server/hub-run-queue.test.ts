@@ -8,7 +8,7 @@ import { HubRunAdmissionRejectedError, HubRunQueue } from "./hub-run-queue";
 describe("HubRunQueue", () => {
 	it("opens its database in WAL mode", () => {
 		const dbPath = join(
-			mkdtempSync(join(tmpdir(), "cline-hub-runs-")),
+			mkdtempSync(join(tmpdir(), "abCode-hub-runs-")),
 			"hub-runs.db",
 		);
 		const queue = new HubRunQueue({ dbPath });

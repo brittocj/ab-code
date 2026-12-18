@@ -1,11 +1,11 @@
 import {
-	CLINE_DEFAULT_MODEL_ID,
-	CLINE_ENVIRONMENT_ENV,
-	CLINE_ENVIRONMENTS,
+	AB_CODE_DEFAULT_MODEL_ID,
+	AB_CODE_ENVIRONMENT_ENV,
+	AB_CODE_ENVIRONMENTS,
 	type GatewayProviderContext,
 } from "@ab-code/shared";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { GENERATED_CLINE_RECOMMENDED_MODELS } from "../catalog/ab-code-recommended.generated";
+import { GENERATED_AB_CODE_RECOMMENDED_MODELS } from "../catalog/ab-code-recommended.generated";
 import {
 	BUILTIN_PROVIDER_MANIFESTS_BY_ID,
 	BUILTIN_SPECS,
@@ -16,7 +16,7 @@ import { getModelsForProvider, getProvider } from "./model-registry";
 import { GENERATED_PROVIDER_SPECS } from "./providers.generated";
 import { resolveAnthropicReasoningRequestPolicy } from "./routing/anthropic-compatible";
 
-function findClineSpec() {
+function findAbCodeSpec() {
 	const spec = BUILTIN_SPECS.find((s) => s.id === "ab-code");
 	if (!spec) {
 		throw new Error("ab-code builtin spec not found");
@@ -25,59 +25,59 @@ function findClineSpec() {
 }
 
 describe("ab-code builtin spec defaults.baseUrl", () => {
-	const originalEnvironment = process.env[CLINE_ENVIRONMENT_ENV];
+	const originalEnvironment = process.env[AB_CODE_ENVIRONMENT_ENV];
 
 	beforeEach(() => {
-		delete process.env[CLINE_ENVIRONMENT_ENV];
+		delete process.env[AB_CODE_ENVIRONMENT_ENV];
 	});
 
 	afterEach(() => {
 		if (originalEnvironment === undefined) {
-			delete process.env[CLINE_ENVIRONMENT_ENV];
+			delete process.env[AB_CODE_ENVIRONMENT_ENV];
 		} else {
-			process.env[CLINE_ENVIRONMENT_ENV] = originalEnvironment;
+			process.env[AB_CODE_ENVIRONMENT_ENV] = originalEnvironment;
 		}
 	});
 
-	it("re-resolves baseUrl when CLINE_ENVIRONMENT changes between reads", () => {
-		const spec = findClineSpec();
+	it("re-resolves baseUrl when AB_CODE_ENVIRONMENT changes between reads", () => {
+		const spec = findAbCodeSpec();
 
 		expect(spec.defaults?.baseUrl).toBe(
-			`${CLINE_ENVIRONMENTS.production.apiBaseUrl}/api/v1`,
+			`${AB_CODE_ENVIRONMENTS.production.apiBaseUrl}/api/v1`,
 		);
 
-		process.env[CLINE_ENVIRONMENT_ENV] = "staging";
+		process.env[AB_CODE_ENVIRONMENT_ENV] = "staging";
 		expect(spec.defaults?.baseUrl).toBe(
-			`${CLINE_ENVIRONMENTS.staging.apiBaseUrl}/api/v1`,
+			`${AB_CODE_ENVIRONMENTS.staging.apiBaseUrl}/api/v1`,
 		);
 
-		process.env[CLINE_ENVIRONMENT_ENV] = "local";
+		process.env[AB_CODE_ENVIRONMENT_ENV] = "local";
 		expect(spec.defaults?.baseUrl).toBe(
-			`${CLINE_ENVIRONMENTS.local.apiBaseUrl}/api/v1`,
+			`${AB_CODE_ENVIRONMENTS.local.apiBaseUrl}/api/v1`,
 		);
 
-		delete process.env[CLINE_ENVIRONMENT_ENV];
+		delete process.env[AB_CODE_ENVIRONMENT_ENV];
 		expect(spec.defaults?.baseUrl).toBe(
-			`${CLINE_ENVIRONMENTS.production.apiBaseUrl}/api/v1`,
+			`${AB_CODE_ENVIRONMENTS.production.apiBaseUrl}/api/v1`,
 		);
 	});
 });
 
 describe("ab-code builtin models", () => {
 	it("defaults to the first free model, falling back to the canonical id", () => {
-		expect(findClineSpec().defaultModelId).toBe(
-			GENERATED_CLINE_RECOMMENDED_MODELS.free?.[0]?.id ??
-				CLINE_DEFAULT_MODEL_ID,
+		expect(findAbCodeSpec().defaultModelId).toBe(
+			GENERATED_AB_CODE_RECOMMENDED_MODELS.free?.[0]?.id ??
+				AB_CODE_DEFAULT_MODEL_ID,
 		);
 	});
 
 	// Drive each branch explicitly with a mocked generated list.
-	async function clineDefaultWithRecommended(
+	async function abCodeDefaultWithRecommended(
 		free: { id: string }[],
 	): Promise<string | undefined> {
 		vi.resetModules();
 		vi.doMock("../catalog/ab-code-recommended.generated", () => ({
-			GENERATED_CLINE_RECOMMENDED_MODELS: { recommended: [], free },
+			GENERATED_AB_CODE_RECOMMENDED_MODELS: { recommended: [], free },
 		}));
 		try {
 			const { BUILTIN_SPECS: specs } = await import("./builtins");
@@ -90,13 +90,13 @@ describe("ab-code builtin models", () => {
 
 	it("tracks the first free model when it differs from the fallback", async () => {
 		await expect(
-			clineDefaultWithRecommended([{ id: "vendor/free-first" }]),
+			abCodeDefaultWithRecommended([{ id: "vendor/free-first" }]),
 		).resolves.toBe("vendor/free-first");
 	});
 
 	it("falls back to the canonical id when the free list is empty", async () => {
-		await expect(clineDefaultWithRecommended([])).resolves.toBe(
-			CLINE_DEFAULT_MODEL_ID,
+		await expect(abCodeDefaultWithRecommended([])).resolves.toBe(
+			AB_CODE_DEFAULT_MODEL_ID,
 		);
 	});
 
@@ -127,15 +127,15 @@ describe("ab-code builtin models", () => {
 
 	it("excludes image-output models without changing upstream catalogs", async () => {
 		const modelId = "google/gemini-3-pro-image";
-		const [clineModels, openRouterModels, vercelModels] = await Promise.all([
+		const [abCodeModels, openRouterModels, vercelModels] = await Promise.all([
 			getModelsForProvider("ab-code"),
 			getModelsForProvider("openrouter"),
 			getModelsForProvider("vercel-ai-gateway"),
 		]);
 
-		expect(clineModels[modelId]).toBeUndefined();
+		expect(abCodeModels[modelId]).toBeUndefined();
 		expect(
-			Object.values(clineModels).some(
+			Object.values(abCodeModels).some(
 				(model) => model.modalities?.output.includes("image") === true,
 			),
 		).toBe(false);
@@ -261,8 +261,8 @@ describe("ab-code-pass builtin spec", () => {
 
 		expect(provider).toMatchObject({
 			id: "ab-code-pass",
-			name: "ClinePass",
-			baseUrl: `${CLINE_ENVIRONMENTS.production.apiBaseUrl}/api/v1`,
+			name: "AbCodePass",
+			baseUrl: `${AB_CODE_ENVIRONMENTS.production.apiBaseUrl}/api/v1`,
 			client: "openai-compatible",
 			capabilities: expect.arrayContaining([
 				"oauth",

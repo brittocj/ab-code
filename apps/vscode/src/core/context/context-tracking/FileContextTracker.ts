@@ -1,5 +1,5 @@
 import { getTaskMetadata, saveTaskMetadata } from "@core/storage/disk";
-import type { ClineMessage } from "@shared/ExtensionMessage";
+import type { AbCodeMessage } from "@shared/ExtensionMessage";
 import chokidar, { type FSWatcher } from "chokidar";
 import * as path from "path";
 import type { Controller } from "@/core/controller";
@@ -28,7 +28,7 @@ export class FileContextTracker {
 	// File tracking and watching
 	private fileWatchers = new Map<string, FSWatcher>();
 	private recentlyModifiedFiles = new Set<string>();
-	private recentlyEditedByCline = new Set<string>();
+	private recentlyEditedByAbCode = new Set<string>();
 
 	constructor(controller: Controller, taskId: string) {
 		this.controller = controller;
@@ -67,8 +67,8 @@ export class FileContextTracker {
 
 		// Track file changes
 		watcher.on("change", () => {
-			if (this.recentlyEditedByCline.has(filePath)) {
-				this.recentlyEditedByCline.delete(filePath); // This was an edit by AB Code, no need to inform AB Code
+			if (this.recentlyEditedByAbCode.has(filePath)) {
+				this.recentlyEditedByAbCode.delete(filePath); // This was an edit by AB Code, no need to inform AB Code
 			} else {
 				this.recentlyModifiedFiles.add(filePath); // This was a user edit, we will inform AB Code
 				this.trackFileContext(filePath, "user_edited"); // Update the task metadata with file tracking
@@ -85,7 +85,7 @@ export class FileContextTracker {
 	 */
 	async trackFileContext(
 		filePath: string,
-		operation: "read_tool" | "user_edited" | "cline_edited" | "file_mentioned",
+		operation: "read_tool" | "user_edited" | "abCode_edited" | "file_mentioned",
 	) {
 		try {
 			const cwd = await getCwd();
@@ -145,8 +145,8 @@ export class FileContextTracker {
 				path: filePath,
 				record_state: "active",
 				record_source: source,
-				cline_read_date: getLatestDateForField(filePath, "cline_read_date"),
-				cline_edit_date: getLatestDateForField(filePath, "cline_edit_date"),
+				abCode_read_date: getLatestDateForField(filePath, "abCode_read_date"),
+				abCode_edit_date: getLatestDateForField(filePath, "abCode_edit_date"),
 				user_edit_date: getLatestDateForField(filePath, "user_edit_date"),
 			};
 
@@ -157,16 +157,16 @@ export class FileContextTracker {
 					this.recentlyModifiedFiles.add(filePath);
 					break;
 
-				// cline_edited: AB Code has edited the file
-				case "cline_edited":
-					newEntry.cline_read_date = now;
-					newEntry.cline_edit_date = now;
+				// abCode_edited: AB Code has edited the file
+				case "abCode_edited":
+					newEntry.abCode_read_date = now;
+					newEntry.abCode_edit_date = now;
 					break;
 
 				// read_tool/file_mentioned: AB Code has read the file via a tool or file mention
 				case "read_tool":
 				case "file_mentioned":
-					newEntry.cline_read_date = now;
+					newEntry.abCode_read_date = now;
 					break;
 			}
 
@@ -189,8 +189,8 @@ export class FileContextTracker {
 	/**
 	 * Marks a file as edited by AB Code to prevent false positives in file watchers
 	 */
-	markFileAsEditedByCline(filePath: string): void {
-		this.recentlyEditedByCline.add(filePath);
+	markFileAsEditedByAbCode(filePath: string): void {
+		this.recentlyEditedByAbCode.add(filePath);
 	}
 
 	/**
@@ -210,7 +210,7 @@ export class FileContextTracker {
 	 */
 	async detectFilesEditedAfterMessage(
 		messageTs: number,
-		deletedMessages: ClineMessage[],
+		deletedMessages: AbCodeMessage[],
 	): Promise<string[]> {
 		const editedFiles: string[] = [];
 
@@ -220,12 +220,12 @@ export class FileContextTracker {
 
 			if (taskMetadata?.files_in_context) {
 				for (const fileEntry of taskMetadata.files_in_context) {
-					const clineEditedAfter =
-						fileEntry.cline_edit_date && fileEntry.cline_edit_date > messageTs;
+					const abCodeEditedAfter =
+						fileEntry.abCode_edit_date && fileEntry.abCode_edit_date > messageTs;
 					const userEditedAfter =
 						fileEntry.user_edit_date && fileEntry.user_edit_date > messageTs;
 
-					if (clineEditedAfter || userEditedAfter) {
+					if (abCodeEditedAfter || userEditedAfter) {
 						editedFiles.push(fileEntry.path);
 					}
 				}

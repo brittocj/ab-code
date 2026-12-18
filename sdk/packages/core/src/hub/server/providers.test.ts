@@ -6,7 +6,7 @@ import type { HubReplyEnvelope } from "@ab-code/shared";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import WebSocket from "ws";
 import { LocalRuntimeHost } from "../../runtime/host/local-runtime-host";
-import { resetClineRecommendedModelsCacheForTests } from "../../services/llms/ab-code-recommended-models";
+import { resetAbCodeRecommendedModelsCacheForTests } from "../../services/llms/ab-code-recommended-models";
 import { clearLiveModelsCatalogCache } from "../../services/llms/provider-defaults";
 import * as ProviderRegistry from "../../services/providers/local-provider-registry";
 import { ProviderSettingsManager } from "../../services/storage/provider-settings-manager";
@@ -46,9 +46,9 @@ function createTestRuntimeOptions() {
 beforeEach(async () => {
 	transportStopped = false;
 	root = await mkdtemp(join(tmpdir(), "hub-providers-"));
-	vi.stubEnv("CLINE_DATA_DIR", root);
-	vi.stubEnv("CLINE_DIR", root);
-	vi.stubEnv("CLINE_HOME_DIR", root);
+	vi.stubEnv("AB_CODE_DATA_DIR", root);
+	vi.stubEnv("AB_CODE_DIR", root);
+	vi.stubEnv("AB_CODE_HOME_DIR", root);
 	send.mockReset();
 	vi.stubGlobal(
 		"fetch",
@@ -83,7 +83,7 @@ afterEach(async () => {
 	} finally {
 		vi.restoreAllMocks();
 		clearLiveModelsCatalogCache();
-		resetClineRecommendedModelsCacheForTests();
+		resetAbCodeRecommendedModelsCacheForTests();
 		vi.unstubAllGlobals();
 		vi.unstubAllEnvs();
 		await rm(root, { recursive: true, force: true });
@@ -422,7 +422,7 @@ describe("hub provider management", () => {
 				if (String(input) === "https://models.dev/api.json")
 					return Response.json({});
 				return Response.json({
-					clineCloud: [{ id: "ab-code-cloud/cloud-only", name: "Cloud Only" }],
+					abCodeCloud: [{ id: "ab-code-cloud/cloud-only", name: "Cloud Only" }],
 				});
 			}),
 		);
@@ -446,16 +446,16 @@ describe("hub provider management", () => {
 				apiKey: "old",
 				auth: { accountId: "account" },
 			}),
-		).toMatchObject({ clineCredentialsChanged: true });
+		).toMatchObject({ abCodeCredentialsChanged: true });
 		expect(
 			await api.saveSettings({
 				providerId: "ab-code",
 				baseUrl: "https://example.test",
 			}),
-		).toMatchObject({ clineCredentialsChanged: false });
+		).toMatchObject({ abCodeCredentialsChanged: false });
 		expect(
 			await api.saveSettings({ providerId: "ab-code", apiKey: "new" }),
-		).toMatchObject({ clineCredentialsChanged: true });
+		).toMatchObject({ abCodeCredentialsChanged: true });
 		await api.saveSettings({ providerId: "ab-code", baseUrl: "" });
 		expect(
 			new ProviderSettingsManager().getProviderSettings("ab-code")?.baseUrl,
@@ -494,14 +494,14 @@ describe("hub provider management", () => {
 		await writeFile(
 			join(root, "secrets.json"),
 			JSON.stringify({
-				"ab-code:clineAccountId": "legacy",
-				clineApiKey: "legacy-key",
+				"ab-code:abCodeAccountId": "legacy",
+				abCodeApiKey: "legacy-key",
 				unrelated: "keep",
 			}),
 		);
 		expect(
 			await api.saveSettings({ providerId: "ab-code-pass", enabled: false }),
-		).toMatchObject({ enabled: false, clineCredentialsChanged: true });
+		).toMatchObject({ enabled: false, abCodeCredentialsChanged: true });
 		expect(
 			new ProviderSettingsManager().getProviderSettings("ab-code"),
 		).toBeUndefined();
@@ -515,7 +515,7 @@ describe("hub provider management", () => {
 		expect(result.recommended.length).toBeGreaterThan(0);
 		expect(result).toMatchObject({
 			free: expect.any(Array),
-			clinePass: expect.any(Array),
+			abCodePass: expect.any(Array),
 		});
 	});
 

@@ -79,7 +79,7 @@
  * 1. Verify proxy env vars: `echo $http_proxy $https_proxy`
  * 2. Check certificates: `echo $NODE_EXTRA_CA_CERTS` (should point to PEM file)
  * 3. View logs: check for network-related failures in ~/.ab-code/data/logs/ab-code.log
- *    (CLI, override with CLINE_LOG_PATH). If the hub is involved, also check
+ *    (CLI, override with AB_CODE_LOG_PATH). If the hub is involved, also check
  *    ~/.ab-code/data/logs/hub-daemon.log. In JetBrains, check
  *    ~/.ab-code/ab-code-core-service.log, which every open project's core writes to.
  * 4. Test connection: Use `curl -x host:port` etc. to isolate proxy

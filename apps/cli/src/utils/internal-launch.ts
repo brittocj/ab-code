@@ -2,7 +2,7 @@ import { existsSync } from "node:fs";
 import { isAbsolute, resolve as resolvePath } from "node:path";
 import {
 	augmentNodeCommandForDebug,
-	type ClineDebugRole,
+	type AbCodeDebugRole,
 	isBunEmbeddedModulePath,
 } from "@ab-code/shared";
 
@@ -12,7 +12,7 @@ export interface ResolveCliLaunchSpecOptions {
 	execArgv?: string[];
 	cwd?: string;
 	env?: NodeJS.ProcessEnv;
-	debugRole?: ClineDebugRole;
+	debugRole?: AbCodeDebugRole;
 }
 
 export interface CliLaunchSpec {

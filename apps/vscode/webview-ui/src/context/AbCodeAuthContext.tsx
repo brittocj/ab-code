@@ -6,7 +6,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { AccountServiceClient } from "@/services/grpc-client"
 
 // Define User type (you may need to adjust this based on your actual User type)
-export interface ClineUser {
+export interface AbCodeUser {
 	uid: string
 	email?: string
 	displayName?: string
@@ -15,8 +15,8 @@ export interface ClineUser {
 	dataPrivacyPath?: string
 }
 
-export interface ClineAuthContextType {
-	clineUser: ClineUser | null
+export interface AbCodeAuthContextType {
+	abCodeUser: AbCodeUser | null
 	organizations: UserOrganization[] | null
 	activeOrganization: UserOrganization | null
 	accountSwitch: { organizationId: string | undefined; slow: boolean } | null
@@ -24,10 +24,10 @@ export interface ClineAuthContextType {
 	switchOrganization: (organizationId?: string) => Promise<boolean>
 }
 
-export const ClineAuthContext = createContext<ClineAuthContextType | undefined>(undefined)
+export const AbCodeAuthContext = createContext<AbCodeAuthContextType | undefined>(undefined)
 
-export const ClineAuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-	const [user, setUser] = useState<ClineUser | null>(null)
+export const AbCodeAuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+	const [user, setUser] = useState<AbCodeUser | null>(null)
 	const [userOrganizations, setUserOrganizations] = useState<UserOrganization[] | null>(null)
 	const organizationsRequestIdRef = useRef(0)
 	const userIdRef = useRef<string | undefined>(undefined)
@@ -35,7 +35,7 @@ export const ClineAuthProvider: React.FC<{ children: React.ReactNode }> = ({ chi
 	// A switch that reported an error may still commit on the server. Its error is
 	// retracted once the newest read shows the requested account active.
 	const unconfirmedSwitchRef = useRef<{ organizationId: string | undefined } | null>(null)
-	const [accountSwitch, setAccountSwitch] = useState<ClineAuthContextType["accountSwitch"]>(null)
+	const [accountSwitch, setAccountSwitch] = useState<AbCodeAuthContextType["accountSwitch"]>(null)
 	const [accountSwitchError, setAccountSwitchError] = useState<string | null>(null)
 
 	// Only the newest read may write context state, but every read returns the
@@ -116,7 +116,7 @@ export const ClineAuthProvider: React.FC<{ children: React.ReactNode }> = ({ chi
 	}, [userOrganizations])
 
 	useEffect(() => {
-		console.log("Extension: ClineAuthContext: user updated:", user?.uid)
+		console.log("Extension: AbCodeAuthContext: user updated:", user?.uid)
 	}, [user?.uid])
 
 	// Handle auth status update events
@@ -168,9 +168,9 @@ export const ClineAuthProvider: React.FC<{ children: React.ReactNode }> = ({ chi
 	}, [getUserOrganizations])
 
 	return (
-		<ClineAuthContext.Provider
+		<AbCodeAuthContext.Provider
 			value={{
-				clineUser: user,
+				abCodeUser: user,
 				organizations: userOrganizations,
 				activeOrganization,
 				accountSwitch,
@@ -178,19 +178,19 @@ export const ClineAuthProvider: React.FC<{ children: React.ReactNode }> = ({ chi
 				switchOrganization,
 			}}>
 			{children}
-		</ClineAuthContext.Provider>
+		</AbCodeAuthContext.Provider>
 	)
 }
 
-export const useClineAuth = () => {
-	const context = useContext(ClineAuthContext)
+export const useAbCodeAuth = () => {
+	const context = useContext(AbCodeAuthContext)
 	if (context === undefined) {
-		throw new Error("useClineAuth must be used within a ClineAuthProvider")
+		throw new Error("useAbCodeAuth must be used within a AbCodeAuthProvider")
 	}
 	return context
 }
 
-export const useClineSignIn = () => {
+export const useAbCodeSignIn = () => {
 	const [isLoading, setIsLoading] = useState(false)
 	const [authStatusMessage, setAuthStatusMessage] = useState<string | null>(null)
 

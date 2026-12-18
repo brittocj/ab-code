@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { ClineProviderRemovedError } from "../webview/lib/ab-code-provider-stage";
+import { AbCodeProviderRemovedError } from "../webview/lib/ab-code-provider-stage";
 import type { SidecarContext } from "./types";
 
 const hubCommand = vi.hoisted(() => vi.fn());
@@ -39,7 +39,7 @@ beforeEach(() => {
 	}));
 	refreshFlags.mockResolvedValue({
 		flags: {},
-		clineProviderStage: { stage: "removed" },
+		abCodeProviderStage: { stage: "removed" },
 	});
 });
 
@@ -60,7 +60,7 @@ describe("routine schedules in the removed stage", () => {
 		["trigger_routine_schedule", { schedule_id: "s1" }, "schedule.trigger"],
 	])("rejects %s for a AB Code provider", async (command, args, hubName) => {
 		await expect(run(command, args)).rejects.toBeInstanceOf(
-			ClineProviderRemovedError,
+			AbCodeProviderRemovedError,
 		);
 		expect(hubCommand.mock.calls.map(([name]) => name)).not.toContain(hubName);
 	});
@@ -91,7 +91,7 @@ describe("routine schedules in the removed stage", () => {
 	it("still triggers schedules in the warning stage", async () => {
 		refreshFlags.mockResolvedValue({
 			flags: {},
-			clineProviderStage: { stage: "warning" },
+			abCodeProviderStage: { stage: "warning" },
 		});
 		await run("trigger_routine_schedule", { schedule_id: "s1" });
 		expect(hubCommand).toHaveBeenCalledWith(

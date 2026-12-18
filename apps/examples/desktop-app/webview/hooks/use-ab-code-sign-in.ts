@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import {
-	cancelClineOAuthLogin,
+	cancelAbCodeOAuthLogin,
 	runProviderOAuthLogin,
 } from "@/lib/provider-connection";
 
-export function useClineSignIn({
+export function useAbCodeSignIn({
 	onSuccess,
 	onSettled,
 }: {
@@ -44,7 +44,7 @@ export function useClineSignIn({
 		setCancelling(true);
 		setError(null);
 		try {
-			await cancelClineOAuthLogin();
+			await cancelAbCodeOAuthLogin();
 		} catch (error) {
 			setError(
 				`Could not cancel sign-in: ${error instanceof Error ? error.message : String(error)}`,

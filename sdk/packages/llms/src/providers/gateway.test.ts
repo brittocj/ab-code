@@ -256,11 +256,11 @@ async function captureReasoningOptions({
 	defaults?: GatewayModelHandleOptions;
 }): Promise<unknown> {
 	mockSuccessfulStream();
-	const isCline = providerId === "ab-code";
-	const modelId = isCline ? "anthropic/claude-sonnet-4.6" : "openai/gpt-5.4";
+	const isAbCode = providerId === "ab-code";
+	const modelId = isAbCode ? "anthropic/claude-sonnet-4.6" : "openai/gpt-5.4";
 	const gateway = createGateway({
 		providerConfigs: [
-			isCline
+			isAbCode
 				? {
 						providerId: "ab-code",
 						apiKey: "ab-code-key",

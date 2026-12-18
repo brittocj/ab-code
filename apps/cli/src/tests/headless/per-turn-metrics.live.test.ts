@@ -23,11 +23,11 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "@microsoft/tui-test";
 import {
-	CLINE_BIN,
+	AB_CODE_BIN,
 	EXIT_CODE_SUCCESS,
 	TERMINAL_WIDE,
 } from "../helpers/constants.js";
-import { clineEnv } from "../helpers/env.js";
+import { abCodeEnv } from "../helpers/env.js";
 import { expectExitCode, expectVisible } from "../helpers/terminal.js";
 
 function findMessagesArtifacts(root: string): string[] {
@@ -55,13 +55,13 @@ test.describe("per-turn metrics in messages.json — multi-iteration @live", () 
 	const sessionDataDir = mkdtempSync(join(tmpdir(), "ab-code-per-turn-metrics-"));
 	test.use({
 		program: {
-			file: CLINE_BIN,
+			file: AB_CODE_BIN,
 			args: ["--act", "--json", "run echo hello then summarize"],
 		},
 		...TERMINAL_WIDE,
-		env: clineEnv("default", {
-			CLINE_VCR_CASSETTE: "./fixtures/per-turn-metrics.json",
-			CLINE_SESSION_DATA_DIR: sessionDataDir,
+		env: abCodeEnv("default", {
+			AB_CODE_VCR_CASSETTE: "./fixtures/per-turn-metrics.json",
+			AB_CODE_SESSION_DATA_DIR: sessionDataDir,
 		}),
 	});
 

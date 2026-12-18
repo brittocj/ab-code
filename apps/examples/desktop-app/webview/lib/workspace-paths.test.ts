@@ -277,7 +277,7 @@ describe("workspace paths", () => {
 				isTaskWorktreePath("/Users/beatrix/.ab-code/worktrees/5e0b3/sdk-wip"),
 			).toBe(false);
 
-			// A custom CLINE_DIR moves the root away from ~/.ab-code.
+			// A custom AB_CODE_DIR moves the root away from ~/.ab-code.
 			registerTaskWorktreeRoot("/srv/ab-code-dir/worktrees/");
 			expect(isTaskWorktreePath("/srv/ab-code-dir/worktrees/5e0b3/sdk-wip")).toBe(
 				true,

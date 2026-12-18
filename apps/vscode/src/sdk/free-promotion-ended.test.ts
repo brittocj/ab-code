@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { ClineError, ClineErrorType } from "../services/error/AbCodeError"
+import { AbCodeError, AbCodeErrorType } from "../services/error/AbCodeError"
 import { reshapeErrorForWebview } from "./message-translator"
 
 // Once a free promotion ends the ab-code-free/ model is removed from the catalog
@@ -10,10 +10,10 @@ describe("reshapeErrorForWebview - free promotion ended", () => {
 		const payload = reshapeErrorForWebview({ message: "Error 404: Model not found" }, "ab-code", "ab-code-free/glm-5")
 
 		const parsed = JSON.parse(payload)
-		expect(parsed.code).toBe("cline_free_promotion_ended")
+		expect(parsed.code).toBe("abCode_free_promotion_ended")
 		expect(parsed.modelId).toBe("ab-code-free/glm-5")
 		expect(parsed.providerId).toBe("ab-code")
-		expect(parsed.details?.code).toBe("cline_free_promotion_ended")
+		expect(parsed.details?.code).toBe("abCode_free_promotion_ended")
 	})
 
 	it("keeps the selected provider id, so ab-code-pass selections stay attributed", () => {
@@ -22,11 +22,11 @@ describe("reshapeErrorForWebview - free promotion ended", () => {
 		expect(JSON.parse(payload).providerId).toBe("ab-code-pass")
 	})
 
-	it("round-trips into the webview's ClineFreePromotionEnded classification", () => {
+	it("round-trips into the webview's AbCodeFreePromotionEnded classification", () => {
 		const payload = reshapeErrorForWebview({ message: "Error 404: Model not found" }, "ab-code", "ab-code-free/glm-5")
 
-		const clineError = ClineError.parse(payload)
-		expect(clineError && ClineError.getErrorType(clineError)).toBe(ClineErrorType.ClineFreePromotionEnded)
+		const abCodeError = AbCodeError.parse(payload)
+		expect(abCodeError && AbCodeError.getErrorType(abCodeError)).toBe(AbCodeErrorType.AbCodeFreePromotionEnded)
 	})
 
 	it("leaves model-not-found for a paid model on the generic guidance path", () => {

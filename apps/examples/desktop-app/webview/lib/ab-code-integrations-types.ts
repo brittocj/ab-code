@@ -1,9 +1,9 @@
-export type ClineIntegration = {
+export type AbCodeIntegration = {
 	provider?: string;
 	created_at?: string;
 };
 
-export type ClineGitHubRepository = {
+export type AbCodeGitHubRepository = {
 	id?: number;
 	name?: string;
 	full_name?: string;
@@ -14,8 +14,8 @@ export type ClineGitHubRepository = {
 export const GITHUB_INTEGRATION_PROVIDER = "github";
 
 export function findGitHubIntegration(
-	integrations: ClineIntegration[],
-): ClineIntegration | undefined {
+	integrations: AbCodeIntegration[],
+): AbCodeIntegration | undefined {
 	return integrations.find(
 		(integration) => integration?.provider === GITHUB_INTEGRATION_PROVIDER,
 	);

@@ -296,7 +296,7 @@ describe("resolveModelInfo", () => {
 		const { resolveModelInfo } = await import("../resolveModelInfo")
 		const store = makeStore({ providerId: parseProviderId("ab-code-pass") })
 		const catalog = makeCatalog()
-		// The ab-code-pass catalog carries the endpoint's clinePass bucket plus the
+		// The ab-code-pass catalog carries the endpoint's abCodePass bucket plus the
 		// AB Code free models (zero-priced, OpenRouter-style ids without the
 		// ab-code-pass/ prefix). Selecting a free model must not be replaced by the
 		// default pass model.

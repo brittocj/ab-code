@@ -6,20 +6,20 @@ import { runDashboardCommand, waitForProcessShutdown } from "./dashboard";
 
 const ENV_KEYS = [
 	"WORKSPACE_ROOT",
-	"CLINE_DIR",
-	"CLINE_SANDBOX",
-	"CLINE_SANDBOX_DATA_DIR",
-	"CLINE_DATA_DIR",
-	"CLINE_DB_DATA_DIR",
-	"CLINE_SESSION_DATA_DIR",
-	"CLINE_TEAM_DATA_DIR",
-	"CLINE_PROVIDER_SETTINGS_PATH",
-	"CLINE_HOOKS_LOG_PATH",
+	"AB_CODE_DIR",
+	"AB_CODE_SANDBOX",
+	"AB_CODE_SANDBOX_DATA_DIR",
+	"AB_CODE_DATA_DIR",
+	"AB_CODE_DB_DATA_DIR",
+	"AB_CODE_SESSION_DATA_DIR",
+	"AB_CODE_TEAM_DATA_DIR",
+	"AB_CODE_PROVIDER_SETTINGS_PATH",
+	"AB_CODE_HOOKS_LOG_PATH",
 	"HOST",
-	"CLINE_HUB_DASHBOARD_PORT",
+	"AB_CODE_HUB_DASHBOARD_PORT",
 	"PUBLIC_URL",
 	"ROOM_SECRET",
-	"CLINE_HUB_WEBVIEW_DIST_DIR",
+	"AB_CODE_HUB_WEBVIEW_DIST_DIR",
 ] as const;
 
 const originalEnv = Object.fromEntries(
@@ -46,8 +46,8 @@ describe("runDashboardCommand", () => {
 		let observedEnv:
 			| {
 					workspaceRoot: string | undefined;
-					clineDir: string | undefined;
-					clineDataDir: string | undefined;
+					abCodeDir: string | undefined;
+					abCodeDataDir: string | undefined;
 					providerSettingsPath: string | undefined;
 					host: string | undefined;
 					port: string | undefined;
@@ -58,7 +58,7 @@ describe("runDashboardCommand", () => {
 			| undefined;
 		const webviewDistDir = mkdtempSync(join(tmpdir(), "ab-code-webview-dist-"));
 		mkdirSync(webviewDistDir, { recursive: true });
-		process.env.CLINE_HUB_WEBVIEW_DIST_DIR = webviewDistDir;
+		process.env.AB_CODE_HUB_WEBVIEW_DIST_DIR = webviewDistDir;
 
 		const exitCode = await runDashboardCommand({
 			configDir: "/tmp/ab-code-config",
@@ -75,14 +75,14 @@ describe("runDashboardCommand", () => {
 			startServer: async () => {
 				observedEnv = {
 					workspaceRoot: process.env.WORKSPACE_ROOT,
-					clineDir: process.env.CLINE_DIR,
-					clineDataDir: process.env.CLINE_DATA_DIR,
-					providerSettingsPath: process.env.CLINE_PROVIDER_SETTINGS_PATH,
+					abCodeDir: process.env.AB_CODE_DIR,
+					abCodeDataDir: process.env.AB_CODE_DATA_DIR,
+					providerSettingsPath: process.env.AB_CODE_PROVIDER_SETTINGS_PATH,
 					host: process.env.HOST,
-					port: process.env.CLINE_HUB_DASHBOARD_PORT,
+					port: process.env.AB_CODE_HUB_DASHBOARD_PORT,
 					publicUrl: process.env.PUBLIC_URL,
 					roomSecret: process.env.ROOM_SECRET,
-					webviewDistDir: process.env.CLINE_HUB_WEBVIEW_DIST_DIR,
+					webviewDistDir: process.env.AB_CODE_HUB_WEBVIEW_DIST_DIR,
 				};
 				return {
 					listenUrl: "http://127.0.0.1:9090/",
@@ -103,8 +103,8 @@ describe("runDashboardCommand", () => {
 		expect(exitCode).toBe(0);
 		expect(observedEnv).toEqual({
 			workspaceRoot: resolve("sdk"),
-			clineDir: "/tmp/ab-code-config",
-			clineDataDir: resolve("sdk", ".ab-code-dashboard-data"),
+			abCodeDir: "/tmp/ab-code-config",
+			abCodeDataDir: resolve("sdk", ".ab-code-dashboard-data"),
 			providerSettingsPath: join(
 				resolve("sdk", ".ab-code-dashboard-data"),
 				"settings",
@@ -122,7 +122,7 @@ describe("runDashboardCommand", () => {
 		expect(output.join("\n")).toContain("ws://127.0.0.1:25463/hub");
 		expect(errors).toEqual([]);
 		expect(process.env.WORKSPACE_ROOT).toBe(originalEnv.WORKSPACE_ROOT);
-		expect(process.env.CLINE_HUB_WEBVIEW_DIST_DIR).toBe(webviewDistDir);
+		expect(process.env.AB_CODE_HUB_WEBVIEW_DIST_DIR).toBe(webviewDistDir);
 	});
 
 	it("honors --no-open behavior", async () => {

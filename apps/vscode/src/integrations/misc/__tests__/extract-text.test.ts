@@ -19,7 +19,7 @@ describe("extractTextFromFile (.xlsx)", () => {
 			"--- Sheet: Details ---",
 			"Kind\tValue",
 			"Rich text\tbold and plain",
-			"Hyperlink\tCline (https://ab-code.bot)",
+			"Hyperlink\tAbCode (https://ab-code.bot)",
 			"Uncached formula\t[Formula: A1&B1]",
 			"Error\t[Error: #DIV/0!]",
 			"Unicode\théllo wörld ✓",

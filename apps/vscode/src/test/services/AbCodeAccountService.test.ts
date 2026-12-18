@@ -1,11 +1,11 @@
 import { afterEach, beforeEach, describe, it } from "bun:test"
 import * as assert from "assert"
 import sinon from "sinon"
-import { ClineAccountService } from "@/services/account/ClineAccountService"
+import { AbCodeAccountService } from "@/services/account/AbCodeAccountService"
 import { AuthService } from "@/services/auth/AuthService"
 
-describe("ClineAccountService.fetchUserRemoteConfig", () => {
-	let service: ClineAccountService
+describe("AbCodeAccountService.fetchUserRemoteConfig", () => {
+	let service: AbCodeAccountService
 	let sandbox: sinon.SinonSandbox
 	let authStub: { getAuthToken: sinon.SinonStub }
 
@@ -13,7 +13,7 @@ describe("ClineAccountService.fetchUserRemoteConfig", () => {
 		sandbox = sinon.createSandbox()
 		authStub = { getAuthToken: sandbox.stub().resolves("token") }
 		sandbox.stub(AuthService, "getInstance").returns(authStub as unknown as AuthService)
-		service = new ClineAccountService()
+		service = new AbCodeAccountService()
 	})
 
 	afterEach(() => {
@@ -81,14 +81,14 @@ describe("ClineAccountService.fetchUserRemoteConfig", () => {
 	})
 })
 
-describe("ClineAccountService.fetchFeaturebaseToken", () => {
-	let service: ClineAccountService
+describe("AbCodeAccountService.fetchFeaturebaseToken", () => {
+	let service: AbCodeAccountService
 	let sandbox: sinon.SinonSandbox
 
 	beforeEach(() => {
 		sandbox = sinon.createSandbox()
 		sandbox.stub(AuthService, "getInstance").returns({} as AuthService)
-		service = new ClineAccountService()
+		service = new AbCodeAccountService()
 	})
 
 	afterEach(() => {

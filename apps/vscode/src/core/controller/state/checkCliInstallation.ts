@@ -1,5 +1,5 @@
 import { Boolean } from "@shared/proto/ab-code/common"
-import { isClineCliInstalled } from "@/utils/cli-detector"
+import { isAbCodeCliInstalled } from "@/utils/cli-detector"
 import type { Controller } from ".."
 
 /**
@@ -9,7 +9,7 @@ import type { Controller } from ".."
  */
 export async function checkCliInstallation(_controller: Controller): Promise<Boolean> {
 	try {
-		const isInstalled = await isClineCliInstalled()
+		const isInstalled = await isAbCodeCliInstalled()
 		return Boolean.create({ value: isInstalled })
 	} catch {
 		return Boolean.create({ value: false })

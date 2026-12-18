@@ -872,7 +872,7 @@ export function CustomizationSectionView({
 	const { projectRules, globalRules } = useMemo(() => {
 		const normalizedRoot = normalizePath(workspaceRoot).replace(/\/+$/, "");
 		const workspaceRuleRoots = workspaceRoot
-			? [`${normalizedRoot}/.clinerules`, `${normalizedRoot}/.ab-code/rules`]
+			? [`${normalizedRoot}/.abCoderules`, `${normalizedRoot}/.ab-code/rules`]
 			: [];
 		const project: RuleItem[] = [];
 		const global: RuleItem[] = [];
@@ -902,7 +902,7 @@ export function CustomizationSectionView({
 			if (
 				normalizedRoot &&
 				normalized.startsWith(`${normalizedRoot}/`) &&
-				normalized.includes("/.clinerules/hooks")
+				normalized.includes("/.abCoderules/hooks")
 			) {
 				project.push(hook);
 			} else {
@@ -1001,7 +1001,7 @@ export function CustomizationSectionView({
 		],
 		[globalPlugins, projectPlugins],
 	);
-	const clinePlugins = useMemo(
+	const abCodePlugins = useMemo(
 		() => scopedPlugins.filter(({ plugin }) => plugin.agentPlugin !== true),
 		[scopedPlugins],
 	);
@@ -1720,11 +1720,11 @@ export function CustomizationSectionView({
 
 					<div className="mb-6">
 						<h3 className="mb-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-							AB Code Plugins ({clinePlugins.length})
+							AB Code Plugins ({abCodePlugins.length})
 						</h3>
 						<div className="flex flex-col gap-3">
-							{clinePlugins.map((plugin) => renderPluginCard(plugin))}
-							{clinePlugins.length === 0 && (
+							{abCodePlugins.map((plugin) => renderPluginCard(plugin))}
+							{abCodePlugins.length === 0 && (
 								<p className="rounded-lg border border-dashed border-border px-4 py-3 text-sm text-muted-foreground">
 									No AB Code Plugins found.
 								</p>

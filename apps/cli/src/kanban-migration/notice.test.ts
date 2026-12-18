@@ -9,11 +9,11 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import {
-	getClineCliMigrationNotice,
-	isClineCliNoticeShown,
-	markClineCliMigrationNoticeShown,
+	getAbCodeCliMigrationNotice,
+	isAbCodeCliNoticeShown,
+	markAbCodeCliMigrationNoticeShown,
 	resolveCliNoticeStatePath,
-	shouldSuppressClineCliMigrationNoticeForActiveProvider,
+	shouldSuppressAbCodeCliMigrationNoticeForActiveProvider,
 } from "./notice";
 
 const tempDirs: string[] = [];
@@ -34,20 +34,20 @@ describe("migration notice", () => {
 	it("remembers a provider stage notice per stage", () => {
 		const dataDir = createTempDataDir();
 		const warning = "ab-code-cli-ab-code-provider-warning";
-		expect(isClineCliNoticeShown(warning, dataDir)).toBe(false);
+		expect(isAbCodeCliNoticeShown(warning, dataDir)).toBe(false);
 
-		markClineCliMigrationNoticeShown(dataDir, warning);
+		markAbCodeCliMigrationNoticeShown(dataDir, warning);
 
-		expect(isClineCliNoticeShown(warning, dataDir)).toBe(true);
+		expect(isAbCodeCliNoticeShown(warning, dataDir)).toBe(true);
 		expect(
-			isClineCliNoticeShown("ab-code-cli-ab-code-provider-removed", dataDir),
+			isAbCodeCliNoticeShown("ab-code-cli-ab-code-provider-removed", dataDir),
 		).toBe(false);
 	});
 
 	it("returns the notice for a fresh data dir", () => {
 		const dataDir = createTempDataDir();
 
-		expect(getClineCliMigrationNotice(dataDir)?.title).toBe("Try ClinePass");
+		expect(getAbCodeCliMigrationNotice(dataDir)?.title).toBe("Try AbCodePass");
 	});
 
 	it("shows when only the old Kanban notice was marked as shown", () => {
@@ -64,7 +64,7 @@ describe("migration notice", () => {
 			"utf8",
 		);
 
-		expect(getClineCliMigrationNotice(dataDir)?.id).toBe(
+		expect(getAbCodeCliMigrationNotice(dataDir)?.id).toBe(
 			"ab-code-cli-ab-code-pass-intro",
 		);
 	});
@@ -72,18 +72,18 @@ describe("migration notice", () => {
 	it("does not show after every notice is marked as shown", () => {
 		const dataDir = createTempDataDir();
 
-		markClineCliMigrationNoticeShown(dataDir);
-		markClineCliMigrationNoticeShown(dataDir, "ab-code-cli-desktop-launch");
+		markAbCodeCliMigrationNoticeShown(dataDir);
+		markAbCodeCliMigrationNoticeShown(dataDir, "ab-code-cli-desktop-launch");
 
-		expect(getClineCliMigrationNotice(dataDir)).toBeUndefined();
+		expect(getAbCodeCliMigrationNotice(dataDir)).toBeUndefined();
 	});
 
-	it("shows the desktop launch notice once the ClinePass intro was shown", () => {
+	it("shows the desktop launch notice once the AbCodePass intro was shown", () => {
 		const dataDir = createTempDataDir();
 
-		markClineCliMigrationNoticeShown(dataDir);
+		markAbCodeCliMigrationNoticeShown(dataDir);
 
-		const notice = getClineCliMigrationNotice(dataDir);
+		const notice = getAbCodeCliMigrationNotice(dataDir);
 		expect(notice?.id).toBe("ab-code-cli-desktop-launch");
 		expect(notice?.url).toBe("https://ab-code.bot/desktop");
 	});
@@ -91,7 +91,7 @@ describe("migration notice", () => {
 	it("shows only one notice per launch", () => {
 		const dataDir = createTempDataDir();
 
-		expect(getClineCliMigrationNotice(dataDir)?.id).toBe(
+		expect(getAbCodeCliMigrationNotice(dataDir)?.id).toBe(
 			"ab-code-cli-ab-code-pass-intro",
 		);
 	});
@@ -99,23 +99,23 @@ describe("migration notice", () => {
 	it("marks the desktop launch notice as shown by id", () => {
 		const dataDir = createTempDataDir();
 
-		markClineCliMigrationNoticeShown(dataDir);
-		markClineCliMigrationNoticeShown(dataDir, "ab-code-cli-desktop-launch");
+		markAbCodeCliMigrationNoticeShown(dataDir);
+		markAbCodeCliMigrationNoticeShown(dataDir, "ab-code-cli-desktop-launch");
 
 		const rawState = readFileSync(resolveCliNoticeStatePath(dataDir), "utf8");
 		expect(rawState).toContain('"ab-code-cli-ab-code-pass-intro": true');
 		expect(rawState).toContain('"ab-code-cli-desktop-launch": true');
-		expect(getClineCliMigrationNotice(dataDir)).toBeUndefined();
+		expect(getAbCodeCliMigrationNotice(dataDir)).toBeUndefined();
 	});
 
 	it("shows after the notice is marked as shown when forced", () => {
 		const dataDir = createTempDataDir();
 
-		markClineCliMigrationNoticeShown(dataDir);
+		markAbCodeCliMigrationNoticeShown(dataDir);
 
 		expect(
-			getClineCliMigrationNotice(dataDir, {
-				CLINE_FORCE_CLINE_PASS_NOTICE: "1",
+			getAbCodeCliMigrationNotice(dataDir, {
+				AB_CODE_FORCE_AB_CODE_PASS_NOTICE: "1",
 			}),
 		).toBeDefined();
 	});
@@ -124,17 +124,17 @@ describe("migration notice", () => {
 		const dataDir = createTempDataDir();
 
 		expect(
-			getClineCliMigrationNotice(dataDir, {
-				CLINE_DISABLE_CLINE_PASS_NOTICE: "1",
+			getAbCodeCliMigrationNotice(dataDir, {
+				AB_CODE_DISABLE_AB_CODE_PASS_NOTICE: "1",
 			}),
 		).toBeUndefined();
 	});
 
-	it("does not show the ClinePass intro when ClinePass is already the active provider", () => {
+	it("does not show the AbCodePass intro when AbCodePass is already the active provider", () => {
 		const dataDir = createTempDataDir();
 
 		expect(
-			getClineCliMigrationNotice(
+			getAbCodeCliMigrationNotice(
 				dataDir,
 				{},
 				{ activeProviderId: "ab-code-pass" },
@@ -142,35 +142,35 @@ describe("migration notice", () => {
 		).toBe("ab-code-cli-desktop-launch");
 	});
 
-	it("skips the ClinePass intro when hidden", () => {
+	it("skips the AbCodePass intro when hidden", () => {
 		const dataDir = createTempDataDir();
 
 		expect(
-			getClineCliMigrationNotice(dataDir, {}, { hideClinePass: true })?.id,
+			getAbCodeCliMigrationNotice(dataDir, {}, { hideAbCodePass: true })?.id,
 		).toBe("ab-code-cli-desktop-launch");
 	});
 
-	it("suppresses the active ClinePass provider even when the provider id has surrounding whitespace", () => {
+	it("suppresses the active AbCodePass provider even when the provider id has surrounding whitespace", () => {
 		expect(
-			shouldSuppressClineCliMigrationNoticeForActiveProvider(" ab-code-pass "),
+			shouldSuppressAbCodeCliMigrationNoticeForActiveProvider(" ab-code-pass "),
 		).toBe(true);
 	});
 
-	it("does not suppress the active ClinePass provider when forced", () => {
+	it("does not suppress the active AbCodePass provider when forced", () => {
 		expect(
-			shouldSuppressClineCliMigrationNoticeForActiveProvider("ab-code-pass", {
-				CLINE_FORCE_CLINE_PASS_NOTICE: "1",
+			shouldSuppressAbCodeCliMigrationNoticeForActiveProvider("ab-code-pass", {
+				AB_CODE_FORCE_AB_CODE_PASS_NOTICE: "1",
 			}),
 		).toBe(false);
 	});
 
-	it("shows for the active ClinePass provider when forced", () => {
+	it("shows for the active AbCodePass provider when forced", () => {
 		const dataDir = createTempDataDir();
 
 		expect(
-			getClineCliMigrationNotice(
+			getAbCodeCliMigrationNotice(
 				dataDir,
-				{ CLINE_FORCE_CLINE_PASS_NOTICE: "1" },
+				{ AB_CODE_FORCE_AB_CODE_PASS_NOTICE: "1" },
 				{ activeProviderId: "ab-code-pass" },
 			),
 		).toBeDefined();
@@ -180,9 +180,9 @@ describe("migration notice", () => {
 		const dataDir = createTempDataDir();
 
 		expect(
-			getClineCliMigrationNotice(dataDir, {
-				CLINE_DISABLE_CLINE_PASS_NOTICE: "1",
-				CLINE_FORCE_CLINE_PASS_NOTICE: "1",
+			getAbCodeCliMigrationNotice(dataDir, {
+				AB_CODE_DISABLE_AB_CODE_PASS_NOTICE: "1",
+				AB_CODE_FORCE_AB_CODE_PASS_NOTICE: "1",
 			}),
 		).toBeDefined();
 	});
@@ -190,11 +190,11 @@ describe("migration notice", () => {
 	it("marks the notice as shown", () => {
 		const dataDir = createTempDataDir();
 
-		markClineCliMigrationNoticeShown(dataDir);
+		markAbCodeCliMigrationNoticeShown(dataDir);
 
 		const rawState = readFileSync(resolveCliNoticeStatePath(dataDir), "utf8");
 		expect(rawState).toContain("ab-code-cli-ab-code-pass-intro");
-		expect(getClineCliMigrationNotice(dataDir)?.id).not.toBe(
+		expect(getAbCodeCliMigrationNotice(dataDir)?.id).not.toBe(
 			"ab-code-cli-ab-code-pass-intro",
 		);
 	});

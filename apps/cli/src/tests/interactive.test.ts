@@ -1,15 +1,15 @@
 import { expect, test } from "@microsoft/tui-test";
-import { CLINE_BIN } from "./helpers/constants.js";
-import { clineEnv } from "./helpers/env.js";
+import { AB_CODE_BIN } from "./helpers/constants.js";
+import { abCodeEnv } from "./helpers/env.js";
 import { waitForChatReady } from "./helpers/page-objects/chat.js";
 import { expectVisible, waitForTerminalExit } from "./helpers/terminal.js";
 
 test.describe("ab-code interactive basics", () => {
 	test.use({
-		program: { file: CLINE_BIN, args: [] },
+		program: { file: AB_CODE_BIN, args: [] },
 		rows: 50,
 		columns: 120,
-		env: clineEnv("default"),
+		env: abCodeEnv("default"),
 	});
 
 	test("shows logo, prompt, and hints", async ({ terminal }) => {
@@ -39,10 +39,10 @@ test.describe("ab-code interactive basics", () => {
 
 test.describe("ab-code interactive provider flag", () => {
 	test.use({
-		program: { file: CLINE_BIN, args: ["-P", "ab-code"] },
+		program: { file: AB_CODE_BIN, args: ["-P", "ab-code"] },
 		rows: 50,
 		columns: 120,
-		env: clineEnv("default"),
+		env: abCodeEnv("default"),
 	});
 
 	test("exits idle TUI after one Ctrl+C", async ({ terminal }) => {

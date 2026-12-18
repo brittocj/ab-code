@@ -5,8 +5,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useDialogPalette } from "../../hooks/use-theme";
 import type { DialogPalette } from "../../themes";
 import {
-	CLINE_MODEL_PICKER_TIER_LABELS,
-	type ClineModelPickerEntry,
+	AB_CODE_MODEL_PICKER_TIER_LABELS,
+	type AbCodeModelPickerEntry,
 	freeTierDescriptionFor,
 } from "./ab-code-model-picker";
 import { CHANGE_PROVIDER_ACTION } from "./model-selector";
@@ -14,9 +14,9 @@ import { ProviderRow } from "./provider-row";
 
 export const BROWSE_ALL_ACTION = "__browse_all__";
 
-type ClineModelEntriesState =
+type AbCodeModelEntriesState =
 	| { status: "loading"; message: string }
-	| { status: "loaded"; entries: ClineModelPickerEntry[] }
+	| { status: "loaded"; entries: AbCodeModelPickerEntry[] }
 	| { status: "error"; message: string };
 
 function tagColor(tag: string, palette: DialogPalette): string {
@@ -25,11 +25,11 @@ function tagColor(tag: string, palette: DialogPalette): string {
 	return palette.act;
 }
 
-export function ClineModelSelectorContent(
+export function AbCodeModelSelectorContent(
 	props: ChoiceContext<string> & {
 		currentModel: string;
 		currentProviderName: string;
-		entries: ClineModelPickerEntry[];
+		entries: AbCodeModelPickerEntry[];
 	},
 ) {
 	const {
@@ -65,7 +65,7 @@ export function ClineModelSelectorContent(
 					rows.push({
 						key: `tier-${entry.tier}`,
 						kind: "header",
-						label: CLINE_MODEL_PICKER_TIER_LABELS[entry.tier],
+						label: AB_CODE_MODEL_PICKER_TIER_LABELS[entry.tier],
 						description:
 							entry.tier === "free" ? freeTierDescription : undefined,
 						tags: [],
@@ -76,7 +76,7 @@ export function ClineModelSelectorContent(
 				rows.push({
 					key: entry.model.id,
 					kind: "model",
-					// Names arrive display-ready from fetchClineRecommendedModels
+					// Names arrive display-ready from fetchAbCodeRecommendedModels
 					label: entry.model.name || entry.model.id,
 					tags: entry.model.tags,
 					isCurrent: currentModel === entry.model.id,
@@ -216,16 +216,16 @@ export function ClineModelSelectorContent(
 	);
 }
 
-export function ClineModelSelectorDialogContent(
+export function AbCodeModelSelectorDialogContent(
 	props: ChoiceContext<string> & {
 		currentModel: string;
 		currentProviderName: string;
-		loadEntries: () => Promise<ClineModelPickerEntry[]>;
+		loadEntries: () => Promise<AbCodeModelPickerEntry[]>;
 	},
 ) {
 	const { dismiss, dialogId, loadEntries } = props;
 	const palette = useDialogPalette();
-	const [state, setState] = useState<ClineModelEntriesState>({
+	const [state, setState] = useState<AbCodeModelEntriesState>({
 		status: "loading",
 		message: "Loading AB Code models...",
 	});
@@ -268,7 +268,7 @@ export function ClineModelSelectorDialogContent(
 	}, dialogId);
 
 	if (state.status === "loaded") {
-		return <ClineModelSelectorContent {...props} entries={state.entries} />;
+		return <AbCodeModelSelectorContent {...props} entries={state.entries} />;
 	}
 
 	if (state.status === "error") {

@@ -26,7 +26,7 @@ import {
 	uninstallMarketplaceEntry as uninstallCoreMarketplaceEntry,
 	uninstallPlugin as uninstallLocalPlugin,
 } from "@ab-code/core";
-import { resolveClineDir } from "@ab-code/shared/storage";
+import { resolveAbCodeDir } from "@ab-code/shared/storage";
 import { deleteMcpServer, readMcpServersResponse } from "./mcp";
 import type { JsonRecord } from "./types";
 
@@ -86,7 +86,7 @@ const MAX_OUTPUT_CHARS = 12_000;
 const INSTALL_COMMAND_TIMEOUT_MS = 120_000;
 const OFFICIAL_PLUGINS_REPO = "https://github.com/ab-code/plugins.git";
 const MARKETPLACE_CATALOG_URL =
-	process.env.CLINE_MARKETPLACE_CATALOG_URL?.trim() ||
+	process.env.AB_CODE_MARKETPLACE_CATALOG_URL?.trim() ||
 	"https://ab-code.github.io/marketplace/catalog.json";
 const SECRET_PATTERN =
 	/(api[_ -]?key|access[_ -]?token|refresh[_ -]?token|auth(?:orization)?[_ -]?token|token|secret|password|authorization|credential)/i;
@@ -455,8 +455,8 @@ export function buildMarketplaceMcpInput(args: string[]): JsonRecord {
 	};
 }
 
-function resolveClineInvocation(): { command: string; argsPrefix: string[] } {
-	const wrapperPath = process.env.CLINE_WRAPPER_PATH?.trim();
+function resolveAbCodeInvocation(): { command: string; argsPrefix: string[] } {
+	const wrapperPath = process.env.AB_CODE_WRAPPER_PATH?.trim();
 	if (wrapperPath) {
 		return { command: wrapperPath, argsPrefix: [] };
 	}
@@ -590,7 +590,7 @@ function getOfficialPluginInstallPath(source: string): string | undefined {
 	if (!isOfficialPluginSlug(slug)) return undefined;
 	const sourceKey = `official:${OFFICIAL_PLUGINS_REPO}#plugins/${slug}`;
 	return join(
-		resolveClineDir(),
+		resolveAbCodeDir(),
 		"plugins",
 		"_installed",
 		"official",
@@ -647,7 +647,7 @@ function getSkillInstallCandidates(entry: MarketplaceInstallInput): string[] {
 
 function getGlobalSkillPaths(skillName: string): string[] {
 	return [
-		join(resolveClineDir(), "skills", skillName, "SKILL.md"),
+		join(resolveAbCodeDir(), "skills", skillName, "SKILL.md"),
 		join(resolveHomeDir(), ".agents", "skills", skillName, "SKILL.md"),
 	].filter((path, index, paths) => paths.indexOf(path) === index);
 }
@@ -814,7 +814,7 @@ async function installPlugin(
 			message: `${entry.name ?? entry.id} is already installed.`,
 		};
 	}
-	const { command, argsPrefix } = resolveClineInvocation();
+	const { command, argsPrefix } = resolveAbCodeInvocation();
 	const result = await spawnCommand(command, [
 		...argsPrefix,
 		"plugin",
@@ -855,7 +855,7 @@ export async function installMarketplaceEntry(
 	if (entry.type === "mcp") {
 		// Validate marketplace args before handing them to the CLI-backed installer.
 		buildMarketplaceMcpInput(entry.install.args ?? []);
-		const { command, argsPrefix } = resolveClineInvocation();
+		const { command, argsPrefix } = resolveAbCodeInvocation();
 		const result = await spawnCommand(command, [
 			...argsPrefix,
 			"mcp",

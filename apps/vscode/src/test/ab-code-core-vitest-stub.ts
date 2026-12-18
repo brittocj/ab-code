@@ -1,6 +1,6 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs"
-import { GENERATED_CLINE_RECOMMENDED_MODELS, getGeneratedModelsForProvider, MODEL_COLLECTIONS_BY_PROVIDER_ID } from "@ab-code/llms"
-import { CLINE_DEFAULT_MODEL_ID, type CoreSpawnReason } from "@ab-code/shared"
+import { GENERATED_AB_CODE_RECOMMENDED_MODELS, getGeneratedModelsForProvider, MODEL_COLLECTIONS_BY_PROVIDER_ID } from "@ab-code/llms"
+import { AB_CODE_DEFAULT_MODEL_ID, type CoreSpawnReason } from "@ab-code/shared"
 import { createFileReadExecutor } from "../../../../sdk/packages/core/src/extensions/tools/executors/file-read"
 
 export interface OAuthCredentials {
@@ -57,7 +57,7 @@ export function resolveModelsRegistryPath(): string {
 
 export function ensureCustomProvidersLoadedSync(): void {}
 
-export { toClineCoreStartInput } from "../../../../sdk/packages/core/src/ab-code-core/start-input"
+export { toAbCodeCoreStartInput } from "../../../../sdk/packages/core/src/ab-code-core/start-input"
 export {
 	parseRuleConfigFromMarkdown,
 	parseSkillConfigFromMarkdown,
@@ -75,13 +75,13 @@ export {
 export type GlobalCompactionStrategy = "basic" | "agentic"
 
 // Offline behavior of the real resolver: first bundled free model, else the AB Code default.
-export async function resolveClineDefaultModelId(): Promise<string> {
-	return GENERATED_CLINE_RECOMMENDED_MODELS.free?.[0]?.id ?? CLINE_DEFAULT_MODEL_ID
+export async function resolveAbCodeDefaultModelId(): Promise<string> {
+	return GENERATED_AB_CODE_RECOMMENDED_MODELS.free?.[0]?.id ?? AB_CODE_DEFAULT_MODEL_ID
 }
 
 export function readCompactionStrategyGlobally(): GlobalCompactionStrategy {
 	try {
-		const settings = JSON.parse(readFileSync(process.env.CLINE_GLOBAL_SETTINGS_PATH ?? "", "utf8"))
+		const settings = JSON.parse(readFileSync(process.env.AB_CODE_GLOBAL_SETTINGS_PATH ?? "", "utf8"))
 		return settings.compactionStrategy === "basic" ? "basic" : "agentic"
 	} catch {
 		return "agentic"
@@ -89,7 +89,7 @@ export function readCompactionStrategyGlobally(): GlobalCompactionStrategy {
 }
 
 export function setCompactionStrategyGlobally(compactionStrategy: GlobalCompactionStrategy): void {
-	const filePath = process.env.CLINE_GLOBAL_SETTINGS_PATH
+	const filePath = process.env.AB_CODE_GLOBAL_SETTINGS_PATH
 	if (filePath) {
 		let settings = {}
 		try {
@@ -102,7 +102,7 @@ export function setCompactionStrategyGlobally(compactionStrategy: GlobalCompacti
 export type ModelToolName = "web_search"
 
 export function isModelToolEnabledGlobally(name: ModelToolName): boolean {
-	const filePath = process.env.CLINE_GLOBAL_SETTINGS_PATH ?? ""
+	const filePath = process.env.AB_CODE_GLOBAL_SETTINGS_PATH ?? ""
 	try {
 		const settings = JSON.parse(readFileSync(filePath, "utf8"))
 		return settings.tools?.[name]?.enabled ?? true
@@ -112,7 +112,7 @@ export function isModelToolEnabledGlobally(name: ModelToolName): boolean {
 }
 
 export function setModelToolEnabledGlobally(name: ModelToolName, enabled: boolean): void {
-	const filePath = process.env.CLINE_GLOBAL_SETTINGS_PATH
+	const filePath = process.env.AB_CODE_GLOBAL_SETTINGS_PATH
 	if (filePath) {
 		let settings: { tools?: Record<string, { enabled: boolean }> } = {}
 		try {
@@ -244,7 +244,7 @@ export type TelemetryProperties = Record<string, unknown>
 
 export interface TelemetryMetadata {
 	extension_version: string
-	cline_type: string
+	abCode_type: string
 	platform: string
 	platform_version: string
 	os_type: string
@@ -301,12 +301,12 @@ function createNoopTelemetry(): ITelemetryService {
 	}
 }
 
-export function createClineTelemetryServiceConfig(config: Record<string, unknown> = {}) {
+export function createAbCodeTelemetryServiceConfig(config: Record<string, unknown> = {}) {
 	return {
 		enabled: false,
 		metadata: {
 			extension_version: "test",
-			cline_type: "test",
+			abCode_type: "test",
 			platform: "test",
 			platform_version: "test",
 			os_type: "test",
@@ -391,7 +391,7 @@ export function getProviderAuthStorageId(providerId: string): string | undefined
 	return undefined
 }
 
-function formatClineApiKey(accessToken: string): string {
+function formatAbCodeApiKey(accessToken: string): string {
 	const token = accessToken.trim()
 	return token.toLowerCase().startsWith(WORKOS_TOKEN_PREFIX) ? token : `${WORKOS_TOKEN_PREFIX}${token}`
 }
@@ -408,7 +408,7 @@ export function getProviderAuthHandler(providerId: string) {
 			const auth = settings?.auth as { accessToken?: string; apiKey?: string } | undefined
 			const accessToken = auth?.accessToken?.trim()
 			if (accessToken) {
-				return storageProviderId === "ab-code" ? formatClineApiKey(accessToken) : accessToken
+				return storageProviderId === "ab-code" ? formatAbCodeApiKey(accessToken) : accessToken
 			}
 			return (settings?.apiKey as string | undefined)?.trim() || auth?.apiKey?.trim() || undefined
 		},
@@ -439,7 +439,7 @@ function titleCaseFromId(id: string): string {
 
 export async function listLocalProviders(
 	manager: ProviderSettingsManager,
-	options: { isClinePassEnabled?: boolean } = {},
+	options: { isAbCodePassEnabled?: boolean } = {},
 ): Promise<{ providers: Array<Record<string, unknown>>; settingsPath: string }> {
 	const state = manager.read()
 	const providers = Object.entries(MODEL_COLLECTIONS_BY_PROVIDER_ID)
@@ -461,7 +461,7 @@ export async function listLocalProviders(
 				baseUrlDescription: "The base endpoint to use for provider requests.",
 			}
 		})
-		.filter((provider) => options.isClinePassEnabled === true || provider.id !== "ab-code-pass")
+		.filter((provider) => options.isAbCodePassEnabled === true || provider.id !== "ab-code-pass")
 		.sort((a, b) => a.name.localeCompare(b.name) || a.id.localeCompare(b.id))
 
 	return { providers, settingsPath: manager.getFilePath() }
@@ -484,19 +484,19 @@ export async function resolveProviderConfig(
 	return { modelId, knownModels }
 }
 
-export interface ClineRecommendedModel {
+export interface AbCodeRecommendedModel {
 	id: string
 	name: string
 	description: string
 	tags: string[]
 }
 
-export interface ClineRecommendedModelsData {
-	recommended: ClineRecommendedModel[]
-	free: ClineRecommendedModel[]
+export interface AbCodeRecommendedModelsData {
+	recommended: AbCodeRecommendedModel[]
+	free: AbCodeRecommendedModel[]
 }
 
-export const FALLBACK_CLINE_RECOMMENDED_MODELS: ClineRecommendedModelsData = {
+export const FALLBACK_AB_CODE_RECOMMENDED_MODELS: AbCodeRecommendedModelsData = {
 	recommended: [
 		{
 			id: "anthropic/claude-sonnet-4.6",
@@ -515,10 +515,10 @@ export const FALLBACK_CLINE_RECOMMENDED_MODELS: ClineRecommendedModelsData = {
 	],
 }
 
-export async function fetchClineRecommendedModels(_options?: {
+export async function fetchAbCodeRecommendedModels(_options?: {
 	baseUrl?: string
 	fetchImpl?: typeof fetch
-}): Promise<ClineRecommendedModelsData> {
+}): Promise<AbCodeRecommendedModelsData> {
 	return { recommended: [], free: [] }
 }
 
@@ -526,11 +526,11 @@ export function createOAuthClientCallbacks() {
 	return {}
 }
 
-export async function getValidClineCredentials(): Promise<OAuthCredentials | undefined> {
+export async function getValidAbCodeCredentials(): Promise<OAuthCredentials | undefined> {
 	return undefined
 }
 
-export async function loginClineOAuth(): Promise<OAuthCredentials> {
+export async function loginAbCodeOAuth(): Promise<OAuthCredentials> {
 	return {}
 }
 

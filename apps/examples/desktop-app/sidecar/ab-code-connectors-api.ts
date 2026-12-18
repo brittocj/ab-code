@@ -1,13 +1,13 @@
-import { isClineAccountFeatureEnabled } from "@ab-code/core";
+import { isAbCodeAccountFeatureEnabled } from "@ab-code/core";
 import { type BasicLogger, FeatureFlag } from "@ab-code/shared";
 import type { ComposioToolkitSlug } from "../webview/lib/composio-types";
 import {
-	type ClineAuthTelemetryContext,
-	getClineAccountId,
+	type AbCodeAuthTelemetryContext,
+	getAbCodeAccountId,
 	resolveConnectorsApiAuth,
 } from "./ab-code-auth";
 
-export type ConnectorsRequestContext = ClineAuthTelemetryContext & {
+export type ConnectorsRequestContext = AbCodeAuthTelemetryContext & {
 	accountId?: string;
 };
 
@@ -20,7 +20,7 @@ export type ConnectorsRequestContext = ClineAuthTelemetryContext & {
  * so any client-held key (however permission-scoped) would allow executing
  * tools as other users. See the backend contract notes on each function.
  *
- * The backend must also enforce `CLINE_COMPOSIO_BETA` for the authenticated
+ * The backend must also enforce `AB_CODE_COMPOSIO_BETA` for the authenticated
  * account; client-side rollout checks are not an authorization boundary.
  *
  * Every function resolves the account bearer token itself (shared
@@ -81,8 +81,8 @@ async function requestConnectorsApi<T>(
 		ctx?: ConnectorsRequestContext;
 	} = {},
 ): Promise<T> {
-	const accountId = options.ctx?.accountId ?? getClineAccountId();
-	if (!accountId || getClineAccountId() !== accountId) {
+	const accountId = options.ctx?.accountId ?? getAbCodeAccountId();
+	if (!accountId || getAbCodeAccountId() !== accountId) {
 		throw new ConnectorsApiError("The signed-in AB Code account changed.", 401);
 	}
 	const auth = await resolveConnectorsApiAuth(options.ctx);
@@ -95,7 +95,7 @@ async function requestConnectorsApi<T>(
 	// Revocation remains available for cleanup after beta access is removed.
 	if (
 		method !== "DELETE" &&
-		!(await isClineAccountFeatureEnabled(FeatureFlag.CLINE_COMPOSIO_BETA))
+		!(await isAbCodeAccountFeatureEnabled(FeatureFlag.AB_CODE_COMPOSIO_BETA))
 	) {
 		throw new ConnectorsApiError(
 			"Composio connectors are not enabled for this account.",
@@ -104,7 +104,7 @@ async function requestConnectorsApi<T>(
 	}
 	// Auth resolution and flag evaluation can yield while the user signs out
 	// or switches accounts. Never submit an old operation with the new token.
-	if (getClineAccountId() !== accountId || auth.accountId !== accountId) {
+	if (getAbCodeAccountId() !== accountId || auth.accountId !== accountId) {
 		throw new ConnectorsApiError("The signed-in AB Code account changed.", 401);
 	}
 	let response: Response;
@@ -204,7 +204,7 @@ async function listAllConnectorPages<T>(
 	path: "/connections" | "/toolkits",
 	ctx?: ConnectorsRequestContext,
 ): Promise<T[]> {
-	ctx = { ...ctx, accountId: ctx?.accountId ?? getClineAccountId() };
+	ctx = { ...ctx, accountId: ctx?.accountId ?? getAbCodeAccountId() };
 	const items: T[] = [];
 	const seenCursors = new Set<string>();
 	let cursor = "";

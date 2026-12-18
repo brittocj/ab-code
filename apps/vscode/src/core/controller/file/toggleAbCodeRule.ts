@@ -2,10 +2,10 @@ import {
 	type RuleFrontmatterWriteResult,
 	resolveRuleWriteRoots,
 	setRuleDisabledInFrontmatter,
-} from "@core/context/instructions/user-instructions/cline-rules"
+} from "@core/context/instructions/user-instructions/abCode-rules"
 import { getWorkspaceBasename } from "@core/workspace"
-import type { ToggleClineRuleRequest } from "@shared/proto/ab-code/file"
-import { RuleScope, ToggleClineRules } from "@shared/proto/ab-code/file"
+import type { ToggleAbCodeRuleRequest } from "@shared/proto/ab-code/file"
+import { RuleScope, ToggleAbCodeRules } from "@shared/proto/ab-code/file"
 import { telemetryService } from "@/services/telemetry"
 import { Logger } from "@/shared/services/Logger"
 import type { Controller } from "../index"
@@ -16,30 +16,30 @@ import type { Controller } from "../index"
  * @param request The toggle request
  * @returns The updated AB Code rule toggles
  */
-export async function toggleClineRule(controller: Controller, request: ToggleClineRuleRequest): Promise<ToggleClineRules> {
+export async function toggleAbCodeRule(controller: Controller, request: ToggleAbCodeRuleRequest): Promise<ToggleAbCodeRules> {
 	const { scope, rulePath, enabled } = request
 
 	if (!rulePath || typeof enabled !== "boolean" || scope === undefined) {
-		Logger.error("toggleClineRule: Missing or invalid parameters", {
+		Logger.error("toggleAbCodeRule: Missing or invalid parameters", {
 			rulePath,
 			scope,
 			enabled: typeof enabled === "boolean" ? enabled : `Invalid: ${typeof enabled}`,
 		})
-		throw new Error("Missing or invalid parameters for toggleClineRule")
+		throw new Error("Missing or invalid parameters for toggleAbCodeRule")
 	}
 
 	// Handle the three different scopes
 	switch (scope) {
 		case RuleScope.GLOBAL: {
-			const toggles = controller.stateManager.getGlobalSettingsKey("globalClineRulesToggles")
+			const toggles = controller.stateManager.getGlobalSettingsKey("globalAbCodeRulesToggles")
 			toggles[rulePath] = enabled
-			controller.stateManager.setGlobalState("globalClineRulesToggles", toggles)
+			controller.stateManager.setGlobalState("globalAbCodeRulesToggles", toggles)
 			break
 		}
 		case RuleScope.LOCAL: {
-			const toggles = controller.stateManager.getWorkspaceStateKey("localClineRulesToggles")
+			const toggles = controller.stateManager.getWorkspaceStateKey("localAbCodeRulesToggles")
 			toggles[rulePath] = enabled
-			controller.stateManager.setWorkspaceState("localClineRulesToggles", toggles)
+			controller.stateManager.setWorkspaceState("localAbCodeRulesToggles", toggles)
 			break
 		}
 		case RuleScope.REMOTE: {
@@ -64,18 +64,18 @@ export async function toggleClineRule(controller: Controller, request: ToggleCli
 			const allowedRoots = await resolveRuleWriteRoots(scope === RuleScope.GLOBAL ? "global" : "local")
 			result = await setRuleDisabledInFrontmatter(rulePath, enabled, allowedRoots)
 		} catch (error) {
-			Logger.warn(`toggleClineRule: could not persist frontmatter for ${rulePath}`, error)
+			Logger.warn(`toggleAbCodeRule: could not persist frontmatter for ${rulePath}`, error)
 		}
 		if (result === "failed") {
-			Logger.warn(`toggleClineRule: reverting toggle for ${rulePath}; the rule file could not be updated`)
+			Logger.warn(`toggleAbCodeRule: reverting toggle for ${rulePath}; the rule file could not be updated`)
 			if (scope === RuleScope.GLOBAL) {
-				const toggles = controller.stateManager.getGlobalSettingsKey("globalClineRulesToggles")
+				const toggles = controller.stateManager.getGlobalSettingsKey("globalAbCodeRulesToggles")
 				toggles[rulePath] = !enabled
-				controller.stateManager.setGlobalState("globalClineRulesToggles", toggles)
+				controller.stateManager.setGlobalState("globalAbCodeRulesToggles", toggles)
 			} else {
-				const toggles = controller.stateManager.getWorkspaceStateKey("localClineRulesToggles")
+				const toggles = controller.stateManager.getWorkspaceStateKey("localAbCodeRulesToggles")
 				toggles[rulePath] = !enabled
-				controller.stateManager.setWorkspaceState("localClineRulesToggles", toggles)
+				controller.stateManager.setWorkspaceState("localAbCodeRulesToggles", toggles)
 			}
 		}
 	}
@@ -83,19 +83,19 @@ export async function toggleClineRule(controller: Controller, request: ToggleCli
 	// Track rule toggle telemetry with current task context
 	if (controller.task?.ulid) {
 		// Extract just the filename for privacy (no full paths)
-		const ruleFileName = getWorkspaceBasename(rulePath, "Controller.toggleClineRule")
+		const ruleFileName = getWorkspaceBasename(rulePath, "Controller.toggleAbCodeRule")
 		const isGlobal = scope === RuleScope.GLOBAL
-		telemetryService.captureClineRuleToggled(controller.task.ulid, ruleFileName, enabled, isGlobal)
+		telemetryService.captureAbCodeRuleToggled(controller.task.ulid, ruleFileName, enabled, isGlobal)
 	}
 
 	// Get the current state to return in the response
-	const globalToggles = controller.stateManager.getGlobalSettingsKey("globalClineRulesToggles")
-	const localToggles = controller.stateManager.getWorkspaceStateKey("localClineRulesToggles")
+	const globalToggles = controller.stateManager.getGlobalSettingsKey("globalAbCodeRulesToggles")
+	const localToggles = controller.stateManager.getWorkspaceStateKey("localAbCodeRulesToggles")
 	const remoteToggles = controller.stateManager.getGlobalStateKey("remoteRulesToggles")
 
-	return ToggleClineRules.create({
-		globalClineRulesToggles: { toggles: globalToggles },
-		localClineRulesToggles: { toggles: localToggles },
+	return ToggleAbCodeRules.create({
+		globalAbCodeRulesToggles: { toggles: globalToggles },
+		localAbCodeRulesToggles: { toggles: localToggles },
 		remoteRulesToggles: { toggles: remoteToggles },
 	})
 }

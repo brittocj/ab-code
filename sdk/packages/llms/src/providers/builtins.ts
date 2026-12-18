@@ -1,20 +1,20 @@
 import {
 	ANTHROPIC_DEFAULT_MODEL_ID,
-	CLINE_DEFAULT_MODEL_ID,
+	AB_CODE_DEFAULT_MODEL_ID,
 	type GatewayModelDefinition,
 	type GatewayModelOperationCapability,
 	type GatewayModelToolCapability,
 	type GatewayProviderManifest,
 	type GatewayProviderMetadata,
 	type GatewayProviderSettings,
-	getClineEnvironmentConfig,
+	getAbCodeEnvironmentConfig,
 	type JsonValue,
 	type ProviderCapability,
 	type ProviderConfigField,
 } from "@ab-code/shared";
 import { getGeneratedModelsForProvider } from "../catalog/catalog.generated-access";
 import { withInterleavedReasoningOverlay } from "../catalog/catalog-live";
-import { GENERATED_CLINE_RECOMMENDED_MODELS } from "../catalog/ab-code-recommended.generated";
+import { GENERATED_AB_CODE_RECOMMENDED_MODELS } from "../catalog/ab-code-recommended.generated";
 import { filterImageOutputModels } from "../catalog/model-filters";
 import {
 	isCanonicalModelIdForAliasRules,
@@ -33,14 +33,14 @@ import type {
 	ProviderFamily,
 } from "./builtin-types";
 import {
-	ClineFreeModelLimitError,
-	ClineNotSubscribedError,
-	ClineOrgIndividualInferenceSubscriptionError,
-	ClinePassLimitError,
-	extractClinePassLimitMessage,
-	isClineFreeModelLimitMessage,
-	isClineNotSubscribedMessage,
-	isClineOrgIndividualInferenceSubscriptionMessage,
+	AbCodeFreeModelLimitError,
+	AbCodeNotSubscribedError,
+	AbCodeOrgIndividualInferenceSubscriptionError,
+	AbCodePassLimitError,
+	extractAbCodePassLimitMessage,
+	isAbCodeFreeModelLimitMessage,
+	isAbCodeNotSubscribedMessage,
+	isAbCodeOrgIndividualInferenceSubscriptionMessage,
 } from "./errors";
 import { BUILT_IN_PROVIDER, normalizeProviderId } from "./ids";
 import { toGatewayModelCapabilities } from "./model-capabilities";
@@ -64,7 +64,7 @@ export const DEFAULT_INTERNAL_OCA_BASE_URL =
 	"https://code-internal.aiservice.us-chicago-1.oci.oraclecloud.com/20250206/app/litellm";
 export const DEFAULT_EXTERNAL_OCA_BASE_URL =
 	"https://code.aiservice.us-chicago-1.oci.oraclecloud.com/20250206/app/litellm";
-const CLINE_PASS_PROVIDER_ID = "cline-pass";
+const AB_CODE_PASS_PROVIDER_ID = "abCode-pass";
 const OPENAI_CODEX_DEFAULT_MODEL_ID = "gpt-5.6-terra";
 const NATIVE_WEB_SEARCH_MODEL_TOOL_CAPABILITIES: readonly GatewayModelToolCapability[] =
 	[{ name: "web_search" }];
@@ -98,7 +98,7 @@ const OPENROUTER_STICKY_SESSION_METADATA: GatewayProviderMetadata = {
  * Context window requested from Ollama when neither the resolved model nor
  * the user's configuration supplies one. Matches the pre-SDK-migration
  * handler default; deliberately larger than Ollama's 4096 server default,
- * which cannot fit Cline's agentic prompts. Single source of truth — the
+ * which cannot fit AbCode's agentic prompts. Single source of truth — the
  * vendor, the VS Code session factory, and the settings UI all import this.
  */
 export const OLLAMA_DEFAULT_CONTEXT_WINDOW = 32768;
@@ -401,8 +401,8 @@ function generatedModels(providerId: string): Record<string, ModelInfo> {
 }
 
 function firstGeneratedModelId(providerId: string): string {
-	// The generated list is release-date ordered and mixes tiers (cline-pass/*,
-	// cline-free/*, :free). Only a subscribed-tier model is a safe default;
+	// The generated list is release-date ordered and mixes tiers (abCode-pass/*,
+	// abCode-free/*, :free). Only a subscribed-tier model is a safe default;
 	// fall back to the first entry only when the catalog has none.
 	const generatedModelList = Object.keys(
 		getGeneratedModelsForProvider(providerId),
@@ -474,10 +474,10 @@ export function getGeneratedModelsForRuntimeProvider(
 		: models;
 }
 
-// Vercel-only model ids surfaced for the Cline provider while the OpenRouter
-// catalog lacks them (Cline's backend routes these to Vercel AI Gateway).
+// Vercel-only model ids surfaced for the AbCode provider while the OpenRouter
+// catalog lacks them (AbCode's backend routes these to Vercel AI Gateway).
 // Remove an id once the OpenRouter catalog lists it.
-const VERCEL_ONLY_CLINE_MODEL_IDS: readonly string[] = [
+const VERCEL_ONLY_AB_CODE_MODEL_IDS: readonly string[] = [
 	"meta/muse-spark-1.2-contributor",
 	"reflection/beam-free",
 ];
@@ -500,8 +500,8 @@ function buildElevenLabsModels(): Record<string, ModelInfo> {
 	};
 }
 
-function buildClineModels(): Record<string, ModelInfo> {
-	// Cline is OpenRouter-backed generally, but its recommended-model endpoint
+function buildAbCodeModels(): Record<string, ModelInfo> {
+	// AbCode is OpenRouter-backed generally, but its recommended-model endpoint
 	// can return Vercel-style ids. Include those exact ids so runtime metadata
 	// resolves without adding duplicate OpenRouter aliases to the picker.
 	const vercelAliasModels = Object.fromEntries(
@@ -510,7 +510,7 @@ function buildClineModels(): Record<string, ModelInfo> {
 				isCanonicalModelIdForAliasRules(
 					modelId,
 					VERCEL_OPENROUTER_MODEL_ID_ALIAS_RULES,
-				) || VERCEL_ONLY_CLINE_MODEL_IDS.includes(modelId),
+				) || VERCEL_ONLY_AB_CODE_MODEL_IDS.includes(modelId),
 		),
 	);
 	const models = preferCanonicalModelIds(
@@ -521,14 +521,14 @@ function buildClineModels(): Record<string, ModelInfo> {
 		VERCEL_OPENROUTER_MODEL_ID_ALIAS_RULES,
 	);
 
-	// Cline's inference backend currently rejects image-output models. Keep
+	// AbCode's inference backend currently rejects image-output models. Keep
 	// those models in their native OpenRouter and Vercel catalogs. This filter
 	// is also applied to the merged runtime catalog in mergeKnownModels; remove
 	// both call sites together when the backend gains image-output support.
 	return Object.fromEntries(
 		Object.entries(filterImageOutputModels(models)).map(([modelId, model]) => [
 			modelId,
-			withInterleavedReasoningOverlay("cline", modelId, model),
+			withInterleavedReasoningOverlay("abCode", modelId, model),
 		]),
 	);
 }
@@ -664,7 +664,7 @@ function inferClient(spec: BuiltinSpec): ProviderClient {
 	}
 }
 
-function createClineLikeSpec(
+function createAbCodeLikeSpec(
 	input: Pick<BuiltinSpec, "id" | "name" | "defaultModelId"> & {
 		family?: ProviderFamily;
 	} & Partial<
@@ -682,7 +682,7 @@ function createClineLikeSpec(
 	return {
 		id: input.id,
 		name: input.name,
-		description: input.description ?? "Cline API endpoint",
+		description: input.description ?? "AbCode API endpoint",
 		family: input.family ?? "openai-compatible",
 		popular: input.popular,
 		modelToolCapabilities: NATIVE_WEB_SEARCH_MODEL_TOOL_CAPABILITIES,
@@ -690,10 +690,10 @@ function createClineLikeSpec(
 		modelsProviderId: input.modelsProviderId,
 		modelsFactory: input.modelsFactory,
 		defaultModelId: input.defaultModelId,
-		apiKeyEnv: ["CLINE_API_KEY"],
+		apiKeyEnv: ["AB_CODE_API_KEY"],
 		defaults: {
 			get baseUrl(): string {
-				return `${getClineEnvironmentConfig().apiBaseUrl}/api/v1`;
+				return `${getAbCodeEnvironmentConfig().apiBaseUrl}/api/v1`;
 			},
 			...input.defaults,
 		},
@@ -706,7 +706,7 @@ function createClineLikeSpec(
 	};
 }
 
-async function handleClineResponseError(
+async function handleAbCodeResponseError(
 	response: Response,
 	providerId: string,
 ): Promise<void> {
@@ -719,64 +719,64 @@ async function handleClineResponseError(
 		.text()
 		.catch(() => "");
 
-	if (isClineOrgIndividualInferenceSubscriptionMessage(body)) {
-		throw new ClineOrgIndividualInferenceSubscriptionError(providerId);
+	if (isAbCodeOrgIndividualInferenceSubscriptionMessage(body)) {
+		throw new AbCodeOrgIndividualInferenceSubscriptionError(providerId);
 	}
 
-	if (isClineFreeModelLimitMessage(body)) {
-		throw new ClineFreeModelLimitError(body, providerId);
+	if (isAbCodeFreeModelLimitMessage(body)) {
+		throw new AbCodeFreeModelLimitError(body, providerId);
 	}
 
-	const clinePassLimitMessage = extractClinePassLimitMessage(body);
-	if (clinePassLimitMessage) {
-		throw new ClinePassLimitError(clinePassLimitMessage, providerId);
+	const abCodePassLimitMessage = extractAbCodePassLimitMessage(body);
+	if (abCodePassLimitMessage) {
+		throw new AbCodePassLimitError(abCodePassLimitMessage, providerId);
 	}
 
-	if (isClineNotSubscribedMessage(body)) {
-		throw new ClineNotSubscribedError(providerId);
+	if (isAbCodeNotSubscribedMessage(body)) {
+		throw new AbCodeNotSubscribedError(providerId);
 	}
 }
 
-const cline = createClineLikeSpec({
-	id: "cline",
+const abCode = createAbCodeLikeSpec({
+	id: "abCode",
 	family: "ab-code",
-	name: "Cline Usage-Billing",
+	name: "AbCode Usage-Billing",
 	popular: 1,
-	modelsFactory: buildClineModels,
+	modelsFactory: buildAbCodeModels,
 	// A new user has no credits yet, so the offline default is the first free
-	// model. Core's resolveClineDefaultModelId prefers the live feed's first free.
+	// model. Core's resolveAbCodeDefaultModelId prefers the live feed's first free.
 	defaultModelId:
-		GENERATED_CLINE_RECOMMENDED_MODELS.free?.[0]?.id ??
-		CLINE_DEFAULT_MODEL_ID,
+		GENERATED_AB_CODE_RECOMMENDED_MODELS.free?.[0]?.id ??
+		AB_CODE_DEFAULT_MODEL_ID,
 	defaults: {
 		options: {
 			onResponseError: async (response: Response) => {
-				await handleClineResponseError(response, "cline");
+				await handleAbCodeResponseError(response, "abCode");
 			},
 		},
 	},
 });
 
-const clinePass = createClineLikeSpec({
-	id: CLINE_PASS_PROVIDER_ID,
+const abCodePass = createAbCodeLikeSpec({
+	id: AB_CODE_PASS_PROVIDER_ID,
 	family: "ab-code",
-	name: "ClinePass",
+	name: "AbCodePass",
 	popular: 2,
-	description: "Cline API endpoint with ClinePass models",
-	modelsProviderId: CLINE_PASS_PROVIDER_ID,
-	defaultModelId: firstGeneratedModelId(CLINE_PASS_PROVIDER_ID),
+	description: "AbCode API endpoint with AbCodePass models",
+	modelsProviderId: AB_CODE_PASS_PROVIDER_ID,
+	defaultModelId: firstGeneratedModelId(AB_CODE_PASS_PROVIDER_ID),
 	metadata: { usageCostDisplay: "subscription" },
 	defaults: {
 		options: {
 			onResponseError: async (response: Response) => {
-				await handleClineResponseError(response, CLINE_PASS_PROVIDER_ID);
+				await handleAbCodeResponseError(response, AB_CODE_PASS_PROVIDER_ID);
 			},
 		},
 	},
 });
 
 /**
- * Handwritten providers plus generated providers that require Cline-specific
+ * Handwritten providers plus generated providers that require AbCode-specific
  * runtime or product policy. Providers fully described by models.dev must not
  * be duplicated here.
  */
@@ -797,7 +797,7 @@ const OPENAI_COMPATIBLE_SPEC_OVERRIDES: BuiltinSpecOverride[] = [
 			// which 404s on /messages. Routing appends per-model protocol
 			// endpoints, so pin the shared root that serves all of them.
 			baseUrl: "https://opencode.ai/inference/go/v1",
-			headers: { "User-Agent": "Cline/SDK" },
+			headers: { "User-Agent": "AbCode/SDK" },
 		},
 		metadata: {
 			routing: { modelApiProtocol: true },
@@ -821,8 +821,8 @@ const OPENAI_COMPATIBLE_SPEC_OVERRIDES: BuiltinSpecOverride[] = [
 		// Self-hosted endpoints (vLLM, llama.cpp, LM Studio) run without a key.
 		metadata: { apiKeyOptional: true },
 	},
-	cline,
-	clinePass,
+	abCode,
+	abCodePass,
 	{
 		id: "deepseek",
 		name: "DeepSeek",
@@ -1009,7 +1009,7 @@ const OPENAI_COMPATIBLE_SPEC_OVERRIDES: BuiltinSpecOverride[] = [
 	},
 	{
 		// Fully described by models.dev except for the regional endpoint
-		// routing policy (`apiLineBaseUrls`), which is Cline-specific.
+		// routing policy (`apiLineBaseUrls`), which is AbCode-specific.
 		id: "moonshot",
 		apiLineBaseUrls: {
 			china: "https://api.moonshot.cn/v1",
@@ -1078,7 +1078,7 @@ const OPENAI_COMPATIBLE_SPEC_OVERRIDES: BuiltinSpecOverride[] = [
 		family: "openai-compatible",
 		popular: 20,
 		capabilities: ["reasoning", "prompt-cache"],
-		defaultModelId: CLINE_DEFAULT_MODEL_ID,
+		defaultModelId: AB_CODE_DEFAULT_MODEL_ID,
 		apiKeyEnv: ["OPENROUTER_API_KEY"],
 		modelsProviderId: "openrouter",
 		docsUrl: "https://openrouter.ai/models",
@@ -1149,7 +1149,7 @@ const OPENAI_COMPATIBLE_SPEC_OVERRIDES: BuiltinSpecOverride[] = [
 
 /**
  * Non-OpenAI-compatible runtime/product overrides. Keep generated catalog facts
- * in providers.generated.ts and only retain Cline-owned behavior here.
+ * in providers.generated.ts and only retain AbCode-owned behavior here.
  */
 const BUILTIN_SPEC_OVERRIDES: BuiltinSpecOverride[] = [
 	{
@@ -1221,7 +1221,7 @@ const BUILTIN_SPEC_OVERRIDES: BuiltinSpecOverride[] = [
 		// Anthropic's first-party API uses bare, dash-separated model ids
 		// (`claude-sonnet-5-5`) while gateways use the prefixed, dotted form
 		// (`anthropic/claude-sonnet-5.5`). Keep this in sync with
-		// CLINE_DEFAULT_MODEL_ID — it is the same model in Anthropic format.
+		// AB_CODE_DEFAULT_MODEL_ID — it is the same model in Anthropic format.
 		defaultModelId: ANTHROPIC_DEFAULT_MODEL_ID,
 		apiKeyEnv: ["ANTHROPIC_API_KEY"],
 		modelsProviderId: "anthropic",
@@ -1236,7 +1236,7 @@ const BUILTIN_SPEC_OVERRIDES: BuiltinSpecOverride[] = [
 		// provider-tools: the Claude Code CLI executes its own native tools
 		// (Read/Write/Bash/...) inside the spawned agent session and cannot
 		// bridge externally-executed AI SDK tools. Without this capability the
-		// gateway sends Cline's tool definitions (which the provider drops)
+		// gateway sends AbCode's tool definitions (which the provider drops)
 		// while the CLI's own tools stay enabled with no approval plumbing —
 		// every write is refused and no prompt can appear (#13146).
 		// local-auth: the spawned CLI authenticates from its own credential
@@ -1269,7 +1269,7 @@ const BUILTIN_SPEC_OVERRIDES: BuiltinSpecOverride[] = [
 		family: "google",
 		// No native Google Search: free-tier keys have no grounding quota on
 		// Gemini 3+ (every request fails with 429), and Gemini 2.x cannot
-		// combine it with function tools, so the AI SDK drops Cline's tools.
+		// combine it with function tools, so the AI SDK drops AbCode's tools.
 		popular: 45,
 		capabilities: ["reasoning", "prompt-cache"],
 		apiKeyEnv: ["GOOGLE_GENERATIVE_AI_API_KEY", "GEMINI_API_KEY"],
@@ -1336,7 +1336,7 @@ const BUILTIN_SPEC_OVERRIDES: BuiltinSpecOverride[] = [
 		description: "OpenCode SDK multi-provider runtime",
 		family: "opencode",
 		// local-auth: the spawned `opencode` server authenticates from the
-		// credentials `opencode auth login` stores on this machine. Cline has
+		// credentials `opencode auth login` stores on this machine. AbCode has
 		// no OAuth flow or API key for it.
 		capabilities: ["reasoning", "local-auth"],
 		defaultModelId: "openai/gpt-5.6-sol",

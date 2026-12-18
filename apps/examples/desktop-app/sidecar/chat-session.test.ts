@@ -9,9 +9,9 @@ import {
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { SessionNotFoundError } from "@ab-code/core";
-import { resolveClineDir, setClineDir } from "@ab-code/shared/storage";
+import { resolveAbCodeDir, setAbCodeDir } from "@ab-code/shared/storage";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { ClineProviderRemovedError } from "../webview/lib/ab-code-provider-stage";
+import { AbCodeProviderRemovedError } from "../webview/lib/ab-code-provider-stage";
 import { materializeUserFiles } from "./attachments";
 import {
 	buildSessionConnectionUpdate,
@@ -50,7 +50,7 @@ const stageFlags = vi.hoisted(() => ({
 	refresh: vi.fn(
 		async (): Promise<{
 			flags: Record<string, never>;
-			clineProviderStage?: { stage: "paused" | "warning" | "removed" };
+			abCodeProviderStage?: { stage: "paused" | "warning" | "removed" };
 		}> => ({ flags: {} }),
 	),
 }));
@@ -62,7 +62,7 @@ beforeEach(() => stageFlags.refresh.mockResolvedValue({ flags: {} }));
 const removedStage = () =>
 	stageFlags.refresh.mockResolvedValue({
 		flags: {},
-		clineProviderStage: { stage: "removed" },
+		abCodeProviderStage: { stage: "removed" },
 	});
 
 describe("AB Code provider removed stage", () => {
@@ -78,7 +78,7 @@ describe("AB Code provider removed stage", () => {
 		} as unknown as SidecarContext;
 		await expect(
 			handleChatSessionCommand(ctx, { action: "start", config: { provider } }),
-		).rejects.toBeInstanceOf(ClineProviderRemovedError);
+		).rejects.toBeInstanceOf(AbCodeProviderRemovedError);
 		expect(start).not.toHaveBeenCalled();
 	});
 
@@ -103,7 +103,7 @@ describe("AB Code provider removed stage", () => {
 				sessionId: "saved",
 				prompt,
 			}),
-		).rejects.toBeInstanceOf(ClineProviderRemovedError);
+		).rejects.toBeInstanceOf(AbCodeProviderRemovedError);
 		expect(send).not.toHaveBeenCalled();
 		expect(session).toEqual(before);
 	});
@@ -129,7 +129,7 @@ describe("AB Code provider removed stage", () => {
 				prompt: "hi",
 				config: { provider: "ab-code" },
 			}),
-		).rejects.toBeInstanceOf(ClineProviderRemovedError);
+		).rejects.toBeInstanceOf(AbCodeProviderRemovedError);
 		expect(stop).not.toHaveBeenCalled();
 		expect(start).not.toHaveBeenCalled();
 		expect(session.config.provider).toBe("anthropic");
@@ -148,7 +148,7 @@ describe("AB Code provider removed stage", () => {
 				sessionId: "saved",
 				prompt: "resume",
 			}),
-		).rejects.toBeInstanceOf(ClineProviderRemovedError);
+		).rejects.toBeInstanceOf(AbCodeProviderRemovedError);
 		expect(get).toHaveBeenCalledWith("saved");
 	});
 
@@ -166,7 +166,7 @@ describe("AB Code provider removed stage", () => {
 				checkpointRunCount: 1,
 				config: { provider: "ab-code", cwd: "/workspace" },
 			}),
-		).rejects.toBeInstanceOf(ClineProviderRemovedError);
+		).rejects.toBeInstanceOf(AbCodeProviderRemovedError);
 		expect(restore).not.toHaveBeenCalled();
 	});
 });
@@ -304,7 +304,7 @@ describe("starting SSH sessions", () => {
 	] as const)("allows the %s stage with %s", async (stage, provider) => {
 		stageFlags.refresh.mockResolvedValue({
 			flags: {},
-			clineProviderStage: { stage },
+			abCodeProviderStage: { stage },
 		});
 		const { ctx, config, start } = setup();
 		await handleChatSessionCommand(ctx, {
@@ -1175,8 +1175,8 @@ describe("session forks", () => {
 	it("allows a workspace restore after a queued turn completes through the event stream", async () => {
 		const sessionId = `queued-turn-session-${Date.now()}`;
 		const dataDir = mkdtempSync(join(tmpdir(), "ab-code-queued-restore-"));
-		const originalDataDir = process.env.CLINE_SESSION_DATA_DIR;
-		process.env.CLINE_SESSION_DATA_DIR = dataDir;
+		const originalDataDir = process.env.AB_CODE_SESSION_DATA_DIR;
+		process.env.AB_CODE_SESSION_DATA_DIR = dataDir;
 		try {
 			const restore = vi.fn(async () => ({
 				sessionId,
@@ -1244,9 +1244,9 @@ describe("session forks", () => {
 			expect(restore).toHaveBeenCalledTimes(1);
 		} finally {
 			if (originalDataDir === undefined) {
-				delete process.env.CLINE_SESSION_DATA_DIR;
+				delete process.env.AB_CODE_SESSION_DATA_DIR;
 			} else {
-				process.env.CLINE_SESSION_DATA_DIR = originalDataDir;
+				process.env.AB_CODE_SESSION_DATA_DIR = originalDataDir;
 			}
 			rmSync(dataDir, { force: true, recursive: true });
 		}
@@ -1440,7 +1440,7 @@ describe("first-send connection updates", () => {
 		"queue",
 	] as const)("forwards file attachments for %s delivery", async (delivery) => {
 		const { ctx, send, sessionId } = createContext();
-		const previousSessionDataDir = process.env.CLINE_SESSION_DATA_DIR;
+		const previousSessionDataDir = process.env.AB_CODE_SESSION_DATA_DIR;
 		const testSessionDataDir = join(
 			tmpdir(),
 			`ab-code-desktop-attachments-${Date.now()}-${delivery ?? "immediate"}`,
@@ -1455,7 +1455,7 @@ describe("first-send connection updates", () => {
 		});
 
 		try {
-			process.env.CLINE_SESSION_DATA_DIR = testSessionDataDir;
+			process.env.AB_CODE_SESSION_DATA_DIR = testSessionDataDir;
 			await handleChatSessionCommand(ctx, {
 				action: "send",
 				sessionId,
@@ -1486,9 +1486,9 @@ describe("first-send connection updates", () => {
 			}
 		} finally {
 			if (previousSessionDataDir === undefined) {
-				delete process.env.CLINE_SESSION_DATA_DIR;
+				delete process.env.AB_CODE_SESSION_DATA_DIR;
 			} else {
-				process.env.CLINE_SESSION_DATA_DIR = previousSessionDataDir;
+				process.env.AB_CODE_SESSION_DATA_DIR = previousSessionDataDir;
 			}
 			rmSync(testSessionDataDir, { recursive: true, force: true });
 		}
@@ -1496,14 +1496,14 @@ describe("first-send connection updates", () => {
 
 	it("deletes materialized attachments when a queued prompt is removed", async () => {
 		const { ctx, send, sessionId } = createContext();
-		const previousSessionDataDir = process.env.CLINE_SESSION_DATA_DIR;
+		const previousSessionDataDir = process.env.AB_CODE_SESSION_DATA_DIR;
 		const testSessionDataDir = join(
 			tmpdir(),
 			`ab-code-desktop-attachments-remove-${Date.now()}`,
 		);
 
 		try {
-			process.env.CLINE_SESSION_DATA_DIR = testSessionDataDir;
+			process.env.AB_CODE_SESSION_DATA_DIR = testSessionDataDir;
 			const queue: Array<{
 				id: string;
 				prompt: string;
@@ -1577,9 +1577,9 @@ describe("first-send connection updates", () => {
 			).toBe(0);
 		} finally {
 			if (previousSessionDataDir === undefined) {
-				delete process.env.CLINE_SESSION_DATA_DIR;
+				delete process.env.AB_CODE_SESSION_DATA_DIR;
 			} else {
-				process.env.CLINE_SESSION_DATA_DIR = previousSessionDataDir;
+				process.env.AB_CODE_SESSION_DATA_DIR = previousSessionDataDir;
 			}
 			rmSync(testSessionDataDir, { recursive: true, force: true });
 		}
@@ -1587,14 +1587,14 @@ describe("first-send connection updates", () => {
 
 	it("deletes tracked attachments when a session is reset", async () => {
 		const { ctx, sessionId } = createContext();
-		const previousSessionDataDir = process.env.CLINE_SESSION_DATA_DIR;
+		const previousSessionDataDir = process.env.AB_CODE_SESSION_DATA_DIR;
 		const testSessionDataDir = join(
 			tmpdir(),
 			`ab-code-desktop-attachments-reset-${Date.now()}`,
 		);
 
 		try {
-			process.env.CLINE_SESSION_DATA_DIR = testSessionDataDir;
+			process.env.AB_CODE_SESSION_DATA_DIR = testSessionDataDir;
 			const [queuedFile] = materializeUserFiles(sessionId, [
 				{ name: "queued.txt", content: "q" },
 			]) as string[];
@@ -1618,9 +1618,9 @@ describe("first-send connection updates", () => {
 			expect(ctx.liveSessions.has(sessionId)).toBe(false);
 		} finally {
 			if (previousSessionDataDir === undefined) {
-				delete process.env.CLINE_SESSION_DATA_DIR;
+				delete process.env.AB_CODE_SESSION_DATA_DIR;
 			} else {
-				process.env.CLINE_SESSION_DATA_DIR = previousSessionDataDir;
+				process.env.AB_CODE_SESSION_DATA_DIR = previousSessionDataDir;
 			}
 			rmSync(testSessionDataDir, { recursive: true, force: true });
 		}
@@ -1628,14 +1628,14 @@ describe("first-send connection updates", () => {
 
 	it("preserves tracked attachments across re-attach", async () => {
 		const { ctx, sessionId } = createContext();
-		const previousSessionDataDir = process.env.CLINE_SESSION_DATA_DIR;
+		const previousSessionDataDir = process.env.AB_CODE_SESSION_DATA_DIR;
 		const testSessionDataDir = join(
 			tmpdir(),
 			`ab-code-desktop-attachments-attach-${Date.now()}`,
 		);
 
 		try {
-			process.env.CLINE_SESSION_DATA_DIR = testSessionDataDir;
+			process.env.AB_CODE_SESSION_DATA_DIR = testSessionDataDir;
 			const [queuedFile] = materializeUserFiles(sessionId, [
 				{ name: "queued.txt", content: "q" },
 			]) as string[];
@@ -1664,9 +1664,9 @@ describe("first-send connection updates", () => {
 			).toEqual([queuedFile]);
 		} finally {
 			if (previousSessionDataDir === undefined) {
-				delete process.env.CLINE_SESSION_DATA_DIR;
+				delete process.env.AB_CODE_SESSION_DATA_DIR;
 			} else {
-				process.env.CLINE_SESSION_DATA_DIR = previousSessionDataDir;
+				process.env.AB_CODE_SESSION_DATA_DIR = previousSessionDataDir;
 			}
 			rmSync(testSessionDataDir, { recursive: true, force: true });
 		}
@@ -1825,12 +1825,12 @@ describe("first-send connection updates", () => {
 
 	it("restores the previous provider runtime when replacement startup fails", async () => {
 		const { ctx, send, sessionId, start, stop } = createContext();
-		const previousKanbanDataDir = process.env.CLINE_KANBAN_DATA_DIR;
+		const previousKanbanDataDir = process.env.AB_CODE_KANBAN_DATA_DIR;
 		const testKanbanDataDir = join(
 			tmpdir(),
 			`ab-code-provider-rollback-${process.pid}`,
 		);
-		process.env.CLINE_KANBAN_DATA_DIR = testKanbanDataDir;
+		process.env.AB_CODE_KANBAN_DATA_DIR = testKanbanDataDir;
 		start
 			.mockRejectedValueOnce(new Error("Codex bootstrap failed"))
 			.mockResolvedValueOnce({ sessionId });
@@ -1873,9 +1873,9 @@ describe("first-send connection updates", () => {
 			expect(send).toHaveBeenCalledOnce();
 		} finally {
 			if (previousKanbanDataDir === undefined) {
-				delete process.env.CLINE_KANBAN_DATA_DIR;
+				delete process.env.AB_CODE_KANBAN_DATA_DIR;
 			} else {
-				process.env.CLINE_KANBAN_DATA_DIR = previousKanbanDataDir;
+				process.env.AB_CODE_KANBAN_DATA_DIR = previousKanbanDataDir;
 			}
 			rmSync(testKanbanDataDir, { recursive: true, force: true });
 		}
@@ -1884,12 +1884,12 @@ describe("first-send connection updates", () => {
 	it("restores the previous provider when replacement label sync fails", async () => {
 		const { ctx, send, sessionId, start, stop, updateSessionConnection } =
 			createContext();
-		const previousKanbanDataDir = process.env.CLINE_KANBAN_DATA_DIR;
+		const previousKanbanDataDir = process.env.AB_CODE_KANBAN_DATA_DIR;
 		const testKanbanDataDir = join(
 			tmpdir(),
 			`ab-code-provider-label-rollback-${process.pid}`,
 		);
-		process.env.CLINE_KANBAN_DATA_DIR = testKanbanDataDir;
+		process.env.AB_CODE_KANBAN_DATA_DIR = testKanbanDataDir;
 		try {
 			updateSessionConnection
 				.mockRejectedValueOnce(new Error("manifest write failed"))
@@ -1941,9 +1941,9 @@ describe("first-send connection updates", () => {
 			expect(start).toHaveBeenCalledTimes(2);
 		} finally {
 			if (previousKanbanDataDir === undefined) {
-				delete process.env.CLINE_KANBAN_DATA_DIR;
+				delete process.env.AB_CODE_KANBAN_DATA_DIR;
 			} else {
-				process.env.CLINE_KANBAN_DATA_DIR = previousKanbanDataDir;
+				process.env.AB_CODE_KANBAN_DATA_DIR = previousKanbanDataDir;
 			}
 			rmSync(testKanbanDataDir, { recursive: true, force: true });
 		}
@@ -2473,19 +2473,19 @@ describe("workspace metadata prewarming", () => {
 
 describe("runtime slash command expansion on send", () => {
 	const tempRoots: string[] = [];
-	let originalClineDir: string;
+	let originalAbCodeDir: string;
 	beforeEach(() => {
-		originalClineDir = resolveClineDir();
+		originalAbCodeDir = resolveAbCodeDir();
 		const settingsRoot = mkdtempSync(
 			join(tmpdir(), "desktop-command-settings-"),
 		);
 		tempRoots.push(settingsRoot);
-		setClineDir(settingsRoot);
+		setAbCodeDir(settingsRoot);
 	});
 
 	afterEach(() => {
 		vi.restoreAllMocks();
-		setClineDir(originalClineDir);
+		setAbCodeDir(originalAbCodeDir);
 		for (const dir of tempRoots) {
 			rmSync(dir, { recursive: true, force: true });
 		}
@@ -2807,7 +2807,7 @@ Follow the user cloud workflow instructions.`,
 		const { ctx, send, sessionId } = createContext(workspace);
 
 		if (enabled) enableCloudHandoffGates();
-		else process.env.CLINE_CODE_CLOUD_AGENTS = "0";
+		else process.env.AB_CODE_CODE_CLOUD_AGENTS = "0";
 		await handleChatSessionCommand(ctx, {
 			action: "send",
 			sessionId,

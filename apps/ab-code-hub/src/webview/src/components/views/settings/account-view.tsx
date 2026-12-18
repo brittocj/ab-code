@@ -1,13 +1,13 @@
 "use client";
 
 import type {
-	ClineAccountBalance,
-	ClineAccountOrganization,
-	ClineAccountOrganizationBalance,
-	ClineAccountOrganizationUsageTransaction,
-	ClineAccountPaymentTransaction,
-	ClineAccountUsageTransaction,
-	ClineAccountUser,
+	AbCodeAccountBalance,
+	AbCodeAccountOrganization,
+	AbCodeAccountOrganizationBalance,
+	AbCodeAccountOrganizationUsageTransaction,
+	AbCodeAccountPaymentTransaction,
+	AbCodeAccountUsageTransaction,
+	AbCodeAccountUser,
 } from "@ab-code/core";
 import {
 	AlertCircle,
@@ -30,7 +30,7 @@ import { PageFrame, PageHeader } from "../page-layout";
 
 function normalizeAccountViewError(error: unknown): Error {
 	const message = error instanceof Error ? error.message : String(error);
-	if (message.includes("unsupported desktop command: cline_account")) {
+	if (message.includes("unsupported desktop command: abCode_account")) {
 		return new Error(
 			"The desktop sidecar is running an older build that does not support account commands. Restart the sidecar or reload the app, then try again.",
 		);
@@ -52,27 +52,27 @@ function isAccountAuthError(message: string): boolean {
 // Data fetching helpers via sidecar command
 // ---------------------------------------------------------------------------
 
-async function fetchAccountUser(): Promise<ClineAccountUser> {
-	return await desktopClient.invoke<ClineAccountUser>("cline_account", {
-		action: "clineAccount",
+async function fetchAccountUser(): Promise<AbCodeAccountUser> {
+	return await desktopClient.invoke<AbCodeAccountUser>("abCode_account", {
+		action: "abCodeAccount",
 		operation: "fetchMe",
 	});
 }
 
-async function fetchAccountBalance(): Promise<ClineAccountBalance> {
-	return await desktopClient.invoke<ClineAccountBalance>("cline_account", {
-		action: "clineAccount",
+async function fetchAccountBalance(): Promise<AbCodeAccountBalance> {
+	return await desktopClient.invoke<AbCodeAccountBalance>("abCode_account", {
+		action: "abCodeAccount",
 		operation: "fetchBalance",
 	});
 }
 
 async function fetchAccountOrganizations(): Promise<
-	ClineAccountOrganization[]
+	AbCodeAccountOrganization[]
 > {
-	return await desktopClient.invoke<ClineAccountOrganization[]>(
-		"cline_account",
+	return await desktopClient.invoke<AbCodeAccountOrganization[]>(
+		"abCode_account",
 		{
-			action: "clineAccount",
+			action: "abCodeAccount",
 			operation: "fetchUserOrganizations",
 		},
 	);
@@ -80,11 +80,11 @@ async function fetchAccountOrganizations(): Promise<
 
 async function fetchOrganizationBalance(
 	organizationId: string,
-): Promise<ClineAccountOrganizationBalance> {
-	return await desktopClient.invoke<ClineAccountOrganizationBalance>(
-		"cline_account",
+): Promise<AbCodeAccountOrganizationBalance> {
+	return await desktopClient.invoke<AbCodeAccountOrganizationBalance>(
+		"abCode_account",
 		{
-			action: "clineAccount",
+			action: "abCodeAccount",
 			operation: "fetchOrganizationBalance",
 			organizationId,
 		},
@@ -92,12 +92,12 @@ async function fetchOrganizationBalance(
 }
 
 async function fetchUsageTransactions(): Promise<
-	ClineAccountUsageTransaction[]
+	AbCodeAccountUsageTransaction[]
 > {
-	return await desktopClient.invoke<ClineAccountUsageTransaction[]>(
-		"cline_account",
+	return await desktopClient.invoke<AbCodeAccountUsageTransaction[]>(
+		"abCode_account",
 		{
-			action: "clineAccount",
+			action: "abCodeAccount",
 			operation: "fetchUsageTransactions",
 		},
 	);
@@ -106,11 +106,11 @@ async function fetchUsageTransactions(): Promise<
 async function fetchOrganizationUsageTransactions(
 	organizationId: string,
 	memberId?: string,
-): Promise<ClineAccountOrganizationUsageTransaction[]> {
-	return await desktopClient.invoke<ClineAccountOrganizationUsageTransaction[]>(
-		"cline_account",
+): Promise<AbCodeAccountOrganizationUsageTransaction[]> {
+	return await desktopClient.invoke<AbCodeAccountOrganizationUsageTransaction[]>(
+		"abCode_account",
 		{
-			action: "clineAccount",
+			action: "abCodeAccount",
 			operation: "fetchOrganizationUsageTransactions",
 			organizationId,
 			...(memberId?.trim() ? { memberId: memberId.trim() } : {}),
@@ -119,12 +119,12 @@ async function fetchOrganizationUsageTransactions(
 }
 
 async function fetchPaymentTransactions(): Promise<
-	ClineAccountPaymentTransaction[]
+	AbCodeAccountPaymentTransaction[]
 > {
-	return await desktopClient.invoke<ClineAccountPaymentTransaction[]>(
-		"cline_account",
+	return await desktopClient.invoke<AbCodeAccountPaymentTransaction[]>(
+		"abCode_account",
 		{
-			action: "clineAccount",
+			action: "abCodeAccount",
 			operation: "fetchPaymentTransactions",
 		},
 	);
@@ -143,19 +143,19 @@ export function AccountView() {
 	>(null);
 
 	// Overview data
-	const [user, setUser] = useState<ClineAccountUser | null>(null);
-	const [balance, setBalance] = useState<ClineAccountBalance | null>(null);
+	const [user, setUser] = useState<AbCodeAccountUser | null>(null);
+	const [balance, setBalance] = useState<AbCodeAccountBalance | null>(null);
 	const [organizationBalance, setOrganizationBalance] =
-		useState<ClineAccountOrganizationBalance | null>(null);
+		useState<AbCodeAccountOrganizationBalance | null>(null);
 	const [organizations, setOrganizations] = useState<
-		ClineAccountOrganization[]
+		AbCodeAccountOrganization[]
 	>([]);
 	const [overviewLoading, setOverviewLoading] = useState(true);
 	const [overviewError, setOverviewError] = useState<string | null>(null);
 
 	// Usage data
 	const [usageTransactions, setUsageTransactions] = useState<
-		ClineAccountUsageTransaction[]
+		AbCodeAccountUsageTransaction[]
 	>([]);
 	const [usageLoading, setUsageLoading] = useState(false);
 	const [usageError, setUsageError] = useState<string | null>(null);
@@ -164,7 +164,7 @@ export function AccountView() {
 
 	// Billing data
 	const [paymentTransactions, setPaymentTransactions] = useState<
-		ClineAccountPaymentTransaction[]
+		AbCodeAccountPaymentTransaction[]
 	>([]);
 	const [billingLoading, setBillingLoading] = useState(false);
 	const [billingError, setBillingError] = useState<string | null>(null);

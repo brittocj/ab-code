@@ -6,11 +6,11 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
-	type ClineGitHubRepository,
+	type AbCodeGitHubRepository,
 	fetchGitHubInstallUrl,
 	findGitHubIntegration,
-	listClineGitHubRepositories,
-	listClineIntegrations,
+	listAbCodeGitHubRepositories,
+	listAbCodeIntegrations,
 } from "@/lib/ab-code-integrations";
 import { openExternalUrl } from "@/lib/desktop-client";
 
@@ -21,7 +21,7 @@ type GitHubStepPhase = "checking" | "connect" | "waiting" | "connected";
 export function GitHubConnectStep({ onContinue }: { onContinue: () => void }) {
 	const [phase, setPhase] = useState<GitHubStepPhase>("checking");
 	const [connectError, setConnectError] = useState<string | null>(null);
-	const [repos, setRepos] = useState<ClineGitHubRepository[] | null>(null);
+	const [repos, setRepos] = useState<AbCodeGitHubRepository[] | null>(null);
 
 	const onContinueRef = useRef(onContinue);
 	useEffect(() => {
@@ -32,7 +32,7 @@ export function GitHubConnectStep({ onContinue }: { onContinue: () => void }) {
 		let cancelled = false;
 		void (async () => {
 			try {
-				const result = await listClineIntegrations();
+				const result = await listAbCodeIntegrations();
 				if (cancelled) {
 					return;
 				}
@@ -74,7 +74,7 @@ export function GitHubConnectStep({ onContinue }: { onContinue: () => void }) {
 
 		async function poll() {
 			try {
-				const result = await listClineIntegrations();
+				const result = await listAbCodeIntegrations();
 				if (cancelled) {
 					return;
 				}
@@ -115,7 +115,7 @@ export function GitHubConnectStep({ onContinue }: { onContinue: () => void }) {
 			return;
 		}
 		let cancelled = false;
-		listClineGitHubRepositories()
+		listAbCodeGitHubRepositories()
 			.then((result) => {
 				if (!cancelled) {
 					setRepos(result);

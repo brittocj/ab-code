@@ -18,7 +18,7 @@ import {
 import { memo, useMemo } from "react";
 import { Button } from "@/components/ui/button";
 import { resolveCredentialFailureAction } from "@/hooks/chat-session/helpers";
-import { CLINE_PROVIDER_REMOVED_GUIDANCE } from "@/lib/ab-code-provider-stage";
+import { AB_CODE_PROVIDER_REMOVED_GUIDANCE } from "@/lib/ab-code-provider-stage";
 import type {
 	ChatMessage,
 	ChatMessageImage,
@@ -217,7 +217,7 @@ export const MessageBubble = memo(function MessageBubble({
 	);
 	// The removed-stage block is guidance, so it skips the red error style.
 	const providerBlocked =
-		isError && displayContent.endsWith(CLINE_PROVIDER_REMOVED_GUIDANCE);
+		isError && displayContent.endsWith(AB_CODE_PROVIDER_REMOVED_GUIDANCE);
 	const fixAction =
 		!isError || !onFixCredentials
 			? null

@@ -1,18 +1,18 @@
 import {
 	buildRemoteConfigSessionBlobUploadMetadata,
-	ClineAccountService,
-	type ClineCoreStartInput,
+	AbCodeAccountService,
+	type AbCodeCoreStartInput,
 	createRemoteConfigSessionMessagesArtifactUploader,
 	ProviderSettingsManager,
 	prepareRemoteConfigCoreIntegration,
 	REMOTE_CONFIG_SESSION_BLOB_UPLOAD_METADATA_KEY,
 	readRemoteConfigSessionBlobUploadMetadata,
 	registerRemoteConfigSessionBlobUpload,
-	resolveLocalClineAuthToken,
+	resolveLocalAbCodeAuthToken,
 	type SessionMessagesArtifactUploader,
 } from "@ab-code/core";
 import {
-	getClineEnvironmentConfig,
+	getAbCodeEnvironmentConfig,
 	type RemoteConfigBundle,
 	RemoteConfigSchema,
 } from "@ab-code/shared";
@@ -39,14 +39,14 @@ async function loadCliRemoteConfigBundleUncached(): Promise<
 > {
 	const manager = new ProviderSettingsManager();
 	const settings = manager.getProviderSettings("ab-code");
-	const authToken = resolveLocalClineAuthToken(settings)?.trim();
+	const authToken = resolveLocalAbCodeAuthToken(settings)?.trim();
 	if (!authToken) {
 		return undefined;
 	}
 
-	const service = new ClineAccountService({
+	const service = new AbCodeAccountService({
 		apiBaseUrl:
-			settings?.baseUrl?.trim() || getClineEnvironmentConfig().apiBaseUrl,
+			settings?.baseUrl?.trim() || getAbCodeEnvironmentConfig().apiBaseUrl,
 		getAuthToken: async () => authToken,
 	});
 	const response = await service.fetchRemoteConfig().catch(() => null);
@@ -139,7 +139,7 @@ function captureRemoteConfigInitialized(bundle: RemoteConfigBundle): void {
 }
 
 export async function prepareCliEnterpriseIntegration(
-	input: ClineCoreStartInput,
+	input: AbCodeCoreStartInput,
 ) {
 	const workspacePath =
 		input.config.workspaceRoot?.trim() || input.config.cwd?.trim();

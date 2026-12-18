@@ -1,10 +1,10 @@
-import { ClineMessage } from "@shared/ExtensionMessage"
+import { AbCodeMessage } from "@shared/ExtensionMessage"
 import React from "react"
 import TaskHeader from "@/components/chat/task-header/TaskHeader"
 import { MessageHandlers } from "../../types/chatTypes"
 
 interface TaskSectionProps {
-	task: ClineMessage
+	task: AbCodeMessage
 	apiMetrics: {
 		totalTokensIn: number
 		totalTokensOut: number

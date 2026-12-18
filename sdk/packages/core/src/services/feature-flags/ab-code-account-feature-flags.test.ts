@@ -15,7 +15,7 @@ vi.mock("../storage/provider-settings-manager", () => ({
 	},
 }));
 vi.mock("@ab-code/core/services/feature-flags/posthog", () => ({
-	buildClinePostHogClient: vi.fn(() => ({})),
+	buildAbCodePostHogClient: vi.fn(() => ({})),
 	PostHogFeatureFlagsProvider: class {
 		getAllFlagsAndPayloads = mocks.getAllFlagsAndPayloads;
 		dispose = mocks.dispose;
@@ -23,18 +23,18 @@ vi.mock("@ab-code/core/services/feature-flags/posthog", () => ({
 }));
 
 import {
-	isClineAccountFeatureEnabled,
-	isClineConnectorsEnabled,
-	isClineConnectorsRemoved,
-} from "cline-account-feature-flags";
+	isAbCodeAccountFeatureEnabled,
+	isAbCodeConnectorsEnabled,
+	isAbCodeConnectorsRemoved,
+} from "abCode-account-feature-flags";
 
-const flag = FeatureFlag.CLINE_COMPOSIO_BETA;
+const flag = FeatureFlag.AB_CODE_COMPOSIO_BETA;
 
 beforeEach(async () => {
 	vi.clearAllMocks();
 	vi.stubEnv("TELEMETRY_SERVICE_API_KEY", "test-key");
 	mocks.accountId = undefined;
-	await isClineAccountFeatureEnabled(flag); // clear the previous identity
+	await isAbCodeAccountFeatureEnabled(flag); // clear the previous identity
 	mocks.accountId = "account-1";
 	mocks.getAllFlagsAndPayloads.mockResolvedValue({
 		featureFlags: { [flag]: true },
@@ -57,7 +57,7 @@ describe("AB Code account beta flags", () => {
 		mocks.getAllFlagsAndPayloads.mockResolvedValue({
 			featureFlags: { [flag]: value },
 		});
-		expect(await isClineAccountFeatureEnabled(flag)).toBe(false);
+		expect(await isAbCodeAccountFeatureEnabled(flag)).toBe(false);
 	});
 
 	it("requires the actual flag, not a truthy payload", async () => {
@@ -65,7 +65,7 @@ describe("AB Code account beta flags", () => {
 			featureFlags: { [flag]: false },
 			featureFlagPayloads: { [flag]: true },
 		});
-		expect(await isClineAccountFeatureEnabled(flag)).toBe(false);
+		expect(await isAbCodeAccountFeatureEnabled(flag)).toBe(false);
 	});
 
 	it.each([
@@ -77,33 +77,33 @@ describe("AB Code account beta flags", () => {
 		mocks.getAllFlagsAndPayloads.mockResolvedValue({
 			featureFlags: { [flag]: true, "code-ab-code-provider-stage": stage },
 		});
-		expect(await isClineConnectorsEnabled()).toBe(enabled);
+		expect(await isAbCodeConnectorsEnabled()).toBe(enabled);
 	});
 
 	it("reports removed only for an explicit removed stage, not a failed fetch", async () => {
 		mocks.getAllFlagsAndPayloads.mockRejectedValue(new Error("offline"));
-		expect(await isClineConnectorsRemoved()).toBe(false);
-		expect(await isClineConnectorsEnabled()).toBe(false);
+		expect(await isAbCodeConnectorsRemoved()).toBe(false);
+		expect(await isAbCodeConnectorsEnabled()).toBe(false);
 
 		mocks.accountId = "account-2"; // fresh evaluation
 		mocks.getAllFlagsAndPayloads.mockResolvedValue({
 			featureFlags: { [flag]: true, "code-ab-code-provider-stage": "removed" },
 		});
-		expect(await isClineConnectorsRemoved()).toBe(true);
+		expect(await isAbCodeConnectorsRemoved()).toBe(true);
 	});
 
 	it("keeps connectors off without the beta even outside the removed stage", async () => {
 		mocks.getAllFlagsAndPayloads.mockResolvedValue({
 			featureFlags: { [flag]: false, "code-ab-code-provider-stage": "paused" },
 		});
-		expect(await isClineConnectorsEnabled()).toBe(false);
+		expect(await isAbCodeConnectorsEnabled()).toBe(false);
 	});
 
 	it("evaluates by account ID and shares concurrent evaluations", async () => {
 		expect(
 			await Promise.all([
-				isClineAccountFeatureEnabled(flag),
-				isClineAccountFeatureEnabled(flag),
+				isAbCodeAccountFeatureEnabled(flag),
+				isAbCodeAccountFeatureEnabled(flag),
 			]),
 		).toEqual([true, true]);
 		expect(mocks.getAllFlagsAndPayloads).toHaveBeenCalledOnce();
@@ -116,22 +116,22 @@ describe("AB Code account beta flags", () => {
 
 	it("denies signed-out accounts and missing provider configuration", async () => {
 		mocks.accountId = undefined;
-		expect(await isClineAccountFeatureEnabled(flag)).toBe(false);
+		expect(await isAbCodeAccountFeatureEnabled(flag)).toBe(false);
 		mocks.accountId = "account-1";
 		vi.stubEnv("TELEMETRY_SERVICE_API_KEY", "");
-		expect(await isClineAccountFeatureEnabled(flag)).toBe(false);
+		expect(await isAbCodeAccountFeatureEnabled(flag)).toBe(false);
 		expect(mocks.getAllFlagsAndPayloads).not.toHaveBeenCalled();
 	});
 
 	it("does not transfer grants to another account or across sign-out", async () => {
-		expect(await isClineAccountFeatureEnabled(flag)).toBe(true);
+		expect(await isAbCodeAccountFeatureEnabled(flag)).toBe(true);
 		mocks.accountId = "account-2";
 		mocks.getAllFlagsAndPayloads.mockResolvedValue({});
-		expect(await isClineAccountFeatureEnabled(flag)).toBe(false);
+		expect(await isAbCodeAccountFeatureEnabled(flag)).toBe(false);
 		mocks.accountId = undefined;
-		expect(await isClineAccountFeatureEnabled(flag)).toBe(false);
+		expect(await isAbCodeAccountFeatureEnabled(flag)).toBe(false);
 		mocks.accountId = "account-1";
-		expect(await isClineAccountFeatureEnabled(flag)).toBe(false);
+		expect(await isAbCodeAccountFeatureEnabled(flag)).toBe(false);
 	});
 
 	it("rejects an evaluation completed after the account changes", async () => {
@@ -141,7 +141,7 @@ describe("AB Code account beta flags", () => {
 				complete = resolve;
 			}),
 		);
-		const pending = isClineAccountFeatureEnabled(flag);
+		const pending = isAbCodeAccountFeatureEnabled(flag);
 		mocks.accountId = "account-2";
 		complete({ featureFlags: { [flag]: true } });
 		expect(await pending).toBe(false);
@@ -149,17 +149,17 @@ describe("AB Code account beta flags", () => {
 
 	it("refreshes cached grants after one minute", async () => {
 		vi.useFakeTimers();
-		expect(await isClineAccountFeatureEnabled(flag)).toBe(true);
+		expect(await isAbCodeAccountFeatureEnabled(flag)).toBe(true);
 		mocks.getAllFlagsAndPayloads.mockResolvedValue({
 			featureFlags: { [flag]: false },
 		});
 		vi.advanceTimersByTime(60_001);
-		expect(await isClineAccountFeatureEnabled(flag)).toBe(false);
+		expect(await isAbCodeAccountFeatureEnabled(flag)).toBe(false);
 	});
 
 	it("fails closed on a provider failure and disposes its client", async () => {
 		mocks.getAllFlagsAndPayloads.mockRejectedValue(new Error("offline"));
-		expect(await isClineAccountFeatureEnabled(flag)).toBe(false);
+		expect(await isAbCodeAccountFeatureEnabled(flag)).toBe(false);
 		expect(mocks.dispose).toHaveBeenCalledOnce();
 	});
 });

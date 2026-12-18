@@ -38,7 +38,7 @@ beforeEach(() => {
 	}
 	window.localStorage.clear();
 	document.documentElement.style.removeProperty("font-size");
-	delete document.documentElement.dataset.clineFontSize;
+	delete document.documentElement.dataset.abCodeFontSize;
 	invoke.mockReset();
 	invoke.mockImplementation(async (command: string) => {
 		if (command === "get_hub_status") {
@@ -125,14 +125,14 @@ describe("SettingsView providers in the removed stage", () => {
 		};
 		invoke.mockImplementation(async (command: string) => {
 			if (command === "get_feature_flags") {
-				return { flags: {}, clineProviderStage: { stage: "removed" } };
+				return { flags: {}, abCodeProviderStage: { stage: "removed" } };
 			}
 			if (command === "list_provider_catalog") {
 				return {
 					providers: [
 						{ ...provider, id: "anthropic", name: "Anthropic" },
 						{ ...provider, id: "ab-code", name: "AB Code Usage-Billing" },
-						{ ...provider, id: "ab-code-pass", name: "ClinePass" },
+						{ ...provider, id: "ab-code-pass", name: "AbCodePass" },
 					],
 					settingsPath: "/tmp/providers.json",
 				};
@@ -151,7 +151,7 @@ describe("SettingsView providers in the removed stage", () => {
 		await act(async () => new Promise((resolve) => setTimeout(resolve, 0)));
 		expect(container.textContent).toContain("Anthropic");
 		expect(container.textContent).not.toContain("AB Code Usage-Billing");
-		expect(container.textContent).not.toContain("ClinePass");
+		expect(container.textContent).not.toContain("AbCodePass");
 		expect(
 			invoke.mock.calls.some(
 				([command]) => command === "save_provider_settings",

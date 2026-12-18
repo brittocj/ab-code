@@ -1,6 +1,6 @@
 "use client";
 
-import type { ClineAccountOrganization, ClineAccountUser } from "@ab-code/core";
+import type { AbCodeAccountOrganization, AbCodeAccountUser } from "@ab-code/core";
 import {
 	createContext,
 	useCallback,
@@ -9,7 +9,7 @@ import {
 	useMemo,
 	useState,
 } from "react";
-import { isClineAccountNotAuthenticatedResult } from "@/lib/ab-code-account-state";
+import { isAbCodeAccountNotAuthenticatedResult } from "@/lib/ab-code-account-state";
 import { desktopClient } from "@/lib/desktop-client";
 
 export const ACCOUNT_IDENTITY_STORAGE_KEY = "ab-code.code.account-identity.v1";
@@ -20,12 +20,12 @@ const SIGNED_OUT_ERROR_MARKERS = [
 ];
 
 type AccountContextValue = {
-	user: ClineAccountUser | null;
+	user: AbCodeAccountUser | null;
 	/** False until the first identity lookup has finished, so a `null` user
 	 * can be told apart from "still loading". */
 	accountReady: boolean;
-	organizations: ClineAccountOrganization[];
-	activeOrganization: ClineAccountOrganization | null;
+	organizations: AbCodeAccountOrganization[];
+	activeOrganization: AbCodeAccountOrganization | null;
 	refreshAccount: () => Promise<void>;
 };
 
@@ -39,12 +39,12 @@ const AccountContext = createContext<AccountContextValue>({
 
 export function parseCachedAccountUser(
 	raw: string | null,
-): ClineAccountUser | null {
+): AbCodeAccountUser | null {
 	if (!raw) {
 		return null;
 	}
 	try {
-		const parsed = JSON.parse(raw) as { user?: ClineAccountUser | null };
+		const parsed = JSON.parse(raw) as { user?: AbCodeAccountUser | null };
 		const user = parsed?.user;
 		if (!user || typeof user !== "object") {
 			return null;
@@ -61,7 +61,7 @@ export function parseCachedAccountUser(
 	}
 }
 
-function readCachedAccountUser(): ClineAccountUser | null {
+function readCachedAccountUser(): AbCodeAccountUser | null {
 	if (typeof window === "undefined") {
 		return null;
 	}
@@ -74,7 +74,7 @@ function readCachedAccountUser(): ClineAccountUser | null {
 	}
 }
 
-function writeCachedAccountUser(user: ClineAccountUser | null): void {
+function writeCachedAccountUser(user: AbCodeAccountUser | null): void {
 	if (typeof window === "undefined") {
 		return;
 	}
@@ -98,18 +98,18 @@ export function isSignedOutAccountError(error: unknown): boolean {
 }
 
 export function AccountProvider({ children }: { children: React.ReactNode }) {
-	const [user, setUser] = useState<ClineAccountUser | null>(null);
+	const [user, setUser] = useState<AbCodeAccountUser | null>(null);
 	const [accountReady, setAccountReady] = useState(false);
 
 	const refreshAccount = useCallback(async () => {
 		try {
-			const me = await desktopClient.invoke<ClineAccountUser>("cline_account", {
-				action: "clineAccount",
+			const me = await desktopClient.invoke<AbCodeAccountUser>("abCode_account", {
+				action: "abCodeAccount",
 				operation: "fetchMe",
 			});
 			// Signed out arrives as a typed result, not an error: an expected
 			// state that clears the cached identity without any error handling.
-			if (isClineAccountNotAuthenticatedResult(me)) {
+			if (isAbCodeAccountNotAuthenticatedResult(me)) {
 				setUser(null);
 				writeCachedAccountUser(null);
 				return;

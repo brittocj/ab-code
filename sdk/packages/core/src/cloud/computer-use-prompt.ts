@@ -2,7 +2,7 @@ import { MODEL_COLLECTIONS_BY_PROVIDER_ID } from "@ab-code/llms";
 import { modelSupportsImageInput } from "@ab-code/shared";
 
 /** Lets local development enable cloud computer use without the rollout flag. */
-export const CLOUD_COMPUTER_USE_ENV = "CLINE_CLOUD_COMPUTER_USE";
+export const CLOUD_COMPUTER_USE_ENV = "AB_CODE_CLOUD_COMPUTER_USE";
 
 /**
  * Screenshots only help a model that can see them. Models missing from the

@@ -3,42 +3,42 @@ import { Sparkles, XIcon } from "lucide-react"
 import { useState } from "react"
 import { Button } from "@/components/ui/button"
 import { useExtensionState } from "@/context/ExtensionStateContext"
-import { CLINE_PASS_PROVIDER_ID, useClinePassPromo } from "@/hooks/useClinePassPromo"
+import { AB_CODE_PASS_PROVIDER_ID, useAbCodePassPromo } from "@/hooks/useAbCodePassPromo"
 import { StateServiceClient } from "@/services/grpc-client"
 import { isBannerDismissedForSession, markBannerDismissedForSession } from "@/utils/sessionBannerDismissals"
 import { useApiConfigurationHandlers } from "./utils/useApiConfigurationHandlers"
 
-const CLINE_PASS_SETTINGS_HINT_ID = "ab-code-pass-settings-hint-v1"
+const AB_CODE_PASS_SETTINGS_HINT_ID = "ab-code-pass-settings-hint-v1"
 
-interface ClinePassHintProps {
+interface AbCodePassHintProps {
 	selectedProvider: string
 	currentMode: Mode
 }
 
 /**
  * Compact, dismissible callout under the API provider dropdown that lets users
- * of any provider discover ClinePass. Selecting it swaps the provider in place
+ * of any provider discover AbCodePass. Selecting it swaps the provider in place
  * so its settings render right below.
  */
-export const ClinePassHint = ({ selectedProvider, currentMode }: ClinePassHintProps) => {
+export const AbCodePassHint = ({ selectedProvider, currentMode }: AbCodePassHintProps) => {
 	// Covers self-hosted mode and org-managed provider allowlists.
-	const { isClinePassEnabled } = useClinePassPromo()
+	const { isAbCodePassEnabled } = useAbCodePassPromo()
 	const { dismissedBanners } = useExtensionState()
 	const { handleModeFieldChange } = useApiConfigurationHandlers()
 	// Seeded from the session-scoped record so the dismissal survives unmounts.
-	const [locallyDismissed, setLocallyDismissed] = useState(() => isBannerDismissedForSession(CLINE_PASS_SETTINGS_HINT_ID))
+	const [locallyDismissed, setLocallyDismissed] = useState(() => isBannerDismissedForSession(AB_CODE_PASS_SETTINGS_HINT_ID))
 
 	const isDismissed =
-		locallyDismissed || (dismissedBanners ?? []).some((dismissed) => dismissed.bannerId === CLINE_PASS_SETTINGS_HINT_ID)
+		locallyDismissed || (dismissedBanners ?? []).some((dismissed) => dismissed.bannerId === AB_CODE_PASS_SETTINGS_HINT_ID)
 
-	if (!isClinePassEnabled || selectedProvider === CLINE_PASS_PROVIDER_ID || isDismissed) {
+	if (!isAbCodePassEnabled || selectedProvider === AB_CODE_PASS_PROVIDER_ID || isDismissed) {
 		return null
 	}
 
 	const handleDismiss = () => {
-		markBannerDismissedForSession(CLINE_PASS_SETTINGS_HINT_ID)
+		markBannerDismissedForSession(AB_CODE_PASS_SETTINGS_HINT_ID)
 		setLocallyDismissed(true)
-		StateServiceClient.dismissBanner({ value: CLINE_PASS_SETTINGS_HINT_ID }).catch(console.error)
+		StateServiceClient.dismissBanner({ value: AB_CODE_PASS_SETTINGS_HINT_ID }).catch(console.error)
 	}
 
 	// Mirror the provider dropdown: only touch the current mode's provider when
@@ -46,9 +46,9 @@ export const ClinePassHint = ({ selectedProvider, currentMode }: ClinePassHintPr
 	const handleTryIt = () => {
 		handleModeFieldChange(
 			{ plan: "planModeApiProvider", act: "actModeApiProvider" },
-			CLINE_PASS_PROVIDER_ID,
+			AB_CODE_PASS_PROVIDER_ID,
 			currentMode,
-		).catch((error) => console.error("Failed to switch to ClinePass provider:", error))
+		).catch((error) => console.error("Failed to switch to AbCodePass provider:", error))
 	}
 
 	return (
@@ -57,7 +57,7 @@ export const ClinePassHint = ({ selectedProvider, currentMode }: ClinePassHintPr
 			data-testid="ab-code-pass-settings-hint">
 			<Sparkles className="size-3.5 shrink-0 mt-0.5 text-[var(--vscode-charts-yellow)]" />
 			<div className="grow text-xs text-description">
-				<span className="font-semibold text-foreground">ClinePass</span> — a low-cost subscription for the latest
+				<span className="font-semibold text-foreground">AbCodePass</span> — a low-cost subscription for the latest
 				open-weights models.{" "}
 				<button
 					className="cursor-pointer border-0 bg-transparent p-0 text-xs text-[var(--vscode-textLink-foreground)] underline hover:text-[var(--vscode-textLink-activeForeground,var(--vscode-textLink-foreground))]"
@@ -67,7 +67,7 @@ export const ClinePassHint = ({ selectedProvider, currentMode }: ClinePassHintPr
 				</button>
 			</div>
 			<Button
-				aria-label="Dismiss ClinePass hint"
+				aria-label="Dismiss AbCodePass hint"
 				className="shrink-0 -mt-0.5 -mr-1"
 				onClick={handleDismiss}
 				size="icon"

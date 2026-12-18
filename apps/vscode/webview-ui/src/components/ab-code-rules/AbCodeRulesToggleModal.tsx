@@ -1,11 +1,11 @@
 import type { EmptyRequest } from "@shared/proto/ab-code/common";
 import {
-	type ClineRulesToggles,
+	type AbCodeRulesToggles,
 	type RefreshedRules,
 	RuleScope,
 	type SkillInfo,
 	ToggleAgentsRuleRequest,
-	ToggleClineRuleRequest,
+	ToggleAbCodeRuleRequest,
 	ToggleCursorRuleRequest,
 	ToggleSkillRequest,
 	ToggleWindsurfRuleRequest,

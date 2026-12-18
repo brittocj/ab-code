@@ -2,7 +2,7 @@ import type {
 	AgentEvent,
 	AgentMode,
 	CheckpointEntry,
-	ClineSubscriptionPlan,
+	AbCodeSubscriptionPlan,
 	TeamEvent,
 } from "@ab-code/core";
 import type { HubCloudSessionClient } from "@ab-code/core/cloud";
@@ -19,7 +19,7 @@ import type {
 import type { HistoryExportFormat } from "../session/history-export";
 import type { RepoStatus } from "../utils/repo-status";
 import type { CliCompactionMode, Config } from "../utils/types";
-import type { ClineAccountSnapshot } from "./ab-code-account";
+import type { AbCodeAccountSnapshot } from "./ab-code-account";
 import type {
 	InteractiveConfigData,
 	InteractiveConfigItem,
@@ -173,9 +173,9 @@ export interface TuiProps {
 	/** Notifies when additional commands may have changed (the active session changed). */
 	subscribeAdditionalSlashCommands?: (listener: () => void) => () => void;
 	loadWelcomeLine?: () => Promise<string | undefined>;
-	loadClineAccount: () => Promise<ClineAccountSnapshot>;
-	loadIndividualSubscriptionPlans?: () => Promise<ClineSubscriptionPlan[]>;
-	switchClineAccount: (organizationId?: string | null) => Promise<void>;
+	loadAbCodeAccount: () => Promise<AbCodeAccountSnapshot>;
+	loadIndividualSubscriptionPlans?: () => Promise<AbCodeSubscriptionPlan[]>;
+	switchAbCodeAccount: (organizationId?: string | null) => Promise<void>;
 	loadConfigData: (
 		options?: LoadInteractiveConfigDataOptions,
 	) => Promise<InteractiveConfigData>;

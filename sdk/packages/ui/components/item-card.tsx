@@ -75,19 +75,19 @@ export const ItemCard = forwardRef<HTMLDivElement, ItemCardProps>(
 		const content = (
 			<>
 				{hasIcon ? (
-					<div className="cline-ui-item-card__icon" aria-hidden="true">
+					<div className="abCode-ui-item-card__icon" aria-hidden="true">
 						{icon}
 					</div>
 				) : null}
-				<div className="cline-ui-item-card__text">
-					<div className="cline-ui-item-card__title-row">
-						<div className="cline-ui-item-card__label">
-							<div className="cline-ui-item-card__title" id={titleId}>
+				<div className="abCode-ui-item-card__text">
+					<div className="abCode-ui-item-card__title-row">
+						<div className="abCode-ui-item-card__label">
+							<div className="abCode-ui-item-card__title" id={titleId}>
 								{title}
 							</div>
 							{count !== undefined ? (
 								<span
-									className="cline-ui-item-card__count"
+									className="abCode-ui-item-card__count"
 									data-slot="item-card-count"
 								>
 									{count}
@@ -95,11 +95,11 @@ export const ItemCard = forwardRef<HTMLDivElement, ItemCardProps>(
 							) : null}
 						</div>
 						{hasContent(badges) ? (
-							<div className="cline-ui-item-card__badges">{badges}</div>
+							<div className="abCode-ui-item-card__badges">{badges}</div>
 						) : null}
 					</div>
 					{hasDescription ? (
-						<div className="cline-ui-item-card__description" id={descriptionId}>
+						<div className="abCode-ui-item-card__description" id={descriptionId}>
 							{description}
 						</div>
 					) : null}
@@ -110,7 +110,7 @@ export const ItemCard = forwardRef<HTMLDivElement, ItemCardProps>(
 			<div
 				{...props}
 				ref={ref}
-				className={clsx("cline-ui-item-card", className)}
+				className={clsx("abCode-ui-item-card", className)}
 				data-slot="item-card"
 				data-selected={selected ? "true" : undefined}
 				data-has-icon={hasIcon ? "true" : undefined}
@@ -119,7 +119,7 @@ export const ItemCard = forwardRef<HTMLDivElement, ItemCardProps>(
 				{primaryAction ? (
 					<ButtonControl
 						ref={primaryAction.ref}
-						className="cline-ui-item-card__primary"
+						className="abCode-ui-item-card__primary"
 						data-slot="item-card-primary"
 						onClick={primaryAction.onClick}
 						disabled={primaryAction.disabled}
@@ -128,11 +128,11 @@ export const ItemCard = forwardRef<HTMLDivElement, ItemCardProps>(
 						aria-describedby={hasDescription ? descriptionId : undefined}
 					/>
 				) : null}
-				<div className="cline-ui-item-card__layout">
-					<div className="cline-ui-item-card__main">{content}</div>
+				<div className="abCode-ui-item-card__layout">
+					<div className="abCode-ui-item-card__main">{content}</div>
 					{hasActions ? (
 						<div
-							className="cline-ui-item-card__actions"
+							className="abCode-ui-item-card__actions"
 							data-slot="item-card-actions"
 						>
 							{actions}
@@ -140,7 +140,7 @@ export const ItemCard = forwardRef<HTMLDivElement, ItemCardProps>(
 					) : null}
 					{hasContent(footer) ? (
 						<div
-							className="cline-ui-item-card__footer"
+							className="abCode-ui-item-card__footer"
 							data-slot="item-card-footer"
 						>
 							{footer}
@@ -148,7 +148,7 @@ export const ItemCard = forwardRef<HTMLDivElement, ItemCardProps>(
 					) : null}
 					{hasContent(children) ? (
 						<div
-							className="cline-ui-item-card__content"
+							className="abCode-ui-item-card__content"
 							data-slot="item-card-content"
 						>
 							{children}

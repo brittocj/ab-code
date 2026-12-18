@@ -44,8 +44,8 @@ e2e("Views - can set up API keys and navigate to Settings from Chat", async ({ s
 
 	// Verify you are now in the chat page after setup was completed.
 	// ab-code logo container
-	const clineLogo = sidebar.locator(".size-20")
-	await expect(clineLogo).toBeVisible()
+	const abCodeLogo = sidebar.locator(".size-20")
+	await expect(abCodeLogo).toBeVisible()
 	const chatInputBox = sidebar.getByTestId("chat-input")
 	await expect(chatInputBox).toBeVisible()
 })

@@ -176,7 +176,7 @@ export interface PluginSetupContext {
 	 */
 	workspaceInfo?: WorkspaceInfo;
 	/**
-	 * Automation ingress made available by hosts that enable ClineCore
+	 * Automation ingress made available by hosts that enable AbCodeCore
 	 * automation. Plugins should feature-detect this property so the same plugin
 	 * can run in hosts that do not enable automation.
 	 */
@@ -206,7 +206,7 @@ export interface PluginSetupContext {
 	cwd?: string;
 	/**
 	 * Sends a plugin event (for example `steer_message`) to the session that
-	 * set the plugin up. Replaces `globalThis.__clinePluginHost.emitEvent`,
+	 * set the plugin up. Replaces `globalThis.__abCodePluginHost.emitEvent`,
 	 * which is kept as a shim.
 	 */
 	emitEvent?: (name: string, payload?: unknown) => void;

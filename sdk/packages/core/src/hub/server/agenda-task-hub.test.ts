@@ -40,15 +40,15 @@ describe("Hub agenda task vertical slice", () => {
 		// the AB Code dir at the test root so that home stays inside this test.
 		// Restore via onTestFinished so an early throw (before the try below)
 		// cannot leave the override behind for later tests in this worker.
-		const clineHome = join(root, "ab-code-home");
-		mkdirSync(clineHome);
-		const previousClineDir = process.env.CLINE_DIR;
-		process.env.CLINE_DIR = clineHome;
+		const abCodeHome = join(root, "ab-code-home");
+		mkdirSync(abCodeHome);
+		const previousAbCodeDir = process.env.AB_CODE_DIR;
+		process.env.AB_CODE_DIR = abCodeHome;
 		onTestFinished(() => {
-			if (previousClineDir === undefined) {
-				delete process.env.CLINE_DIR;
+			if (previousAbCodeDir === undefined) {
+				delete process.env.AB_CODE_DIR;
 			} else {
-				process.env.CLINE_DIR = previousClineDir;
+				process.env.AB_CODE_DIR = previousAbCodeDir;
 			}
 		});
 		const sessions = new Map<string, Record<string, unknown>>();
@@ -265,7 +265,7 @@ describe("Hub agenda task vertical slice", () => {
 			// the chat workspace that created them.
 			expect((scheduled as { error?: unknown })?.error).toBeUndefined();
 			const canonicalSchedulesHome = realpathSync.native(
-				join(clineHome, "schedules"),
+				join(abCodeHome, "schedules"),
 			);
 			expect(scheduled).toMatchObject({
 				ok: true,

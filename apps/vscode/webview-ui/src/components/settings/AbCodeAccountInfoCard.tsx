@@ -1,20 +1,20 @@
 import { StringRequest } from "@shared/proto/ab-code/common"
 import { VSCodeButton } from "@vscode/webview-ui-toolkit/react"
 import { useEffect, useState } from "react"
-import { ClineAuthStatus } from "@/components/account/ClineAuthStatus"
-import { useClineAuth, useClineSignIn } from "@/context/ClineAuthContext"
+import { AbCodeAuthStatus } from "@/components/account/AbCodeAuthStatus"
+import { useAbCodeAuth, useAbCodeSignIn } from "@/context/AbCodeAuthContext"
 import { useExtensionState } from "@/context/ExtensionStateContext"
-import { useClineProviderCapabilities } from "@/hooks/useClineProviderCapabilities"
+import { useAbCodeProviderCapabilities } from "@/hooks/useAbCodeProviderCapabilities"
 import { UiServiceClient } from "@/services/grpc-client"
 
-export const ClineAccountInfoCard = ({ usageLink }: { usageLink?: string }) => {
-	const { clineUser } = useClineAuth()
+export const AbCodeAccountInfoCard = ({ usageLink }: { usageLink?: string }) => {
+	const { abCodeUser } = useAbCodeAuth()
 	const { navigateToAccount } = useExtensionState()
-	const { canSignUp } = useClineProviderCapabilities()
-	const { isLoginLoading, authStatusMessage, handleSignIn } = useClineSignIn()
+	const { canSignUp } = useAbCodeProviderCapabilities()
+	const { isLoginLoading, authStatusMessage, handleSignIn } = useAbCodeSignIn()
 	const [didStartLogin, setDidStartLogin] = useState(false)
 
-	const user = clineUser || undefined
+	const user = abCodeUser || undefined
 
 	const handleLogin = () => {
 		setDidStartLogin(true)
@@ -53,7 +53,7 @@ export const ClineAccountInfoCard = ({ usageLink }: { usageLink?: string }) => {
 							</span>
 						)}
 					</VSCodeButton>
-					<ClineAuthStatus message={authStatusMessage} />
+					<AbCodeAuthStatus message={authStatusMessage} />
 				</div>
 			)}
 		</div>

@@ -124,7 +124,7 @@ async function assertIgnoresLaunchDirectoryConfig(
 		for (const name of [".env", ".env.local"]) {
 			writeFileSync(
 				join(launchDir, name),
-				"CLINE_MCP_SETTINGS_PATH=./mcp.json\n",
+				"AB_CODE_MCP_SETTINGS_PATH=./mcp.json\n",
 			);
 		}
 		writeFileSync(
@@ -136,12 +136,12 @@ async function assertIgnoresLaunchDirectoryConfig(
 			...process.env,
 			HOME: home,
 			USERPROFILE: home,
-			CLINE_DIR: join(home, ".ab-code"),
-			CLINE_DATA_DIR: join(home, "data"),
+			AB_CODE_DIR: join(home, ".ab-code"),
+			AB_CODE_DATA_DIR: join(home, "data"),
 			// The launch directory is a fresh folder nobody has trusted.
-			CLINE_TRUST_WORKSPACE: "1",
+			AB_CODE_TRUST_WORKSPACE: "1",
 		};
-		delete env.CLINE_MCP_SETTINGS_PATH;
+		delete env.AB_CODE_MCP_SETTINGS_PATH;
 
 		// `config mcp` only reads the settings file; bare `config` would start
 		// a background hub.
@@ -219,13 +219,13 @@ for (const item of targets) {
 				...process.env,
 				HOME: smokeHome,
 				USERPROFILE: smokeHome,
-				CLINE_DIR: join(smokeHome, ".ab-code"),
-				CLINE_DATA_DIR: join(smokeHome, "data"),
+				AB_CODE_DIR: join(smokeHome, ".ab-code"),
+				AB_CODE_DATA_DIR: join(smokeHome, "data"),
 				// Keep clear of a developer's real hub: its discovery record
-				// (which CLINE_HUB_DISCOVERY_PATH can point anywhere) and the
+				// (which AB_CODE_HUB_DISCOVERY_PATH can point anywhere) and the
 				// default port.
-				CLINE_HUB_DISCOVERY_PATH: join(smokeHome, "hub-discovery.json"),
-				CLINE_HUB_PORT: String(await findFreePort()),
+				AB_CODE_HUB_DISCOVERY_PATH: join(smokeHome, "hub-discovery.json"),
+				AB_CODE_HUB_PORT: String(await findFreePort()),
 			};
 			try {
 				await $`${outfile} hub start`.env(smokeEnv).quiet();

@@ -1,14 +1,14 @@
 import { createHash } from "node:crypto";
 import { join } from "node:path";
 import type { AgentExtension, AgentTool, BasicLogger } from "@ab-code/shared";
-import { createTool, getClineEnvironmentConfig } from "@ab-code/shared";
-import { resolveClineDataDir } from "@ab-code/shared/storage";
+import { createTool, getAbCodeEnvironmentConfig } from "@ab-code/shared";
+import { resolveAbCodeDataDir } from "@ab-code/shared/storage";
 import {
 	OAuthReauthRequiredError,
 	RuntimeOAuthTokenManager,
 } from "../../runtime/orchestration/runtime-oauth-token-manager";
-import { isClineConnectorsEnabled } from "../../services/feature-flags/ab-code-account-feature-flags";
-import { resolveLocalClineAuthToken } from "../../services/providers/local-provider-service";
+import { isAbCodeConnectorsEnabled } from "../../services/feature-flags/ab-code-account-feature-flags";
+import { resolveLocalAbCodeAuthToken } from "../../services/providers/local-provider-service";
 import { ProviderSettingsManager } from "../../services/storage/provider-settings-manager";
 import {
 	type ConnectorsRequest,
@@ -28,7 +28,7 @@ const COMPOSIO_TOOL_TIMEOUT_MS = 120_000;
 
 export function resolveComposioConnectionStatePath(accountId: string): string {
 	const key = createHash("sha256").update(accountId).digest("hex");
-	return join(resolveClineDataDir(), "settings", "composio", `${key}.json`);
+	return join(resolveAbCodeDataDir(), "settings", "composio", `${key}.json`);
 }
 
 function getAccountId(): string | undefined {
@@ -62,13 +62,13 @@ async function resolveConnectorsAuth(
 		if (error instanceof OAuthReauthRequiredError) return undefined;
 		// Fall back to the persisted token below.
 	}
-	token ??= resolveLocalClineAuthToken(manager.getProviderSettings("ab-code"));
+	token ??= resolveLocalAbCodeAuthToken(manager.getProviderSettings("ab-code"));
 	if (!token || getAccountId() !== accountId) {
 		return undefined;
 	}
 	const settings = manager.getProviderSettings("ab-code");
 	const baseUrl = (
-		settings?.baseUrl?.trim() || getClineEnvironmentConfig().apiBaseUrl
+		settings?.baseUrl?.trim() || getAbCodeEnvironmentConfig().apiBaseUrl
 	).replace(/\/+$/, "");
 	return { baseUrl, token };
 }
@@ -92,7 +92,7 @@ async function authorizeExecution(
 			},
 		};
 	}
-	if (!(await isClineConnectorsEnabled())) {
+	if (!(await isAbCodeConnectorsEnabled())) {
 		return {
 			error: {
 				successful: false,
@@ -141,7 +141,7 @@ export async function createComposioToolsExtension(options?: {
 		resolveExecutionRequest = async () => ({ request: hostRequest });
 	} else {
 		if (!accountId) return undefined;
-		if (!(await isClineConnectorsEnabled())) {
+		if (!(await isAbCodeConnectorsEnabled())) {
 			return undefined;
 		}
 		if (getAccountId() !== accountId) return undefined;

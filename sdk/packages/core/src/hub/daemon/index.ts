@@ -9,13 +9,13 @@ import {
 import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
-	CLINE_RUN_AS_HUB_DAEMON_ENV,
-	getClineClientIdentity,
+	AB_CODE_RUN_AS_HUB_DAEMON_ENV,
+	getAbCodeClientIdentity,
 	isBunEmbeddedModulePath,
 	isHubDaemonProcess,
-	resolveClineBuildEnv,
+	resolveAbCodeBuildEnv,
 	withHubLauncherIdentity,
-	withResolvedClineBuildEnv,
+	withResolvedAbCodeBuildEnv,
 } from "@ab-code/shared";
 import {
 	queryHubSessionActivity,
@@ -35,7 +35,7 @@ import {
 	isManagedHubReusable,
 	probeHubServer,
 	readHubDiscovery,
-	resolveClineDataDir,
+	resolveAbCodeDataDir,
 	resolveHubBuildIdentity,
 	withHubStartupLock,
 	writeHubDiscovery,
@@ -128,7 +128,7 @@ function endpointArgs(endpoint: HubEndpointOverrides): string[] {
 
 function openDetachedHubLogFile(): { fd: number; logPath: string } | undefined {
 	try {
-		const logPath = join(resolveClineDataDir(), "logs", "hub-daemon.log");
+		const logPath = join(resolveAbCodeDataDir(), "logs", "hub-daemon.log");
 		mkdirSync(dirname(logPath), { recursive: true });
 		return { fd: openSync(logPath, "a"), logPath };
 	} catch {
@@ -137,7 +137,7 @@ function openDetachedHubLogFile(): { fd: number; logPath: string } | undefined {
 }
 
 function resolveDefaultHubOwnerContext() {
-	return resolveClineBuildEnv() === "production"
+	return resolveAbCodeBuildEnv() === "production"
 		? resolveProductionHubOwnerContext()
 		: resolveSharedHubOwnerContext();
 }
@@ -375,7 +375,7 @@ async function retireIncompatibleHub(
  * record so upgrades do not leave orphaned daemons running stale code.
  */
 async function retireLegacySharedHub(owner: HubOwnerContext): Promise<void> {
-	if (resolveClineBuildEnv() !== "production") {
+	if (resolveAbCodeBuildEnv() !== "production") {
 		return;
 	}
 	const legacy = resolveSharedHubOwnerContext();
@@ -484,14 +484,14 @@ function resolveLaunchCommand(
 			// running `ab-code-cli hub ensure`) keeps its own identity; otherwise
 			// this process's client identity (ab-code-cli, ab-code-acp, ...) is used.
 			...withHubLauncherIdentity(
-				withResolvedClineBuildEnv({
+				withResolvedAbCodeBuildEnv({
 					...process.env,
 					...configuredHubDaemonLauncher?.env,
 				}),
 				resolveSelfLauncherIdentity(),
 			),
-			CLINE_NO_INTERACTIVE: "1",
-			[CLINE_RUN_AS_HUB_DAEMON_ENV]: "1",
+			AB_CODE_NO_INTERACTIVE: "1",
+			[AB_CODE_RUN_AS_HUB_DAEMON_ENV]: "1",
 		},
 	};
 }
@@ -499,7 +499,7 @@ function resolveLaunchCommand(
 function resolveSelfLauncherIdentity():
 	| { client: string; version?: string; transport: "local" }
 	| undefined {
-	const identity = getClineClientIdentity();
+	const identity = getAbCodeClientIdentity();
 	const client = identity?.name?.trim();
 	return client
 		? { client, version: identity?.version, transport: "local" }
@@ -589,7 +589,7 @@ async function ensureDetachedHubServerLocked(
 		endpointOverrides.host !== undefined ||
 		endpointOverrides.port !== undefined ||
 		endpointOverrides.pathname !== undefined ||
-		!!process.env.CLINE_HUB_PORT?.trim();
+		!!process.env.AB_CODE_HUB_PORT?.trim();
 	const endpoint = resolveHubEndpointOptions(endpointOverrides);
 	const expectedUrl = createHubServerUrl(
 		endpoint.host,

@@ -47,9 +47,9 @@ async function getDistinctId(): Promise<string> {
 /** Read one key from the file-backed global state both bundles share. */
 async function readSharedGlobalStateKey(key: string): Promise<unknown> {
 	try {
-		const clineDir = process.env.CLINE_DIR || path.join(os.homedir(), ".ab-code");
+		const abCodeDir = process.env.AB_CODE_DIR || path.join(os.homedir(), ".ab-code");
 		const raw = await readFile(
-			path.join(clineDir, "data", "globalState.json"),
+			path.join(abCodeDir, "data", "globalState.json"),
 			"utf8",
 		);
 		const state = JSON.parse(raw);

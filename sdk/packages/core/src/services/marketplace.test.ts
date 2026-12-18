@@ -2,7 +2,7 @@ import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { mkdir, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { setClineDir, setHomeDir } from "@ab-code/shared/storage";
+import { setAbCodeDir, setHomeDir } from "@ab-code/shared/storage";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { uninstallMarketplaceEntry } from "./marketplace";
 import { SKILLS_CLI_PACKAGE } from "./skills-cli";
@@ -11,17 +11,17 @@ describe("marketplace service", () => {
 	let root = "";
 	let home = "";
 	let originalHome: string | undefined;
-	let originalClineDir: string | undefined;
+	let originalAbCodeDir: string | undefined;
 
 	beforeEach(() => {
 		root = mkdtempSync(join(tmpdir(), "core-marketplace-"));
 		home = join(root, "home");
 		originalHome = process.env.HOME;
-		originalClineDir = process.env.CLINE_DIR;
+		originalAbCodeDir = process.env.AB_CODE_DIR;
 		process.env.HOME = home;
-		process.env.CLINE_DIR = join(home, ".ab-code");
+		process.env.AB_CODE_DIR = join(home, ".ab-code");
 		setHomeDir(home);
-		setClineDir(process.env.CLINE_DIR);
+		setAbCodeDir(process.env.AB_CODE_DIR);
 	});
 
 	afterEach(() => {
@@ -30,16 +30,16 @@ describe("marketplace service", () => {
 		} else {
 			process.env.HOME = originalHome;
 		}
-		if (originalClineDir === undefined) {
-			delete process.env.CLINE_DIR;
+		if (originalAbCodeDir === undefined) {
+			delete process.env.AB_CODE_DIR;
 		} else {
-			process.env.CLINE_DIR = originalClineDir;
+			process.env.AB_CODE_DIR = originalAbCodeDir;
 		}
 		rmSync(root, { recursive: true, force: true });
 	});
 
 	it("uninstalls marketplace MCP servers from settings by default", async () => {
-		const settingsPath = join(root, "cline_mcp_settings.json");
+		const settingsPath = join(root, "abCode_mcp_settings.json");
 		await writeFile(
 			settingsPath,
 			JSON.stringify(
@@ -122,13 +122,13 @@ describe("marketplace service", () => {
 	});
 
 	it("cleans up remaining marketplace skill directories after skills CLI remove succeeds", async () => {
-		const clineSkillDir = join(
-			process.env.CLINE_DIR ?? "",
+		const abCodeSkillDir = join(
+			process.env.AB_CODE_DIR ?? "",
 			"skills",
 			"review-team",
 		);
-		await mkdir(clineSkillDir, { recursive: true });
-		await writeFile(join(clineSkillDir, "SKILL.md"), "# Review Team", "utf8");
+		await mkdir(abCodeSkillDir, { recursive: true });
+		await writeFile(join(abCodeSkillDir, "SKILL.md"), "# Review Team", "utf8");
 
 		const result = await uninstallMarketplaceEntry(
 			{
@@ -147,8 +147,8 @@ describe("marketplace service", () => {
 		);
 
 		expect(result.status).toBe("uninstalled");
-		expect(result.output).toContain(`Removed: ${clineSkillDir}`);
-		expect(existsSync(clineSkillDir)).toBe(false);
+		expect(result.output).toContain(`Removed: ${abCodeSkillDir}`);
+		expect(existsSync(abCodeSkillDir)).toBe(false);
 	});
 
 	it("uninstalls official marketplace plugins by marketplace slug", async () => {

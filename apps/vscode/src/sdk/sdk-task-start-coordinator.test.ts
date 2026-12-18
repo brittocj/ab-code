@@ -2,9 +2,9 @@ import type { HistoryItem } from "@shared/HistoryItem"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import type { StateManager } from "@/core/storage/StateManager"
 import { featureFlagsService } from "@/services/feature-flags"
-import { CLINE_PROVIDER_REMOVED_MESSAGE } from "@/shared/cline-provider-stage"
+import { AB_CODE_PROVIDER_REMOVED_MESSAGE } from "@/shared/abCode-provider-stage"
 import { isDirectory } from "@/utils/fs"
-import { ClineProviderRemovedError } from "@/sdk/cline-provider-gate"
+import { AbCodeProviderRemovedError } from "@/sdk/abCode-provider-gate"
 import { PROVIDER_FAILURE_ERROR_TYPE, PROVIDER_FAILURE_PHASE } from "./provider-failure-telemetry"
 import { SdkTaskStartCoordinator, type SdkTaskStartCoordinatorOptions } from "./sdk-task-start-coordinator"
 
@@ -17,7 +17,7 @@ vi.mock("@/shared/services/Logger", () => ({
 }))
 
 vi.mock("@/services/feature-flags", () => ({
-	featureFlagsService: { getClineProviderStage: vi.fn() },
+	featureFlagsService: { getAbCodeProviderStage: vi.fn() },
 }))
 
 vi.mock("@/utils/fs", () => ({
@@ -29,7 +29,7 @@ describe("SdkTaskStartCoordinator", () => {
 		vi.clearAllMocks()
 		// clearAllMocks keeps mockReturnValue; reset the stage so it cannot leak between tests.
 		// The real stage is hardcoded to "removed"; default to an open one so unrelated tests keep their AB Code fixtures.
-		vi.mocked(featureFlagsService.getClineProviderStage).mockReturnValue({ stage: "paused" })
+		vi.mocked(featureFlagsService.getAbCodeProviderStage).mockReturnValue({ stage: "paused" })
 		vi.mocked(isDirectory).mockResolvedValue(false)
 	})
 
@@ -144,18 +144,18 @@ describe("SdkTaskStartCoordinator", () => {
 		const sessionId = await coordinator.initTask("needs auth")
 
 		expect(sessionId).toBeUndefined()
-		expect(options.emitClineAuthError).toHaveBeenCalledWith("needs auth")
+		expect(options.emitAbCodeAuthError).toHaveBeenCalledWith("needs auth")
 		expect(options.captureProviderApiError).not.toHaveBeenCalled()
 		expect(options.sessions.startNewSession).not.toHaveBeenCalled()
 	})
 
-	it("emits a AB Code auth error instead of starting when ClinePass has no token", async () => {
+	it("emits a AB Code auth error instead of starting when AbCodePass has no token", async () => {
 		const { coordinator, options } = makeCoordinator({ config: { providerId: "ab-code-pass", modelId: "model", apiKey: "" } })
 
-		const sessionId = await coordinator.initTask("needs clinepass auth")
+		const sessionId = await coordinator.initTask("needs abCodepass auth")
 
 		expect(sessionId).toBeUndefined()
-		expect(options.emitClineAuthError).toHaveBeenCalledWith("needs clinepass auth")
+		expect(options.emitAbCodeAuthError).toHaveBeenCalledWith("needs abCodepass auth")
 		expect(options.captureProviderApiError).not.toHaveBeenCalled()
 		expect(options.sessions.startNewSession).not.toHaveBeenCalled()
 	})
@@ -164,19 +164,19 @@ describe("SdkTaskStartCoordinator", () => {
 		"ab-code",
 		"ab-code-pass",
 	])("blocks new %s tasks after retirement without touching auth or settings, and settles the turn", async (providerId) => {
-		vi.mocked(featureFlagsService.getClineProviderStage).mockReturnValue({ stage: "removed" })
+		vi.mocked(featureFlagsService.getAbCodeProviderStage).mockReturnValue({ stage: "removed" })
 		const { coordinator, options, state } = makeCoordinator({ config: { providerId, modelId: "model", apiKey: "" } })
 
 		const sessionId = await coordinator.initTask("new work")
 
 		expect(sessionId).toBeUndefined()
 		expect(options.sessions.startNewSession).not.toHaveBeenCalled()
-		expect(options.emitClineAuthError).not.toHaveBeenCalled()
+		expect(options.emitAbCodeAuthError).not.toHaveBeenCalled()
 		// The prompt comes first so the chat renders the error below it, not as the task text.
 		const emitted = options.messages.appendAndEmit.mock.calls.map(([messages]) => messages[0])
 		expect(emitted).toEqual([
 			expect.objectContaining({ say: "task", text: "new work" }),
-			expect.objectContaining({ say: "error", text: CLINE_PROVIDER_REMOVED_MESSAGE }),
+			expect.objectContaining({ say: "error", text: AB_CODE_PROVIDER_REMOVED_MESSAGE }),
 		])
 		expect(emitted[1].ts).toBeGreaterThan(emitted[0].ts)
 		// Without this the chat stays on Thinking + Cancel forever: nothing is running.
@@ -191,7 +191,7 @@ describe("SdkTaskStartCoordinator", () => {
 	})
 
 	it("keeps AB Code tasks available during the warning stage", async () => {
-		vi.mocked(featureFlagsService.getClineProviderStage).mockReturnValue({ stage: "warning" })
+		vi.mocked(featureFlagsService.getAbCodeProviderStage).mockReturnValue({ stage: "warning" })
 		const { coordinator, options } = makeCoordinator({ config: { providerId: "ab-code", modelId: "model", apiKey: "key" } })
 		await coordinator.initTask("still works")
 		expect(options.sessions.startNewSession).toHaveBeenCalled()
@@ -205,7 +205,7 @@ describe("SdkTaskStartCoordinator", () => {
 		const sessionId = await coordinator.initTask("do something")
 
 		expect(sessionId).toBeUndefined()
-		expect(options.emitClineAuthError).not.toHaveBeenCalled()
+		expect(options.emitAbCodeAuthError).not.toHaveBeenCalled()
 		expect(options.captureProviderApiError).toHaveBeenCalledWith({
 			sessionId: state.task?.taskId,
 			error,
@@ -307,15 +307,15 @@ describe("SdkTaskStartCoordinator", () => {
 		const { coordinator, options } = makeCoordinator({
 			config: { providerId: "ab-code-pass", modelId: "model", apiKey: "key" },
 		})
-		options.isClineManagedProviderActive.mockReturnValue(true)
+		options.isAbCodeManagedProviderActive.mockReturnValue(true)
 		// The lifecycle owns the check; see sdk-session-lifecycle.test.ts.
-		options.sessions.startNewSession.mockRejectedValue(new ClineProviderRemovedError())
+		options.sessions.startNewSession.mockRejectedValue(new AbCodeProviderRemovedError())
 
 		await coordinator.reinitExistingTaskFromId("task-1")
 
-		expect(options.emitClineAuthError).not.toHaveBeenCalled()
+		expect(options.emitAbCodeAuthError).not.toHaveBeenCalled()
 		expect(options.messages.emitSessionEvents).toHaveBeenCalledWith(
-			[expect.objectContaining({ text: CLINE_PROVIDER_REMOVED_MESSAGE })],
+			[expect.objectContaining({ text: AB_CODE_PROVIDER_REMOVED_MESSAGE })],
 			expect.anything(),
 		)
 	})
@@ -323,11 +323,11 @@ describe("SdkTaskStartCoordinator", () => {
 	it("emits AB Code auth errors when reinitialization fails due auth", async () => {
 		const { coordinator, options } = makeCoordinator()
 		options.sessionConfigBuilder.build.mockRejectedValue(new Error("missing api key"))
-		options.isClineManagedProviderActive.mockReturnValue(true)
+		options.isAbCodeManagedProviderActive.mockReturnValue(true)
 
 		await coordinator.reinitExistingTaskFromId("task-1")
 
-		expect(options.emitClineAuthError).toHaveBeenCalledWith()
+		expect(options.emitAbCodeAuthError).toHaveBeenCalledWith()
 		expect(options.messages.emitSessionEvents).not.toHaveBeenCalled()
 	})
 })
@@ -403,8 +403,8 @@ function makeCoordinator(input: Partial<MakeCoordinatorInput> = {}) {
 		createTempSessionHost: vi.fn().mockResolvedValue(tempHost),
 		loadInitialMessages: vi.fn().mockResolvedValue([{ role: "user", content: "hello" }]),
 		resolveContextMentions: vi.fn(async (text: string) => `resolved: ${text}`),
-		isClineManagedProviderActive: vi.fn(() => false),
-		emitClineAuthError: vi.fn(),
+		isAbCodeManagedProviderActive: vi.fn(() => false),
+		emitAbCodeAuthError: vi.fn(),
 		onStartBlocked: vi.fn(),
 		captureProviderApiError: vi.fn(),
 		postStateToWebview: vi.fn().mockResolvedValue(undefined),
@@ -430,8 +430,8 @@ function makeCoordinator(input: Partial<MakeCoordinatorInput> = {}) {
 		createTempSessionHost: ReturnType<typeof vi.fn>
 		loadInitialMessages: ReturnType<typeof vi.fn>
 		resolveContextMentions: ReturnType<typeof vi.fn>
-		isClineManagedProviderActive: ReturnType<typeof vi.fn>
-		emitClineAuthError: ReturnType<typeof vi.fn>
+		isAbCodeManagedProviderActive: ReturnType<typeof vi.fn>
+		emitAbCodeAuthError: ReturnType<typeof vi.fn>
 		onStartBlocked: ReturnType<typeof vi.fn>
 		captureProviderApiError: ReturnType<typeof vi.fn>
 		postStateToWebview: ReturnType<typeof vi.fn>

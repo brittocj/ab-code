@@ -32,8 +32,8 @@ function ensureBuildDir(): string {
 
 let compiledCli: string | undefined;
 async function resolveCliBinary(): Promise<string> {
-	if (process.env.CLINE_TEST_DESKTOP_CLI_BIN) {
-		return resolve(process.env.CLINE_TEST_DESKTOP_CLI_BIN);
+	if (process.env.AB_CODE_TEST_DESKTOP_CLI_BIN) {
+		return resolve(process.env.AB_CODE_TEST_DESKTOP_CLI_BIN);
 	}
 	if (!compiledCli) {
 		const outfile = join(
@@ -54,8 +54,8 @@ async function resolveCliBinary(): Promise<string> {
 
 let bundledBackend: string | undefined;
 function resolveBackendBundle(): string {
-	if (process.env.CLINE_TEST_DESKTOP_BACKEND_BUNDLE) {
-		return resolve(process.env.CLINE_TEST_DESKTOP_BACKEND_BUNDLE);
+	if (process.env.AB_CODE_TEST_DESKTOP_BACKEND_BUNDLE) {
+		return resolve(process.env.AB_CODE_TEST_DESKTOP_BACKEND_BUNDLE);
 	}
 	if (!bundledBackend) {
 		const outdir = join(ensureBuildDir(), "desktop-backend");
@@ -190,15 +190,15 @@ async function runStartupScenario(
 		const env = Object.fromEntries(
 			Object.entries(process.env).filter(
 				([key]) =>
-					!/^(CLINE_|OTEL_|TELEMETRY_|ERROR_SERVICE_|BUN_BE_BUN)/.test(key) &&
+					!/^(AB_CODE_|OTEL_|TELEMETRY_|ERROR_SERVICE_|BUN_BE_BUN)/.test(key) &&
 					!/^(https?_proxy|all_proxy|no_proxy)$/i.test(key),
 			),
 		);
 		Object.assign(env, {
-			CLINE_DIR: root,
-			CLINE_DATA_DIR: join(root, "data"),
-			CLINE_HUB_DISCOVERY_PATH: discoveryPath,
-			CLINE_NO_AUTO_UPDATE: "1",
+			AB_CODE_DIR: root,
+			AB_CODE_DATA_DIR: join(root, "data"),
+			AB_CODE_HUB_DISCOVERY_PATH: discoveryPath,
+			AB_CODE_NO_AUTO_UPDATE: "1",
 			...extraEnv,
 		});
 		// Pin the Hub to a free port so this test cannot touch a developer's
@@ -230,10 +230,10 @@ async function runStartupScenario(
 				url: hub.url,
 				authToken: hub.authToken,
 			});
-			env.CLINE_HUB_PORT = String(hub.port);
+			env.AB_CODE_HUB_PORT = String(hub.port);
 			existingHub = { pid: hub.pid, url: hub.url };
 		} else {
-			env.CLINE_HUB_PORT = String(await reserveLoopbackPort());
+			env.AB_CODE_HUB_PORT = String(await reserveLoopbackPort());
 		}
 
 		// The backend bundle on the CLI's runtime, started outside the
@@ -245,8 +245,8 @@ async function runStartupScenario(
 				env: {
 					...env,
 					BUN_BE_BUN: "1",
-					CLINE_DESKTOP_CLI_PATH: cli,
-					CLINE_DESKTOP_WORKSPACE_ROOT: root,
+					AB_CODE_DESKTOP_CLI_PATH: cli,
+					AB_CODE_DESKTOP_WORKSPACE_ROOT: root,
 				},
 				stdin: "ignore",
 				stdout,
@@ -291,7 +291,7 @@ async function runStartupScenario(
 			// The backend attached to the running Hub instead of replacing it.
 			expect(hub).toMatchObject(existingHub);
 		} else {
-			expect(hub.port).toBe(Number(env.CLINE_HUB_PORT));
+			expect(hub.port).toBe(Number(env.AB_CODE_HUB_PORT));
 		}
 		// Either way the Hub daemon is the bundled CLI, not the backend.
 		expect(hub.pid).not.toBe(child.pid);
@@ -402,7 +402,7 @@ test.each([
 		const env = Object.fromEntries(
 			Object.entries(process.env).filter(
 				([key]) =>
-					!/^(CLINE_|BUN_BE_BUN|NODE_PATH|npm_node_execpath|NODE$|BUN_EXEC_PATH)/.test(
+					!/^(AB_CODE_|BUN_BE_BUN|NODE_PATH|npm_node_execpath|NODE$|BUN_EXEC_PATH)/.test(
 						key,
 					),
 			),
@@ -415,17 +415,17 @@ test.each([
 				...env,
 				HOME: root,
 				USERPROFILE: root,
-				CLINE_DIR: join(root, ".ab-code"),
+				AB_CODE_DIR: join(root, ".ab-code"),
 				PATH: root,
 				JITI_FS_CACHE: "false",
-				CLINE_PLUGIN_MODE: mode,
+				AB_CODE_PLUGIN_MODE: mode,
 				// Cold Windows runners can take more than the 4s default to start a
 				// sandbox child; this test covers resource loading, not startup time.
-				CLINE_PLUGIN_IMPORT_TIMEOUT_MS: "20000",
-				CLINE_TEST_PLUGIN_RESULT_PATH: marker,
+				AB_CODE_PLUGIN_IMPORT_TIMEOUT_MS: "20000",
+				AB_CODE_TEST_PLUGIN_RESULT_PATH: marker,
 				TMPDIR: root,
-				CLINE_NO_AUTO_UPDATE: "1",
-				CLINE_TRUST_WORKSPACE: "1",
+				AB_CODE_NO_AUTO_UPDATE: "1",
+				AB_CODE_TRUST_WORKSPACE: "1",
 			},
 		});
 		expect(result.status, result.stderr || String(result.error)).toBe(0);
@@ -482,7 +482,7 @@ test.each([
 		const env = Object.fromEntries(
 			Object.entries(process.env).filter(
 				([key]) =>
-					!/^(CLINE_|BUN_BE_BUN|NODE_PATH|npm_node_execpath|NODE$|BUN_EXEC_PATH)/.test(
+					!/^(AB_CODE_|BUN_BE_BUN|NODE_PATH|npm_node_execpath|NODE$|BUN_EXEC_PATH)/.test(
 						key,
 					),
 			),
@@ -499,10 +499,10 @@ test.each([
 					PATH: root,
 					HOME: root,
 					USERPROFILE: root,
-					CLINE_DIR: join(root, ".ab-code"),
+					AB_CODE_DIR: join(root, ".ab-code"),
 					BUN_BE_BUN: "1",
-					CLINE_DESKTOP_CLI_PATH: cli,
-					CLINE_PLUGIN_MODE: mode,
+					AB_CODE_DESKTOP_CLI_PATH: cli,
+					AB_CODE_PLUGIN_MODE: mode,
 					JITI_FS_CACHE: "false",
 				},
 			},
@@ -528,7 +528,7 @@ test("standalone CLI serves the dashboard and its assets without external files 
 	const env = Object.fromEntries(
 		Object.entries(process.env).filter(
 			([key]) =>
-				!/^(CLINE_|BUN_BE_BUN|NODE_PATH|HOST$|PORT$|ROOM_SECRET$|PUBLIC_URL$)/.test(
+				!/^(AB_CODE_|BUN_BE_BUN|NODE_PATH|HOST$|PORT$|ROOM_SECRET$|PUBLIC_URL$)/.test(
 					key,
 				),
 		),
@@ -538,10 +538,10 @@ test("standalone CLI serves the dashboard and its assets without external files 
 		...env,
 		HOME: root,
 		USERPROFILE: root,
-		CLINE_DIR: join(root, ".ab-code"),
-		CLINE_HUB_DISCOVERY_PATH: join(root, "hub.json"),
-		CLINE_HUB_PORT: String(await reserveLoopbackPort()),
-		CLINE_NO_AUTO_UPDATE: "1",
+		AB_CODE_DIR: join(root, ".ab-code"),
+		AB_CODE_HUB_DISCOVERY_PATH: join(root, "hub.json"),
+		AB_CODE_HUB_PORT: String(await reserveLoopbackPort()),
+		AB_CODE_NO_AUTO_UPDATE: "1",
 		PATH: root,
 	};
 	const child = Bun.spawn(

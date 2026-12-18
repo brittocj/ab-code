@@ -1,25 +1,25 @@
 // @vitest-environment jsdom
 import {
-	CLINE_PROVIDER_ANNOUNCEMENT_URL,
-	CLINE_PROVIDER_REFUNDS_URL,
-	clineProviderStageTitle,
+	AB_CODE_PROVIDER_ANNOUNCEMENT_URL,
+	AB_CODE_PROVIDER_REFUNDS_URL,
+	abCodeProviderStageTitle,
 } from "@ab-code/shared/browser";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { ClineProviderStage } from "@/lib/ab-code-provider-stage";
-import { clineProviderCapabilities as realCapabilities } from "@/lib/ab-code-provider-stage";
+import type { AbCodeProviderStage } from "@/lib/ab-code-provider-stage";
+import { abCodeProviderCapabilities as realCapabilities } from "@/lib/ab-code-provider-stage";
 import {
-	CLINE_PROVIDER_NOTICE_STORAGE_KEY,
-	ClineProviderStageNotice,
+	AB_CODE_PROVIDER_NOTICE_STORAGE_KEY,
+	AbCodeProviderStageNotice,
 } from "./ab-code-provider-stage-notice";
 
 const state = vi.hoisted(() => ({
-	stage: undefined as ClineProviderStage | undefined,
+	stage: undefined as AbCodeProviderStage | undefined,
 }));
 vi.mock("@/hooks/use-feature-flags", () => ({
 	useFeatureFlags: () => ({
-		clineProviderStage: state.stage,
+		abCodeProviderStage: state.stage,
 		capabilities: realCapabilities(state.stage),
 	}),
 }));
@@ -32,7 +32,7 @@ const configure = vi.fn();
 async function render(provider = "ab-code", visible = true) {
 	await act(async () =>
 		root.render(
-			<ClineProviderStageNotice
+			<AbCodeProviderStageNotice
 				provider={provider}
 				visible={visible}
 				onConfigure={configure}
@@ -71,7 +71,7 @@ afterEach(async () => {
 	host.remove();
 });
 
-describe("ClineProviderStageNotice", () => {
+describe("AbCodeProviderStageNotice", () => {
 	it.each([
 		undefined,
 		{ stage: "paused" as const },
@@ -95,17 +95,17 @@ describe("ClineProviderStageNotice", () => {
 	it("leads with the date and always links the announcement and refunds", async () => {
 		state.stage = { stage: "warning" };
 		await render();
-		expect(dialog()?.textContent).toContain(clineProviderStageTitle("warning"));
+		expect(dialog()?.textContent).toContain(abCodeProviderStageTitle("warning"));
 		expect(dialog()?.textContent).toContain(
 			"Your local conversations and projects will stay available.",
 		);
 		// The warning text links the announcement inline, so no separate link.
 		expect(link("Read the announcement")).toBeFalsy();
-		await act(async () => link(CLINE_PROVIDER_ANNOUNCEMENT_URL)?.click());
+		await act(async () => link(AB_CODE_PROVIDER_ANNOUNCEMENT_URL)?.click());
 		await act(async () => link("Refunds and billing")?.click());
 		expect(openExternalUrl.mock.calls).toEqual([
-			[CLINE_PROVIDER_ANNOUNCEMENT_URL],
-			[CLINE_PROVIDER_REFUNDS_URL],
+			[AB_CODE_PROVIDER_ANNOUNCEMENT_URL],
+			[AB_CODE_PROVIDER_REFUNDS_URL],
 		]);
 	});
 
@@ -118,7 +118,7 @@ describe("ClineProviderStageNotice", () => {
 			},
 		};
 		await render();
-		expect(dialog()?.textContent).toContain(clineProviderStageTitle("warning"));
+		expect(dialog()?.textContent).toContain(abCodeProviderStageTitle("warning"));
 		expect(dialog()?.textContent).toContain("Custom message");
 		await act(async () => link("Read the announcement")?.click());
 		expect(openExternalUrl).toHaveBeenCalledWith("https://example.com/support");
@@ -133,13 +133,13 @@ describe("ClineProviderStageNotice", () => {
 			),
 		);
 		expect(dialog()).toBeNull();
-		expect(window.localStorage.getItem(CLINE_PROVIDER_NOTICE_STORAGE_KEY)).toBe(
+		expect(window.localStorage.getItem(AB_CODE_PROVIDER_NOTICE_STORAGE_KEY)).toBe(
 			"warning",
 		);
 		expect(banner()?.getAttribute("data-ab-code-provider-banner")).toBe(
 			"warning",
 		);
-		expect(banner()?.textContent).toContain(clineProviderStageTitle("warning"));
+		expect(banner()?.textContent).toContain(abCodeProviderStageTitle("warning"));
 		expect(banner()?.querySelector("button")).toBeNull();
 
 		await remount();
@@ -148,7 +148,7 @@ describe("ClineProviderStageNotice", () => {
 
 		state.stage = { stage: "removed" };
 		await render();
-		expect(dialog()?.textContent).toContain(clineProviderStageTitle("removed"));
+		expect(dialog()?.textContent).toContain(abCodeProviderStageTitle("removed"));
 		expect(banner()).toBeNull();
 	});
 
@@ -170,7 +170,7 @@ describe("ClineProviderStageNotice", () => {
 		await act(async () => button("Choose another provider")?.click());
 		expect(configure).toHaveBeenCalledOnce();
 		expect(dialog()).toBeNull();
-		expect(window.localStorage.getItem(CLINE_PROVIDER_NOTICE_STORAGE_KEY)).toBe(
+		expect(window.localStorage.getItem(AB_CODE_PROVIDER_NOTICE_STORAGE_KEY)).toBe(
 			"removed",
 		);
 	});

@@ -10,19 +10,19 @@ import {
 import { useIsolatedTrustList } from "./session-test-helpers";
 import type { SidecarContext } from "./types";
 
-const originalDataDir = process.env.CLINE_SESSION_DATA_DIR;
+const originalDataDir = process.env.AB_CODE_SESSION_DATA_DIR;
 let dataDir: string;
 
 beforeEach(() => {
 	dataDir = mkdtempSync(join(tmpdir(), "ab-code-restore-"));
-	process.env.CLINE_SESSION_DATA_DIR = dataDir;
+	process.env.AB_CODE_SESSION_DATA_DIR = dataDir;
 });
 
 afterEach(() => {
 	if (originalDataDir === undefined) {
-		delete process.env.CLINE_SESSION_DATA_DIR;
+		delete process.env.AB_CODE_SESSION_DATA_DIR;
 	} else {
-		process.env.CLINE_SESSION_DATA_DIR = originalDataDir;
+		process.env.AB_CODE_SESSION_DATA_DIR = originalDataDir;
 	}
 	rmSync(dataDir, { force: true, recursive: true });
 });

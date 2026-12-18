@@ -1,33 +1,33 @@
 import {
-	type ClineSubscriptionPlan,
-	extractClineFreeModelLimitResetTime,
+	type AbCodeSubscriptionPlan,
+	extractAbCodeFreeModelLimitResetTime,
 } from "@ab-code/core";
-import { CLINE_CREDIT_PURCHASES_ENDED } from "@ab-code/shared";
+import { AB_CODE_CREDIT_PURCHASES_ENDED } from "@ab-code/shared";
 import { useTerminalDimensions } from "@opentui/react";
 import type React from "react";
 import { useEffect, useState } from "react";
 import "opentui-spinner/react";
 import {
-	CLI_CLINE_PASS_SUBSCRIBERS_ONLY_MESSAGE,
-	getClineOrgIndividualInferenceSubscriptionMessage,
-	getClinePassLimitDetailMessage,
+	CLI_AB_CODE_PASS_SUBSCRIBERS_ONLY_MESSAGE,
+	getAbCodeOrgIndividualInferenceSubscriptionMessage,
+	getAbCodePassLimitDetailMessage,
 	getCliSubscriptionUrl,
 	getIndividualPlanFeatures,
-	isClineFreeModelLimitErrorMessage,
-	isClineFreePromotionEndedErrorMessage,
-	isClineOrgIndividualInferenceSubscriptionErrorMessage,
-	isClinePassLimitErrorMessage,
-	isClinePassSubscriptionError,
+	isAbCodeFreeModelLimitErrorMessage,
+	isAbCodeFreePromotionEndedErrorMessage,
+	isAbCodeOrgIndividualInferenceSubscriptionErrorMessage,
+	isAbCodePassLimitErrorMessage,
+	isAbCodePassSubscriptionError,
 } from "../../utils/ab-code-pass-errors";
 import {
 	CHOOSE_ANOTHER_PROVIDER,
-	CLINE_PROVIDER_REMOVED_GUIDANCE,
-	clineProviderRemovedMessage,
-	getClineProviderCapabilities,
+	AB_CODE_PROVIDER_REMOVED_GUIDANCE,
+	abCodeProviderRemovedMessage,
+	getAbCodeProviderCapabilities,
 } from "../../utils/ab-code-provider-stage";
 import {
-	CLINE_CREDITS_DASHBOARD_URL,
-	isClineAccountCreditsErrorMessage,
+	AB_CODE_CREDITS_DASHBOARD_URL,
+	isAbCodeAccountCreditsErrorMessage,
 } from "../ab-code-account";
 import { getUserMessageBackground } from "../palette";
 import type { ResolvedTheme } from "../themes";
@@ -280,13 +280,13 @@ function ToolCallView(props: {
 	);
 }
 
-function ClineCreditsClinePassErrorView(props: {
+function AbCodeCreditsAbCodePassErrorView(props: {
 	defaultFg?: string;
 	theme: ResolvedTheme;
 }) {
 	const linkColor = props.theme.accents.act;
 	const subscriptionUrl = getCliSubscriptionUrl();
-	const { canPurchase } = getClineProviderCapabilities();
+	const { canPurchase } = getAbCodeProviderCapabilities();
 	return (
 		<box flexDirection="row">
 			<text fg="red" content="* " />
@@ -303,8 +303,8 @@ function ClineCreditsClinePassErrorView(props: {
 					selectable
 					content={
 						canPurchase
-							? "You have run out of AB Code credits. Add credits in the dashboard or purchase and switch to ClinePass to continue."
-							: `You have run out of AB Code credits. ${CLINE_CREDIT_PURCHASES_ENDED} ${CHOOSE_ANOTHER_PROVIDER} to continue.`
+							? "You have run out of AB Code credits. Add credits in the dashboard or purchase and switch to AbCodePass to continue."
+							: `You have run out of AB Code credits. ${AB_CODE_CREDIT_PURCHASES_ENDED} ${CHOOSE_ANOTHER_PROVIDER} to continue.`
 					}
 				/>
 				{canPurchase && (
@@ -312,21 +312,21 @@ function ClineCreditsClinePassErrorView(props: {
 						<box flexDirection="row">
 							<text fg="gray">Purchase Credits: </text>
 							<text fg={linkColor} selectable>
-								<a href={CLINE_CREDITS_DASHBOARD_URL}>
-									{CLINE_CREDITS_DASHBOARD_URL}
+								<a href={AB_CODE_CREDITS_DASHBOARD_URL}>
+									{AB_CODE_CREDITS_DASHBOARD_URL}
 								</a>
 							</text>
 						</box>
 						<box flexDirection="row">
-							<text fg="gray">Purchase ClinePass: </text>
+							<text fg="gray">Purchase AbCodePass: </text>
 							<text fg={linkColor} selectable>
 								<a href={subscriptionUrl}>{subscriptionUrl}</a>
 							</text>
 						</box>
 						<box flexDirection="row">
-							<text fg="gray">Switch to ClinePass: </text>
+							<text fg="gray">Switch to AbCodePass: </text>
 							<text fg="gray">
-								type /settings in CLI and switch provider to ClinePass
+								type /settings in CLI and switch provider to AbCodePass
 							</text>
 						</box>
 					</>
@@ -336,25 +336,25 @@ function ClineCreditsClinePassErrorView(props: {
 	);
 }
 
-function ClineCreditsErrorView(props: {
+function AbCodeCreditsErrorView(props: {
 	defaultFg?: string;
 	theme: ResolvedTheme;
 }) {
 	return (
-		<ClineCreditsClinePassErrorView
+		<AbCodeCreditsAbCodePassErrorView
 			defaultFg={props.defaultFg}
 			theme={props.theme}
 		/>
 	);
 }
 
-function ClinePassSubscriptionErrorView(props: {
+function AbCodePassSubscriptionErrorView(props: {
 	defaultFg?: string;
-	loadIndividualSubscriptionPlans?: () => Promise<ClineSubscriptionPlan[]>;
+	loadIndividualSubscriptionPlans?: () => Promise<AbCodeSubscriptionPlan[]>;
 	theme: ResolvedTheme;
 }) {
 	const subscriptionUrl = getCliSubscriptionUrl();
-	const { canPurchase } = getClineProviderCapabilities();
+	const { canPurchase } = getAbCodeProviderCapabilities();
 	const [planFeatures, setPlanFeatures] = useState<string[]>([]);
 	const planAccent = props.theme.accents.plan;
 
@@ -389,19 +389,19 @@ function ClinePassSubscriptionErrorView(props: {
 				borderColor={planAccent}
 				paddingX={1}
 			>
-				<text fg={planAccent}>ClinePass subscription required</text>
+				<text fg={planAccent}>AbCodePass subscription required</text>
 				<text
 					fg={props.defaultFg}
 					selectable
 					content={
 						canPurchase
-							? "No access to ClinePass subscription models yet. Subscribe to ClinePass, the low cost open weights model coding plan."
-							: CLI_CLINE_PASS_SUBSCRIBERS_ONLY_MESSAGE
+							? "No access to AbCodePass subscription models yet. Subscribe to AbCodePass, the low cost open weights model coding plan."
+							: CLI_AB_CODE_PASS_SUBSCRIBERS_ONLY_MESSAGE
 					}
 				/>
 				{planFeatures.length > 0 && (
 					<box flexDirection="column" marginTop={1}>
-						<text fg={props.defaultFg}>ClinePass includes:</text>
+						<text fg={props.defaultFg}>AbCodePass includes:</text>
 						{planFeatures.map((feature) => (
 							<text key={feature} fg={props.defaultFg} selectable>
 								<span fg="green">✓ </span>
@@ -431,7 +431,7 @@ function ClinePassSubscriptionErrorView(props: {
 	);
 }
 
-function ClineOrgIndividualInferenceSubscriptionErrorView(props: {
+function AbCodeOrgIndividualInferenceSubscriptionErrorView(props: {
 	defaultFg?: string;
 	theme: ResolvedTheme;
 }) {
@@ -447,11 +447,11 @@ function ClineOrgIndividualInferenceSubscriptionErrorView(props: {
 				borderColor={planAccent}
 				paddingX={1}
 			>
-				<text fg={planAccent}>Personal ClinePass required</text>
+				<text fg={planAccent}>Personal AbCodePass required</text>
 				<text
 					fg={props.defaultFg}
 					selectable
-					content={getClineOrgIndividualInferenceSubscriptionMessage()}
+					content={getAbCodeOrgIndividualInferenceSubscriptionMessage()}
 				/>
 			</box>
 		</box>
@@ -490,12 +490,12 @@ function CompactionDividerRow(props: {
 	);
 }
 
-function ClinePassLimitErrorView(props: {
+function AbCodePassLimitErrorView(props: {
 	message: string;
 	defaultFg?: string;
 	theme: ResolvedTheme;
 }) {
-	const detail = getClinePassLimitDetailMessage(props.message) ?? props.message;
+	const detail = getAbCodePassLimitDetailMessage(props.message) ?? props.message;
 	const accent = props.theme.accents.act;
 
 	return (
@@ -508,7 +508,7 @@ function ClinePassLimitErrorView(props: {
 				borderColor={accent}
 				paddingX={1}
 			>
-				<text fg={props.theme.accents.error}>ClinePass limit reached</text>
+				<text fg={props.theme.accents.error}>AbCodePass limit reached</text>
 				<text fg={props.defaultFg} selectable content={detail} />
 				<text
 					fg={props.defaultFg}
@@ -531,12 +531,12 @@ function ClinePassLimitErrorView(props: {
 	);
 }
 
-function ClineFreeModelLimitErrorView(props: {
+function AbCodeFreeModelLimitErrorView(props: {
 	message: string;
 	defaultFg?: string;
 	theme: ResolvedTheme;
 }) {
-	const resetTime = extractClineFreeModelLimitResetTime(props.message);
+	const resetTime = extractAbCodeFreeModelLimitResetTime(props.message);
 	const accent = props.theme.accents.act;
 
 	return (
@@ -572,7 +572,7 @@ function ClineFreeModelLimitErrorView(props: {
 	);
 }
 
-function ClineFreePromotionEndedErrorView(props: {
+function AbCodeFreePromotionEndedErrorView(props: {
 	defaultFg?: string;
 	theme: ResolvedTheme;
 }) {
@@ -609,7 +609,7 @@ export function ChatEntryView(props: {
 	accent?: string;
 	/** Mode the entry was produced in (resolved with the current-mode fallback). */
 	mode?: SyntaxAccentMode;
-	loadIndividualSubscriptionPlans?: () => Promise<ClineSubscriptionPlan[]>;
+	loadIndividualSubscriptionPlans?: () => Promise<AbCodeSubscriptionPlan[]>;
 	theme: ResolvedTheme;
 }) {
 	const { entry, mode = "act", theme } = props;
@@ -733,32 +733,32 @@ export function ChatEntryView(props: {
 		case "error":
 			// Guidance, not a crash: no "Error:" prefix (or "Failed to resume
 			// session:" and the like), no red.
-			if (entry.text.endsWith(CLINE_PROVIDER_REMOVED_GUIDANCE)) {
+			if (entry.text.endsWith(AB_CODE_PROVIDER_REMOVED_GUIDANCE)) {
 				return (
 					<box flexDirection="row">
 						<text fg="gray" content="* " />
 						<text
 							fg={defaultFg}
 							selectable
-							content={clineProviderRemovedMessage()}
+							content={abCodeProviderRemovedMessage()}
 						/>
 					</box>
 				);
 			}
-			if (isClineAccountCreditsErrorMessage(entry.text)) {
-				return <ClineCreditsErrorView defaultFg={defaultFg} theme={theme} />;
+			if (isAbCodeAccountCreditsErrorMessage(entry.text)) {
+				return <AbCodeCreditsErrorView defaultFg={defaultFg} theme={theme} />;
 			}
-			if (isClineOrgIndividualInferenceSubscriptionErrorMessage(entry.text)) {
+			if (isAbCodeOrgIndividualInferenceSubscriptionErrorMessage(entry.text)) {
 				return (
-					<ClineOrgIndividualInferenceSubscriptionErrorView
+					<AbCodeOrgIndividualInferenceSubscriptionErrorView
 						defaultFg={defaultFg}
 						theme={theme}
 					/>
 				);
 			}
-			if (isClinePassSubscriptionError(entry.text)) {
+			if (isAbCodePassSubscriptionError(entry.text)) {
 				return (
-					<ClinePassSubscriptionErrorView
+					<AbCodePassSubscriptionErrorView
 						defaultFg={defaultFg}
 						loadIndividualSubscriptionPlans={
 							props.loadIndividualSubscriptionPlans
@@ -767,27 +767,27 @@ export function ChatEntryView(props: {
 					/>
 				);
 			}
-			if (isClinePassLimitErrorMessage(entry.text)) {
+			if (isAbCodePassLimitErrorMessage(entry.text)) {
 				return (
-					<ClinePassLimitErrorView
+					<AbCodePassLimitErrorView
 						message={entry.text}
 						defaultFg={defaultFg}
 						theme={theme}
 					/>
 				);
 			}
-			if (isClineFreeModelLimitErrorMessage(entry.text)) {
+			if (isAbCodeFreeModelLimitErrorMessage(entry.text)) {
 				return (
-					<ClineFreeModelLimitErrorView
+					<AbCodeFreeModelLimitErrorView
 						defaultFg={defaultFg}
 						message={entry.text}
 						theme={theme}
 					/>
 				);
 			}
-			if (isClineFreePromotionEndedErrorMessage(entry.text)) {
+			if (isAbCodeFreePromotionEndedErrorMessage(entry.text)) {
 				return (
-					<ClineFreePromotionEndedErrorView
+					<AbCodeFreePromotionEndedErrorView
 						defaultFg={defaultFg}
 						theme={theme}
 					/>

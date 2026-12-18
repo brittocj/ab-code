@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { CLINE_DEFAULT_MODEL_ID } from "@ab-code/shared/browser";
+import { AB_CODE_DEFAULT_MODEL_ID } from "@ab-code/shared/browser";
 import { beforeEach, expect, it } from "vitest";
 import {
 	getInitialChatConfig,
@@ -51,7 +51,7 @@ it.each([
 	["ab-code", "openai/gpt-test", "openai/gpt-test"],
 	["ab-code-pass", "ab-code-pass/pass-test", "ab-code-pass/pass-test"],
 	["ab-code-pass", "ab-code-free/free-test", "ab-code-free/free-test"],
-	["openrouter", "openai/gpt-test", CLINE_DEFAULT_MODEL_ID],
+	["openrouter", "openai/gpt-test", AB_CODE_DEFAULT_MODEL_ID],
 ])("starts Cloud from the local %s model when nothing is remembered", (provider, model, expected) => {
 	writeModelSelectionStorageToWindow({
 		lastProvider: provider,

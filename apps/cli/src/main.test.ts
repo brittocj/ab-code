@@ -2,8 +2,8 @@ import { fstatSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
-	CLINE_PROVIDER_ANNOUNCEMENT_URL,
-	CLINE_PROVIDER_END_DATE,
+	AB_CODE_PROVIDER_ANNOUNCEMENT_URL,
+	AB_CODE_PROVIDER_END_DATE,
 } from "@ab-code/shared";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type {
@@ -24,7 +24,7 @@ vi.mock("node:fs", async () => {
 const originalArgv = [...process.argv];
 const originalStdinIsTTY = process.stdin.isTTY;
 const originalStdoutIsTTY = process.stdout.isTTY;
-const originalGlobalSettingsPath = process.env.CLINE_GLOBAL_SETTINGS_PATH;
+const originalGlobalSettingsPath = process.env.AB_CODE_GLOBAL_SETTINGS_PATH;
 const mockState = vi.hoisted(() => ({
 	coreImports: 0,
 	wizardImports: [] as string[],
@@ -79,15 +79,15 @@ const connectMocks = vi.hoisted(() => ({
 	runStopConnector: vi.fn(async () => 0),
 }));
 const migrationNoticeMocks = vi.hoisted(() => ({
-	getClineCliMigrationNotice: vi.fn<
+	getAbCodeCliMigrationNotice: vi.fn<
 		(
 			dataDir?: string,
 			env?: NodeJS.ProcessEnv,
 			options?: CliMigrationNoticeOptions,
 		) => CliMigrationNotice | undefined
 	>(() => undefined),
-	isClineCliNoticeShown: vi.fn((_id: string) => false),
-	markClineCliMigrationNoticeShown: vi.fn(),
+	isAbCodeCliNoticeShown: vi.fn((_id: string) => false),
+	markAbCodeCliMigrationNoticeShown: vi.fn(),
 }));
 const updateMocks = vi.hoisted(() => ({
 	autoUpdateOnStartup: vi.fn(),
@@ -214,7 +214,7 @@ vi.mock("@ab-code/core", async () => {
 });
 vi.mock("./utils/provider-auth", () => authMocks);
 vi.mock("./utils/feature-flags", () => ({
-	CLINE_PROVIDER_STAGE_FLAG: "cli-ab-code-provider-stage",
+	AB_CODE_PROVIDER_STAGE_FLAG: "cli-ab-code-provider-stage",
 	getCliFeatureFlagsService: () => ({
 		getBooleanFlagEnabled: featureFlagMocks.getBooleanFlagEnabled,
 		getCacheSnapshot: () => ({
@@ -261,7 +261,7 @@ describe("runCli lightweight command dispatch", () => {
 		// Startup now reads persisted general settings; point the resolver at a
 		// fresh temp file so the developer's real settings cannot leak in.
 		globalSettingsRoot = mkdtempSync(join(tmpdir(), "ab-code-cli-main-test-"));
-		process.env.CLINE_GLOBAL_SETTINGS_PATH = join(
+		process.env.AB_CODE_GLOBAL_SETTINGS_PATH = join(
 			globalSettingsRoot,
 			"global-settings.json",
 		);
@@ -343,11 +343,11 @@ describe("runCli lightweight command dispatch", () => {
 		connectMocks.runStopAllConnectors.mockResolvedValue(0);
 		connectMocks.runStopConnector.mockReset();
 		connectMocks.runStopConnector.mockResolvedValue(0);
-		migrationNoticeMocks.getClineCliMigrationNotice.mockReset();
-		migrationNoticeMocks.getClineCliMigrationNotice.mockReturnValue(undefined);
-		migrationNoticeMocks.markClineCliMigrationNoticeShown.mockReset();
-		migrationNoticeMocks.isClineCliNoticeShown.mockReset();
-		migrationNoticeMocks.isClineCliNoticeShown.mockReturnValue(false);
+		migrationNoticeMocks.getAbCodeCliMigrationNotice.mockReset();
+		migrationNoticeMocks.getAbCodeCliMigrationNotice.mockReturnValue(undefined);
+		migrationNoticeMocks.markAbCodeCliMigrationNoticeShown.mockReset();
+		migrationNoticeMocks.isAbCodeCliNoticeShown.mockReset();
+		migrationNoticeMocks.isAbCodeCliNoticeShown.mockReturnValue(false);
 		updateMocks.autoUpdateOnStartup.mockReset();
 		updateMocks.checkForUpdates.mockReset();
 		updateMocks.checkForUpdates.mockResolvedValue(0);
@@ -376,9 +376,9 @@ describe("runCli lightweight command dispatch", () => {
 		process.exitCode = undefined;
 
 		if (originalGlobalSettingsPath === undefined) {
-			delete process.env.CLINE_GLOBAL_SETTINGS_PATH;
+			delete process.env.AB_CODE_GLOBAL_SETTINGS_PATH;
 		} else {
-			process.env.CLINE_GLOBAL_SETTINGS_PATH = originalGlobalSettingsPath;
+			process.env.AB_CODE_GLOBAL_SETTINGS_PATH = originalGlobalSettingsPath;
 		}
 		if (globalSettingsRoot) {
 			rmSync(globalSettingsRoot, { recursive: true, force: true });
@@ -557,7 +557,7 @@ describe("runCli lightweight command dispatch", () => {
 			"src/index.ts",
 			"connect",
 			"--restart-instance",
-			"cline_bot",
+			"abCode_bot",
 			"telegram",
 			"-k",
 			"token",
@@ -571,7 +571,7 @@ describe("runCli lightweight command dispatch", () => {
 			"telegram",
 			["-k", "token"],
 			expect.any(Object),
-			"cline_bot",
+			"abCode_bot",
 		);
 	});
 
@@ -890,12 +890,12 @@ describe("runCli lightweight command dispatch", () => {
 	it("passes the migration notice marker into interactive mode", async () => {
 		const notice = {
 			id: "ab-code-cli-ab-code-pass-intro",
-			title: "Try ClinePass",
-			body: "ClinePass body",
+			title: "Try AbCodePass",
+			body: "AbCodePass body",
 			url: "https://app.ab-code.bot/dashboard/subscription?personal=true",
-			openLabel: "Open ClinePass",
+			openLabel: "Open AbCodePass",
 		};
-		migrationNoticeMocks.getClineCliMigrationNotice.mockReturnValue(notice);
+		migrationNoticeMocks.getAbCodeCliMigrationNotice.mockReturnValue(notice);
 		process.argv = ["bun", "src/index.ts"];
 
 		const { runCli } = await import("./main");
@@ -911,16 +911,16 @@ describe("runCli lightweight command dispatch", () => {
 			}),
 		);
 		expect(
-			migrationNoticeMocks.markClineCliMigrationNoticeShown,
+			migrationNoticeMocks.markAbCodeCliMigrationNoticeShown,
 		).not.toHaveBeenCalled();
 		const options = runtimeMocks.runInteractive.mock.calls[0]?.[3];
 		await options?.onInitialNoticeShown?.(notice);
 		expect(
-			migrationNoticeMocks.markClineCliMigrationNoticeShown,
+			migrationNoticeMocks.markAbCodeCliMigrationNoticeShown,
 		).toHaveBeenCalledWith(undefined, notice.id);
 	});
 
-	it("passes the active ClinePass provider into the migration notice gate", async () => {
+	it("passes the active AbCodePass provider into the migration notice gate", async () => {
 		providerSettingsMocks.getLastUsedProviderSettings.mockReturnValue({
 			provider: "ab-code-pass",
 			model: "ab-code-pass/test-model",
@@ -931,10 +931,10 @@ describe("runCli lightweight command dispatch", () => {
 
 		await expect(runCli()).resolves.toBeUndefined();
 		expect(
-			migrationNoticeMocks.getClineCliMigrationNotice,
+			migrationNoticeMocks.getAbCodeCliMigrationNotice,
 		).toHaveBeenCalledWith(undefined, process.env, {
 			activeProviderId: "ab-code-pass",
-			hideClinePass: false,
+			hideAbCodePass: false,
 		});
 		expect(runtimeMocks.runInteractive).toHaveBeenCalledWith(
 			expect.objectContaining({
@@ -966,7 +966,7 @@ describe("runCli lightweight command dispatch", () => {
 				[...stderr.mock.calls, ...vi.mocked(console.error).mock.calls]
 					.flat()
 					.join("\n"),
-			).toContain("AB Code credits and ClinePass ended on");
+			).toContain("AB Code credits and AbCodePass ended on");
 			expect(runtimeMocks.runAgent).not.toHaveBeenCalled();
 		});
 
@@ -982,10 +982,10 @@ describe("runCli lightweight command dispatch", () => {
 
 			await expect(runCli()).resolves.toBeUndefined();
 			expect(stderr).toHaveBeenCalledWith(
-				`AB Code credits and ClinePass end on ${CLINE_PROVIDER_END_DATE}. Choose another provider with /settings or \`ab-code auth\`. Read the announcement: ${CLINE_PROVIDER_ANNOUNCEMENT_URL}\n`,
+				`AB Code credits and AbCodePass end on ${AB_CODE_PROVIDER_END_DATE}. Choose another provider with /settings or \`ab-code auth\`. Read the announcement: ${AB_CODE_PROVIDER_ANNOUNCEMENT_URL}\n`,
 			);
 			expect(
-				migrationNoticeMocks.markClineCliMigrationNoticeShown,
+				migrationNoticeMocks.markAbCodeCliMigrationNoticeShown,
 			).toHaveBeenCalledWith(
 				undefined,
 				"ab-code-cli-ab-code-provider-warning-headless",
@@ -995,7 +995,7 @@ describe("runCli lightweight command dispatch", () => {
 
 		it("does not print the line again in the same stage", async () => {
 			featureFlagMocks.flags = { "cli-ab-code-provider-stage": "warning" };
-			migrationNoticeMocks.isClineCliNoticeShown.mockImplementation(
+			migrationNoticeMocks.isAbCodeCliNoticeShown.mockImplementation(
 				(id) => id === "ab-code-cli-ab-code-provider-warning-headless",
 			);
 			const stderr = vi
@@ -1008,7 +1008,7 @@ describe("runCli lightweight command dispatch", () => {
 
 			await expect(runCli()).resolves.toBeUndefined();
 			expect(stderr).not.toHaveBeenCalledWith(
-				expect.stringContaining("AB Code credits and ClinePass"),
+				expect.stringContaining("AB Code credits and AbCodePass"),
 			);
 			expect(runtimeMocks.runAgent).toHaveBeenCalledTimes(1);
 		});
@@ -1025,7 +1025,7 @@ describe("runCli lightweight command dispatch", () => {
 
 			await expect(runCli()).resolves.toBeUndefined();
 			expect(stderr).not.toHaveBeenCalledWith(
-				expect.stringContaining("AB Code credits and ClinePass"),
+				expect.stringContaining("AB Code credits and AbCodePass"),
 			);
 		});
 
@@ -1042,7 +1042,7 @@ describe("runCli lightweight command dispatch", () => {
 				undefined,
 				expect.objectContaining({
 					initialNotice: expect.objectContaining({
-						title: `AB Code credits and ClinePass ended on ${CLINE_PROVIDER_END_DATE}`,
+						title: `AB Code credits and AbCodePass ended on ${AB_CODE_PROVIDER_END_DATE}`,
 						dismissed: false,
 					}),
 				}),
@@ -1050,7 +1050,7 @@ describe("runCli lightweight command dispatch", () => {
 			const options = runtimeMocks.runInteractive.mock.calls[0]?.[3];
 			await options?.onInitialNoticeShown?.(options.initialNotice);
 			expect(
-				migrationNoticeMocks.markClineCliMigrationNoticeShown,
+				migrationNoticeMocks.markAbCodeCliMigrationNoticeShown,
 			).toHaveBeenCalledWith(undefined, "ab-code-cli-ab-code-provider-removed");
 			for (const [settings] of providerSettingsMocks.saveProviderSettings.mock
 				.calls) {
@@ -1060,7 +1060,7 @@ describe("runCli lightweight command dispatch", () => {
 
 		it("passes a closed notice as dismissed, so the TUI shows only the banner", async () => {
 			featureFlagMocks.flags = { "cli-ab-code-provider-stage": "warning" };
-			migrationNoticeMocks.isClineCliNoticeShown.mockImplementation(
+			migrationNoticeMocks.isAbCodeCliNoticeShown.mockImplementation(
 				(id) => id === "ab-code-cli-ab-code-provider-warning",
 			);
 			process.argv = ["bun", "src/index.ts"];
@@ -1082,7 +1082,7 @@ describe("runCli lightweight command dispatch", () => {
 		});
 	});
 
-	it("hides the ClinePass notice while a AB Code provider stage is active", async () => {
+	it("hides the AbCodePass notice while a AB Code provider stage is active", async () => {
 		featureFlagMocks.flags = { "cli-ab-code-provider-stage": "paused" };
 		process.argv = ["bun", "src/index.ts"];
 
@@ -1090,11 +1090,11 @@ describe("runCli lightweight command dispatch", () => {
 
 		await expect(runCli()).resolves.toBeUndefined();
 		expect(
-			migrationNoticeMocks.getClineCliMigrationNotice,
+			migrationNoticeMocks.getAbCodeCliMigrationNotice,
 		).toHaveBeenCalledWith(
 			undefined,
 			process.env,
-			expect.objectContaining({ hideClinePass: true }),
+			expect.objectContaining({ hideAbCodePass: true }),
 		);
 	});
 
@@ -1244,9 +1244,9 @@ describe("runCli lightweight command dispatch", () => {
 
 	describe("persisted general settings at startup", () => {
 		function writePersistedSettings(settings: Record<string, unknown>) {
-			const path = process.env.CLINE_GLOBAL_SETTINGS_PATH;
+			const path = process.env.AB_CODE_GLOBAL_SETTINGS_PATH;
 			if (!path) {
-				throw new Error("CLINE_GLOBAL_SETTINGS_PATH is not set");
+				throw new Error("AB_CODE_GLOBAL_SETTINGS_PATH is not set");
 			}
 			writeFileSync(path, JSON.stringify(settings));
 		}
@@ -1426,12 +1426,12 @@ describe("runCli lightweight command dispatch", () => {
 	});
 
 	it("opens history inside the interactive TUI for the history picker", async () => {
-		migrationNoticeMocks.getClineCliMigrationNotice.mockReturnValue({
+		migrationNoticeMocks.getAbCodeCliMigrationNotice.mockReturnValue({
 			id: "ab-code-cli-ab-code-pass-intro",
-			title: "Try ClinePass",
-			body: "ClinePass body",
+			title: "Try AbCodePass",
+			body: "AbCodePass body",
 			url: "https://app.ab-code.bot/dashboard/subscription?personal=true",
-			openLabel: "Open ClinePass",
+			openLabel: "Open AbCodePass",
 		});
 		process.argv = ["bun", "src/index.ts", "history"];
 
@@ -1440,7 +1440,7 @@ describe("runCli lightweight command dispatch", () => {
 		await expect(runCli()).resolves.toBeUndefined();
 		expect(historyMocks.runHistoryList).not.toHaveBeenCalled();
 		expect(
-			migrationNoticeMocks.getClineCliMigrationNotice,
+			migrationNoticeMocks.getAbCodeCliMigrationNotice,
 		).not.toHaveBeenCalled();
 		expect(runtimeMocks.runInteractive).toHaveBeenCalledTimes(1);
 		expect(runtimeMocks.runInteractive).toHaveBeenCalledWith(
@@ -1479,22 +1479,22 @@ describe("runCli lightweight command dispatch", () => {
 			expect.anything(),
 			undefined,
 			expect.objectContaining({
-				clineApiBaseUrl: undefined,
-				clineProviderSettings: undefined,
+				abCodeApiBaseUrl: undefined,
+				abCodeProviderSettings: undefined,
 			}),
 		);
 	});
 
 	it("passes AB Code provider settings as AB Code account options", async () => {
-		const clineSettings = {
+		const abCodeSettings = {
 			provider: "ab-code",
 			baseUrl: "https://api.example.test",
 			model: "anthropic/claude-sonnet-4.6",
 		};
 		providerSettingsMocks.getLastUsedProviderSettings.mockReturnValue(
-			clineSettings,
+			abCodeSettings,
 		);
-		providerSettingsMocks.getProviderSettings.mockReturnValue(clineSettings);
+		providerSettingsMocks.getProviderSettings.mockReturnValue(abCodeSettings);
 		authMocks.normalizeProviderId.mockImplementation(
 			(providerId?: string) => providerId ?? "ab-code",
 		);
@@ -1509,14 +1509,14 @@ describe("runCli lightweight command dispatch", () => {
 			expect.anything(),
 			undefined,
 			expect.objectContaining({
-				clineApiBaseUrl: "https://api.example.test",
-				clineProviderSettings: clineSettings,
+				abCodeApiBaseUrl: "https://api.example.test",
+				abCodeProviderSettings: abCodeSettings,
 			}),
 		);
 	});
 
 	it("seeds feature flag identity from persisted AB Code account id before refreshing flags", async () => {
-		const clineSettings = {
+		const abCodeSettings = {
 			provider: "ab-code",
 			model: "anthropic/claude-sonnet-4.6",
 			auth: {
@@ -1525,7 +1525,7 @@ describe("runCli lightweight command dispatch", () => {
 				refreshToken: "refresh-token",
 			},
 		};
-		providerSettingsMocks.getProviderSettings.mockReturnValue(clineSettings);
+		providerSettingsMocks.getProviderSettings.mockReturnValue(abCodeSettings);
 		process.argv = ["bun", "src/index.ts"];
 
 		const { runCli } = await import("./main");
@@ -1546,18 +1546,18 @@ describe("runCli lightweight command dispatch", () => {
 	});
 
 	it("identifies saved AB Code accountId for telemetry before runtime events", async () => {
-		// CLINE-2406: when persisted AB Code auth includes an accountId, the
+		// AB_CODE-2406: when persisted AB Code auth includes an accountId, the
 		// runtime path must call identifyTelemetryAccount(accountContext) so
 		// subsequent task.* and workspace.* events carry user_id.
-		const clineSettings = {
+		const abCodeSettings = {
 			provider: "ab-code",
 			model: "anthropic/claude-sonnet-4.6",
 			auth: { accountId: "usr-abc-123", refreshToken: "rt-token" },
 		};
 		providerSettingsMocks.getLastUsedProviderSettings.mockReturnValue(
-			clineSettings,
+			abCodeSettings,
 		);
-		providerSettingsMocks.getProviderSettings.mockReturnValue(clineSettings);
+		providerSettingsMocks.getProviderSettings.mockReturnValue(abCodeSettings);
 		authMocks.normalizeProviderId.mockImplementation(
 			(providerId?: string) => providerId ?? "ab-code",
 		);
@@ -1575,17 +1575,17 @@ describe("runCli lightweight command dispatch", () => {
 	});
 
 	it("does not call identifyTelemetryAccount in runtime path when no saved AB Code accountId", async () => {
-		// CLINE-2406: when no persisted accountId is found (anonymous/unauthenticated),
+		// AB_CODE-2406: when no persisted accountId is found (anonymous/unauthenticated),
 		// identifyTelemetryAccount should not be called from the runtime path.
-		const clineSettings = {
+		const abCodeSettings = {
 			provider: "ab-code",
 			model: "anthropic/claude-sonnet-4.6",
 			// no auth / no accountId
 		};
 		providerSettingsMocks.getLastUsedProviderSettings.mockReturnValue(
-			clineSettings,
+			abCodeSettings,
 		);
-		providerSettingsMocks.getProviderSettings.mockReturnValue(clineSettings);
+		providerSettingsMocks.getProviderSettings.mockReturnValue(abCodeSettings);
 		authMocks.normalizeProviderId.mockImplementation(
 			(providerId?: string) => providerId ?? "ab-code",
 		);
@@ -1598,7 +1598,7 @@ describe("runCli lightweight command dispatch", () => {
 	});
 
 	it("does not call identifyTelemetryAccount from runtime path when provider is not ab-code", async () => {
-		// CLINE-2406: identity identification from saved settings only applies
+		// AB_CODE-2406: identity identification from saved settings only applies
 		// to AB Code-provider sessions; other providers use different auth flows.
 		providerSettingsMocks.getLastUsedProviderSettings.mockReturnValue({
 			provider: "openrouter",

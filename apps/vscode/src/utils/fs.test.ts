@@ -95,7 +95,7 @@ describe("Filesystem Utilities", () => {
 				this.skip()
 			}
 
-			const testDir = path.join(tmpDir, ".clinerules")
+			const testDir = path.join(tmpDir, ".abCoderules")
 			const nestedDir = path.join(testDir, "nested")
 			const workflowsDir = path.join(testDir, "workflows")
 			const externalDir = path.join(tmpDir, "external")
@@ -120,7 +120,7 @@ describe("Filesystem Utilities", () => {
 
 			const files = await readDirectory(testDir)
 			files.sort().should.deepEqual([regularPath, linkedPath, nestedPath, workflowPath].sort())
-			const filteredFiles = await readDirectory(testDir, [[".clinerules", "workflows"]])
+			const filteredFiles = await readDirectory(testDir, [[".abCoderules", "workflows"]])
 			filteredFiles.sort().should.deepEqual([regularPath, linkedPath, nestedPath].sort())
 		})
 
@@ -232,30 +232,30 @@ describe("Filesystem Utilities", () => {
 		files.sort().should.deepEqual(expectedFiles.sort())
 	})
 
-	it("should exclude .clinerules/workflows directory specifically", async () => {
+	it("should exclude .abCoderules/workflows directory specifically", async () => {
 		// Create a test directory structure
-		const clinerulesDirTest = path.join(tmpDir, "clinerules-test")
-		const clinerulesDirPath = path.join(clinerulesDirTest, ".clinerules")
+		const abCoderulesDirTest = path.join(tmpDir, "abCoderules-test")
+		const abCoderulesDirPath = path.join(abCoderulesDirTest, ".abCoderules")
 
-		// Create .clinerules directory and root files
-		await fs.mkdir(clinerulesDirPath, { recursive: true })
-		await fs.writeFile(path.join(clinerulesDirPath, "config.json"), "{}")
-		await fs.writeFile(path.join(clinerulesDirPath, "settings.js"), "// settings")
+		// Create .abCoderules directory and root files
+		await fs.mkdir(abCoderulesDirPath, { recursive: true })
+		await fs.writeFile(path.join(abCoderulesDirPath, "config.json"), "{}")
+		await fs.writeFile(path.join(abCoderulesDirPath, "settings.js"), "// settings")
 
-		// Create .clinerules/other directory and files
-		const otherDirPath = path.join(clinerulesDirPath, "other")
+		// Create .abCoderules/other directory and files
+		const otherDirPath = path.join(abCoderulesDirPath, "other")
 		await fs.mkdir(otherDirPath, { recursive: true })
 		await fs.writeFile(path.join(otherDirPath, "helper.js"), "// helper code")
 		await fs.writeFile(path.join(otherDirPath, "util.js"), "// util functions")
 
-		// Create .clinerules/workflows directory and files
-		const workflowsDirPath = path.join(clinerulesDirPath, "workflows")
+		// Create .abCoderules/workflows directory and files
+		const workflowsDirPath = path.join(abCoderulesDirPath, "workflows")
 		await fs.mkdir(workflowsDirPath, { recursive: true })
 		await fs.writeFile(path.join(workflowsDirPath, "workflow1.js"), "// workflow1")
 		await fs.writeFile(path.join(workflowsDirPath, "workflow2.js"), "// workflow2")
 
 		// Get all files WITHOUT exclusion
-		const allFiles = await readDirectory(clinerulesDirPath)
+		const allFiles = await readDirectory(abCoderulesDirPath)
 
 		// Verify all files are included
 		allFiles.length.should.equal(6) // 2 in root + 2 in other + 2 in workflows
@@ -263,14 +263,14 @@ describe("Filesystem Utilities", () => {
 		allFiles.some((file) => file.includes("workflow2.js")).should.be.true()
 
 		// Get files WITH workflows directory excluded
-		const filteredFiles = await readDirectory(clinerulesDirPath, [[".clinerules", "workflows"]])
+		const filteredFiles = await readDirectory(abCoderulesDirPath, [[".abCoderules", "workflows"]])
 
 		// Verify workflows files are excluded but others remain
 		filteredFiles.length.should.equal(4) // 2 in root + 2 in other
 
 		const expectedFiles = [
-			path.resolve(clinerulesDirPath, "config.json"),
-			path.resolve(clinerulesDirPath, "settings.js"),
+			path.resolve(abCoderulesDirPath, "config.json"),
+			path.resolve(abCoderulesDirPath, "settings.js"),
 			path.resolve(otherDirPath, "helper.js"),
 			path.resolve(otherDirPath, "util.js"),
 		]
@@ -278,42 +278,42 @@ describe("Filesystem Utilities", () => {
 		filteredFiles.sort().should.deepEqual(expectedFiles.sort())
 
 		// Test with multiple exclusions
-		const multiExcludeFiles = await readDirectory(clinerulesDirPath, [
-			[".clinerules", "workflows"],
-			[".clinerules", "other"],
+		const multiExcludeFiles = await readDirectory(abCoderulesDirPath, [
+			[".abCoderules", "workflows"],
+			[".abCoderules", "other"],
 		])
 
 		// Verify both workflows and other directories are excluded
 		multiExcludeFiles.length.should.equal(2) // only the 2 files in root
 
-		const rootOnlyFiles = [path.resolve(clinerulesDirPath, "config.json"), path.resolve(clinerulesDirPath, "settings.js")]
+		const rootOnlyFiles = [path.resolve(abCoderulesDirPath, "config.json"), path.resolve(abCoderulesDirPath, "settings.js")]
 
 		multiExcludeFiles.sort().should.deepEqual(rootOnlyFiles.sort())
 	})
 
-	it("should exclude .clinerules/hooks directory specifically", async () => {
+	it("should exclude .abCoderules/hooks directory specifically", async () => {
 		// Create a test directory structure
-		const clinerulesDirTest = path.join(tmpDir, "clinerules-hooks-test")
-		const clinerulesDirPath = path.join(clinerulesDirTest, ".clinerules")
+		const abCoderulesDirTest = path.join(tmpDir, "abCoderules-hooks-test")
+		const abCoderulesDirPath = path.join(abCoderulesDirTest, ".abCoderules")
 
-		// Create .clinerules directory and root files
-		await fs.mkdir(clinerulesDirPath, { recursive: true })
-		await fs.writeFile(path.join(clinerulesDirPath, "config.json"), "{}")
-		await fs.writeFile(path.join(clinerulesDirPath, "settings.js"), "// settings")
+		// Create .abCoderules directory and root files
+		await fs.mkdir(abCoderulesDirPath, { recursive: true })
+		await fs.writeFile(path.join(abCoderulesDirPath, "config.json"), "{}")
+		await fs.writeFile(path.join(abCoderulesDirPath, "settings.js"), "// settings")
 
-		// Create .clinerules/workflows directory and files
-		const workflowsDirPath = path.join(clinerulesDirPath, "workflows")
+		// Create .abCoderules/workflows directory and files
+		const workflowsDirPath = path.join(abCoderulesDirPath, "workflows")
 		await fs.mkdir(workflowsDirPath, { recursive: true })
 		await fs.writeFile(path.join(workflowsDirPath, "workflow1.js"), "// workflow1")
 
-		// Create .clinerules/hooks directory and files
-		const hooksDirPath = path.join(clinerulesDirPath, "hooks")
+		// Create .abCoderules/hooks directory and files
+		const hooksDirPath = path.join(abCoderulesDirPath, "hooks")
 		await fs.mkdir(hooksDirPath, { recursive: true })
 		await fs.writeFile(path.join(hooksDirPath, "PreToolUse"), "#!/usr/bin/env bash")
 		await fs.writeFile(path.join(hooksDirPath, "PostToolUse"), "#!/usr/bin/env bash")
 
 		// Get all files WITHOUT exclusion
-		const allFiles = await readDirectory(clinerulesDirPath)
+		const allFiles = await readDirectory(abCoderulesDirPath)
 
 		// Verify all files are included
 		allFiles.length.should.equal(5) // 2 in root + 1 in workflows + 2 in hooks
@@ -321,29 +321,29 @@ describe("Filesystem Utilities", () => {
 		allFiles.some((file) => file.includes("PostToolUse")).should.be.true()
 
 		// Get files WITH hooks directory excluded
-		const filteredFiles = await readDirectory(clinerulesDirPath, [[".clinerules", "hooks"]])
+		const filteredFiles = await readDirectory(abCoderulesDirPath, [[".abCoderules", "hooks"]])
 
 		// Verify hooks files are excluded but others remain
 		filteredFiles.length.should.equal(3) // 2 in root + 1 in workflows
 
 		const expectedFiles = [
-			path.resolve(clinerulesDirPath, "config.json"),
-			path.resolve(clinerulesDirPath, "settings.js"),
+			path.resolve(abCoderulesDirPath, "config.json"),
+			path.resolve(abCoderulesDirPath, "settings.js"),
 			path.resolve(workflowsDirPath, "workflow1.js"),
 		]
 
 		filteredFiles.sort().should.deepEqual(expectedFiles.sort())
 
 		// Test with multiple exclusions (both workflows and hooks)
-		const multiExcludeFiles = await readDirectory(clinerulesDirPath, [
-			[".clinerules", "workflows"],
-			[".clinerules", "hooks"],
+		const multiExcludeFiles = await readDirectory(abCoderulesDirPath, [
+			[".abCoderules", "workflows"],
+			[".abCoderules", "hooks"],
 		])
 
 		// Verify both workflows and hooks directories are excluded
 		multiExcludeFiles.length.should.equal(2) // only the 2 files in root
 
-		const rootOnlyFiles = [path.resolve(clinerulesDirPath, "config.json"), path.resolve(clinerulesDirPath, "settings.js")]
+		const rootOnlyFiles = [path.resolve(abCoderulesDirPath, "config.json"), path.resolve(abCoderulesDirPath, "settings.js")]
 
 		multiExcludeFiles.sort().should.deepEqual(rootOnlyFiles.sort())
 	})

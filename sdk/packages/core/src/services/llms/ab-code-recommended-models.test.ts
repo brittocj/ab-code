@@ -1,19 +1,19 @@
 import {
-	GENERATED_CLINE_RECOMMENDED_MODELS,
+	GENERATED_AB_CODE_RECOMMENDED_MODELS,
 	getGeneratedProviderModels,
 } from "@ab-code/llms";
-import { setClineClientIdentity } from "@ab-code/shared";
+import { setAbCodeClientIdentity } from "@ab-code/shared";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
-	applyClineFeaturedModels,
-	type ClineRecommendedModelsData,
-	FALLBACK_CLINE_RECOMMENDED_MODELS,
-	fetchClineRecommendedModels,
-	getCachedClineRecommendedModels,
+	applyAbCodeFeaturedModels,
+	type AbCodeRecommendedModelsData,
+	FALLBACK_AB_CODE_RECOMMENDED_MODELS,
+	fetchAbCodeRecommendedModels,
+	getCachedAbCodeRecommendedModels,
 	idSlug,
-	peekClineRecommendedModels,
-	resetClineRecommendedModelsCacheForTests,
-	resolveClineDefaultModelId,
+	peekAbCodeRecommendedModels,
+	resetAbCodeRecommendedModelsCacheForTests,
+	resolveAbCodeDefaultModelId,
 } from "./ab-code-recommended-models";
 import type { ModelInfo } from "./provider-settings";
 
@@ -51,16 +51,16 @@ const ENDPOINT_PAYLOAD = {
 			name: "deepseek-v4-flash",
 			description: "",
 		},
-		{ id: "cline-free/glm-5.2", name: "cline-free/glm-5.2", description: "" },
+		{ id: "abCode-free/glm-5.2", name: "abCode-free/glm-5.2", description: "" },
 		{
 			id: "poolside/laguna-s-2.1:free",
 			name: "laguna-s-2.1:free",
 			description: "",
 		},
 	],
-	clinePass: [
-		{ id: "cline-pass/glm-5.2", name: "cline-pass/glm-5.2", description: "" },
-		{ id: "cline-pass/mystery", name: "cline-pass/mystery", description: "" },
+	abCodePass: [
+		{ id: "abCode-pass/glm-5.2", name: "abCode-pass/glm-5.2", description: "" },
+		{ id: "abCode-pass/mystery", name: "abCode-pass/mystery", description: "" },
 	],
 };
 
@@ -72,37 +72,37 @@ const CATALOG = {
 		),
 		"z-ai/glm-5.2": model("z-ai/glm-5.2", "GLM-5.2"),
 	},
-	cline: {
+	abCode: {
 		"deepseek/deepseek-v4-flash": model(
 			"deepseek/deepseek-v4-flash",
 			"DeepSeek V4 Flash",
 		),
-		"cline-free/glm-5.2": model("cline-free/glm-5.2", "GLM-5.2 (free)"),
+		"abCode-free/glm-5.2": model("abCode-free/glm-5.2", "GLM-5.2 (free)"),
 		"poolside/laguna-s-2.1:free": model(
 			"poolside/laguna-s-2.1:free",
 			"Laguna S 2.1 (free)",
 		),
 	},
-	"cline-pass": {
-		"cline-pass/glm-5.2": model("cline-pass/glm-5.2", "GLM-5.2"),
+	"abCode-pass": {
+		"abCode-pass/glm-5.2": model("abCode-pass/glm-5.2", "GLM-5.2"),
 	},
 };
 
-function namesOf(data: ClineRecommendedModelsData) {
+function namesOf(data: AbCodeRecommendedModelsData) {
 	return {
 		recommended: data.recommended.map((m) => m.name),
 		free: data.free.map((m) => m.name),
-		clinePass: data.clinePass.map((m) => m.name),
+		abCodePass: data.abCodePass.map((m) => m.name),
 	};
 }
 
-describe("fetchClineRecommendedModels", () => {
+describe("fetchAbCodeRecommendedModels", () => {
 	afterEach(() => {
-		setClineClientIdentity(undefined);
+		setAbCodeClientIdentity(undefined);
 	});
 
 	it("resolves display names from the models catalog", async () => {
-		const data = await fetchClineRecommendedModels({
+		const data = await fetchAbCodeRecommendedModels({
 			baseUrl: BASE_URL,
 			fetchImpl: jsonResponse(ENDPOINT_PAYLOAD),
 			catalogLoader: async () => CATALOG,
@@ -115,25 +115,25 @@ describe("fetchClineRecommendedModels", () => {
 			recommended: ["Claude Opus 5", "named-model", "unnamed-model", "GLM-5.2"],
 			// Free markers are redundant next to the pickers' FREE chips.
 			free: ["DeepSeek V4 Flash", "GLM-5.2", "Laguna S 2.1"],
-			clinePass: ["GLM-5.2", "mystery"],
+			abCodePass: ["GLM-5.2", "mystery"],
 		});
 		// Ids are preserved untouched.
 		expect(data.free.map((m) => m.id)).toEqual([
 			"deepseek/deepseek-v4-flash",
-			"cline-free/glm-5.2",
+			"abCode-free/glm-5.2",
 			"poolside/laguna-s-2.1:free",
 		]);
 	});
 
-	it("keeps the cloud-only ClineFree models", async () => {
-		const data = await fetchClineRecommendedModels({
+	it("keeps the cloud-only AbCodeFree models", async () => {
+		const data = await fetchAbCodeRecommendedModels({
 			baseUrl: BASE_URL,
 			fetchImpl: jsonResponse({
 				...ENDPOINT_PAYLOAD,
-				clineCloud: [
+				abCodeCloud: [
 					{
-						id: "cline-cloud/deepseek-v4.1-flash",
-						name: "cline-cloud/deepseek-v4.1-flash",
+						id: "abCode-cloud/deepseek-v4.1-flash",
+						name: "abCode-cloud/deepseek-v4.1-flash",
 						description: "",
 					},
 				],
@@ -141,9 +141,9 @@ describe("fetchClineRecommendedModels", () => {
 			catalogLoader: async () => CATALOG,
 		});
 
-		expect(data.clineCloud).toEqual([
+		expect(data.abCodeCloud).toEqual([
 			{
-				id: "cline-cloud/deepseek-v4.1-flash",
+				id: "abCode-cloud/deepseek-v4.1-flash",
 				name: "deepseek-v4.1-flash",
 				description: "",
 				tags: [],
@@ -152,10 +152,10 @@ describe("fetchClineRecommendedModels", () => {
 	});
 
 	it("identifies the client on the feed request", async () => {
-		setClineClientIdentity({ name: "VSCode Extension", version: "3.40.0" });
+		setAbCodeClientIdentity({ name: "VSCode Extension", version: "3.40.0" });
 		const fetchImpl = vi.fn(jsonResponse(ENDPOINT_PAYLOAD));
 
-		await fetchClineRecommendedModels({
+		await fetchAbCodeRecommendedModels({
 			baseUrl: BASE_URL,
 			fetchImpl: fetchImpl as unknown as typeof fetch,
 			catalogLoader: async () => CATALOG,
@@ -168,7 +168,7 @@ describe("fetchClineRecommendedModels", () => {
 	});
 
 	it("degrades to endpoint names and id slugs when the catalog is unavailable", async () => {
-		const data = await fetchClineRecommendedModels({
+		const data = await fetchAbCodeRecommendedModels({
 			baseUrl: BASE_URL,
 			fetchImpl: jsonResponse(ENDPOINT_PAYLOAD),
 			catalogLoader: async () => {
@@ -179,12 +179,12 @@ describe("fetchClineRecommendedModels", () => {
 		expect(namesOf(data)).toEqual({
 			recommended: ["claude-opus-5", "named-model", "unnamed-model", "glm-5.2"],
 			free: ["deepseek-v4-flash", "glm-5.2", "laguna-s-2.1"],
-			clinePass: ["glm-5.2", "mystery"],
+			abCodePass: ["glm-5.2", "mystery"],
 		});
 	});
 
 	it("does not wait for a hung catalog loader beyond the timeout", async () => {
-		const data = await fetchClineRecommendedModels({
+		const data = await fetchAbCodeRecommendedModels({
 			baseUrl: BASE_URL,
 			fetchImpl: jsonResponse(ENDPOINT_PAYLOAD),
 			timeoutMs: 25,
@@ -209,7 +209,7 @@ describe("fetchClineRecommendedModels", () => {
 		};
 
 		const startedAt = Date.now();
-		const data = await fetchClineRecommendedModels({
+		const data = await fetchAbCodeRecommendedModels({
 			baseUrl: BASE_URL,
 			fetchImpl: slowFeed,
 			timeoutMs,
@@ -235,7 +235,7 @@ describe("fetchClineRecommendedModels", () => {
 			});
 		};
 
-		const data = await fetchClineRecommendedModels({
+		const data = await fetchAbCodeRecommendedModels({
 			baseUrl: BASE_URL,
 			fetchImpl: slowFeed,
 			timeoutMs,
@@ -246,7 +246,7 @@ describe("fetchClineRecommendedModels", () => {
 	});
 
 	it("returns the bundled fallback untouched when the endpoint fails", async () => {
-		const data = await fetchClineRecommendedModels({
+		const data = await fetchAbCodeRecommendedModels({
 			baseUrl: BASE_URL,
 			fetchImpl: async () => new Response("nope", { status: 500 }),
 			catalogLoader: async () => CATALOG,
@@ -254,12 +254,12 @@ describe("fetchClineRecommendedModels", () => {
 
 		// Exact equality lets callers detect a transient failure (the VS Code
 		// controller compares against the fallback to skip caching it).
-		expect(data).toEqual(FALLBACK_CLINE_RECOMMENDED_MODELS);
+		expect(data).toEqual(FALLBACK_AB_CODE_RECOMMENDED_MODELS);
 	});
 });
 
-describe("applyClineFeaturedModels", () => {
-	const data: ClineRecommendedModelsData = {
+describe("applyAbCodeFeaturedModels", () => {
+	const data: AbCodeRecommendedModelsData = {
 		recommended: [
 			{
 				id: "anthropic/claude-opus-5",
@@ -278,9 +278,9 @@ describe("applyClineFeaturedModels", () => {
 				tags: [],
 			},
 		],
-		clinePass: [
+		abCodePass: [
 			{
-				id: "cline-pass/kimi-k3",
+				id: "abCode-pass/kimi-k3",
 				name: "Kimi K3",
 				description: "Leading open weights model",
 				tags: [],
@@ -288,9 +288,9 @@ describe("applyClineFeaturedModels", () => {
 		],
 	};
 
-	it("stamps recommended and free tiers onto the cline model list", () => {
-		const models = applyClineFeaturedModels(
-			"cline",
+	it("stamps recommended and free tiers onto the abCode model list", () => {
+		const models = applyAbCodeFeaturedModels(
+			"abCode",
 			[
 				{ id: "anthropic/claude-opus-5", name: "Claude Opus 5" },
 				{ id: "z-ai/glm-5.2", name: "GLM 5.2" },
@@ -316,11 +316,11 @@ describe("applyClineFeaturedModels", () => {
 		expect(models[3]?.featured).toBeUndefined();
 	});
 
-	it("stamps subscribed and free tiers for cline-pass and skips other providers", () => {
-		const models = applyClineFeaturedModels(
-			"cline-pass",
+	it("stamps subscribed and free tiers for abCode-pass and skips other providers", () => {
+		const models = applyAbCodeFeaturedModels(
+			"abCode-pass",
 			[
-				{ id: "cline-pass/kimi-k3", name: "Kimi K3" },
+				{ id: "abCode-pass/kimi-k3", name: "Kimi K3" },
 				{ id: "deepseek/deepseek-v4-flash", name: "DeepSeek V4 Flash" },
 			],
 			data,
@@ -329,13 +329,13 @@ describe("applyClineFeaturedModels", () => {
 		expect(models[1]?.featured?.tier).toBe("free");
 
 		const untouched = [{ id: "claude-sonnet-4-6", name: "Claude Sonnet" }];
-		expect(applyClineFeaturedModels("anthropic", untouched, data)).toBe(
+		expect(applyAbCodeFeaturedModels("anthropic", untouched, data)).toBe(
 			untouched,
 		);
 	});
 
 	it("matches vendor-prefix mismatches by unambiguous slug without duplicating tiers", () => {
-		const fallbackVintage: ClineRecommendedModelsData = {
+		const fallbackVintage: AbCodeRecommendedModelsData = {
 			recommended: [],
 			free: [
 				{
@@ -345,25 +345,25 @@ describe("applyClineFeaturedModels", () => {
 					tags: ["FREE"],
 				},
 			],
-			clinePass: [],
+			abCodePass: [],
 		};
 
-		// Catalog knows the model only under the cline-free prefix: the slug
+		// Catalog knows the model only under the abCode-free prefix: the slug
 		// fallback stamps it even though no alias rule covers the prefix.
-		const slugOnly = applyClineFeaturedModels(
-			"cline",
-			[{ id: "cline-free/kat-coder-pro", name: "Kat Coder Pro" }],
+		const slugOnly = applyAbCodeFeaturedModels(
+			"abCode",
+			[{ id: "abCode-free/kat-coder-pro", name: "Kat Coder Pro" }],
 			fallbackVintage,
 		);
 		expect(slugOnly[0]?.featured?.tier).toBe("free");
 
 		// Catalog carries BOTH spellings: the exact id wins and the slug match
 		// must not stamp the second row, or the tier would render twice.
-		const bothSpellings = applyClineFeaturedModels(
-			"cline",
+		const bothSpellings = applyAbCodeFeaturedModels(
+			"abCode",
 			[
 				{ id: "kwaipilot/kat-coder-pro", name: "Kat Coder Pro" },
-				{ id: "cline-free/kat-coder-pro", name: "Kat Coder Pro (free)" },
+				{ id: "abCode-free/kat-coder-pro", name: "Kat Coder Pro (free)" },
 			],
 			fallbackVintage,
 		);
@@ -371,24 +371,24 @@ describe("applyClineFeaturedModels", () => {
 		expect(bothSpellings[1]?.featured).toBeUndefined();
 
 		// An ambiguous slug (two different feed entries) stamps nothing.
-		const ambiguous = applyClineFeaturedModels(
-			"cline",
-			[{ id: "cline-free/shared-slug", name: "Shared" }],
+		const ambiguous = applyAbCodeFeaturedModels(
+			"abCode",
+			[{ id: "abCode-free/shared-slug", name: "Shared" }],
 			{
 				recommended: [
 					{ id: "vendor-a/shared-slug", name: "A", description: "", tags: [] },
 					{ id: "vendor-b/shared-slug", name: "B", description: "", tags: [] },
 				],
 				free: [],
-				clinePass: [],
+				abCodePass: [],
 			},
 		);
 		expect(ambiguous[0]?.featured).toBeUndefined();
 	});
 
 	it("keeps the model's own description when the feed entry has none", () => {
-		const models = applyClineFeaturedModels(
-			"cline",
+		const models = applyAbCodeFeaturedModels(
+			"abCode",
 			[
 				{
 					id: "z-ai/glm-5.2",
@@ -402,9 +402,9 @@ describe("applyClineFeaturedModels", () => {
 	});
 });
 
-describe("getCachedClineRecommendedModels", () => {
+describe("getCachedAbCodeRecommendedModels", () => {
 	it("serves one fetch to concurrent and subsequent callers", async () => {
-		resetClineRecommendedModelsCacheForTests();
+		resetAbCodeRecommendedModelsCacheForTests();
 		let calls = 0;
 		const fetchImpl: typeof fetch = async () => {
 			calls += 1;
@@ -420,20 +420,20 @@ describe("getCachedClineRecommendedModels", () => {
 		};
 
 		const [first, second] = await Promise.all([
-			getCachedClineRecommendedModels(options),
-			getCachedClineRecommendedModels(options),
+			getCachedAbCodeRecommendedModels(options),
+			getCachedAbCodeRecommendedModels(options),
 		]);
-		const third = await getCachedClineRecommendedModels(options);
+		const third = await getCachedAbCodeRecommendedModels(options);
 
 		expect(calls).toBe(1);
 		expect(first.recommended.length).toBeGreaterThan(0);
 		expect(second.recommended.length).toBe(first.recommended.length);
 		expect(third.recommended.length).toBe(first.recommended.length);
-		resetClineRecommendedModelsCacheForTests();
+		resetAbCodeRecommendedModelsCacheForTests();
 	});
 
 	it("caches the bundled fallback so offline callers do not re-pay the timeout", async () => {
-		resetClineRecommendedModelsCacheForTests();
+		resetAbCodeRecommendedModelsCacheForTests();
 		let calls = 0;
 		const fetchImpl: typeof fetch = async () => {
 			calls += 1;
@@ -445,17 +445,17 @@ describe("getCachedClineRecommendedModels", () => {
 			catalogLoader: async () => CATALOG,
 		};
 
-		const first = await getCachedClineRecommendedModels(options);
-		const second = await getCachedClineRecommendedModels(options);
+		const first = await getCachedAbCodeRecommendedModels(options);
+		const second = await getCachedAbCodeRecommendedModels(options);
 
 		expect(calls).toBe(1);
-		expect(first).toEqual(FALLBACK_CLINE_RECOMMENDED_MODELS);
-		expect(second).toEqual(FALLBACK_CLINE_RECOMMENDED_MODELS);
-		resetClineRecommendedModelsCacheForTests();
+		expect(first).toEqual(FALLBACK_AB_CODE_RECOMMENDED_MODELS);
+		expect(second).toEqual(FALLBACK_AB_CODE_RECOMMENDED_MODELS);
+		resetAbCodeRecommendedModelsCacheForTests();
 	});
 
 	it("does not let an in-flight request repopulate the cache after a reset", async () => {
-		resetClineRecommendedModelsCacheForTests();
+		resetAbCodeRecommendedModelsCacheForTests();
 		let release: (() => void) | undefined;
 		const gate = new Promise<void>((resolve) => {
 			release = resolve;
@@ -467,7 +467,7 @@ describe("getCachedClineRecommendedModels", () => {
 				headers: { "Content-Type": "application/json" },
 			});
 		};
-		const stale = getCachedClineRecommendedModels({
+		const stale = getCachedAbCodeRecommendedModels({
 			baseUrl: BASE_URL,
 			fetchImpl: staleFetch,
 			catalogLoader: async () => CATALOG,
@@ -475,7 +475,7 @@ describe("getCachedClineRecommendedModels", () => {
 
 		// Reset while the first request is still in flight, then resolve it:
 		// its result must not land in the cleared cache.
-		resetClineRecommendedModelsCacheForTests();
+		resetAbCodeRecommendedModelsCacheForTests();
 		release?.();
 		await stale;
 
@@ -487,28 +487,28 @@ describe("getCachedClineRecommendedModels", () => {
 				headers: { "Content-Type": "application/json" },
 			});
 		};
-		await getCachedClineRecommendedModels({
+		await getCachedAbCodeRecommendedModels({
 			baseUrl: BASE_URL,
 			fetchImpl: freshFetch,
 			catalogLoader: async () => CATALOG,
 		});
 		expect(calls).toBe(1);
-		resetClineRecommendedModelsCacheForTests();
+		resetAbCodeRecommendedModelsCacheForTests();
 	});
 });
 
-describe("peekClineRecommendedModels", () => {
+describe("peekAbCodeRecommendedModels", () => {
 	it("returns the bundled fallback when the cache is cold", () => {
-		resetClineRecommendedModelsCacheForTests();
-		expect(peekClineRecommendedModels()).toEqual(
-			FALLBACK_CLINE_RECOMMENDED_MODELS,
+		resetAbCodeRecommendedModelsCacheForTests();
+		expect(peekAbCodeRecommendedModels()).toEqual(
+			FALLBACK_AB_CODE_RECOMMENDED_MODELS,
 		);
 	});
 
 	it("returns the cached live feed once warmed, without another fetch", async () => {
-		resetClineRecommendedModelsCacheForTests();
+		resetAbCodeRecommendedModelsCacheForTests();
 		let calls = 0;
-		await getCachedClineRecommendedModels({
+		await getCachedAbCodeRecommendedModels({
 			baseUrl: BASE_URL,
 			fetchImpl: async () => {
 				calls += 1;
@@ -520,20 +520,20 @@ describe("peekClineRecommendedModels", () => {
 			catalogLoader: async () => CATALOG,
 		});
 
-		const peeked = peekClineRecommendedModels();
+		const peeked = peekAbCodeRecommendedModels();
 
 		expect(calls).toBe(1);
 		expect(peeked.recommended.map((m) => m.id)).toEqual(
 			ENDPOINT_PAYLOAD.recommended.map((m) => m.id),
 		);
-		resetClineRecommendedModelsCacheForTests();
+		resetAbCodeRecommendedModelsCacheForTests();
 	});
 });
 
 describe("generated offline featured models", () => {
 	it("preserves every generated tier and its authored order without loading a live catalog", async () => {
 		let catalogLoaded = false;
-		const data = await fetchClineRecommendedModels({
+		const data = await fetchAbCodeRecommendedModels({
 			baseUrl: BASE_URL,
 			fetchImpl: async () => {
 				throw new Error("offline");
@@ -543,8 +543,8 @@ describe("generated offline featured models", () => {
 				return {};
 			},
 		});
-		for (const tier of ["recommended", "free", "clinePass"] as const) {
-			const generated = GENERATED_CLINE_RECOMMENDED_MODELS[tier] ?? [];
+		for (const tier of ["recommended", "free", "abCodePass"] as const) {
+			const generated = GENERATED_AB_CODE_RECOMMENDED_MODELS[tier] ?? [];
 			expect(generated.length).toBeGreaterThan(0);
 			expect(data[tier].map((entry) => entry.id)).toEqual(
 				generated.map((entry) => entry.id),
@@ -560,24 +560,24 @@ describe("generated offline featured models", () => {
 		);
 		expect(recommended).toBeDefined();
 		expect(recommended?.name).toBe(catalog.openrouter[recommended!.id].name);
-		for (const providerId of ["cline", "cline-pass"]) {
-			const featured = applyClineFeaturedModels(
+		for (const providerId of ["abCode", "abCode-pass"]) {
+			const featured = applyAbCodeFeaturedModels(
 				providerId,
 				Object.values(
-					providerId === "cline"
-						? { ...catalog.openrouter, ...catalog.cline }
-						: catalog["cline-pass"],
+					providerId === "abCode"
+						? { ...catalog.openrouter, ...catalog.abCode }
+						: catalog["abCode-pass"],
 				).map((entry) => ({ id: entry.id, name: entry.name ?? entry.id })),
 				data,
 			);
 			const tiers =
-				providerId === "cline"
+				providerId === "abCode"
 					? [
 							{ tier: "recommended", entries: data.recommended },
 							{ tier: "free", entries: data.free },
 						]
 					: [
-							{ tier: "subscribed", entries: data.clinePass },
+							{ tier: "subscribed", entries: data.abCodePass },
 							{ tier: "free", entries: data.free },
 						];
 			for (const { tier, entries } of tiers) {
@@ -606,31 +606,31 @@ describe("generated offline featured models", () => {
 	});
 });
 
-describe("resolveClineDefaultModelId", () => {
-	beforeEach(() => resetClineRecommendedModelsCacheForTests());
+describe("resolveAbCodeDefaultModelId", () => {
+	beforeEach(() => resetAbCodeRecommendedModelsCacheForTests());
 
 	it("prefers the first free model from the live feed", async () => {
 		const fetchImpl = vi.fn(
 			async () =>
 				new Response(
-					JSON.stringify({ free: [{ id: "cline-free/live" }], recommended: [] }),
+					JSON.stringify({ free: [{ id: "abCode-free/live" }], recommended: [] }),
 					{ status: 200 },
 				),
 		) as unknown as typeof fetch;
 		expect(
-			await resolveClineDefaultModelId({
+			await resolveAbCodeDefaultModelId({
 				fetchImpl,
 				catalogLoader: async () => ({}),
 			}),
-		).toBe("cline-free/live");
+		).toBe("abCode-free/live");
 	});
 
 	it("falls back to the first bundled free model when offline", async () => {
 		const fetchImpl = vi.fn(async () => {
 			throw new Error("offline");
 		}) as unknown as typeof fetch;
-		expect(await resolveClineDefaultModelId({ fetchImpl })).toBe(
-			FALLBACK_CLINE_RECOMMENDED_MODELS.free[0]?.id,
+		expect(await resolveAbCodeDefaultModelId({ fetchImpl })).toBe(
+			FALLBACK_AB_CODE_RECOMMENDED_MODELS.free[0]?.id,
 		);
 	});
 });

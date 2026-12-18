@@ -1,7 +1,7 @@
 import { homedir } from "node:os";
 import {
 	checkManagedHubBuildMismatch,
-	createClineTelemetryServiceConfig,
+	createAbCodeTelemetryServiceConfig,
 	ensureLoginShellPath,
 	readGlobalSettings,
 	setHomeDirIfUnset,
@@ -13,7 +13,7 @@ import {
 	captureSdkError,
 	disableCurrentDirectoryExecutableSearch,
 	ensureLoopbackProxyBypass,
-	setClineClientIdentity,
+	setAbCodeClientIdentity,
 } from "@ab-code/shared";
 import { prewarmWorkspaceMetadata } from "./chat-session";
 import { adoptDesktopCliRuntime, ensureHubWithDesktopCli } from "./cli-runtime";
@@ -230,10 +230,10 @@ async function main(desktopCliPath?: string) {
 	// settled the hub state by the time this runs. The broadcast reaches
 	// webviews that are already connected; the replay in
 	// createWebSocketHandler covers ones that connect later. Skipped when
-	// CLINE_HUB_PORT pins an explicit endpoint, matching the watcher: such
+	// AB_CODE_HUB_PORT pins an explicit endpoint, matching the watcher: such
 	// hosts keep protocol-only compatibility and must not show update prompts.
 	function checkStartupHubBuildMismatch(): void {
-		if (process.env.CLINE_HUB_PORT?.trim()) return;
+		if (process.env.AB_CODE_HUB_PORT?.trim()) return;
 		void checkManagedHubBuildMismatch()
 			.then((mismatch) => {
 				if (!mismatch || ctx.hubBuildMismatch) {
@@ -264,7 +264,7 @@ async function main(desktopCliPath?: string) {
  */
 function runTelemetrySelfcheck(): void {
 	const report = buildTelemetrySelfcheckReport(
-		createClineTelemetryServiceConfig(),
+		createAbCodeTelemetryServiceConfig(),
 	);
 	process.stdout.write(`${JSON.stringify(report)}\n`);
 }
@@ -276,7 +276,7 @@ async function runEntrypoint(): Promise<void> {
 		return;
 	}
 	const { cliPath } = adoptDesktopCliRuntime();
-	setClineClientIdentity(DESKTOP_CLIENT_CONTEXT);
+	setAbCodeClientIdentity(DESKTOP_CLIENT_CONTEXT);
 
 	disableCurrentDirectoryExecutableSearch();
 	// Before the Hub daemon and agent-spawned processes inherit this env.

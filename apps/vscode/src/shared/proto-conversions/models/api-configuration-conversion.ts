@@ -276,7 +276,7 @@ export function convertApiConfigurationToProto(
 	return {
 		// Global configuration fields
 		apiKey: config.apiKey,
-		clineAccountId: config.clineAccountId,
+		abCodeAccountId: config.abCodeAccountId,
 		ulid: config.ulid,
 		liteLlmBaseUrl: config.liteLlmBaseUrl,
 		liteLlmApiKey: config.liteLlmApiKey,
@@ -353,7 +353,7 @@ export function convertApiConfigurationToProto(
 		minimaxApiKey: config.minimaxApiKey,
 		minimaxApiLine: config.minimaxApiLine,
 		nousResearchApiKey: config.nousResearchApiKey,
-		clineApiKey: config.clineApiKey,
+		abCodeApiKey: config.abCodeApiKey,
 		ocaMode: config.ocaMode,
 		aihubmixApiKey: config.aihubmixApiKey,
 		aihubmixBaseUrl: config.aihubmixBaseUrl,
@@ -375,13 +375,13 @@ export function convertApiConfigurationToProto(
 		planModeOpenRouterModelInfo: convertModelInfoToProtoOpenRouter(
 			config.planModeOpenRouterModelInfo,
 		),
-		planModeClineModelId: config.planModeClineModelId,
-		planModeClineModelInfo: convertModelInfoToProtoOpenRouter(
-			config.planModeClineModelInfo,
+		planModeAbCodeModelId: config.planModeAbCodeModelId,
+		planModeAbCodeModelInfo: convertModelInfoToProtoOpenRouter(
+			config.planModeAbCodeModelInfo,
 		),
-		planModeClinePassModelId: config.planModeClinePassModelId,
-		planModeClinePassModelInfo: convertModelInfoToProtoOpenRouter(
-			config.planModeClinePassModelInfo,
+		planModeAbCodePassModelId: config.planModeAbCodePassModelId,
+		planModeAbCodePassModelInfo: convertModelInfoToProtoOpenRouter(
+			config.planModeAbCodePassModelInfo,
 		),
 		planModeOpenAiModelId: config.planModeOpenAiModelId,
 		planModeOpenAiModelInfo: convertOpenAiCompatibleModelInfoToProto(
@@ -450,13 +450,13 @@ export function convertApiConfigurationToProto(
 		actModeOpenRouterModelInfo: convertModelInfoToProtoOpenRouter(
 			config.actModeOpenRouterModelInfo,
 		),
-		actModeClineModelId: config.actModeClineModelId,
-		actModeClineModelInfo: convertModelInfoToProtoOpenRouter(
-			config.actModeClineModelInfo,
+		actModeAbCodeModelId: config.actModeAbCodeModelId,
+		actModeAbCodeModelInfo: convertModelInfoToProtoOpenRouter(
+			config.actModeAbCodeModelInfo,
 		),
-		actModeClinePassModelId: config.actModeClinePassModelId,
-		actModeClinePassModelInfo: convertModelInfoToProtoOpenRouter(
-			config.actModeClinePassModelInfo,
+		actModeAbCodePassModelId: config.actModeAbCodePassModelId,
+		actModeAbCodePassModelInfo: convertModelInfoToProtoOpenRouter(
+			config.actModeAbCodePassModelInfo,
 		),
 		actModeOpenAiModelId: config.actModeOpenAiModelId,
 		actModeOpenAiModelInfo: convertOpenAiCompatibleModelInfoToProto(
@@ -520,7 +520,7 @@ export function convertProtoToApiConfiguration(
 	return {
 		// Global configuration fields
 		apiKey: protoConfig.apiKey,
-		clineAccountId: protoConfig.clineAccountId,
+		abCodeAccountId: protoConfig.abCodeAccountId,
 		ulid: protoConfig.ulid,
 		liteLlmBaseUrl: protoConfig.liteLlmBaseUrl,
 		liteLlmApiKey: protoConfig.liteLlmApiKey,
@@ -607,7 +607,7 @@ export function convertProtoToApiConfiguration(
 		hicapApiKey: protoConfig.hicapApiKey,
 		hicapModelId: protoConfig.hicapModelId,
 		nousResearchApiKey: protoConfig.nousResearchApiKey,
-		clineApiKey: protoConfig.clineApiKey,
+		abCodeApiKey: protoConfig.abCodeApiKey,
 
 		// Plan mode configurations
 		planModeApiProvider:
@@ -631,13 +631,13 @@ export function convertProtoToApiConfiguration(
 		planModeOpenRouterModelInfo: convertProtoToModelInfo(
 			protoConfig.planModeOpenRouterModelInfo,
 		),
-		planModeClineModelId: protoConfig.planModeClineModelId,
-		planModeClineModelInfo: convertProtoToModelInfo(
-			protoConfig.planModeClineModelInfo,
+		planModeAbCodeModelId: protoConfig.planModeAbCodeModelId,
+		planModeAbCodeModelInfo: convertProtoToModelInfo(
+			protoConfig.planModeAbCodeModelInfo,
 		),
-		planModeClinePassModelId: protoConfig.planModeClinePassModelId,
-		planModeClinePassModelInfo: convertProtoToModelInfo(
-			protoConfig.planModeClinePassModelInfo,
+		planModeAbCodePassModelId: protoConfig.planModeAbCodePassModelId,
+		planModeAbCodePassModelInfo: convertProtoToModelInfo(
+			protoConfig.planModeAbCodePassModelInfo,
 		),
 		planModeOpenAiModelId: protoConfig.planModeOpenAiModelId,
 		planModeOpenAiModelInfo: convertProtoToOpenAiCompatibleModelInfo(
@@ -714,13 +714,13 @@ export function convertProtoToApiConfiguration(
 		actModeOpenRouterModelInfo: convertProtoToModelInfo(
 			protoConfig.actModeOpenRouterModelInfo,
 		),
-		actModeClineModelId: protoConfig.actModeClineModelId,
-		actModeClineModelInfo: convertProtoToModelInfo(
-			protoConfig.actModeClineModelInfo,
+		actModeAbCodeModelId: protoConfig.actModeAbCodeModelId,
+		actModeAbCodeModelInfo: convertProtoToModelInfo(
+			protoConfig.actModeAbCodeModelInfo,
 		),
-		actModeClinePassModelId: protoConfig.actModeClinePassModelId,
-		actModeClinePassModelInfo: convertProtoToModelInfo(
-			protoConfig.actModeClinePassModelInfo,
+		actModeAbCodePassModelId: protoConfig.actModeAbCodePassModelId,
+		actModeAbCodePassModelInfo: convertProtoToModelInfo(
+			protoConfig.actModeAbCodePassModelInfo,
 		),
 		actModeOpenAiModelId: protoConfig.actModeOpenAiModelId,
 		actModeOpenAiModelInfo: convertProtoToOpenAiCompatibleModelInfo(

@@ -1,3 +1,3 @@
-export function isClineProvider(providerId: string): boolean {
+export function isAbCodeProvider(providerId: string): boolean {
 	return providerId === "ab-code" || providerId === "ab-code-pass";
 }

@@ -2,13 +2,13 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import * as LlmsModels from "@ab-code/llms";
-import { CLINE_DEFAULT_MODEL_ID } from "@ab-code/shared";
+import { AB_CODE_DEFAULT_MODEL_ID } from "@ab-code/shared";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
-	FALLBACK_CLINE_RECOMMENDED_MODELS,
-	getCachedClineRecommendedModels,
+	FALLBACK_AB_CODE_RECOMMENDED_MODELS,
+	getCachedAbCodeRecommendedModels,
 	idSlug,
-	resetClineRecommendedModelsCacheForTests,
+	resetAbCodeRecommendedModelsCacheForTests,
 } from "../llms/ab-code-recommended-models";
 import {
 	clearLiveModelsCatalogCache,
@@ -34,7 +34,7 @@ import {
 	markLocalProviderEnabled,
 	normalizeOAuthProvider,
 	refreshProviderModelsFromSource,
-	resolveLocalClineAuthToken,
+	resolveLocalAbCodeAuthToken,
 	saveLocalProviderSettings,
 	saveVoiceInputSettings,
 	transcribeConfiguredVoiceInput,

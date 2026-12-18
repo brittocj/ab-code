@@ -1,7 +1,7 @@
 import { FeatureFlagsService, type IFeatureFlagsProvider } from "@ab-code/core";
 import { afterEach, describe, expect, it } from "vitest";
 import {
-	CLINE_PROVIDER_STAGE_FLAG,
+	AB_CODE_PROVIDER_STAGE_FLAG,
 	disposeCliFeatureFlagsService,
 	getCliFeatureFlagsService,
 	withCliFeatureFlags,
@@ -24,7 +24,7 @@ describe("CLI feature flags singleton", () => {
 describe("withCliFeatureFlags", () => {
 	it("keeps the last good flags when a later fetch returns none", async () => {
 		const results = [
-			{ featureFlags: { [CLINE_PROVIDER_STAGE_FLAG]: "paused" } },
+			{ featureFlags: { [AB_CODE_PROVIDER_STAGE_FLAG]: "paused" } },
 			{},
 		];
 		const requestedKeys: (readonly string[] | undefined)[] = [];
@@ -45,10 +45,10 @@ describe("withCliFeatureFlags", () => {
 		await service.poll();
 		await expect(service.poll()).rejects.toThrow("no flags");
 
-		expect(requestedKeys[0]).toContain(CLINE_PROVIDER_STAGE_FLAG);
+		expect(requestedKeys[0]).toContain(AB_CODE_PROVIDER_STAGE_FLAG);
 		expect(
 			service.getCacheSnapshot().flagsPayload?.featureFlags?.[
-				CLINE_PROVIDER_STAGE_FLAG
+				AB_CODE_PROVIDER_STAGE_FLAG
 			],
 		).toBe("paused");
 	});

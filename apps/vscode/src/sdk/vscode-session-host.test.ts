@@ -1,13 +1,13 @@
-import { type ClineCoreStartInput, type ITelemetryService, toClineCoreStartInput } from "@ab-code/core"
+import { type AbCodeCoreStartInput, type ITelemetryService, toAbCodeCoreStartInput } from "@ab-code/core"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
-const mockClineCoreCreate = vi.hoisted(() => vi.fn())
+const mockAbCodeCoreCreate = vi.hoisted(() => vi.fn())
 const mockCreateVscodeExtraTools = vi.hoisted(() => vi.fn(async () => []))
 const mockInnerStart = vi.hoisted(() => vi.fn())
 
 vi.mock("@ab-code/core", async () => {
 	const actual = await vi.importActual<typeof import("@ab-code/core")>("@ab-code/core")
-	return { ...actual, ClineCore: { create: mockClineCoreCreate } }
+	return { ...actual, AbCodeCore: { create: mockAbCodeCoreCreate } }
 })
 vi.mock("@/services/logging/distinctId", () => ({ getDistinctId: () => "distinct-id" }))
 vi.mock("@/core/storage/StateManager", () => ({
@@ -22,7 +22,7 @@ vi.mock("@ab-code/shared/storage", async (importOriginal) => ({
 
 import { VscodeSessionHost } from "./vscode-session-host"
 
-const startInput: ClineCoreStartInput = {
+const startInput: AbCodeCoreStartInput = {
 	config: {
 		sessionId: "task",
 		cwd: "/workspace",
@@ -57,7 +57,7 @@ describe("VscodeSessionHost telemetry wiring", () => {
 	beforeEach(() => {
 		vi.restoreAllMocks()
 		mockInnerStart.mockReset().mockResolvedValue({ sessionId: "core-task" })
-		mockClineCoreCreate.mockReset().mockResolvedValue({
+		mockAbCodeCoreCreate.mockReset().mockResolvedValue({
 			start: mockInnerStart,
 			stop: async () => {},
 			dispose: async () => {},
@@ -69,8 +69,8 @@ describe("VscodeSessionHost telemetry wiring", () => {
 		const telemetry = makeTelemetry()
 		const host = await VscodeSessionHost.create({ mcpHub: {} as never, telemetry })
 		await host.start(startInput)
-		expect(mockClineCoreCreate).toHaveBeenCalledWith(expect.objectContaining({ telemetry }))
-		expect(mockClineCoreCreate.mock.calls[0][0].prepare).toBeUndefined()
+		expect(mockAbCodeCoreCreate).toHaveBeenCalledWith(expect.objectContaining({ telemetry }))
+		expect(mockAbCodeCoreCreate.mock.calls[0][0].prepare).toBeUndefined()
 		expect(mockInnerStart.mock.calls[0][0]).toMatchObject({ source: "vscode", config: { telemetry } })
 		await host.dispose()
 	})
@@ -83,7 +83,7 @@ describe("VscodeSessionHost telemetry wiring", () => {
 			telemetry,
 			getRemoteConfigIntegration: () =>
 				({
-					applyToStartSessionInput: (input: ClineCoreStartInput) => ({
+					applyToStartSessionInput: (input: AbCodeCoreStartInput) => ({
 						...input,
 						config: { ...input.config, telemetry: remoteTelemetry },
 					}),
@@ -101,7 +101,7 @@ describe("VscodeSessionHost telemetry wiring", () => {
 	])("preserves session ID intent ($method, $requestedId)", async ({ method, requestedId }) => {
 		const telemetry = makeTelemetry()
 		const actualId = requestedId?.trim() ?? "core-generated-task"
-		const input: ClineCoreStartInput = {
+		const input: AbCodeCoreStartInput = {
 			initialMessages: [{ id: "previous", role: "user", content: [{ type: "text", text: "previous turn" }] }],
 			config: {
 				...startInput.config,
@@ -109,19 +109,19 @@ describe("VscodeSessionHost telemetry wiring", () => {
 				extensions: [{ name: "existing-extension", manifest: { capabilities: [] }, setup: vi.fn() }],
 			},
 		}
-		let preparedConfig: ClineCoreStartInput["config"] | undefined
-		const checkPrepared = (prepared: ClineCoreStartInput) => {
+		let preparedConfig: AbCodeCoreStartInput["config"] | undefined
+		const checkPrepared = (prepared: AbCodeCoreStartInput) => {
 			expect(prepared.config.sessionId).toBe(requestedId)
 			expect(prepared.initialMessages).toBe(input.initialMessages)
 			expect(prepared.config.extensions).toEqual(input.config.extensions)
 			preparedConfig = prepared.config
 		}
-		mockClineCoreCreate.mockResolvedValue({
-			start: async (start: ClineCoreStartInput) => {
+		mockAbCodeCoreCreate.mockResolvedValue({
+			start: async (start: AbCodeCoreStartInput) => {
 				checkPrepared(start)
 				return { sessionId: actualId }
 			},
-			restore: async (restore: { start: ClineCoreStartInput }) => {
+			restore: async (restore: { start: AbCodeCoreStartInput }) => {
 				checkPrepared(restore.start)
 				return { sessionId: actualId, startResult: { sessionId: actualId } }
 			},
@@ -141,7 +141,7 @@ describe("VscodeSessionHost telemetry wiring", () => {
 		const editorExecutor = vi.fn()
 		const applyPatchExecutor = vi.fn()
 		await VscodeSessionHost.create({ mcpHub: {} as never, editorExecutor, applyPatchExecutor })
-		expect(mockClineCoreCreate.mock.calls[0][0].capabilities.toolExecutors).toMatchObject({
+		expect(mockAbCodeCoreCreate.mock.calls[0][0].capabilities.toolExecutors).toMatchObject({
 			editor: editorExecutor,
 			applyPatch: applyPatchExecutor,
 		})
@@ -149,13 +149,13 @@ describe("VscodeSessionHost telemetry wiring", () => {
 
 	it("leaves default executors in place when no overrides are provided", async () => {
 		await VscodeSessionHost.create({ mcpHub: {} as never })
-		expect(mockClineCoreCreate.mock.calls[0][0].capabilities.toolExecutors).toBeUndefined()
+		expect(mockAbCodeCoreCreate.mock.calls[0][0].capabilities.toolExecutors).toBeUndefined()
 	})
 
 	it.each(["start", "restore"])("prepares %s once: readiness, remote config, then extra tools", async (method) => {
 		const events: string[] = []
 		const restore = vi.fn(async (_input: unknown) => ({ checkpoint: {} }))
-		mockClineCoreCreate.mockResolvedValue({ start: mockInnerStart, restore })
+		mockAbCodeCoreCreate.mockResolvedValue({ start: mockInnerStart, restore })
 		mockCreateVscodeExtraTools.mockImplementationOnce(async () => {
 			events.push("tools")
 			return [{ name: "vscode-tool" }] as never
@@ -168,7 +168,7 @@ describe("VscodeSessionHost telemetry wiring", () => {
 			getRemoteConfigIntegration: () => {
 				events.push("select")
 				return {
-					applyToStartSessionInput: (input: ClineCoreStartInput) => {
+					applyToStartSessionInput: (input: AbCodeCoreStartInput) => {
 						events.push("apply")
 						return { ...input, config: { ...input.config, extraTools: [{ name: "remote-tool" }] } }
 					},
@@ -181,7 +181,7 @@ describe("VscodeSessionHost telemetry wiring", () => {
 		const prepared =
 			method === "start"
 				? mockInnerStart.mock.calls[0][0]
-				: (restore.mock.calls[0][0] as { start: ClineCoreStartInput }).start
+				: (restore.mock.calls[0][0] as { start: AbCodeCoreStartInput }).start
 		expect(prepared.source).toBe("vscode")
 		expect(prepared.config.extraTools).toEqual([{ name: "remote-tool" }, { name: "vscode-tool" }])
 		expect(prepared.localRuntime.configExtensions).not.toContain("hooks")
@@ -196,7 +196,7 @@ describe("VscodeSessionHost telemetry wiring", () => {
 		expect(input.localRuntime.hooks.afterModel).toBe(afterModel)
 		const prepared = mockInnerStart.mock.calls[0][0]
 		expect(prepared.config.hooks.afterModel).toBe(afterModel)
-		expect(toClineCoreStartInput(prepared).config.hooks?.afterModel).toBe(afterModel)
+		expect(toAbCodeCoreStartInput(prepared).config.hooks?.afterModel).toBe(afterModel)
 		await host.dispose()
 	})
 
@@ -214,7 +214,7 @@ describe("VscodeSessionHost telemetry wiring", () => {
 	it("does not prepare a workspace-only restore", async () => {
 		const restore = vi.fn(async () => ({ checkpoint: {} }))
 		const beforeStartSession = vi.fn()
-		mockClineCoreCreate.mockResolvedValue({ restore })
+		mockAbCodeCoreCreate.mockResolvedValue({ restore })
 		const host = await VscodeSessionHost.create({ mcpHub: {} as never, beforeStartSession })
 		await host.restore({ sessionId: "session-1", checkpointRunCount: 1 })
 		expect(beforeStartSession).not.toHaveBeenCalled()

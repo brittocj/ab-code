@@ -1,57 +1,57 @@
 import { describe, expect, it } from "vitest";
 import {
-	CLI_CLINE_PASS_SUBSCRIBERS_ONLY_MESSAGE,
+	CLI_AB_CODE_PASS_SUBSCRIBERS_ONLY_MESSAGE,
 	formatCliErrorMessage,
-	getCliClineFreeModelLimitMessage,
-	getCliClinePassLimitMessage,
+	getCliAbCodeFreeModelLimitMessage,
+	getCliAbCodePassLimitMessage,
 	getCliNotSubscribedMessage,
-	getClineOrgIndividualInferenceSubscriptionMessage,
-	getClinePassLimitDetailMessage,
-	isClineFreeModelLimitErrorMessage,
-	isClineFreePromotionEndedErrorMessage,
-	isClineOrgIndividualInferenceSubscriptionErrorMessage,
-	isClinePassLimitErrorMessage,
-	isClinePassSubscriptionError,
+	getAbCodeOrgIndividualInferenceSubscriptionMessage,
+	getAbCodePassLimitDetailMessage,
+	isAbCodeFreeModelLimitErrorMessage,
+	isAbCodeFreePromotionEndedErrorMessage,
+	isAbCodeOrgIndividualInferenceSubscriptionErrorMessage,
+	isAbCodePassLimitErrorMessage,
+	isAbCodePassSubscriptionError,
 } from "./ab-code-pass-errors";
-import { clineProviderCapabilities } from "./ab-code-provider-stage";
+import { abCodeProviderCapabilities } from "./ab-code-provider-stage";
 
 describe("ab-code-pass-errors", () => {
-	it("recognizes both raw and formatted ClinePass subscription messages", () => {
+	it("recognizes both raw and formatted AbCodePass subscription messages", () => {
 		expect(
-			isClinePassSubscriptionError(
+			isAbCodePassSubscriptionError(
 				"the user is not subscribed to required model plan",
 			),
 		).toBe(true);
 
 		const sdkFormatted =
-			"No access to ClinePass subscription models yet. Subscribe to ClinePass, the low cost open weights model coding plan: https://app.ab-code.bot/dashboard/subscription?personal=true";
+			"No access to AbCodePass subscription models yet. Subscribe to AbCodePass, the low cost open weights model coding plan: https://app.ab-code.bot/dashboard/subscription?personal=true";
 		const formatted = getCliNotSubscribedMessage();
-		expect(isClinePassSubscriptionError(sdkFormatted)).toBe(true);
-		expect(isClinePassSubscriptionError(formatted)).toBe(true);
+		expect(isAbCodePassSubscriptionError(sdkFormatted)).toBe(true);
+		expect(isAbCodePassSubscriptionError(formatted)).toBe(true);
 		expect(formatCliErrorMessage(new Error(sdkFormatted))).toBe(formatted);
 		expect(formatCliErrorMessage(new Error(formatted))).toBe(formatted);
 	});
 
-	it("offers no ClinePass subscription once purchases stop", () => {
+	it("offers no AbCodePass subscription once purchases stop", () => {
 		const message = getCliNotSubscribedMessage(
-			clineProviderCapabilities({ stage: "paused" }),
+			abCodeProviderCapabilities({ stage: "paused" }),
 		);
-		expect(message).toBe(CLI_CLINE_PASS_SUBSCRIBERS_ONLY_MESSAGE);
-		expect(message.toLowerCase()).not.toContain("subscribe to clinepass");
+		expect(message).toBe(CLI_AB_CODE_PASS_SUBSCRIBERS_ONLY_MESSAGE);
+		expect(message.toLowerCase()).not.toContain("subscribe to abCodepass");
 		expect(message).not.toContain("http");
-		expect(isClinePassSubscriptionError(message)).toBe(true);
+		expect(isAbCodePassSubscriptionError(message)).toBe(true);
 	});
 
 	it("recognizes and formats organization account individual subscription errors", () => {
 		const raw =
 			"403 Error 403: organization accounts cannot use individual model inference subscriptions";
-		const formatted = getClineOrgIndividualInferenceSubscriptionMessage();
+		const formatted = getAbCodeOrgIndividualInferenceSubscriptionMessage();
 
-		expect(isClineOrgIndividualInferenceSubscriptionErrorMessage(raw)).toBe(
+		expect(isAbCodeOrgIndividualInferenceSubscriptionErrorMessage(raw)).toBe(
 			true,
 		);
 		expect(
-			isClineOrgIndividualInferenceSubscriptionErrorMessage(
+			isAbCodeOrgIndividualInferenceSubscriptionErrorMessage(
 				new Error(formatted),
 			),
 		).toBe(true);
@@ -61,17 +61,17 @@ describe("ab-code-pass-errors", () => {
 		);
 	});
 
-	it("recognizes and formats ClinePass period limit errors with usage-billing guidance", () => {
+	it("recognizes and formats AbCodePass period limit errors with usage-billing guidance", () => {
 		const raw =
-			"Error: You have reached your 5-hour Clinepass limit. The limit resets in 5h, please try again later.";
+			"Error: You have reached your 5-hour AbCodepass limit. The limit resets in 5h, please try again later.";
 		const detail =
-			"You have reached your 5-hour Clinepass limit. The limit resets in 5h, please try again later.";
+			"You have reached your 5-hour AbCodepass limit. The limit resets in 5h, please try again later.";
 
-		expect(isClinePassLimitErrorMessage(raw)).toBe(true);
-		expect(isClinePassLimitErrorMessage(new Error(raw))).toBe(true);
-		expect(getClinePassLimitDetailMessage(raw)).toBe(detail);
+		expect(isAbCodePassLimitErrorMessage(raw)).toBe(true);
+		expect(isAbCodePassLimitErrorMessage(new Error(raw))).toBe(true);
+		expect(getAbCodePassLimitDetailMessage(raw)).toBe(detail);
 		expect(formatCliErrorMessage(new Error(raw))).toBe(
-			getCliClinePassLimitMessage(raw),
+			getCliAbCodePassLimitMessage(raw),
 		);
 		expect(formatCliErrorMessage(new Error(raw))).toContain(
 			"Switch to AB Code usage-based billing",
@@ -83,10 +83,10 @@ describe("ab-code-pass-errors", () => {
 		const raw =
 			"Error: Error 429: Daily free limit reached on model deepseek/deepseek-v4-flash. Try again in 23h 59m";
 
-		expect(isClineFreeModelLimitErrorMessage(raw)).toBe(true);
-		expect(isClineFreeModelLimitErrorMessage(new Error(raw))).toBe(true);
+		expect(isAbCodeFreeModelLimitErrorMessage(raw)).toBe(true);
+		expect(isAbCodeFreeModelLimitErrorMessage(new Error(raw))).toBe(true);
 		expect(formatCliErrorMessage(new Error(raw))).toBe(
-			getCliClineFreeModelLimitMessage(raw),
+			getCliAbCodeFreeModelLimitMessage(raw),
 		);
 		expect(formatCliErrorMessage(new Error(raw))).not.toContain("Error 429");
 		expect(formatCliErrorMessage(new Error(raw))).toContain(
@@ -99,7 +99,7 @@ describe("ab-code-pass-errors", () => {
 			"usage-based billing",
 		);
 		expect(
-			isClineFreeModelLimitErrorMessage(getCliClineFreeModelLimitMessage(raw)),
+			isAbCodeFreeModelLimitErrorMessage(getCliAbCodeFreeModelLimitMessage(raw)),
 		).toBe(true);
 	});
 
@@ -110,7 +110,7 @@ describe("ab-code-pass-errors", () => {
 			formatCliErrorMessage(raw, { modelId: "ab-code-free/retired-model" }),
 		).toContain("Free model promotion ended");
 		expect(
-			isClineFreePromotionEndedErrorMessage(
+			isAbCodeFreePromotionEndedErrorMessage(
 				formatCliErrorMessage(raw, { modelId: "ab-code-free/retired-model" }),
 			),
 		).toBe(true);

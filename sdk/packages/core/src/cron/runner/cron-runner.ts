@@ -5,7 +5,7 @@ import type {
 	ChatStartSessionRequest,
 	ITelemetryService,
 } from "@ab-code/shared";
-import { buildClineSystemPrompt } from "@ab-code/shared";
+import { buildAbCodeSystemPrompt } from "@ab-code/shared";
 import { nowIso } from "@ab-code/shared/db";
 import type { ResolveCronSpecsDirOptions } from "@ab-code/shared/storage";
 import { DefaultToolNames } from "../../extensions/tools/constants";
@@ -683,7 +683,7 @@ export class CronRunner {
 		const notes = buildNotesSystemPromptSection(spec.notesDirectory);
 		const additional = mergeRulesForSystemPrompt(undefined, notes);
 		const metadata = await buildWorkspaceMetadata(workspaceRoot);
-		const base = buildClineSystemPrompt({
+		const base = buildAbCodeSystemPrompt({
 			ide: "AB Code Cron",
 			workspaceRoot,
 			workspaceName: basename(workspaceRoot),

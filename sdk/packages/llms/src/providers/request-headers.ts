@@ -42,14 +42,14 @@ export interface ResolveProviderRequestHeadersInput {
 	headers?: ProviderRequestHeaderLayers;
 }
 
-export const DEFAULT_CLINE_REQUEST_HEADERS: Record<string, string> = {
+export const DEFAULT_AB_CODE_REQUEST_HEADERS: Record<string, string> = {
 	"HTTP-Referer": "https://ab-code.bot",
 	"X-Title": "AB Code",
 	"X-IS-MULTIROOT": "false",
 	"X-CLIENT-TYPE": "ab-code-sdk",
 };
 
-function isClineBillingProvider(providerId: string): boolean {
+function isAbCodeBillingProvider(providerId: string): boolean {
 	return providerId === "ab-code" || providerId === "ab-code-pass";
 }
 
@@ -65,7 +65,7 @@ function resolveSource(
 	return trimNonEmpty(source) ?? defaultSource;
 }
 
-function resolveClineClientVersion(
+function resolveAbCodeClientVersion(
 	client: ProviderRequestHeaderClientContext | undefined,
 ): string {
 	return (
@@ -75,21 +75,21 @@ function resolveClineClientVersion(
 	);
 }
 
-function buildClineRequestHeaders(
+function buildAbCodeRequestHeaders(
 	input: ResolveProviderRequestHeadersInput,
 ): Record<string, string> | undefined {
-	if (!isClineBillingProvider(input.providerId)) {
+	if (!isAbCodeBillingProvider(input.providerId)) {
 		return undefined;
 	}
 	const source = resolveSource(input.source, input.defaultSource);
 	const clientType = trimNonEmpty(input.client?.name) ?? `ab-code-${source}`;
-	const clientVersion = resolveClineClientVersion(input.client);
+	const clientVersion = resolveAbCodeClientVersion(input.client);
 	const platform = trimNonEmpty(input.client?.platform) ?? source;
 	const platformVersion =
 		trimNonEmpty(input.client?.platformVersion) ?? clientVersion;
 	const sessionId = trimNonEmpty(input.sessionId);
 	return {
-		...DEFAULT_CLINE_REQUEST_HEADERS,
+		...DEFAULT_AB_CODE_REQUEST_HEADERS,
 		"User-Agent": `AB Code/${clientVersion}`,
 		"X-IS-MULTIROOT": input.client?.isMultiRoot === true ? "true" : "false",
 		"X-CLIENT-TYPE": clientType,
@@ -156,7 +156,7 @@ function resolveRequiredProviderHeaders(
 		};
 	}
 	return (
-		buildClineRequestHeaders(input) ?? buildOpenAICodexRequestHeaders(input)
+		buildAbCodeRequestHeaders(input) ?? buildOpenAICodexRequestHeaders(input)
 	);
 }
 

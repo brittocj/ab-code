@@ -15,7 +15,7 @@ import type {
 	WorkspaceInfo,
 } from "@ab-code/shared";
 import {
-	buildClineSystemPrompt,
+	buildAbCodeSystemPrompt,
 	hasRuntimeConfigExtension,
 } from "@ab-code/shared";
 import { version as corePackageVersion } from "../../package.json";
@@ -173,7 +173,7 @@ function resolveBootstrapSystemPrompt(
 		return config.systemPrompt;
 	}
 
-	return buildClineSystemPrompt({
+	return buildAbCodeSystemPrompt({
 		ide: "Terminal Shell",
 		workspaceRoot: workspaceInfo.rootPath,
 		workspaceName: workspaceInfo.hint,

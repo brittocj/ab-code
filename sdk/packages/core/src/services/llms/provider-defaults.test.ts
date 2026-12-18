@@ -130,7 +130,7 @@ describe("resolveProviderConfig", () => {
 				}
 				return new Response(
 					JSON.stringify({
-						clineCloud: [
+						abCodeCloud: [
 							{
 								id: "ab-code-cloud/cloud-only",
 								name: "Cloud Only",
@@ -148,7 +148,7 @@ describe("resolveProviderConfig", () => {
 		});
 		const cloud = await resolveProviderConfig("ab-code", {
 			loadLatestOnInit: true,
-			includeClineCloudModels: true,
+			includeAbCodeCloudModels: true,
 			failOnError: false,
 		});
 
@@ -227,7 +227,7 @@ describe("resolveProviderConfig", () => {
 		).toBeUndefined();
 	});
 
-	it("uses only live AB Code recommended models for ClinePass when live models are found", async () => {
+	it("uses only live AB Code recommended models for AbCodePass when live models are found", async () => {
 		const fetchMock = vi.fn(async (url: string) => {
 			if (url === "https://models.test/api.json") {
 				return new Response(
@@ -252,7 +252,7 @@ describe("resolveProviderConfig", () => {
 
 			return new Response(
 				JSON.stringify({
-					clinePass: [
+					abCodePass: [
 						{
 							id: "ab-code-pass/live-pass-model",
 							name: "vendor/live-pass-model",
@@ -287,7 +287,7 @@ describe("resolveProviderConfig", () => {
 		expect(resolved?.knownModels?.["ab-code-pass/mimo-v2.5-pro"]).toBeUndefined();
 	});
 
-	it("keeps ClinePass models ahead of newer free models in the served catalog", async () => {
+	it("keeps AbCodePass models ahead of newer free models in the served catalog", async () => {
 		const fetchMock = vi.fn(async (url: string) => {
 			if (url === "https://models.test/api.json") {
 				return new Response(
@@ -322,7 +322,7 @@ describe("resolveProviderConfig", () => {
 
 			return new Response(
 				JSON.stringify({
-					clinePass: [
+					abCodePass: [
 						{
 							id: "ab-code-pass/live-pass-model",
 							name: "vendor/live-pass-model",
@@ -433,7 +433,7 @@ describe("resolveProviderConfig", () => {
 		);
 	});
 
-	it("falls back to generated ClinePass models when no live ClinePass models are found", async () => {
+	it("falls back to generated AbCodePass models when no live AbCodePass models are found", async () => {
 		const fetchMock = vi.fn(async (url: string) => {
 			if (url === "https://models.test/api.json") {
 				return new Response(
@@ -454,7 +454,7 @@ describe("resolveProviderConfig", () => {
 				);
 			}
 
-			return new Response(JSON.stringify({ clinePass: [] }), {
+			return new Response(JSON.stringify({ abCodePass: [] }), {
 				status: 200,
 				headers: { "content-type": "application/json" },
 			});

@@ -11,8 +11,8 @@ export enum BUILT_IN_PROVIDER {
 	// First-party
 	ANTHROPIC = "anthropic",
 	CLAUDE_CODE = "claude-code",
-	CLINE = "ab-code",
-	CLINE_PASS = "ab-code-pass",
+	AB_CODE = "ab-code",
+	AB_CODE_PASS = "ab-code-pass",
 	ELEVENLABS = "elevenlabs",
 	// OpenAI variants
 	OPENAI_COMPATIBLE = "openai-compatible",

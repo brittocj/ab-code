@@ -1,7 +1,7 @@
 import { release } from "node:os";
 import {
 	claimHubLauncherIdentity,
-	createClineTelemetryServiceConfig,
+	createAbCodeTelemetryServiceConfig,
 	type HubLauncherIdentity,
 	type ITelemetryService,
 	readHubLauncherIdentity,
@@ -74,7 +74,7 @@ export function createHubDaemonTelemetry(): HubDaemonTelemetry {
 	// inherit its environment, and a hub one of them starts must record its
 	// own launcher, not this one's.
 	const launcher = claimHubLauncherIdentity();
-	const config = createClineTelemetryServiceConfig({
+	const config = createAbCodeTelemetryServiceConfig({
 		// Spans carry only the OTel resource, not per-event metadata, so the
 		// daemon needs its own service identity: it ships in the same binary
 		// as the CLI, and without this its traces would be indistinguishable
@@ -86,7 +86,7 @@ export function createHubDaemonTelemetry(): HubDaemonTelemetry {
 			// "hub", not "cli": daemon-hosted sessions can be triggered by the
 			// CLI, desktop app, or connectors, so daemon-emitted events must be
 			// distinguishable from the CLI process's own events.
-			cline_type: "hub",
+			abCode_type: "hub",
 			platform: "ab-code-hub-daemon",
 			platform_version: process.version,
 			os_type: process.platform,
@@ -102,7 +102,7 @@ export function createHubDaemonTelemetry(): HubDaemonTelemetry {
 	// migration and provider registration side effects, while
 	// getProviderSettings re-reads the file on every call anyway.
 	let settingsManager: ProviderSettingsManager | undefined;
-	const resolveCachedClineAuth = (): AuthSettings | null | undefined => {
+	const resolveCachedAbCodeAuth = (): AuthSettings | null | undefined => {
 		try {
 			settingsManager ??= new ProviderSettingsManager();
 			return settingsManager.getProviderSettings("ab-code")?.auth;
@@ -114,7 +114,7 @@ export function createHubDaemonTelemetry(): HubDaemonTelemetry {
 
 	let identifiedKey: string | undefined;
 	const refreshIdentity = (): void => {
-		const auth = resolveCachedClineAuth();
+		const auth = resolveCachedAbCodeAuth();
 		if (auth === null) {
 			return;
 		}

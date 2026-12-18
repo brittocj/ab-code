@@ -3,7 +3,7 @@ import {
 	synchronizeRuleToggles,
 } from "@core/context/instructions/user-instructions/rule-helpers";
 import { GlobalFileNames } from "@core/storage/disk";
-import type { ClineRulesToggles } from "@shared/cline-rules";
+import type { AbCodeRulesToggles } from "@shared/abCode-rules";
 import path from "path";
 import type { Controller } from "@/core/controller";
 
@@ -14,9 +14,9 @@ export async function refreshExternalRulesToggles(
 	controller: Controller,
 	workingDirectory: string,
 ): Promise<{
-	windsurfLocalToggles: ClineRulesToggles;
-	cursorLocalToggles: ClineRulesToggles;
-	agentsLocalToggles: ClineRulesToggles;
+	windsurfLocalToggles: AbCodeRulesToggles;
+	cursorLocalToggles: AbCodeRulesToggles;
+	agentsLocalToggles: AbCodeRulesToggles;
 }> {
 	// local windsurf toggles
 	const localWindsurfRulesToggles =

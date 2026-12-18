@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, mock } from "bun:test"
 import fs from "node:fs"
 import os from "node:os"
 import path from "node:path"
-import { ClineFileStorage } from "@shared/storage/ClineFileStorage"
+import { AbCodeFileStorage } from "@shared/storage/AbCodeFileStorage"
 
 mock.module("../StateManager", () => ({ StateManager: {} }))
 
@@ -18,7 +18,7 @@ describe("readGlobalStateFromStorage terminal execution mode", () => {
 	async function readTerminalExecutionMode(storedValue?: "vscodeTerminal" | "backgroundExec") {
 		const temporaryDirectory = fs.mkdtempSync(path.join(os.tmpdir(), "ab-code-terminal-mode-"))
 		temporaryDirectories.push(temporaryDirectory)
-		const storage = new ClineFileStorage(path.join(temporaryDirectory, "globalState.json"))
+		const storage = new AbCodeFileStorage(path.join(temporaryDirectory, "globalState.json"))
 		if (storedValue !== undefined) {
 			await storage.update("vscodeTerminalExecutionMode", storedValue)
 		}

@@ -1,4 +1,4 @@
-import { CLINE_ENVIRONMENTS } from "@ab-code/shared/browser";
+import { AB_CODE_ENVIRONMENTS } from "@ab-code/shared/browser";
 
 const CLOUD_SESSION_ERROR_PREFIX = "CLOUD_SESSION_ERROR:";
 
@@ -22,7 +22,7 @@ function trustedConnectUrl(value: unknown): string | undefined {
 	const trimmed = value.trim();
 	try {
 		const origin = new URL(trimmed).origin;
-		return Object.values(CLINE_ENVIRONMENTS).some(
+		return Object.values(AB_CODE_ENVIRONMENTS).some(
 			(environment) => new URL(environment.appBaseUrl).origin === origin,
 		)
 			? trimmed

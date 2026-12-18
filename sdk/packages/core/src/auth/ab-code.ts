@@ -1,7 +1,7 @@
 import { setTimeout as sleep } from "node:timers/promises";
 import {
 	decodeJwtPayload,
-	getClineEnvironmentConfig,
+	getAbCodeEnvironmentConfig,
 	type ITelemetryService,
 } from "@ab-code/shared";
 import { hashSecret, sdkDebug } from "../logging/early-logger";
@@ -47,31 +47,31 @@ const DEFAULT_HTTP_TIMEOUT_MS = 30 * 1000;
 const DEFAULT_DEVICE_AUTH_EXPIRES_IN_SECONDS = 300;
 const DEFAULT_DEVICE_AUTH_INTERVAL_SECONDS = 5;
 
-export type ClineTokenResolution = {
+export type AbCodeTokenResolution = {
 	forceRefresh?: boolean;
 	refreshBufferMs?: number;
 	retryableTokenGraceMs?: number;
 };
 
-interface ClineAuthApiUser {
+interface AbCodeAuthApiUser {
 	subject: string | null;
 	email: string;
 	name: string;
-	clineUserId: string | null;
+	abCodeUserId: string | null;
 	accounts: string[] | null;
 }
 
-interface ClineAuthResponseData {
+interface AbCodeAuthResponseData {
 	accessToken: string;
 	refreshToken?: string;
 	tokenType: string;
 	expiresAt: string;
-	userInfo: ClineAuthApiUser;
+	userInfo: AbCodeAuthApiUser;
 }
 
-type ClineTokenResponse = {
+type AbCodeTokenResponse = {
 	success: boolean;
-	data: ClineAuthResponseData;
+	data: AbCodeAuthResponseData;
 };
 
 type HeaderMap = Record<string, string>;
@@ -88,7 +88,7 @@ type AuthCredentialTelemetryProperties = {
 type AuthTelemetryDetails = AuthTokenTelemetryClaims &
 	AuthCredentialTelemetryProperties;
 
-export interface ClineOAuthProviderOptions {
+export interface AbCodeOAuthProviderOptions {
 	apiBaseUrl: string;
 	headers?: HeaderInput;
 	requestTimeoutMs?: number;
@@ -102,16 +102,16 @@ export interface ClineOAuthProviderOptions {
 	provider?: string;
 }
 
-export interface ClineOAuthCredentials extends OAuthCredentials {
+export interface AbCodeOAuthCredentials extends OAuthCredentials {
 	metadata?: {
 		provider?: string;
 		tokenType?: string;
-		userInfo?: ClineAuthApiUser;
+		userInfo?: AbCodeAuthApiUser;
 		[key: string]: unknown;
 	};
 }
 
-class ClineOAuthTokenError extends Error {
+class AbCodeOAuthTokenError extends Error {
 	public readonly status?: number;
 	public readonly errorCode?: string;
 	public readonly requestId?: string;
@@ -121,7 +121,7 @@ class ClineOAuthTokenError extends Error {
 		opts?: { status?: number; errorCode?: string; requestId?: string },
 	) {
 		super(message);
-		this.name = "ClineOAuthTokenError";
+		this.name = "AbCodeOAuthTokenError";
 		this.status = opts?.status;
 		this.errorCode = opts?.errorCode;
 		this.requestId = opts?.requestId;
@@ -149,12 +149,12 @@ function toEpochMs(isoDateTime: string): number {
 	return epoch;
 }
 
-function toClineCredentials(
-	responseData: ClineAuthResponseData,
+function toAbCodeCredentials(
+	responseData: AbCodeAuthResponseData,
 	provider: string | undefined,
-	fallback: Partial<ClineOAuthCredentials> = {},
-): ClineOAuthCredentials {
-	const accountId = responseData.userInfo.clineUserId ?? fallback.accountId;
+	fallback: Partial<AbCodeOAuthCredentials> = {},
+): AbCodeOAuthCredentials {
+	const accountId = responseData.userInfo.abCodeUserId ?? fallback.accountId;
 	const refreshToken = responseData.refreshToken ?? fallback.refresh;
 	if (!refreshToken) {
 		throw new Error("Token response did not include a refresh token");
@@ -207,7 +207,7 @@ function getAuthTokenTelemetryClaims(token: string): AuthTokenTelemetryClaims {
 }
 
 function getAuthCredentialTelemetryProperties(
-	credentials: ClineOAuthCredentials,
+	credentials: AbCodeOAuthCredentials,
 ): AuthCredentialTelemetryProperties {
 	const authProperties: AuthCredentialTelemetryProperties = {};
 
@@ -225,7 +225,7 @@ function getAuthCredentialTelemetryProperties(
 }
 
 function getAuthTelemetryDetails(
-	credentials: ClineOAuthCredentials,
+	credentials: AbCodeOAuthCredentials,
 ): AuthTelemetryDetails {
 	return {
 		...getAuthTokenTelemetryClaims(credentials.access),
@@ -259,10 +259,10 @@ type WorkOSTokenSuccess = {
 	tokenType: string;
 };
 
-function requireClineTokenResponse(
-	payload: ClineTokenResponse,
+function requireAbCodeTokenResponse(
+	payload: AbCodeTokenResponse,
 	message: string,
-): ClineAuthResponseData {
+): AbCodeAuthResponseData {
 	if (!payload.success || !payload.data?.accessToken) {
 		throw new Error(message);
 	}
@@ -304,7 +304,7 @@ async function requestWorkOSDeviceAuthorization(
 		.json()
 		.catch(() => ({}))) as WorkOSDeviceAuthorizationResponse;
 	if (!response.ok) {
-		throw new ClineOAuthTokenError(
+		throw new AbCodeOAuthTokenError(
 			`Device authorization failed: ${response.status}${json.error_description ? ` - ${json.error_description}` : ""}`,
 			{
 				status: response.status,
@@ -399,7 +399,7 @@ async function pollWorkOSTokens(options: {
 			case "access_denied":
 			case "expired_token":
 			case "invalid_grant": {
-				throw new ClineOAuthTokenError(
+				throw new AbCodeOAuthTokenError(
 					payload.error_description || "WorkOS authorization failed",
 					{
 						status: response.status,
@@ -409,7 +409,7 @@ async function pollWorkOSTokens(options: {
 				);
 			}
 			default: {
-				throw new ClineOAuthTokenError(
+				throw new AbCodeOAuthTokenError(
 					`WorkOS token polling failed: ${response.status}${payload.error_description ? ` - ${payload.error_description}` : ""}`,
 					{
 						status: response.status,
@@ -428,10 +428,10 @@ async function pollWorkOSTokens(options: {
 
 async function registerWorkOSTokens(
 	workosTokens: WorkOSTokenSuccess,
-	options: ClineOAuthProviderOptions,
+	options: AbCodeOAuthProviderOptions,
 	provider?: string,
 	signal?: AbortSignal,
-): Promise<ClineOAuthCredentials> {
+): Promise<AbCodeOAuthCredentials> {
 	const body = {
 		accessToken: workosTokens.accessToken,
 		refreshToken: workosTokens.refreshToken,
@@ -458,7 +458,7 @@ async function registerWorkOSTokens(
 	if (!response.ok) {
 		const text = await response.text().catch(() => "");
 		const details = parseOAuthError(text);
-		throw new ClineOAuthTokenError(
+		throw new AbCodeOAuthTokenError(
 			`Token registration failed: ${response.status}${details.message ? ` - ${details.message}` : ""}`,
 			{
 				status: response.status,
@@ -468,9 +468,9 @@ async function registerWorkOSTokens(
 		);
 	}
 
-	const json = (await response.json()) as ClineTokenResponse;
-	return toClineCredentials(
-		requireClineTokenResponse(json, "Invalid token exchange response"),
+	const json = (await response.json()) as AbCodeTokenResponse;
+	return toAbCodeCredentials(
+		requireAbCodeTokenResponse(json, "Invalid token exchange response"),
 		provider ?? options.provider,
 		{ metadata: { sessionStartedAtMs: Date.now() } },
 	);
@@ -479,9 +479,9 @@ async function registerWorkOSTokens(
 async function exchangeAuthorizationCode(
 	code: string,
 	callbackUrl: string,
-	options: ClineOAuthProviderOptions,
+	options: AbCodeOAuthProviderOptions,
 	provider?: string,
-): Promise<ClineOAuthCredentials> {
+): Promise<AbCodeOAuthCredentials> {
 	const body = {
 		grant_type: "authorization_code",
 		code,
@@ -508,7 +508,7 @@ async function exchangeAuthorizationCode(
 	if (!response.ok) {
 		const text = await response.text().catch(() => "");
 		const details = parseOAuthError(text);
-		throw new ClineOAuthTokenError(
+		throw new AbCodeOAuthTokenError(
 			`Token exchange failed: ${response.status}${details.message ? ` - ${details.message}` : ""}`,
 			{
 				status: response.status,
@@ -518,19 +518,19 @@ async function exchangeAuthorizationCode(
 		);
 	}
 
-	const json = (await response.json()) as ClineTokenResponse;
-	return toClineCredentials(
-		requireClineTokenResponse(json, "Invalid token exchange response"),
+	const json = (await response.json()) as AbCodeTokenResponse;
+	return toAbCodeCredentials(
+		requireAbCodeTokenResponse(json, "Invalid token exchange response"),
 		provider ?? options.provider,
 		{ metadata: { sessionStartedAtMs: Date.now() } },
 	);
 }
 
-export async function loginClineOAuth(
-	options: ClineOAuthProviderOptions & {
+export async function loginAbCodeOAuth(
+	options: AbCodeOAuthProviderOptions & {
 		callbacks: OAuthLoginCallbacks;
 	},
-): Promise<ClineOAuthCredentials> {
+): Promise<AbCodeOAuthCredentials> {
 	captureAuthStarted(options.telemetry, options.provider ?? "ab-code");
 	const useWorkOSDeviceAuth = options.useWorkOSDeviceAuth ?? true;
 	const callbackPorts = options.callbackPorts?.length
@@ -550,9 +550,9 @@ export async function loginClineOAuth(
 		`http://127.0.0.1:${callbackPorts[0] ?? DEFAULT_CALLBACK_PORTS[0]}${callbackPath}`;
 
 	try {
-		let credentials: ClineOAuthCredentials;
+		let credentials: AbCodeOAuthCredentials;
 		if (useWorkOSDeviceAuth) {
-			const clientId = getClineEnvironmentConfig().workOsClientId;
+			const clientId = getAbCodeEnvironmentConfig().workOsClientId;
 			const deviceAuthorization = await requestWorkOSDeviceAuthorization(
 				clientId,
 				options,
@@ -643,7 +643,7 @@ export async function loginClineOAuth(
 			error instanceof Error ? error.message : String(error),
 			{
 				requestId:
-					error instanceof ClineOAuthTokenError ? error.requestId : undefined,
+					error instanceof AbCodeOAuthTokenError ? error.requestId : undefined,
 			},
 		);
 		throw error;
@@ -652,7 +652,7 @@ export async function loginClineOAuth(
 	}
 }
 
-export async function startClineDeviceAuth(options?: {
+export async function startAbCodeDeviceAuth(options?: {
 	signal?: AbortSignal;
 	requestTimeoutMs?: number;
 }): Promise<{
@@ -664,12 +664,12 @@ export async function startClineDeviceAuth(options?: {
 	pollIntervalSeconds: number;
 }> {
 	return await requestWorkOSDeviceAuthorization(
-		getClineEnvironmentConfig().workOsClientId,
+		getAbCodeEnvironmentConfig().workOsClientId,
 		options,
 	);
 }
 
-export async function completeClineDeviceAuth(options: {
+export async function completeAbCodeDeviceAuth(options: {
 	signal?: AbortSignal;
 	deviceCode: string;
 	expiresInSeconds: number;
@@ -679,13 +679,13 @@ export async function completeClineDeviceAuth(options: {
 	headers?: HeaderInput;
 	requestTimeoutMs?: number;
 	telemetry?: ITelemetryService;
-}): Promise<ClineOAuthCredentials> {
+}): Promise<AbCodeOAuthCredentials> {
 	const providerName = options.provider ?? "ab-code";
 	captureAuthStarted(options.telemetry, providerName);
 	try {
 		const workosTokens = await pollWorkOSTokens({
 			signal: options.signal,
-			clientId: getClineEnvironmentConfig().workOsClientId,
+			clientId: getAbCodeEnvironmentConfig().workOsClientId,
 			deviceCode: options.deviceCode,
 			expiresInSeconds: options.expiresInSeconds,
 			initialPollIntervalSeconds: options.pollIntervalSeconds,
@@ -721,17 +721,17 @@ export async function completeClineDeviceAuth(options: {
 			error instanceof Error ? error.message : String(error),
 			{
 				requestId:
-					error instanceof ClineOAuthTokenError ? error.requestId : undefined,
+					error instanceof AbCodeOAuthTokenError ? error.requestId : undefined,
 			},
 		);
 		throw error;
 	}
 }
 
-export async function refreshClineToken(
-	current: ClineOAuthCredentials,
-	options: ClineOAuthProviderOptions,
-): Promise<ClineOAuthCredentials> {
+export async function refreshAbCodeToken(
+	current: AbCodeOAuthCredentials,
+	options: AbCodeOAuthProviderOptions,
+): Promise<AbCodeOAuthCredentials> {
 	const refreshUrl = resolveUrl(
 		options.apiBaseUrl,
 		DEFAULT_AUTH_ENDPOINTS.refresh,
@@ -761,17 +761,17 @@ export async function refreshClineToken(
 		sdkDebug(
 			`ab-code.refresh.error status=${response.status} errorCode=${details.code ?? "none"} message=${details.message ?? "none"} requestId=${requestId ?? "none"}`,
 		);
-		throw new ClineOAuthTokenError(
+		throw new AbCodeOAuthTokenError(
 			`Token refresh failed: ${response.status}${details.message ? ` - ${details.message}` : ""}`,
 			{ status: response.status, errorCode: details.code, requestId },
 		);
 	}
 
-	const json = (await response.json()) as ClineTokenResponse;
+	const json = (await response.json()) as AbCodeTokenResponse;
 	const provider =
 		(current.metadata?.provider as string | undefined) ?? options.provider;
-	const result = toClineCredentials(
-		requireClineTokenResponse(json, "Invalid token refresh response"),
+	const result = toAbCodeCredentials(
+		requireAbCodeTokenResponse(json, "Invalid token refresh response"),
 		provider,
 		current,
 	);
@@ -789,11 +789,11 @@ export async function refreshClineToken(
  * THROWS on transient failures (network, timeout, 5xx) so callers can leave
  * stored credentials untouched and retry later.
  */
-export async function getValidClineCredentials(
-	currentCredentials: ClineOAuthCredentials | null,
-	providerOptions: ClineOAuthProviderOptions,
-	options?: ClineTokenResolution,
-): Promise<ClineOAuthCredentials | null> {
+export async function getValidAbCodeCredentials(
+	currentCredentials: AbCodeOAuthCredentials | null,
+	providerOptions: AbCodeOAuthProviderOptions,
+	options?: AbCodeTokenResolution,
+): Promise<AbCodeOAuthCredentials | null> {
 	if (!currentCredentials) {
 		sdkDebug("ab-code.getCredentials outcome=no_current_credentials");
 		return null;
@@ -819,22 +819,22 @@ export async function getValidClineCredentials(
 	);
 
 	try {
-		return await refreshClineToken(currentCredentials, providerOptions);
+		return await refreshAbCodeToken(currentCredentials, providerOptions);
 	} catch (error) {
 		const authTelemetryDetails = getAuthTelemetryDetails(currentCredentials);
 		const requestIdDetails =
-			error instanceof ClineOAuthTokenError && error.requestId
+			error instanceof AbCodeOAuthTokenError && error.requestId
 				? { request_id: error.requestId }
 				: {};
 		const failureDetails = {
-			status: error instanceof ClineOAuthTokenError ? error.status : undefined,
+			status: error instanceof AbCodeOAuthTokenError ? error.status : undefined,
 			errorCode:
-				error instanceof ClineOAuthTokenError ? error.errorCode : undefined,
+				error instanceof AbCodeOAuthTokenError ? error.errorCode : undefined,
 			...requestIdDetails,
 			...authTelemetryDetails,
 			errorName: error instanceof Error ? error.name : undefined,
 		};
-		if (error instanceof ClineOAuthTokenError && error.isLikelyInvalidGrant()) {
+		if (error instanceof AbCodeOAuthTokenError && error.isLikelyInvalidGrant()) {
 			sdkDebug(
 				`ab-code.getCredentials outcome=invalid_grant status=${error.status} errorCode=${error.errorCode ?? "none"}`,
 			);

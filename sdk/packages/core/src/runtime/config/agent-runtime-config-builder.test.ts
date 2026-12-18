@@ -13,7 +13,7 @@ import type {
 	ITelemetryService,
 } from "@ab-code/shared";
 import { describe, expect, it, vi } from "vitest";
-import { version as clineCoreVersion } from "../../../package.json";
+import { version as abCodeCoreVersion } from "../../../package.json";
 import {
 	buildMessageModelInfo,
 	buildModelOptions,
@@ -198,16 +198,16 @@ describe("createAgentRuntimeConfig", () => {
 			agentConfig: makeAgentConfig({
 				distinctId: "user-123",
 				extensionContext: {
-					client: { name: "cline-cli", version: "3.0.38" },
+					client: { name: "abCode-cli", version: "3.0.38" },
 				},
 			}),
 			agentId: "a",
 			model: nullModel,
 		});
 		expect(runtimeConfig.distinctId).toBe("user-123");
-		expect(runtimeConfig.clientName).toBe("cline-cli");
+		expect(runtimeConfig.clientName).toBe("abCode-cli");
 		expect(runtimeConfig.clientVersion).toBe("3.0.38");
-		expect(runtimeConfig.clineCoreVersion).toBe(clineCoreVersion);
+		expect(runtimeConfig.abCodeCoreVersion).toBe(abCodeCoreVersion);
 	});
 
 	it("falls back to AgentConfig.sessionId when the input has none", () => {

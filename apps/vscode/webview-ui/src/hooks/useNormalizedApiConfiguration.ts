@@ -41,8 +41,8 @@ function getActiveProviderAndModelId(apiConfiguration: ReturnType<typeof useExte
 	const modeFields = getModeSpecificFields(apiConfiguration, mode)
 
 	const providerSpecificModelIds: Partial<Record<string, string | undefined>> = {
-		cline: modeFields.clineModelId,
-		"cline-pass": modeFields.clinePassModelId,
+		abCode: modeFields.abCodeModelId,
+		"abCode-pass": modeFields.abCodePassModelId,
 		deepseek: modeFields.apiModelId,
 		openai: modeFields.openAiModelId,
 		openrouter: modeFields.openRouterModelId,

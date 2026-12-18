@@ -1,21 +1,21 @@
 import {
-	CLINE_ONBOARDING_MODELS,
+	AB_CODE_ONBOARDING_MODELS,
 	type OnboardingModel,
 	type OnboardingModelGroup,
-} from "@shared/cline/onboarding";
+} from "@shared/abCode/onboarding";
 import {
 	buildModelInfoNameMap,
 	type ModelInfo,
-	resolveClinePassModelInfo,
+	resolveAbCodePassModelInfo,
 } from "@shared/api";
 import { EmptyRequest } from "@shared/proto/ab-code/common";
-import type { ClineRecommendedModel } from "@shared/proto/ab-code/models";
+import type { AbCodeRecommendedModel } from "@shared/proto/ab-code/models";
 import { useEffect, useMemo, useState } from "react";
 import { useExtensionState } from "@/context/ExtensionStateContext";
 import { useProviderModels } from "@/hooks/useProviderModels";
 import { ModelsServiceClient } from "@/services/grpc-client";
 import {
-	CLINEPASS_GROUP,
+	AB_CODEPASS_GROUP,
 	getRecommendedModelsData,
 	type RecommendedModelsData,
 } from "./data-models";
@@ -28,7 +28,7 @@ export interface UseOnboardingModelsResult {
 }
 
 function toOnboardingModel(
-	rec: ClineRecommendedModel,
+	rec: AbCodeRecommendedModel,
 	group: string,
 	fallbackBadge: string,
 	modelCatalog: Record<string, ModelInfo>,
@@ -65,7 +65,7 @@ type FetchState =
 
 export function useOnboardingModels(): UseOnboardingModelsResult {
 	const { openRouterModels } = useExtensionState();
-	const { models: clineModels } = useProviderModels("ab-code");
+	const { models: abCodeModels } = useProviderModels("ab-code");
 	const [fetchState, setFetchState] = useState<FetchState>({
 		status: "loading",
 	});
@@ -76,7 +76,7 @@ export function useOnboardingModels(): UseOnboardingModelsResult {
 		const refreshRecommendedModels = async () => {
 			try {
 				const response =
-					await ModelsServiceClient.refreshClineRecommendedModelsRpc(
+					await ModelsServiceClient.refreshAbCodeRecommendedModelsRpc(
 						EmptyRequest.create({}),
 					);
 				if (!cancelled) {
@@ -103,12 +103,12 @@ export function useOnboardingModels(): UseOnboardingModelsResult {
 
 	// Merge openRouter and ab-code models into a single catalog for lookups
 	const modelCatalog = useMemo<Record<string, ModelInfo>>(() => {
-		return { ...openRouterModels, ...(clineModels ?? {}) };
-	}, [openRouterModels, clineModels]);
+		return { ...openRouterModels, ...(abCodeModels ?? {}) };
+	}, [openRouterModels, abCodeModels]);
 
-	// ClinePass model IDs omit the upstream lab (e.g. "ab-code-pass/glm-5.2"), so look up
+	// AbCodePass model IDs omit the upstream lab (e.g. "ab-code-pass/glm-5.2"), so look up
 	// capabilities via the model slug against the OpenRouter catalog, falling back to
-	// conservative ClinePass defaults. Mirrors ClinePassProvider's resolution.
+	// conservative AbCodePass defaults. Mirrors AbCodePassProvider's resolution.
 	const openRouterModelsByName = useMemo(
 		() => buildModelInfoNameMap(openRouterModels),
 		[openRouterModels],
@@ -118,7 +118,7 @@ export function useOnboardingModels(): UseOnboardingModelsResult {
 		if (fetchState.status !== "success") {
 			return {
 				status: fetchState.status,
-				models: { models: CLINE_ONBOARDING_MODELS },
+				models: { models: AB_CODE_ONBOARDING_MODELS },
 			};
 		}
 
@@ -129,20 +129,20 @@ export function useOnboardingModels(): UseOnboardingModelsResult {
 		const frontierModels = data.recommended.map((rec) =>
 			toOnboardingModel(rec, "frontier", "", modelCatalog),
 		);
-		const clinePassCatalog = Object.fromEntries(
-			data.clinePass.map((rec) => [
+		const abCodePassCatalog = Object.fromEntries(
+			data.abCodePass.map((rec) => [
 				rec.id,
-				resolveClinePassModelInfo(rec.id, openRouterModelsByName),
+				resolveAbCodePassModelInfo(rec.id, openRouterModelsByName),
 			]),
 		);
-		const clinePassModels = data.clinePass.map((rec) =>
-			toOnboardingModel(rec, CLINEPASS_GROUP, "", clinePassCatalog),
+		const abCodePassModels = data.abCodePass.map((rec) =>
+			toOnboardingModel(rec, AB_CODEPASS_GROUP, "", abCodePassCatalog),
 		);
 
 		return {
 			status: "success",
 			models: {
-				models: [...clinePassModels, ...freeModels, ...frontierModels],
+				models: [...abCodePassModels, ...freeModels, ...frontierModels],
 			},
 		};
 	}, [fetchState, modelCatalog, openRouterModelsByName]);

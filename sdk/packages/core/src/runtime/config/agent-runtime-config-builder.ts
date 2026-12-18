@@ -25,7 +25,7 @@ import type {
 	BasicLogger,
 	ITelemetryService,
 } from "@ab-code/shared";
-import { version as clineCoreVersion } from "../../../package.json";
+import { version as abCodeCoreVersion } from "../../../package.json";
 
 /**
  * Inputs required to assemble an `AgentRuntimeConfig`. Distinct from
@@ -102,7 +102,7 @@ export function createAgentRuntimeConfig(
 		distinctId: agentConfig.distinctId,
 		clientName: agentConfig.extensionContext?.client?.name,
 		clientVersion: agentConfig.extensionContext?.client?.version,
-		clineCoreVersion,
+		abCodeCoreVersion,
 		sessionId: input.sessionId ?? agentConfig.sessionId,
 		agentId: input.agentId,
 		conversationId: input.conversationId,

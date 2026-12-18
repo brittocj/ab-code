@@ -8,7 +8,7 @@ import {
 	readGlobalSettings,
 	type UserInstructionConfigService,
 } from "@ab-code/core";
-import { type AgentMode, buildClineSystemPrompt } from "@ab-code/shared";
+import { type AgentMode, buildAbCodeSystemPrompt } from "@ab-code/shared";
 import { isImagePath, loadImageAsDataUrl } from "../utils/image-attachments";
 
 export async function resolveSystemPrompt(input: {
@@ -23,7 +23,7 @@ export async function resolveSystemPrompt(input: {
 	// builder itself (see MODE_TAG_INSTRUCTIONS / PLAN_MODE_INSTRUCTIONS in
 	// @ab-code/shared), so only the caller-specific rules are merged here.
 	const rules = mergeRulesForSystemPrompt(undefined, input.rules);
-	return buildClineSystemPrompt({
+	return buildAbCodeSystemPrompt({
 		ide: "Terminal Shell",
 		workspaceRoot: input.cwd,
 		workspaceName: basename(input.cwd),

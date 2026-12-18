@@ -123,7 +123,7 @@ describe("buildModelPickerData", () => {
 		]);
 	});
 
-	it("groups the offline ClinePass catalog without confusing identical model names", () => {
+	it("groups the offline AbCodePass catalog without confusing identical model names", () => {
 		const { options, sections } = buildModelPickerData("ab-code-pass", [
 			model("deepseek/deepseek-v4-flash", "DeepSeek V4 Flash"),
 			model("ab-code-pass/glm-5.3-flash", "GLM-5.3-Flash"),

@@ -47,51 +47,51 @@ describe("resolveDataDir", () => {
 		expect(resolveDataDir("/custom/path")).toBe("/custom/path")
 	})
 
-	it("falls back to CLINE_DATA_DIR env", () => {
-		const original = process.env.CLINE_DATA_DIR
-		process.env.CLINE_DATA_DIR = "/env/data"
+	it("falls back to AB_CODE_DATA_DIR env", () => {
+		const original = process.env.AB_CODE_DATA_DIR
+		process.env.AB_CODE_DATA_DIR = "/env/data"
 		try {
 			expect(resolveDataDir()).toBe("/env/data")
 		} finally {
-			process.env.CLINE_DATA_DIR = original
+			process.env.AB_CODE_DATA_DIR = original
 		}
 	})
 
-	it("trims a whitespace-padded CLINE_DATA_DIR like createStorageContext", () => {
-		const original = process.env.CLINE_DATA_DIR
-		process.env.CLINE_DATA_DIR = "  /env/data  "
+	it("trims a whitespace-padded AB_CODE_DATA_DIR like createStorageContext", () => {
+		const original = process.env.AB_CODE_DATA_DIR
+		process.env.AB_CODE_DATA_DIR = "  /env/data  "
 		try {
 			expect(resolveDataDir()).toBe("/env/data")
 		} finally {
-			process.env.CLINE_DATA_DIR = original
+			process.env.AB_CODE_DATA_DIR = original
 		}
 	})
 
-	it("falls back to CLINE_DIR/data", () => {
-		const originalData = process.env.CLINE_DATA_DIR
-		const originalDir = process.env.CLINE_DIR
-		delete process.env.CLINE_DATA_DIR
-		process.env.CLINE_DIR = "/ab-code"
+	it("falls back to AB_CODE_DIR/data", () => {
+		const originalData = process.env.AB_CODE_DATA_DIR
+		const originalDir = process.env.AB_CODE_DIR
+		delete process.env.AB_CODE_DATA_DIR
+		process.env.AB_CODE_DIR = "/ab-code"
 		try {
 			// path.join keeps the platform separator (\ on Windows), so compare
 			// against a joined path rather than a hardcoded POSIX string.
 			expect(resolveDataDir()).toBe(path.join("/ab-code", "data"))
 		} finally {
-			process.env.CLINE_DATA_DIR = originalData
-			process.env.CLINE_DIR = originalDir
+			process.env.AB_CODE_DATA_DIR = originalData
+			process.env.AB_CODE_DIR = originalDir
 		}
 	})
 
 	it("falls back to ~/.ab-code/data", () => {
-		const originalData = process.env.CLINE_DATA_DIR
-		const originalDir = process.env.CLINE_DIR
-		delete process.env.CLINE_DATA_DIR
-		delete process.env.CLINE_DIR
+		const originalData = process.env.AB_CODE_DATA_DIR
+		const originalDir = process.env.AB_CODE_DIR
+		delete process.env.AB_CODE_DATA_DIR
+		delete process.env.AB_CODE_DIR
 		try {
 			expect(resolveDataDir()).toBe(path.join(os.homedir(), ".ab-code", "data"))
 		} finally {
-			process.env.CLINE_DATA_DIR = originalData
-			process.env.CLINE_DIR = originalDir
+			process.env.AB_CODE_DATA_DIR = originalData
+			process.env.AB_CODE_DIR = originalDir
 		}
 	})
 })
@@ -355,7 +355,7 @@ describe("readMcpSettings", () => {
 		expect(readMcpSettings(tempDir)).toEqual({ mcpServers: {} })
 	})
 
-	it("reads cline_mcp_settings.json from settings/ subdirectory", () => {
+	it("reads abCode_mcp_settings.json from settings/ subdirectory", () => {
 		const settings: McpSettingsFile = {
 			mcpServers: {
 				"my-server": {
@@ -370,7 +370,7 @@ describe("readMcpSettings", () => {
 				},
 			},
 		}
-		writeJson(path.join(tempDir, "settings", "cline_mcp_settings.json"), settings)
+		writeJson(path.join(tempDir, "settings", "abCode_mcp_settings.json"), settings)
 
 		const result = readMcpSettings(tempDir)
 		expect(Object.keys(result.mcpServers)).toHaveLength(2)
@@ -380,7 +380,7 @@ describe("readMcpSettings", () => {
 	})
 
 	it("returns empty mcpServers for corrupt JSON", () => {
-		const filePath = path.join(tempDir, "settings", "cline_mcp_settings.json")
+		const filePath = path.join(tempDir, "settings", "abCode_mcp_settings.json")
 		fs.mkdirSync(path.dirname(filePath), { recursive: true })
 		fs.writeFileSync(filePath, "NOT JSON")
 
@@ -435,7 +435,7 @@ describe("readAllLegacyState", () => {
 		writeJson(path.join(tempDir, "state", "taskHistory.json"), [
 			{ id: "task-1", ts: Date.now(), task: "Test", tokensIn: 0, tokensOut: 0, totalCost: 0 },
 		])
-		writeJson(path.join(tempDir, "settings", "cline_mcp_settings.json"), {
+		writeJson(path.join(tempDir, "settings", "abCode_mcp_settings.json"), {
 			mcpServers: {
 				"test-server": { command: "node", args: ["mcp.js"] },
 			},

@@ -229,7 +229,7 @@ export const IconSlots = () => (
 			</IconButton>
 			<Button
 				leadingIcon={PlusIcon}
-				className="[--cline-ui-button-icon-size:1.25rem]"
+				className="[--abCode-ui-button-icon-size:1.25rem]"
 				variant="secondary"
 			>
 				Deliberate size override

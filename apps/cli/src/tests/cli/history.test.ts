@@ -8,15 +8,15 @@
 // ---------------------------------------------------------------------------
 
 import { test } from "@microsoft/tui-test";
-import { CLINE_BIN, TERMINAL_WIDE } from "../helpers/constants.js";
-import { clineEnv } from "../helpers/env.js";
+import { AB_CODE_BIN, TERMINAL_WIDE } from "../helpers/constants.js";
+import { abCodeEnv } from "../helpers/env.js";
 import { expectVisible } from "../helpers/terminal.js";
 
 test.describe("ab-code history --help", () => {
 	test.use({
-		program: { file: CLINE_BIN, args: ["history", "--help"] },
+		program: { file: AB_CODE_BIN, args: ["history", "--help"] },
 		...TERMINAL_WIDE,
-		env: clineEnv("default"),
+		env: abCodeEnv("default"),
 	});
 
 	test("shows history help page with all flags", async ({ terminal }) => {
@@ -26,9 +26,9 @@ test.describe("ab-code history --help", () => {
 
 test.describe("ab-code history --limit", () => {
 	test.use({
-		program: { file: CLINE_BIN, args: ["history", "--limit", "1"] },
+		program: { file: AB_CODE_BIN, args: ["history", "--limit", "1"] },
 		...TERMINAL_WIDE,
-		env: clineEnv("default"),
+		env: abCodeEnv("default"),
 	});
 
 	test("shows history limited to specified number of results", async ({
@@ -42,9 +42,9 @@ test.describe("ab-code history --limit", () => {
 
 test.describe("ab-code history --config (default)", () => {
 	test.use({
-		program: { file: CLINE_BIN, args: ["history"] },
+		program: { file: AB_CODE_BIN, args: ["history"] },
 		...TERMINAL_WIDE,
-		env: clineEnv("default"),
+		env: abCodeEnv("default"),
 	});
 
 	test("shows history for default config", async ({ terminal }) => {
@@ -56,11 +56,11 @@ test.describe("ab-code history --config (default)", () => {
 test.describe("ab-code history --config (claude-sonnet-4.6)", () => {
 	test.use({
 		program: {
-			file: CLINE_BIN,
+			file: AB_CODE_BIN,
 			args: ["history", "--config", "configs/claude-sonnet-4.6"],
 		},
 		...TERMINAL_WIDE,
-		env: clineEnv("claude-sonnet-4.6"),
+		env: abCodeEnv("claude-sonnet-4.6"),
 	});
 
 	test("shows different history for different config directory", async ({

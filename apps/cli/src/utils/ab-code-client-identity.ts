@@ -1,9 +1,9 @@
-import { setClineClientIdentity } from "@ab-code/shared";
+import { setAbCodeClientIdentity } from "@ab-code/shared";
 import { getCliBuildInfo } from "./common";
 
-export function registerClineClientIdentity(name: string): void {
+export function registerAbCodeClientIdentity(name: string): void {
 	const { version } = getCliBuildInfo();
-	setClineClientIdentity({
+	setAbCodeClientIdentity({
 		name,
 		version,
 		platform: "cli",

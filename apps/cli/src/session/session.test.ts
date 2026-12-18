@@ -20,7 +20,7 @@ vi.mock("@ab-code/core", async () => {
 		await vi.importActual<typeof import("@ab-code/core")>("@ab-code/core");
 	return {
 		...actual,
-		ClineCore: {
+		AbCodeCore: {
 			create: createCore,
 		},
 		resolveSessionBackend,
@@ -35,9 +35,9 @@ vi.mock("../utils/telemetry", () => ({
 describe("createCliCore", () => {
 	let sessionModule: typeof import("./session");
 	const envSnapshot = {
-		CLINE_RPC_ADDRESS: process.env.CLINE_RPC_ADDRESS,
-		CLINE_SESSION_BACKEND_MODE: process.env.CLINE_SESSION_BACKEND_MODE,
-		CLINE_VCR: process.env.CLINE_VCR,
+		AB_CODE_RPC_ADDRESS: process.env.AB_CODE_RPC_ADDRESS,
+		AB_CODE_SESSION_BACKEND_MODE: process.env.AB_CODE_SESSION_BACKEND_MODE,
+		AB_CODE_VCR: process.env.AB_CODE_VCR,
 	};
 
 	beforeAll(async () => {
@@ -71,22 +71,22 @@ describe("createCliCore", () => {
 			subscribe: vi.fn(),
 			updateSessionModel: vi.fn(),
 		});
-		delete process.env.CLINE_RPC_ADDRESS;
-		delete process.env.CLINE_SESSION_BACKEND_MODE;
-		delete process.env.CLINE_VCR;
+		delete process.env.AB_CODE_RPC_ADDRESS;
+		delete process.env.AB_CODE_SESSION_BACKEND_MODE;
+		delete process.env.AB_CODE_VCR;
 		featureFlagsPoll.mockClear();
 		featureFlagsDispose.mockClear();
 	});
 
 	afterEach(() => {
-		process.env.CLINE_RPC_ADDRESS = envSnapshot.CLINE_RPC_ADDRESS;
-		process.env.CLINE_SESSION_BACKEND_MODE =
-			envSnapshot.CLINE_SESSION_BACKEND_MODE;
-		process.env.CLINE_VCR = envSnapshot.CLINE_VCR;
+		process.env.AB_CODE_RPC_ADDRESS = envSnapshot.AB_CODE_RPC_ADDRESS;
+		process.env.AB_CODE_SESSION_BACKEND_MODE =
+			envSnapshot.AB_CODE_SESSION_BACKEND_MODE;
+		process.env.AB_CODE_VCR = envSnapshot.AB_CODE_VCR;
 	});
 
 	it("passes hub client metadata through without forcing hub mode", async () => {
-		process.env.CLINE_RPC_ADDRESS = "127.0.0.1:5001";
+		process.env.AB_CODE_RPC_ADDRESS = "127.0.0.1:5001";
 
 		await sessionModule.createCliCore();
 
@@ -220,7 +220,7 @@ describe("createCliCore", () => {
 	});
 
 	it("passes env-managed routing through to core when local is requested via env", async () => {
-		process.env.CLINE_SESSION_BACKEND_MODE = "local";
+		process.env.AB_CODE_SESSION_BACKEND_MODE = "local";
 
 		await sessionModule.createCliCore();
 
@@ -232,7 +232,7 @@ describe("createCliCore", () => {
 	});
 
 	it("passes env-managed routing through to core when vcr is enabled", async () => {
-		process.env.CLINE_VCR = "1";
+		process.env.AB_CODE_VCR = "1";
 
 		await sessionModule.createCliCore();
 

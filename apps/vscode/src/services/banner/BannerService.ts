@@ -1,11 +1,11 @@
-import { BannerActionType, type BannerCardData } from "@shared/cline/banner";
+import { BannerActionType, type BannerCardData } from "@shared/abCode/banner";
 import type {
 	Banner,
 	BannerAction,
 	BannerRules,
 	BannersResponse,
-} from "@shared/ClineBanner";
-import { ClineEnv } from "@/config";
+} from "@shared/AbCodeBanner";
+import { AbCodeEnv } from "@/config";
 import type { Controller } from "@/core/controller";
 import { StateManager } from "@/core/storage/StateManager";
 import { type HostInfo, HostRegistryInfo } from "@/registry";
@@ -13,7 +13,7 @@ import { fetch } from "@/shared/net";
 import { FeatureFlag } from "@/shared/services/feature-flags/feature-flags";
 import { Logger } from "@/shared/services/Logger";
 import { AuthService } from "../auth/AuthService";
-import { buildBasicClineHeaders } from "../EnvUtils";
+import { buildBasicAbCodeHeaders } from "../EnvUtils";
 import { featureFlagsService } from "../feature-flags";
 
 const DEFAULT_CACHE_DURATION_MS = 24 * 60 * 60 * 1000;
@@ -179,7 +179,7 @@ export class BannerService {
 	public getWelcomeBanners(): BannerCardData[] | undefined {
 		const isLocal =
 			process.env.IS_DEV === "true" ||
-			process.env.CLINE_ENVIRONMENT === "local";
+			process.env.AB_CODE_ENVIRONMENT === "local";
 		const flagEnabled =
 			isLocal ||
 			featureFlagsService.getBooleanFlagEnabled(
@@ -191,7 +191,7 @@ export class BannerService {
 		}
 		const bypassDismissals =
 			process.env.IS_DEV === "true" ||
-			process.env.CLINE_ENVIRONMENT === "local";
+			process.env.AB_CODE_ENVIRONMENT === "local";
 
 		this.ensureFreshCache();
 
@@ -267,7 +267,7 @@ export class BannerService {
 
 			await this.sendBannerEvent(bannerId, "dismiss");
 			// Only refetch when a cached remote banner was dismissed. Dismissing a
-			// hardcoded/webview-local banner id (e.g. the ClinePass promos) should
+			// hardcoded/webview-local banner id (e.g. the AbCodePass promos) should
 			// not wipe the cached remote carousel banners.
 			if (this.cachedBanners.some((banner) => banner.id === bannerId)) {
 				this.clearCache();
@@ -284,7 +284,7 @@ export class BannerService {
 		try {
 			const url = new URL(
 				"/banners/v2/messages",
-				ClineEnv.config().apiBaseUrl,
+				AbCodeEnv.config().apiBaseUrl,
 			).toString();
 			const ideType = this.getIdeType();
 			const surface =
@@ -301,7 +301,7 @@ export class BannerService {
 				method: "POST",
 				headers: {
 					"Content-Type": "application/json",
-					...(await buildBasicClineHeaders()),
+					...(await buildBasicAbCodeHeaders()),
 				},
 				body: JSON.stringify({
 					banner_id: bannerId,
@@ -351,7 +351,7 @@ export class BannerService {
 			const url = this.buildFetchUrl();
 			const headers: Record<string, string> = {
 				"Content-Type": "application/json",
-				...(await buildBasicClineHeaders()),
+				...(await buildBasicAbCodeHeaders()),
 			};
 			const authToken = await AuthService.getInstance().getAuthToken();
 			if (authToken) {
@@ -471,7 +471,7 @@ export class BannerService {
 	}
 
 	private buildFetchUrl(): string {
-		const url = new URL("/banners/v2/messages", ClineEnv.config().apiBaseUrl);
+		const url = new URL("/banners/v2/messages", AbCodeEnv.config().apiBaseUrl);
 		url.searchParams.set("ide", this.getIdeType());
 		url.searchParams.set("extension_version", this.hostInfo.extensionVersion);
 		url.searchParams.set("os", OS_MAP[this.hostInfo.os] || "unknown");

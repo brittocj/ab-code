@@ -3,7 +3,7 @@ import { version } from "../package.json";
 
 const mocks = vi.hoisted(() => ({
 	captureExtensionActivated: vi.fn(),
-	createClineTelemetryServiceConfig: vi.fn((config: unknown) => config),
+	createAbCodeTelemetryServiceConfig: vi.fn((config: unknown) => config),
 	createConfiguredTelemetryHandle: vi.fn(),
 	disposeTelemetry: vi.fn(async () => {}),
 	disposeLogger: vi.fn(),
@@ -24,7 +24,7 @@ vi.mock("@ab-code/core", async () => {
 	return {
 		...actual,
 		captureExtensionActivated: mocks.captureExtensionActivated,
-		createClineTelemetryServiceConfig: mocks.createClineTelemetryServiceConfig,
+		createAbCodeTelemetryServiceConfig: mocks.createAbCodeTelemetryServiceConfig,
 		createConfiguredTelemetryHandle: mocks.createConfiguredTelemetryHandle,
 		identifyAccount: mocks.identifyAccount,
 		ProviderSettingsManager: class {
@@ -63,10 +63,10 @@ describe("desktop observability", () => {
 		const { createDesktopObservability } = await import("./observability");
 		const observability = createDesktopObservability();
 
-		expect(mocks.createClineTelemetryServiceConfig).toHaveBeenCalledWith({
+		expect(mocks.createAbCodeTelemetryServiceConfig).toHaveBeenCalledWith({
 			metadata: expect.objectContaining({
 				extension_version: version,
-				cline_type: "desktop",
+				abCode_type: "desktop",
 				platform: "AB Code Desktop",
 				platform_version: version,
 			}),

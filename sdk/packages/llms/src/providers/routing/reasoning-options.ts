@@ -2,7 +2,7 @@ import {
 	type GatewayModelDefinition,
 	type GatewayProviderContext,
 	type GatewayStreamRequest,
-	isClineProvider,
+	isAbCodeProvider,
 	type ModelReasoningOption,
 	resolveReasoningBudgetFromRatio,
 } from "@ab-code/shared";
@@ -76,7 +76,7 @@ export function normalizeReasoningRequest(
 	// and let the model keep its mandatory default.
 	if (
 		reasoning.enabled === false &&
-		isClineProvider(request.providerId) &&
+		isAbCodeProvider(request.providerId) &&
 		isClaudeFableModelId(request.modelId)
 	) {
 		return { ...request, reasoning: undefined };

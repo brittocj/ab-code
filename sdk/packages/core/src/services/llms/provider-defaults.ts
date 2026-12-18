@@ -207,7 +207,7 @@ async function mergeKnownModels(
 		// AB Code recommendations can use Vercel-style ids while the broader
 		// catalog includes OpenRouter aliases for the same models. Image-output
 		// models are temporarily unavailable through AB Code's inference backend,
-		// so filter them only at the AB Code catalog boundary. buildClineModels
+		// so filter them only at the AB Code catalog boundary. buildAbCodeModels
 		// applies the same restriction to the bundled catalog. User overrides are
 		// also subject to this filter — the backend rejects image output
 		// regardless of where the model was configured. Remove both filter call
@@ -826,7 +826,7 @@ async function getPrivateProviderModels(
 
 async function fetchLiveModelsCatalog(
 	url: string,
-	includeClineCloudModels: boolean,
+	includeAbCodeCloudModels: boolean,
 ): Promise<Record<string, Record<string, ModelInfo>>> {
 	// Bound both catalog sources, including response-body reads, while keeping
 	// any cancellation supplied by the source fetcher.
@@ -844,20 +844,20 @@ async function fetchLiveModelsCatalog(
 		globalThis.fetch,
 	);
 	return Llms.fetchLiveProviderModels(url, fetchWithTimeout, {
-		includeClineCloudModels,
+		includeAbCodeCloudModels,
 	});
 }
 
 export async function getLiveModelsCatalog(
 	options: Pick<
 		ModelCatalogConfig,
-		"url" | "cacheTtlMs" | "includeClineCloudModels"
+		"url" | "cacheTtlMs" | "includeAbCodeCloudModels"
 	> = {},
 ): Promise<Record<string, Record<string, ModelInfo>>> {
 	const url = options.url ?? DEFAULT_MODELS_CATALOG_URL;
 	const cacheTtlMs = options.cacheTtlMs ?? DEFAULT_MODELS_CATALOG_CACHE_TTL_MS;
-	const includeClineCloudModels = options.includeClineCloudModels === true;
-	const cacheKey = `${url}\0cloud=${includeClineCloudModels}`;
+	const includeAbCodeCloudModels = options.includeAbCodeCloudModels === true;
+	const cacheKey = `${url}\0cloud=${includeAbCodeCloudModels}`;
 	const now = Date.now();
 
 	const cached = MODELS_CATALOG_CACHE.get(cacheKey);
@@ -870,7 +870,7 @@ export async function getLiveModelsCatalog(
 		return inFlight;
 	}
 
-	const request = fetchLiveModelsCatalog(url, includeClineCloudModels)
+	const request = fetchLiveModelsCatalog(url, includeAbCodeCloudModels)
 		.then((data) => {
 			MODELS_CATALOG_CACHE.set(cacheKey, {
 				data,
@@ -888,8 +888,8 @@ export async function getLiveModelsCatalog(
 
 export function clearLiveModelsCatalogCache(url?: string): void {
 	if (url) {
-		for (const includeClineCloudModels of [false, true]) {
-			const cacheKey = `${url}\0cloud=${includeClineCloudModels}`;
+		for (const includeAbCodeCloudModels of [false, true]) {
+			const cacheKey = `${url}\0cloud=${includeAbCodeCloudModels}`;
 			MODELS_CATALOG_CACHE.delete(cacheKey);
 			MODELS_CATALOG_IN_FLIGHT.delete(cacheKey);
 		}

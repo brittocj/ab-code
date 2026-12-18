@@ -1,7 +1,7 @@
 import type {
-	ClineAskUseSubagents,
-	ClineMessage,
-	ClineSaySubagentStatus,
+	AbCodeAskUseSubagents,
+	AbCodeMessage,
+	AbCodeSaySubagentStatus,
 	SubagentExecutionStatus,
 	SubagentStatusItem,
 } from "@shared/ExtensionMessage";
@@ -19,9 +19,9 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import MarkdownBlock from "../common/MarkdownBlock";
 
 interface SubagentStatusRowProps {
-	message: ClineMessage;
+	message: AbCodeMessage;
 	isLast: boolean;
-	lastModifiedMessage?: ClineMessage;
+	lastModifiedMessage?: AbCodeMessage;
 }
 
 type DisplayStatus = SubagentExecutionStatus | "cancelled";
@@ -78,14 +78,14 @@ const formatCost = (value: number | undefined): string => {
 	}).format(normalized);
 };
 
-function parseSubagentRowData(message: ClineMessage): SubagentRowData | null {
+function parseSubagentRowData(message: AbCodeMessage): SubagentRowData | null {
 	if (!message.text) {
 		return null;
 	}
 
 	try {
 		if (message.ask === "use_subagents" || message.say === "use_subagents") {
-			const parsed = JSON.parse(message.text) as ClineAskUseSubagents;
+			const parsed = JSON.parse(message.text) as AbCodeAskUseSubagents;
 			if (!Array.isArray(parsed.prompts)) {
 				return null;
 			}
@@ -113,7 +113,7 @@ function parseSubagentRowData(message: ClineMessage): SubagentRowData | null {
 			};
 		}
 
-		const parsed = JSON.parse(message.text) as ClineSaySubagentStatus;
+		const parsed = JSON.parse(message.text) as AbCodeSaySubagentStatus;
 		if (!Array.isArray(parsed.items)) {
 			return null;
 		}

@@ -2,12 +2,12 @@ import { isLocalRuntime } from "@ab-code/shared/browser";
 import type {
 	OnboardingModel,
 	OnboardingModelGroup,
-} from "@shared/cline/onboarding";
+} from "@shared/abCode/onboarding";
 import {
 	buildModelInfoNameMap,
 	type ModelInfo,
 	openAiModelInfoSafeDefaults,
-	resolveClinePassModelInfo,
+	resolveAbCodePassModelInfo,
 } from "@shared/api";
 import { StringRequest } from "@shared/proto/ab-code/common";
 import type { OpenRouterModelInfo } from "@shared/proto/index.ab_code";
@@ -21,7 +21,7 @@ import {
 	ZapIcon,
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import ClineLogoWhite from "@/assets/AbCodeLogoWhite";
+import AbCodeLogoWhite from "@/assets/AbCodeLogoWhite";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -47,11 +47,11 @@ import LocalModelsSection from "../settings/sections/LocalModelsSection";
 import { getModeSpecificFields } from "../settings/utils/providerUtils";
 import { useApiConfigurationHandlers } from "../settings/utils/useApiConfigurationHandlers";
 import WelcomeView from "../welcome/WelcomeView";
-import { setPendingClinePassSubscribe } from "./clinePassSubscribe";
+import { setPendingAbCodePassSubscribe } from "./abCodePassSubscribe";
 import {
-	CLINEPASS_GROUP,
+	AB_CODEPASS_GROUP,
 	getCapabilities,
-	getClineUIOnboardingGroups,
+	getAbCodeUIOnboardingGroups,
 	getOnboardingGroupDisplayName,
 	getPriceRange,
 	getSpeedLabel,
@@ -96,7 +96,7 @@ const getOnboardingPage = (
 };
 
 type ModelSelectionProps = {
-	userType: NEW_USER_TYPE.FREE | NEW_USER_TYPE.POWER | NEW_USER_TYPE.CLINE_PASS;
+	userType: NEW_USER_TYPE.FREE | NEW_USER_TYPE.POWER | NEW_USER_TYPE.AB_CODE_PASS;
 	selectedModelId: string;
 	onSelectModel: (modelId: string) => void;
 	onboardingModels: OnboardingModelsByGroup;
@@ -108,8 +108,8 @@ type ModelSelectionProps = {
 function getModelGroupKey(
 	userType: ModelSelectionProps["userType"],
 ): keyof OnboardingModelsByGroup {
-	if (userType === NEW_USER_TYPE.CLINE_PASS) {
-		return "clinePass";
+	if (userType === NEW_USER_TYPE.AB_CODE_PASS) {
+		return "abCodePass";
 	}
 	return userType === NEW_USER_TYPE.FREE ? "free" : "power";
 }
@@ -123,10 +123,10 @@ const ModelSelection = ({
 	setSearchTerm,
 	onboardingModels,
 }: ModelSelectionProps) => {
-	const isClinePass = userType === NEW_USER_TYPE.CLINE_PASS;
+	const isAbCodePass = userType === NEW_USER_TYPE.AB_CODE_PASS;
 	const modelGroups = onboardingModels[getModelGroupKey(userType)];
-	// ClinePass costs are covered by the subscription, so prices are hidden.
-	const hidePrice = isClinePass;
+	// AbCodePass costs are covered by the subscription, so prices are hidden.
+	const hidePrice = isAbCodePass;
 
 	const searchedModels = useMemo(() => {
 		if (!models || !searchTerm) {
@@ -213,12 +213,12 @@ const ModelSelection = ({
 		);
 	};
 
-	// No curated ClinePass models available: show an empty state rather than other models.
-	if (isClinePass && modelGroups.length === 0) {
+	// No curated AbCodePass models available: show an empty state rather than other models.
+	if (isAbCodePass && modelGroups.length === 0) {
 		return (
 			<div className="flex w-full max-w-lg flex-col items-center justify-center my-8 px-2 text-center">
 				<p className="text-foreground text-sm m-0">
-					No ClinePass models are available right now.
+					No AbCodePass models are available right now.
 				</p>
 				<p className="text-foreground/70 text-sm mt-1">
 					Please choose another option or try again later.
@@ -231,13 +231,13 @@ const ModelSelection = ({
 		<div className="flex flex-col w-full items-center px-2">
 			<div className="flex w-full max-w-lg flex-col gap-6 my-4">
 				{modelGroups.map((group) => {
-					const isClinePassGroup = group.group === CLINEPASS_GROUP;
+					const isAbCodePassGroup = group.group === AB_CODEPASS_GROUP;
 					return (
 						<div className="flex flex-col gap-3" key={group.group}>
 							<h4
 								className={cn(
 									"text-sm font-bold text-foreground/70 mb-2",
-									isClinePassGroup ? "normal-case" : "uppercase",
+									isAbCodePassGroup ? "normal-case" : "uppercase",
 								)}
 							>
 								{getOnboardingGroupDisplayName(group.group)}
@@ -255,8 +255,8 @@ const ModelSelection = ({
 				})}
 			</div>
 
-			{/* SEARCH MODEL — hidden for ClinePass, whose selection is constrained to the curated list. */}
-			{!isClinePass && (
+			{/* SEARCH MODEL — hidden for AbCodePass, whose selection is constrained to the curated list. */}
+			{!isAbCodePass && (
 				<div className="flex w-full max-w-lg flex-col gap-6 my-4 border-t border-muted-foreground">
 					<div className="flex flex-col gap-3 mt-6" key="search-results">
 						<h4 className="text-sm font-bold text-foreground/70 uppercase mb-2">

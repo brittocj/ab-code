@@ -1,14 +1,14 @@
 // @jsxImportSource @opentui/react
-import type { ClineAccountOrganization } from "@ab-code/core";
+import type { AbCodeAccountOrganization } from "@ab-code/core";
 import type { ChoiceContext } from "@opentui-ui/dialog";
 import { useDialogKeyboard } from "@opentui-ui/dialog/react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { getClineProviderCapabilities } from "../../../utils/ab-code-provider-stage";
+import { getAbCodeProviderCapabilities } from "../../../utils/ab-code-provider-stage";
 import open from "../../../utils/open";
 import {
-	type ClineAccountSnapshot,
-	formatClineCredits,
-	isClineAccountAuthErrorMessage,
+	type AbCodeAccountSnapshot,
+	formatAbCodeCredits,
+	isAbCodeAccountAuthErrorMessage,
 } from "../../ab-code-account";
 import { useDialogPalette } from "../../hooks/use-theme";
 
@@ -22,7 +22,7 @@ type AccountView = "overview" | "organizations";
 
 type AccountState =
 	| { status: "loading"; message: string }
-	| { status: "loaded"; snapshot: ClineAccountSnapshot }
+	| { status: "loaded"; snapshot: AbCodeAccountSnapshot }
 	| { status: "unauthenticated"; message: string }
 	| { status: "error"; message: string };
 
@@ -112,7 +112,7 @@ function formatDate(dateStr: string): string {
 	});
 }
 
-function userInitial(snapshot: ClineAccountSnapshot): string {
+function userInitial(snapshot: AbCodeAccountSnapshot): string {
 	const candidate =
 		snapshot.user.displayName?.trim() || snapshot.user.email?.trim() || "?";
 	return candidate.charAt(0).toUpperCase();
@@ -217,12 +217,12 @@ function OrganizationRow(props: {
 
 /** A retired AB Code provider has no models to pick, so "Change model" goes. */
 function loadedActions(): AccountAction[] {
-	return getClineProviderCapabilities().canUseClineProvider
+	return getAbCodeProviderCapabilities().canUseAbCodeProvider
 		? LOADED_ACTIONS
 		: LOADED_ACTIONS.filter((action) => action.id !== "change-model");
 }
 
-function accountActions(snapshot: ClineAccountSnapshot): AccountAction[] {
+function accountActions(snapshot: AbCodeAccountSnapshot): AccountAction[] {
 	const actions = loadedActions().map((action) => {
 		if (action.id !== "change-account") {
 			return action;
@@ -245,14 +245,14 @@ function accountActions(snapshot: ClineAccountSnapshot): AccountAction[] {
 	return actions;
 }
 
-function organizationDescription(org: ClineAccountOrganization): string {
+function organizationDescription(org: AbCodeAccountOrganization): string {
 	const roles = org.roles.length > 0 ? org.roles.join(", ") : "member";
 	return roles;
 }
 
 export function AccountDialogContent(
 	props: ChoiceContext<AccountDialogAction> & {
-		loadAccount: () => Promise<ClineAccountSnapshot>;
+		loadAccount: () => Promise<AbCodeAccountSnapshot>;
 		switchAccount: (organizationId?: string | null) => Promise<void>;
 		onAccountChange?: () => Promise<void>;
 	},
@@ -271,7 +271,7 @@ export function AccountDialogContent(
 		message: "Loading account details...",
 	});
 	const [signInOnly] = useState(
-		() => !getClineProviderCapabilities().canSignUp,
+		() => !getAbCodeProviderCapabilities().canSignUp,
 	);
 	const [view, setView] = useState<AccountView>("overview");
 	const [selectedAction, setSelectedAction] = useState(0);
@@ -292,7 +292,7 @@ export function AccountDialogContent(
 			const message = error instanceof Error ? error.message : String(error);
 			if (generation.current === currentGeneration) {
 				setState({
-					status: isClineAccountAuthErrorMessage(message)
+					status: isAbCodeAccountAuthErrorMessage(message)
 						? "unauthenticated"
 						: "error",
 					message,
@@ -576,12 +576,12 @@ export function AccountDialogContent(
 				<AccountField label="Active account" value={activeAccount} />
 				<AccountField
 					label="Credits"
-					value={formatClineCredits(loaded.displayedBalance)}
+					value={formatAbCodeCredits(loaded.displayedBalance)}
 				/>
 				{loaded.activeOrganization && (
 					<AccountField
 						label="Personal"
-						value={formatClineCredits(loaded.balance.balance)}
+						value={formatAbCodeCredits(loaded.balance.balance)}
 					/>
 				)}
 				<AccountField

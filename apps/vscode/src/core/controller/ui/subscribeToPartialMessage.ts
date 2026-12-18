@@ -1,14 +1,14 @@
 import type { EmptyRequest } from "@shared/proto/ab-code/common"
-import type { ClineMessage } from "@shared/proto/ab-code/ui"
+import type { AbCodeMessage } from "@shared/proto/ab-code/ui"
 import { Logger } from "@/shared/services/Logger"
 import { getRequestRegistry, type StreamingResponseHandler } from "../grpc-handler"
 import type { Controller } from "../index"
 
 // Keep track of active partial message subscriptions (gRPC streams)
-const activePartialMessageSubscriptions = new Set<StreamingResponseHandler<ClineMessage>>()
+const activePartialMessageSubscriptions = new Set<StreamingResponseHandler<AbCodeMessage>>()
 
 // Keep track of callback-based subscriptions (for CLI and other non-gRPC consumers)
-type PartialMessageCallback = (message: ClineMessage) => void
+type PartialMessageCallback = (message: AbCodeMessage) => void
 const callbackSubscriptions = new Set<PartialMessageCallback>()
 
 /**
@@ -21,7 +21,7 @@ const callbackSubscriptions = new Set<PartialMessageCallback>()
 export async function subscribeToPartialMessage(
 	_controller: Controller,
 	_request: EmptyRequest,
-	responseStream: StreamingResponseHandler<ClineMessage>,
+	responseStream: StreamingResponseHandler<AbCodeMessage>,
 	requestId?: string,
 ): Promise<void> {
 	// Add this subscription to the active subscriptions
@@ -40,9 +40,9 @@ export async function subscribeToPartialMessage(
 
 /**
  * Send a partial message event to all active subscribers
- * @param partialMessage The ClineMessage to send
+ * @param partialMessage The AbCodeMessage to send
  */
-export async function sendPartialMessageEvent(partialMessage: ClineMessage): Promise<void> {
+export async function sendPartialMessageEvent(partialMessage: AbCodeMessage): Promise<void> {
 	// FIRE-AND-FORGET: do NOT await delivery to the webview. The webview can be hidden,
 	// reloaded, or closed, and VSCode's postMessage may hang or resolve false; awaiting it
 	// could stall the backend's turn loop on a dead consumer. Correctness does not depend on

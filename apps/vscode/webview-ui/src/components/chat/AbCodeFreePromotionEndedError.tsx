@@ -5,7 +5,7 @@ import { useExtensionState } from "@/context/ExtensionStateContext"
 // promotion ends the model is removed from the catalog and the backend answers
 // "model not found". Mirrors the CLI's "Free model promotion ended" banner,
 // with the CLI's "/model" hint replaced by a button into the model picker.
-const ClineFreePromotionEndedError = () => {
+const AbCodeFreePromotionEndedError = () => {
 	const { navigateToSettingsModelPicker } = useExtensionState()
 
 	return (
@@ -27,4 +27,4 @@ const ClineFreePromotionEndedError = () => {
 	)
 }
 
-export default ClineFreePromotionEndedError
+export default AbCodeFreePromotionEndedError

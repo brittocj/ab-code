@@ -12,11 +12,11 @@ const identity = vi.hoisted(() => ({
 const beta = vi.hoisted(() => ({ enabled: true }));
 vi.mock("@ab-code/core", async () => ({
 	...(await vi.importActual<typeof import("@ab-code/core")>("@ab-code/core")),
-	isClineAccountFeatureEnabled: async () => beta.enabled,
+	isAbCodeAccountFeatureEnabled: async () => beta.enabled,
 }));
 
 vi.mock("./ab-code-auth", () => ({
-	getClineAccountId: () => identity.accountId,
+	getAbCodeAccountId: () => identity.accountId,
 	resolveConnectorsApiAuth: vi.fn(async () => ({
 		accountId: identity.accountId,
 		baseUrl: "https://core-api.staging.int.ab-code.bot",

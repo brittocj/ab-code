@@ -1,7 +1,7 @@
 import { Empty } from "@shared/proto/ab-code/common"
 import type { AskResponseRequest } from "@shared/proto/ab-code/task"
 import { Logger } from "@/shared/services/Logger"
-import type { ClineAskResponse } from "../../../shared/WebviewMessage"
+import type { AbCodeAskResponse } from "../../../shared/WebviewMessage"
 import type { Controller } from ".."
 
 /**
@@ -18,8 +18,8 @@ export async function askResponse(controller: Controller, request: AskResponseRe
 			return Empty.create()
 		}
 
-		// Map the string responseType to the ClineAskResponse enum
-		let responseType: ClineAskResponse
+		// Map the string responseType to the AbCodeAskResponse enum
+		let responseType: AbCodeAskResponse
 		switch (request.responseType) {
 			case "yesButtonClicked":
 				responseType = "yesButtonClicked"

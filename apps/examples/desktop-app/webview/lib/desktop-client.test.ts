@@ -115,7 +115,7 @@ describe("DesktopClient command deadlines", () => {
 		"success",
 		"failure",
 	])("waits for queued AB Code cancellation %s before another screen signs in", async (outcome) => {
-		const { cancelClineOAuthLogin, runProviderOAuthLogin } = await import(
+		const { cancelAbCodeOAuthLogin, runProviderOAuthLogin } = await import(
 			"./provider-connection"
 		);
 		const controller = new AbortController();
@@ -125,7 +125,7 @@ describe("DesktopClient command deadlines", () => {
 		});
 		await vi.advanceTimersByTimeAsync(0);
 		controller.abort();
-		const cancel = cancelClineOAuthLogin();
+		const cancel = cancelAbCodeOAuthLogin();
 		const cancelled =
 			outcome === "success"
 				? expect(cancel).resolves.toEqual({

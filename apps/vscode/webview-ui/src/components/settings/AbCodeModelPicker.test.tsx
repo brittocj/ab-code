@@ -5,7 +5,7 @@ import { useExtensionState } from "@/context/ExtensionStateContext"
 import { useDynamicProviderSelection } from "@/hooks/useDynamicProviderSelection"
 import { useProviderConfig } from "@/hooks/useProviderConfig"
 import { useProviderModels } from "@/hooks/useProviderModels"
-import ClineModelPicker from "./AbCodeModelPicker"
+import AbCodeModelPicker from "./AbCodeModelPicker"
 
 const mocks = vi.hoisted(() => ({
 	commitSelection: vi.fn(async () => undefined),
@@ -51,14 +51,14 @@ vi.mock("@/services/grpc-client", () => ({
 	},
 }))
 
-describe("ClineModelPicker", () => {
+describe("AbCodeModelPicker", () => {
 	beforeEach(() => {
 		vi.clearAllMocks()
 
 		vi.mocked(useExtensionState).mockReturnValue({
 			apiConfiguration: {
-				actModeClineModelId: "ab-code-default",
-				actModeClineModelInfo: {
+				actModeAbCodeModelId: "ab-code-default",
+				actModeAbCodeModelInfo: {
 					name: "AB Code Default",
 					supportsPromptCache: true,
 				},
@@ -98,7 +98,7 @@ describe("ClineModelPicker", () => {
 	})
 
 	it("commits AB Code model selections through provider config so providers.json is updated", async () => {
-		render(<ClineModelPicker currentMode="act" />)
+		render(<AbCodeModelPicker currentMode="act" />)
 
 		// Featured cards render the display name from the RPC, but selection
 		// still commits the underlying model id.
@@ -114,8 +114,8 @@ describe("ClineModelPicker", () => {
 	it("edits the cloud selection without touching the Plan/Act model", async () => {
 		const onChange = vi.fn()
 		render(
-			<ClineModelPicker
-				cloudSelection={{ modelId: "ab-code-default", onChange, includeClinePass: true }}
+			<AbCodeModelPicker
+				cloudSelection={{ modelId: "ab-code-default", onChange, includeAbCodePass: true }}
 				currentMode="act"
 			/>,
 		)
@@ -127,21 +127,21 @@ describe("ClineModelPicker", () => {
 		expect(mocks.updateApiConfigurationProto).not.toHaveBeenCalled()
 	})
 
-	it("offers the cloud catalogs as Usage-Billing, ClinePass and ClineFree tabs", async () => {
+	it("offers the cloud catalogs as Usage-Billing, AbCodePass and AbCodeFree tabs", async () => {
 		mocks.makeUnaryRequest.mockResolvedValueOnce({
 			recommended: [{ id: "ab-code-next", name: "AB Code Next", description: "", tags: [] }],
 			free: [{ id: "local-free", name: "Local Free", description: "", tags: [] }],
-			clinePass: [{ id: "ab-code-pass/glm-5.3", name: "GLM 5.3", description: "", tags: [] }],
-			clineCloud: [{ id: "ab-code-cloud/deepseek-v4.1-flash", name: "DeepSeek V4.1 Flash", description: "", tags: [] }],
+			abCodePass: [{ id: "ab-code-pass/glm-5.3", name: "GLM 5.3", description: "", tags: [] }],
+			abCodeCloud: [{ id: "ab-code-cloud/deepseek-v4.1-flash", name: "DeepSeek V4.1 Flash", description: "", tags: [] }],
 		})
 		const onChange = vi.fn()
 		const { rerender } = render(
-			<ClineModelPicker
+			<AbCodeModelPicker
 				cloudSelection={{
 					modelId: "ab-code-pass/glm-5.3",
 					onChange,
-					includeClinePass: true,
-					clinePassNotice: <p>Subscribe to ClinePass</p>,
+					includeAbCodePass: true,
+					abCodePassNotice: <p>Subscribe to AbCodePass</p>,
 				}}
 				currentMode="act"
 			/>,
@@ -151,30 +151,30 @@ describe("ClineModelPicker", () => {
 		expect(await screen.findByText("GLM 5.3")).toBeInTheDocument()
 		expect(screen.getByText("Usage-Billing")).toBeInTheDocument()
 		expect(screen.queryByText("Free")).not.toBeInTheDocument()
-		expect(screen.getByText("Subscribe to ClinePass")).toBeInTheDocument()
+		expect(screen.getByText("Subscribe to AbCodePass")).toBeInTheDocument()
 
-		fireEvent.click(screen.getByText("ClineFree"))
-		expect(screen.queryByText("Subscribe to ClinePass")).not.toBeInTheDocument()
+		fireEvent.click(screen.getByText("AbCodeFree"))
+		expect(screen.queryByText("Subscribe to AbCodePass")).not.toBeInTheDocument()
 		fireEvent.click(screen.getByText("DeepSeek V4.1 Flash"))
 		expect(onChange).toHaveBeenCalledWith("ab-code-cloud/deepseek-v4.1-flash")
 
-		// Organization accounts don't get ClinePass.
+		// Organization accounts don't get AbCodePass.
 		rerender(
-			<ClineModelPicker cloudSelection={{ modelId: "ab-code-next", onChange, includeClinePass: false }} currentMode="act" />,
+			<AbCodeModelPicker cloudSelection={{ modelId: "ab-code-next", onChange, includeAbCodePass: false }} currentMode="act" />,
 		)
-		expect(screen.queryByText("ClinePass")).not.toBeInTheDocument()
+		expect(screen.queryByText("AbCodePass")).not.toBeInTheDocument()
 	})
 
-	it("searches the ClinePass and ClineFree lists in cloud mode, which the local AB Code catalog lacks", async () => {
+	it("searches the AbCodePass and AbCodeFree lists in cloud mode, which the local AB Code catalog lacks", async () => {
 		mocks.makeUnaryRequest.mockResolvedValueOnce({
 			recommended: [{ id: "ab-code-next", name: "AB Code Next", description: "", tags: [] }],
 			free: [],
-			clinePass: [{ id: "ab-code-pass/glm-5.3", name: "GLM 5.3", description: "", tags: [] }],
-			clineCloud: [{ id: "ab-code-cloud/deepseek-v4.1-flash", name: "DeepSeek V4.1 Flash", description: "", tags: [] }],
+			abCodePass: [{ id: "ab-code-pass/glm-5.3", name: "GLM 5.3", description: "", tags: [] }],
+			abCodeCloud: [{ id: "ab-code-cloud/deepseek-v4.1-flash", name: "DeepSeek V4.1 Flash", description: "", tags: [] }],
 		})
 		const onChange = vi.fn()
 		render(
-			<ClineModelPicker cloudSelection={{ modelId: "ab-code-next", onChange, includeClinePass: true }} currentMode="act" />,
+			<AbCodeModelPicker cloudSelection={{ modelId: "ab-code-next", onChange, includeAbCodePass: true }} currentMode="act" />,
 		)
 		await screen.findByText("AB Code Next")
 
@@ -200,7 +200,7 @@ describe("ClineModelPicker", () => {
 
 	it("renders RPC-provided display names on featured cards, falling back to ids", async () => {
 		// Names arrive display-ready: the extension host resolves them against
-		// the model catalog in fetchClineRecommendedModels.
+		// the model catalog in fetchAbCodeRecommendedModels.
 		mocks.makeUnaryRequest.mockResolvedValueOnce({
 			recommended: [{ id: "anthropic/claude-opus-5", name: "Claude Opus 5", description: "Frontier model", tags: ["NEW"] }],
 			free: [
@@ -209,7 +209,7 @@ describe("ClineModelPicker", () => {
 			],
 		})
 
-		render(<ClineModelPicker currentMode="act" />)
+		render(<AbCodeModelPicker currentMode="act" />)
 
 		expect(await screen.findByText("Claude Opus 5")).toBeInTheDocument()
 
@@ -243,7 +243,7 @@ describe("ClineModelPicker", () => {
 			commitSelection: mocks.commitSelection,
 		})
 
-		render(<ClineModelPicker currentMode="act" />)
+		render(<AbCodeModelPicker currentMode="act" />)
 
 		expect(screen.getByRole("combobox")).toHaveValue("ab-code-next")
 	})
@@ -251,8 +251,8 @@ describe("ClineModelPicker", () => {
 	it("uses live catalog reasoning support when the saved AB Code model snapshot is stale", () => {
 		vi.mocked(useExtensionState).mockReturnValue({
 			apiConfiguration: {
-				actModeClineModelId: "glm-5.2",
-				actModeClineModelInfo: {
+				actModeAbCodeModelId: "glm-5.2",
+				actModeAbCodeModelInfo: {
 					name: "GLM 5.2",
 					supportsPromptCache: true,
 				},
@@ -297,7 +297,7 @@ describe("ClineModelPicker", () => {
 			hideUsageCost: false,
 		})
 
-		render(<ClineModelPicker currentMode="act" />)
+		render(<AbCodeModelPicker currentMode="act" />)
 
 		expect(screen.getByText("Reasoning Effort")).toBeInTheDocument()
 	})

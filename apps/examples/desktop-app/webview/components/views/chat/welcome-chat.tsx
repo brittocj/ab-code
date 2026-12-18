@@ -1,7 +1,7 @@
 "use client";
 
 import type { AgendaTaskRecord } from "@ab-code/shared";
-import { getClineEnvironmentConfig } from "@ab-code/shared/browser";
+import { getAbCodeEnvironmentConfig } from "@ab-code/shared/browser";
 import {
 	AgentConversationLayout,
 	type AgentQuickAction,
@@ -14,7 +14,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AgendaTaskReviewDialog } from "@/components/agenda-task-review-dialog";
 import { useAccount } from "@/contexts/account-context";
 import { useWorkspace } from "@/contexts/workspace-context";
-import { useClineSignIn } from "@/hooks/use-ab-code-sign-in";
+import { useAbCodeSignIn } from "@/hooks/use-ab-code-sign-in";
 import { isAgendaTaskExpired, useAgendaTasks } from "@/hooks/use-agenda-tasks";
 import { openPersonalGitHubInstallUrl } from "@/lib/ab-code-integrations";
 import {
@@ -39,7 +39,7 @@ import { WelcomeWorkspaceControls } from "./welcome-workspace-controls";
 
 // Used only until the API's connectUrl arrives (or when it is blank), so a
 // staging/local build still points at its own dashboard.
-const FALLBACK_CONNECT_URL = `${getClineEnvironmentConfig().appBaseUrl}/dashboard/integrations`;
+const FALLBACK_CONNECT_URL = `${getAbCodeEnvironmentConfig().appBaseUrl}/dashboard/integrations`;
 const CLOUD_SETUP_POLL_INTERVAL_MS = 6_000;
 
 type CloudSetupState = {
@@ -124,7 +124,7 @@ export function WelcomeScreen({
 	}, [active, bottomInset]);
 	const cloudScope = user
 		? JSON.stringify([
-				getClineEnvironmentConfig().appBaseUrl,
+				getAbCodeEnvironmentConfig().appBaseUrl,
 				user.id,
 				activeOrganization?.organizationId ?? null,
 			])
@@ -135,7 +135,7 @@ export function WelcomeScreen({
 		signingIn,
 		cancelling,
 		error: signInError,
-	} = useClineSignIn({
+	} = useAbCodeSignIn({
 		onSuccess: async () => {
 			invalidateProviderCatalogCache();
 			await refreshAccount();

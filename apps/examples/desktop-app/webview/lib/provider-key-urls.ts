@@ -22,7 +22,7 @@ const PROVIDER_API_KEY_URLS: Record<string, string> = {
 };
 
 /** AB Code account dashboard, where AB Code API keys are created and managed. */
-export const CLINE_DASHBOARD_URL = "https://app.ab-code.bot";
+export const AB_CODE_DASHBOARD_URL = "https://app.ab-code.bot";
 
 /**
  * Resolve the "get an API key" URL for a provider, preferring the catalog's

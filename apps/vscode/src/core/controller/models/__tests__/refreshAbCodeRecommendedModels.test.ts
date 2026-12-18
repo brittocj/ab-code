@@ -1,26 +1,26 @@
 import * as sdkCore from "@ab-code/core"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
-import { ClineEnv } from "@/config"
-import { refreshClineRecommendedModels, resetClineRecommendedModelsCacheForTests } from "../refreshAbCodeRecommendedModels"
+import { AbCodeEnv } from "@/config"
+import { refreshAbCodeRecommendedModels, resetAbCodeRecommendedModelsCacheForTests } from "../refreshAbCodeRecommendedModels"
 
 // The HTTP fetch + normalization + offline fallback lives in the SDK
-// (`@ab-code/core` `fetchClineRecommendedModels`). These tests cover the
+// (`@ab-code/core` `fetchAbCodeRecommendedModels`). These tests cover the
 // extension-side wrapper: delegation to the SDK and in-memory caching. There is
 // intentionally no feature-flag gate here; onboarding must not race against the
 // remote-config cache and accidentally keep the hardcoded fallback list.
 
-describe("refreshClineRecommendedModels", () => {
+describe("refreshAbCodeRecommendedModels", () => {
 	beforeEach(() => {
-		resetClineRecommendedModelsCacheForTests()
-		// ClineEnv is not initialized in the unit-test environment; the wrapper
+		resetAbCodeRecommendedModelsCacheForTests()
+		// AbCodeEnv is not initialized in the unit-test environment; the wrapper
 		// passes its apiBaseUrl to the SDK, so provide a stable stub.
-		vi.spyOn(ClineEnv, "config").mockReturnValue({ apiBaseUrl: "https://api.ab-code-test.bot" } as ReturnType<
-			typeof ClineEnv.config
+		vi.spyOn(AbCodeEnv, "config").mockReturnValue({ apiBaseUrl: "https://api.ab-code-test.bot" } as ReturnType<
+			typeof AbCodeEnv.config
 		>)
 	})
 
 	afterEach(() => {
-		resetClineRecommendedModelsCacheForTests()
+		resetAbCodeRecommendedModelsCacheForTests()
 		vi.restoreAllMocks()
 	})
 
@@ -28,11 +28,11 @@ describe("refreshClineRecommendedModels", () => {
 		const sdkResult = {
 			recommended: [{ id: "anthropic/claude-sonnet-4.6", name: "Claude Sonnet 4.6", description: "Remote", tags: ["NEW"] }],
 			free: [{ id: "ab-code-free/glm-5", name: "GLM 5", description: "Remote free", tags: [] }],
-			clinePass: [],
+			abCodePass: [],
 		}
-		const sdkSpy = vi.spyOn(sdkCore, "fetchClineRecommendedModels").mockResolvedValue(sdkResult)
+		const sdkSpy = vi.spyOn(sdkCore, "fetchAbCodeRecommendedModels").mockResolvedValue(sdkResult)
 
-		const result = await refreshClineRecommendedModels()
+		const result = await refreshAbCodeRecommendedModels()
 
 		expect(sdkSpy).toHaveBeenCalledTimes(1)
 		expect(result).toEqual(sdkResult)
@@ -42,35 +42,35 @@ describe("refreshClineRecommendedModels", () => {
 		const sdkResult = {
 			recommended: [{ id: "google/gemini-3.1-pro-preview", name: "Gemini 3.1 Pro", description: "Remote", tags: ["NEW"] }],
 			free: [],
-			clinePass: [],
+			abCodePass: [],
 		}
-		const sdkSpy = vi.spyOn(sdkCore, "fetchClineRecommendedModels").mockResolvedValue(sdkResult)
+		const sdkSpy = vi.spyOn(sdkCore, "fetchAbCodeRecommendedModels").mockResolvedValue(sdkResult)
 
-		const firstResult = await refreshClineRecommendedModels()
-		const secondResult = await refreshClineRecommendedModels()
+		const firstResult = await refreshAbCodeRecommendedModels()
+		const secondResult = await refreshAbCodeRecommendedModels()
 
 		expect(sdkSpy).toHaveBeenCalledTimes(1)
 		expect(secondResult).toEqual(firstResult)
 	})
 
 	it("does not cache the SDK fallback result", async () => {
-		const sdkFallbackClone = structuredClone(sdkCore.FALLBACK_CLINE_RECOMMENDED_MODELS)
+		const sdkFallbackClone = structuredClone(sdkCore.FALLBACK_AB_CODE_RECOMMENDED_MODELS)
 		const sdkSpy = vi
-			.spyOn(sdkCore, "fetchClineRecommendedModels")
+			.spyOn(sdkCore, "fetchAbCodeRecommendedModels")
 			.mockResolvedValueOnce(sdkFallbackClone)
 			.mockResolvedValueOnce({
 				recommended: [
 					{ id: "anthropic/claude-sonnet-4.6", name: "Claude Sonnet 4.6", description: "Remote", tags: ["NEW"] },
 				],
 				free: [],
-				clinePass: [],
+				abCodePass: [],
 			})
 
-		const firstResult = await refreshClineRecommendedModels()
-		const secondResult = await refreshClineRecommendedModels()
+		const firstResult = await refreshAbCodeRecommendedModels()
+		const secondResult = await refreshAbCodeRecommendedModels()
 
 		expect(sdkSpy).toHaveBeenCalledTimes(2)
-		expect(firstResult).toEqual(sdkCore.FALLBACK_CLINE_RECOMMENDED_MODELS)
-		expect(secondResult).not.toEqual(sdkCore.FALLBACK_CLINE_RECOMMENDED_MODELS)
+		expect(firstResult).toEqual(sdkCore.FALLBACK_AB_CODE_RECOMMENDED_MODELS)
+		expect(secondResult).not.toEqual(sdkCore.FALLBACK_AB_CODE_RECOMMENDED_MODELS)
 	})
 })

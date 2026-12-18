@@ -127,20 +127,20 @@ describe("AccountView signed-out state", () => {
 		expect(button("Create account").disabled).toBe(false);
 		expect(container.textContent).not.toContain("Sign-in cancelled");
 		expect(
-			invoke.mock.calls.filter(([command]) => command === "cline_account"),
+			invoke.mock.calls.filter(([command]) => command === "abCode_account"),
 		).toHaveLength(1);
 	});
 
 	it("offers sign-in only when the provider stage is set", async () => {
 		invoke.mockImplementation(async (command: string) =>
 			command === "get_feature_flags"
-				? { flags: {}, clineProviderStage: { stage: "paused" } }
+				? { flags: {}, abCodeProviderStage: { stage: "paused" } }
 				: { signedIn: false, code: "ACCOUNT_NOT_AUTHENTICATED" },
 		);
 		await act(async () => root.render(<AccountView />));
 		expect(container.textContent).toContain("Sign in to AB Code");
 		expect(container.textContent).not.toContain("Create account");
-		expect(container.textContent).not.toContain("ClinePass");
+		expect(container.textContent).not.toContain("AbCodePass");
 	});
 
 	it("renders the sign-in prompt from the typed result and stops fetching account data", async () => {
@@ -162,10 +162,10 @@ describe("AccountView signed-out state", () => {
 		// The auth state gates the rest of the overview: signed out means the
 		// balance/organization commands are never fired.
 		const accountCalls = invoke.mock.calls.filter(
-			([command]) => command === "cline_account",
+			([command]) => command === "abCode_account",
 		);
 		expect(accountCalls).toEqual([
-			["cline_account", { action: "clineAccount", operation: "fetchMe" }],
+			["abCode_account", { action: "abCodeAccount", operation: "fetchMe" }],
 		]);
 	});
 
@@ -254,7 +254,7 @@ describe("AccountView signed-out state", () => {
 		invoke.mockImplementation(
 			async (command: string, args?: Record<string, unknown>) => {
 				if (command === "get_feature_flags") {
-					return { flags: {}, clineProviderStage: { stage: "paused" } };
+					return { flags: {}, abCodeProviderStage: { stage: "paused" } };
 				}
 				switch (args?.operation) {
 					case "fetchMe":

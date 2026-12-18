@@ -8,7 +8,7 @@ interface FeatureTipItem {
 
 const FEATURE_TIPS: FeatureTipItem[] = [
 	{
-		text: "Add a .clinerules file to your project root to give AB Code project-specific instructions.",
+		text: "Add a .abCoderules file to your project root to give AB Code project-specific instructions.",
 	},
 	{
 		text: "Switch to Plan Mode to discuss and plan an approach before AB Code takes action.",

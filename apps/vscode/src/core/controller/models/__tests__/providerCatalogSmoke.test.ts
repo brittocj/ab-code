@@ -20,17 +20,17 @@ vi.mock("@/services/logging/distinctId", () => ({
 }))
 
 describe("provider model catalog backend smoke", () => {
-	let clineDir: string
+	let abCodeDir: string
 	let store: ProviderConfigStore
 	let catalog: ProviderCatalog
 	let controller: ProviderCatalogController
-	let originalClineDir: string | undefined
+	let originalAbCodeDir: string | undefined
 
 	beforeAll(async () => {
-		clineDir = await fs.mkdtemp(path.join(os.tmpdir(), "ab-code-provider-catalog-smoke-"))
-		originalClineDir = process.env.CLINE_DIR
-		process.env.CLINE_DIR = clineDir
-		await StateManager.initialize(createStorageContext({ clineDir, workspacePath: clineDir }))
+		abCodeDir = await fs.mkdtemp(path.join(os.tmpdir(), "ab-code-provider-catalog-smoke-"))
+		originalAbCodeDir = process.env.AB_CODE_DIR
+		process.env.AB_CODE_DIR = abCodeDir
+		await StateManager.initialize(createStorageContext({ abCodeDir, workspacePath: abCodeDir }))
 		store = createProviderConfigStore()
 		catalog = createProviderCatalog(store)
 		controller = {
@@ -41,13 +41,13 @@ describe("provider model catalog backend smoke", () => {
 
 	afterAll(async () => {
 		await StateManager.get().flushPendingState()
-		if (originalClineDir === undefined) {
-			delete process.env.CLINE_DIR
+		if (originalAbCodeDir === undefined) {
+			delete process.env.AB_CODE_DIR
 		} else {
-			process.env.CLINE_DIR = originalClineDir
+			process.env.AB_CODE_DIR = originalAbCodeDir
 		}
 		await StateManager.get().reInitialize()
-		await fs.rm(clineDir, { recursive: true, force: true })
+		await fs.rm(abCodeDir, { recursive: true, force: true })
 	})
 
 	it("lists providers, resolves DeepSeek models, and round-trips committed selection", async () => {

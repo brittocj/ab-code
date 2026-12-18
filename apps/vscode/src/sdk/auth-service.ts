@@ -12,9 +12,9 @@ import type { ITelemetryService, OAuthCredentials, ProviderSettings } from "@ab-
 import {
 	createOAuthClientCallbacks,
 	getProviderAuthStorageId,
-	getValidClineCredentials,
+	getValidAbCodeCredentials,
 	hashSecret,
-	loginClineOAuth,
+	loginAbCodeOAuth,
 	loginOcaOAuth,
 	loginOpenAICodex,
 	sdkDebug,
@@ -24,7 +24,7 @@ import { AuthState, UserInfo } from "@shared/proto/ab-code/account"
 import type { EmptyRequest, String } from "@shared/proto/ab-code/common"
 import { ShowMessageType } from "@shared/proto/host/window"
 import axios from "axios"
-import { ClineEnv } from "@/config"
+import { AbCodeEnv } from "@/config"
 import type { Controller } from "@/core/controller"
 import { getRequestRegistry, type StreamingResponseHandler } from "@/core/controller/grpc-handler"
 import { StateManager } from "@/core/storage/StateManager"
@@ -32,10 +32,10 @@ import { HostProvider } from "@/hosts/host-provider"
 import { openAiCodexOAuthManager } from "@/integrations/openai-codex/oauth"
 import { LogoutReason } from "@/services/auth/types"
 import { BannerService } from "@/services/banner/BannerService"
-import { buildBasicClineHeaders } from "@/services/EnvUtils"
+import { buildBasicAbCodeHeaders } from "@/services/EnvUtils"
 import { featureFlagsService } from "@/services/feature-flags"
 import { telemetryService } from "@/services/telemetry"
-import { CLINE_API_ENDPOINT } from "@/shared/cline/api"
+import { AB_CODE_API_ENDPOINT } from "@/shared/abCode/api"
 import { fetch, getAxiosSettings } from "@/shared/net"
 import { Logger } from "@/shared/services/Logger"
 import { openExternal } from "@/utils/env"
@@ -46,27 +46,27 @@ import { getProviderSettingsManager } from "./provider-migration"
 // ---------------------------------------------------------------------------
 
 /** Shape of the auth info cached in memory (NOT persisted to disk). */
-export interface ClineAuthInfo {
+export interface AbCodeAuthInfo {
 	idToken: string
 	refreshToken?: string
 	expiresAt?: number // seconds since epoch
-	userInfo: ClineAccountUserInfo
+	userInfo: AbCodeAccountUserInfo
 	provider: string
 	startedAt?: number
 }
 
-export interface ClineAccountUserInfo {
+export interface AbCodeAccountUserInfo {
 	createdAt?: string
 	displayName: string
 	email: string
 	id: string
-	organizations: ClineAccountOrganization[]
+	organizations: AbCodeAccountOrganization[]
 	appBaseUrl?: string
 	subject?: string
 	dataPrivacyPath?: string
 }
 
-export interface ClineAccountOrganization {
+export interface AbCodeAccountOrganization {
 	active: boolean
 	memberId: string
 	name: string
@@ -108,7 +108,7 @@ function readSessionStartedAtMs(metadata: AuthMetadata | undefined): number | un
  * Read AB Code OAuth credentials from providers.json.
  * Returns { accessToken, refreshToken, expiresAt, accountId } or null.
  */
-function readClineCredentials(): {
+function readAbCodeCredentials(): {
 	accessToken: string
 	refreshToken?: string
 	expiresAt?: number // milliseconds since epoch (providers.json convention)
@@ -119,7 +119,7 @@ function readClineCredentials(): {
 		const manager = getProviderSettingsManager()
 		const settings = manager.getProviderSettings("ab-code")
 		if (!settings?.auth?.accessToken) {
-			sdkDebug("[SdkAuthService] readClineCredentials: no auth.accessToken found")
+			sdkDebug("[SdkAuthService] readAbCodeCredentials: no auth.accessToken found")
 			return null
 		}
 
@@ -137,7 +137,7 @@ function readClineCredentials(): {
 			sessionStartedAtMs: readSessionStartedAtMs(getAuthMetadata(settings.auth)),
 		}
 		sdkDebug(
-			`[SdkAuthService] readClineCredentials: found credentials (accessHash=${hashSecret(result.accessToken)}, refreshHash=${hashSecret(result.refreshToken)}, expiresAt=${result.expiresAt}, sessionStartedAtMs=${result.sessionStartedAtMs})`,
+			`[SdkAuthService] readAbCodeCredentials: found credentials (accessHash=${hashSecret(result.accessToken)}, refreshHash=${hashSecret(result.refreshToken)}, expiresAt=${result.expiresAt}, sessionStartedAtMs=${result.sessionStartedAtMs})`,
 		)
 		return result
 	} catch (error) {
@@ -149,7 +149,7 @@ function readClineCredentials(): {
 /**
  * Write AB Code OAuth credentials to providers.json.
  */
-function writeClineCredentials(credentials: {
+function writeAbCodeCredentials(credentials: {
 	accessToken: string
 	refreshToken?: string
 	expiresAt?: number // milliseconds since epoch
@@ -190,7 +190,7 @@ function writeClineCredentials(credentials: {
 		// Token refreshes and startup restores also land here. Only claim the
 		// last-used slot when the current selection isn't already a provider
 		// backed by this credential entry (ab-code-pass stores under "ab-code") —
-		// otherwise every refresh resets a ClinePass selection back to
+		// otherwise every refresh resets a AbCodePass selection back to
 		// usage-billing in the shared providers.json (#13501).
 		const lastUsedProvider = manager.read().lastUsedProvider
 		const setLastUsed = getProviderAuthStorageId(lastUsedProvider ?? "") !== "ab-code"
@@ -204,7 +204,7 @@ function writeClineCredentials(credentials: {
 			{ tokenSource: "oauth", setLastUsed },
 		)
 		sdkDebug(
-			`[SdkAuthService] writeClineCredentials: wrote (accessHash=${hashSecret(credentials.accessToken)}, refreshHash=${hashSecret(credentials.refreshToken)}, expiresAt=${credentials.expiresAt}, sessionStartedAtMs=${sessionStartedAtMs})`,
+			`[SdkAuthService] writeAbCodeCredentials: wrote (accessHash=${hashSecret(credentials.accessToken)}, refreshHash=${hashSecret(credentials.refreshToken)}, expiresAt=${credentials.expiresAt}, sessionStartedAtMs=${sessionStartedAtMs})`,
 		)
 	} catch (error) {
 		Logger.error("[SdkAuthService] Failed to write credentials to providers.json:", error)
@@ -214,12 +214,12 @@ function writeClineCredentials(credentials: {
 /**
  * Clear AB Code OAuth credentials from providers.json.
  */
-function clearClineCredentials(): void {
+function clearAbCodeCredentials(): void {
 	try {
 		const manager = getProviderSettingsManager()
 		const existing = manager.getProviderSettings("ab-code")
 		if (existing) {
-			sdkDebug("[SdkAuthService] clearClineCredentials: clearing auth from providers.json")
+			sdkDebug("[SdkAuthService] clearAbCodeCredentials: clearing auth from providers.json")
 			manager.saveProviderSettings(
 				{
 					...existing,
@@ -242,7 +242,7 @@ export class AuthService {
 	private static instance: AuthService | null = null
 
 	private _authenticated = false
-	private _clineAuthInfo: ClineAuthInfo | null = null
+	private _abCodeAuthInfo: AbCodeAuthInfo | null = null
 	private _activeAuthStatusUpdateHandlers = new Set<StreamingResponseHandler<AuthState>>()
 	private _handlerToController = new Map<StreamingResponseHandler<AuthState>, Controller>()
 	private _refreshPromise: Promise<string | undefined> | null = null
@@ -277,13 +277,13 @@ export class AuthService {
 		// Kept for interface compatibility — not needed in SDK-backed version
 	}
 
-	// ---- SDK OAuth → ClineAuthInfo conversion ----
+	// ---- SDK OAuth → AbCodeAuthInfo conversion ----
 
 	/**
-	 * Convert SDK OAuthCredentials to our ClineAuthInfo format.
+	 * Convert SDK OAuthCredentials to our AbCodeAuthInfo format.
 	 * Also fetches full user info from the AB Code API.
 	 */
-	private async credentialsToAuthInfo(credentials: OAuthCredentials, provider: string): Promise<ClineAuthInfo> {
+	private async credentialsToAuthInfo(credentials: OAuthCredentials, provider: string): Promise<AbCodeAuthInfo> {
 		// Fetch full user info from the API using the access token
 		const userInfo = await this.fetchUserInfoFromApi(credentials.access)
 		const startedAt = readSessionStartedAtMs(credentials.metadata)
@@ -306,9 +306,9 @@ export class AuthService {
 	/**
 	 * Fetch user info from the AB Code API using an access token.
 	 */
-	private async fetchUserInfoFromApi(accessToken: string): Promise<ClineAccountUserInfo | null> {
+	private async fetchUserInfoFromApi(accessToken: string): Promise<AbCodeAccountUserInfo | null> {
 		try {
-			const apiBaseUrl = ClineEnv.config().apiBaseUrl
+			const apiBaseUrl = AbCodeEnv.config().apiBaseUrl
 			// Ensure the token has the workos: prefix for the API
 			const bearerToken = accessToken.toLowerCase().startsWith(WORKOS_TOKEN_PREFIX)
 				? accessToken
@@ -320,7 +320,7 @@ export class AuthService {
 				headers: {
 					Authorization: `Bearer ${bearerToken}`,
 					"Content-Type": "application/json",
-					...(await buildBasicClineHeaders()),
+					...(await buildBasicAbCodeHeaders()),
 				},
 				...getAxiosSettings(),
 			})
@@ -332,7 +332,7 @@ export class AuthService {
 		}
 	}
 
-	private toOAuthCredentials(authInfo: ClineAuthInfo): OAuthCredentials {
+	private toOAuthCredentials(authInfo: AbCodeAuthInfo): OAuthCredentials {
 		return {
 			access: authInfo.idToken,
 			refresh: authInfo.refreshToken ?? "",
@@ -343,17 +343,17 @@ export class AuthService {
 		}
 	}
 
-	private async resolveValidClineCredentials(
-		authInfo: ClineAuthInfo,
+	private async resolveValidAbCodeCredentials(
+		authInfo: AbCodeAuthInfo,
 		options?: { forceRefresh?: boolean },
 	): Promise<OAuthCredentials | null> {
 		if (options?.forceRefresh && !authInfo.refreshToken) {
 			return null
 		}
 
-		return getValidClineCredentials(
+		return getValidAbCodeCredentials(
 			this.toOAuthCredentials(authInfo),
-			{ apiBaseUrl: ClineEnv.config().apiBaseUrl, telemetry: this._telemetry },
+			{ apiBaseUrl: AbCodeEnv.config().apiBaseUrl, telemetry: this._telemetry },
 			{ forceRefresh: options?.forceRefresh },
 		)
 	}
@@ -365,12 +365,12 @@ export class AuthService {
 	 * Refreshes if necessary using the SDK's token management.
 	 */
 	async getAuthToken(): Promise<string | null> {
-		if (!this._clineAuthInfo?.idToken) {
+		if (!this._abCodeAuthInfo?.idToken) {
 			return null
 		}
 
 		// Check if we need to refresh
-		const expiresAt = this._clineAuthInfo.expiresAt
+		const expiresAt = this._abCodeAuthInfo.expiresAt
 		if (expiresAt) {
 			const currentTime = Date.now() / 1000
 			const bufferSeconds = 5 * 60 // 5 minute buffer
@@ -384,15 +384,15 @@ export class AuthService {
 		}
 
 		// Verify the token is still valid (not past expiry). Re-read the expiry:
-		// a successful refresh above replaces _clineAuthInfo, and the expiry
+		// a successful refresh above replaces _abCodeAuthInfo, and the expiry
 		// captured before it belongs to the old token — which has already passed
 		// whenever the process sat idle beyond token lifetime.
-		const currentExpiresAt = this._clineAuthInfo.expiresAt
+		const currentExpiresAt = this._abCodeAuthInfo.expiresAt
 		if (currentExpiresAt && Date.now() / 1000 >= currentExpiresAt) {
 			return null
 		}
 
-		return `${WORKOS_TOKEN_PREFIX}${this._clineAuthInfo.idToken}`
+		return `${WORKOS_TOKEN_PREFIX}${this._abCodeAuthInfo.idToken}`
 	}
 
 	/**
@@ -402,30 +402,30 @@ export class AuthService {
 	private async refreshAccessToken(): Promise<boolean> {
 		if (this._refreshPromise) {
 			await this._refreshPromise
-			return this._clineAuthInfo?.idToken !== undefined
+			return this._abCodeAuthInfo?.idToken !== undefined
 		}
 
-		if (!this._clineAuthInfo?.refreshToken) {
+		if (!this._abCodeAuthInfo?.refreshToken) {
 			sdkDebug("[SdkAuthService] refreshAccessToken: no refresh token available")
 			return false
 		}
 
-		sdkDebug(`[SdkAuthService] refreshAccessToken: starting (currentTokenHash=${hashSecret(this._clineAuthInfo.idToken)})`)
+		sdkDebug(`[SdkAuthService] refreshAccessToken: starting (currentTokenHash=${hashSecret(this._abCodeAuthInfo.idToken)})`)
 		this._refreshPromise = (async () => {
 			try {
-				const currentInfo = this._clineAuthInfo
+				const currentInfo = this._abCodeAuthInfo
 				if (!currentInfo) {
 					return undefined
 				}
-				const newCredentials = await this.resolveValidClineCredentials(currentInfo, { forceRefresh: true })
+				const newCredentials = await this.resolveValidAbCodeCredentials(currentInfo, { forceRefresh: true })
 				if (!newCredentials) {
 					// null means the refresh token was rejected (transient failures
 					// throw). The SDK resolver already emitted user.auth_logged_out
 					// (reason=token_invalid) for this — don't double-report here.
 					sdkDebug("[SdkAuthService] refreshAccessToken: refresh returned null — clearing credentials")
-					this._clineAuthInfo = null
+					this._abCodeAuthInfo = null
 					this._authenticated = false
-					clearClineCredentials()
+					clearAbCodeCredentials()
 					setImmediate(() => {
 						this.sendAuthStatusUpdate().catch(() => {})
 					})
@@ -441,7 +441,7 @@ export class AuthService {
 				const userInfo = credentialsChanged
 					? await this.fetchUserInfoFromApi(newCredentials.access)
 					: currentInfo.userInfo
-				this._clineAuthInfo = {
+				this._abCodeAuthInfo = {
 					idToken: newCredentials.access,
 					refreshToken: newCredentials.refresh,
 					expiresAt: newCredentials.expires ? newCredentials.expires / 1000 : undefined,
@@ -455,11 +455,11 @@ export class AuthService {
 					sdkDebug(
 						`[SdkAuthService] refreshAccessToken: credentials changed (newTokenHash=${hashSecret(newCredentials.access)})`,
 					)
-					writeClineCredentials({
+					writeAbCodeCredentials({
 						accessToken: newCredentials.access,
 						refreshToken: newCredentials.refresh,
 						expiresAt: newCredentials.expires,
-						accountId: this._clineAuthInfo.userInfo.id,
+						accountId: this._abCodeAuthInfo.userInfo.id,
 						metadata: newCredentials.metadata,
 						sessionStartedAtMs: readSessionStartedAtMs(newCredentials.metadata),
 					})
@@ -473,7 +473,7 @@ export class AuthService {
 					sdkDebug("[SdkAuthService] refreshAccessToken: credentials unchanged after refresh")
 				}
 
-				return this._clineAuthInfo.idToken
+				return this._abCodeAuthInfo.idToken
 			} catch (error) {
 				Logger.error("[SdkAuthService] Token refresh failed:", error)
 				return undefined
@@ -490,32 +490,32 @@ export class AuthService {
 	 * Gets the active organization ID from the authenticated user's info.
 	 */
 	getActiveOrganizationId(): string | null {
-		if (!this._clineAuthInfo?.userInfo?.organizations) return null
-		const activeOrg = this._clineAuthInfo.userInfo.organizations.find((org) => org.active)
+		if (!this._abCodeAuthInfo?.userInfo?.organizations) return null
+		const activeOrg = this._abCodeAuthInfo.userInfo.organizations.find((org) => org.active)
 		return activeOrg?.organizationId ?? null
 	}
 
 	/**
 	 * Gets all organizations from the authenticated user's info.
 	 */
-	getUserOrganizations(): ClineAccountOrganization[] | undefined {
-		return this._clineAuthInfo?.userInfo?.organizations
+	getUserOrganizations(): AbCodeAccountOrganization[] | undefined {
+		return this._abCodeAuthInfo?.userInfo?.organizations
 	}
 
 	/**
 	 * Gets the provider name for the current authentication.
 	 */
 	getProviderName(): string | null {
-		return this._clineAuthInfo?.provider ?? null
+		return this._abCodeAuthInfo?.provider ?? null
 	}
 
 	/**
 	 * Returns the current auth state for the webview.
 	 */
 	getInfo(): AuthState {
-		if (this._clineAuthInfo && this._authenticated) {
-			const userInfo = this._clineAuthInfo.userInfo
-			userInfo.appBaseUrl = ClineEnv.config().appBaseUrl
+		if (this._abCodeAuthInfo && this._authenticated) {
+			const userInfo = this._abCodeAuthInfo.userInfo
+			userInfo.appBaseUrl = AbCodeEnv.config().appBaseUrl
 
 			const user = UserInfo.create({
 				uid: userInfo?.id,
@@ -549,7 +549,7 @@ export class AuthService {
 
 	/**
 	 * Initiate AB Code OAuth login.
-	 * Uses SDK's loginClineOAuth() which spawns a local callback server.
+	 * Uses SDK's loginAbCodeOAuth() which spawns a local callback server.
 	 * Persists credentials to providers.json.
 	 */
 	async createAuthRequest(strict = false): Promise<String> {
@@ -561,7 +561,7 @@ export class AuthService {
 		}
 
 		// E2E test mode: authenticate against the local mock API server instead
-		// of loginClineOAuth(), which opens a real browser window the tests can't
+		// of loginAbCodeOAuth(), which opens a real browser window the tests can't
 		// interact with. Replaces classic AuthServiceMock (see origin/main
 		// src/services/auth/AuthServiceMock.ts).
 		if (process.env.E2E_TEST === "true") {
@@ -577,12 +577,12 @@ export class AuthService {
 
 		void (async () => {
 			try {
-				const apiBaseUrl = ClineEnv.config().apiBaseUrl
-				const credentials = await loginClineOAuth({
+				const apiBaseUrl = AbCodeEnv.config().apiBaseUrl
+				const credentials = await loginAbCodeOAuth({
 					apiBaseUrl,
 					// Use WorkOS device auth so the browser confirmation code can be surfaced in the extension.
 					useWorkOSDeviceAuth: true,
-					headers: await buildBasicClineHeaders(),
+					headers: await buildBasicAbCodeHeaders(),
 					callbacks: createOAuthClientCallbacks({
 						onOutput: (message) => {
 							resolveAuthMessage(message)
@@ -600,10 +600,10 @@ export class AuthService {
 
 				// Convert and persist to providers.json
 				const authInfo = await this.credentialsToAuthInfo(credentials, "ab-code")
-				this._clineAuthInfo = authInfo
+				this._abCodeAuthInfo = authInfo
 				this._authenticated = true
 
-				writeClineCredentials({
+				writeAbCodeCredentials({
 					accessToken: credentials.access,
 					refreshToken: credentials.refresh,
 					expiresAt: credentials.expires,
@@ -639,17 +639,17 @@ export class AuthService {
 	 * interaction. Replaces classic AuthServiceMock.createAuthRequest().
 	 */
 	private async createMockAuthRequest(): Promise<String> {
-		if (ClineEnv.config().environment !== "local") {
-			throw new Error("E2E mock auth is only available when CLINE_ENVIRONMENT=local")
+		if (AbCodeEnv.config().environment !== "local") {
+			throw new Error("E2E mock auth is only available when AB_CODE_ENVIRONMENT=local")
 		}
 
-		const apiBaseUrl = ClineEnv.config().apiBaseUrl
-		const tokenUrl = new URL(CLINE_API_ENDPOINT.TOKEN_EXCHANGE, apiBaseUrl)
+		const apiBaseUrl = AbCodeEnv.config().apiBaseUrl
+		const tokenUrl = new URL(AB_CODE_API_ENDPOINT.TOKEN_EXCHANGE, apiBaseUrl)
 		const response = await fetch(tokenUrl.toString(), {
 			method: "POST",
 			headers: {
 				"Content-Type": "application/json",
-				...(await buildBasicClineHeaders()),
+				...(await buildBasicAbCodeHeaders()),
 			},
 			body: JSON.stringify({
 				code: "test-personal-token",
@@ -666,17 +666,17 @@ export class AuthService {
 		}
 
 		const sessionStartedAtMs = Date.now()
-		this._clineAuthInfo = {
+		this._abCodeAuthInfo = {
 			idToken: tokenData.accessToken,
 			refreshToken: tokenData.refreshToken,
 			expiresAt: new Date(tokenData.expiresAt).getTime() / 1000,
 			userInfo: {
-				id: tokenData.userInfo?.clineUserId || tokenData.userInfo?.subject || "",
+				id: tokenData.userInfo?.abCodeUserId || tokenData.userInfo?.subject || "",
 				email: tokenData.userInfo?.email || "",
 				displayName: tokenData.userInfo?.name || "",
 				createdAt: new Date().toISOString(),
 				organizations: tokenData.userInfo?.organizations ?? [],
-				appBaseUrl: ClineEnv.config().appBaseUrl,
+				appBaseUrl: AbCodeEnv.config().appBaseUrl,
 				subject: tokenData.userInfo?.subject,
 			},
 			provider: "ab-code",
@@ -686,11 +686,11 @@ export class AuthService {
 
 		// Persist to providers.json so session config resolution
 		// (resolveApiKey) and provider-usability checks see the credentials.
-		writeClineCredentials({
+		writeAbCodeCredentials({
 			accessToken: tokenData.accessToken,
 			refreshToken: tokenData.refreshToken,
 			expiresAt: new Date(tokenData.expiresAt).getTime(),
-			accountId: this._clineAuthInfo.userInfo.id,
+			accountId: this._abCodeAuthInfo.userInfo.id,
 			metadata: { sessionStartedAtMs },
 			sessionStartedAtMs,
 		})
@@ -698,7 +698,7 @@ export class AuthService {
 		this.markWelcomeViewCompleted()
 
 		await this.sendAuthStatusUpdate()
-		Logger.log(`[SdkAuthService] E2E mock login completed as ${this._clineAuthInfo.userInfo.email}`)
+		Logger.log(`[SdkAuthService] E2E mock login completed as ${this._abCodeAuthInfo.userInfo.email}`)
 
 		const { String: ProtoString } = await import("@shared/proto/ab-code/common")
 		return ProtoString.create({ value: apiBaseUrl })
@@ -722,10 +722,10 @@ export class AuthService {
 			const credentials = await loginOcaOAuth({ callbacks })
 
 			const authInfo = await this.credentialsToAuthInfo(credentials, "oca")
-			this._clineAuthInfo = authInfo
+			this._abCodeAuthInfo = authInfo
 			this._authenticated = true
 
-			writeClineCredentials({
+			writeAbCodeCredentials({
 				accessToken: credentials.access,
 				refreshToken: credentials.refresh,
 				expiresAt: credentials.expires,
@@ -851,9 +851,9 @@ export class AuthService {
 	async handleDeauth(reason: LogoutReason = LogoutReason.UNKNOWN): Promise<void> {
 		try {
 			telemetryService.captureAuthLoggedOut("ab-code", reason)
-			this._clineAuthInfo = null
+			this._abCodeAuthInfo = null
 			this._authenticated = false
-			clearClineCredentials()
+			clearAbCodeCredentials()
 			await this.sendAuthStatusUpdate()
 
 			// Notify BannerService of auth change (mirrors classic AuthService)
@@ -873,16 +873,16 @@ export class AuthService {
 	async handleAuthCallback(authorizationCode: string, provider: string): Promise<void> {
 		try {
 			// Exchange the authorization code for tokens using the AB Code API
-			const apiBaseUrl = ClineEnv.config().apiBaseUrl
+			const apiBaseUrl = AbCodeEnv.config().apiBaseUrl
 			const callbackUrl = await HostProvider.get().getCallbackUrl("/auth")
 
-			const tokenUrl = new URL(CLINE_API_ENDPOINT.TOKEN_EXCHANGE, apiBaseUrl)
+			const tokenUrl = new URL(AB_CODE_API_ENDPOINT.TOKEN_EXCHANGE, apiBaseUrl)
 			const response = await fetch(tokenUrl.toString(), {
 				method: "POST",
 				headers: {
 					Accept: "application/json",
 					"Content-Type": "application/json",
-					...(await buildBasicClineHeaders()),
+					...(await buildBasicAbCodeHeaders()),
 				},
 				body: JSON.stringify({
 					grant_type: "authorization_code",
@@ -909,11 +909,11 @@ export class AuthService {
 			const userInfo = await this.fetchUserInfoFromApi(tokenData.accessToken)
 
 			const sessionStartedAtMs = Date.now()
-			const authInfo: ClineAuthInfo = {
+			const authInfo: AbCodeAuthInfo = {
 				idToken: tokenData.accessToken,
 				refreshToken: tokenData.refreshToken,
 				userInfo: userInfo ?? {
-					id: tokenData.userInfo.clineUserId || "",
+					id: tokenData.userInfo.abCodeUserId || "",
 					email: tokenData.userInfo.email || "",
 					displayName: tokenData.userInfo.name || "",
 					createdAt: new Date().toISOString(),
@@ -924,11 +924,11 @@ export class AuthService {
 				startedAt: sessionStartedAtMs,
 			}
 
-			this._clineAuthInfo = authInfo
+			this._abCodeAuthInfo = authInfo
 			this._authenticated = true
 
 			// Persist to providers.json
-			writeClineCredentials({
+			writeAbCodeCredentials({
 				accessToken: tokenData.accessToken,
 				refreshToken: tokenData.refreshToken,
 				expiresAt: new Date(tokenData.expiresAt).getTime(),
@@ -971,14 +971,14 @@ export class AuthService {
 	 */
 	async restoreRefreshTokenAndRetrieveAuthInfo(): Promise<void> {
 		try {
-			const creds = readClineCredentials()
+			const creds = readAbCodeCredentials()
 			if (!creds) {
 				this._authenticated = false
-				this._clineAuthInfo = null
+				this._abCodeAuthInfo = null
 				return
 			}
 
-			const restoredAuthInfo: ClineAuthInfo = {
+			const restoredAuthInfo: AbCodeAuthInfo = {
 				idToken: creds.accessToken,
 				refreshToken: creds.refreshToken,
 				expiresAt: creds.expiresAt ? creds.expiresAt / 1000 : undefined, // providers.json uses ms, we use seconds
@@ -994,7 +994,7 @@ export class AuthService {
 
 			let validCredentials: OAuthCredentials | null
 			try {
-				validCredentials = await this.resolveValidClineCredentials(restoredAuthInfo)
+				validCredentials = await this.resolveValidAbCodeCredentials(restoredAuthInfo)
 			} catch (error) {
 				// The resolver throws only on transient failures (network,
 				// timeout, 5xx) — stored credentials stay untouched and the next
@@ -1003,7 +1003,7 @@ export class AuthService {
 				// the in-memory state is reset for this session.
 				Logger.error("[SdkAuthService] Transient failure refreshing stored session on restore:", error)
 				this._authenticated = false
-				this._clineAuthInfo = null
+				this._abCodeAuthInfo = null
 				return
 			}
 			if (!validCredentials) {
@@ -1011,13 +1011,13 @@ export class AuthService {
 				// resolver already emitted user.auth_logged_out
 				// (reason=token_invalid) for this — don't double-report here.
 				this._authenticated = false
-				this._clineAuthInfo = null
-				clearClineCredentials()
+				this._abCodeAuthInfo = null
+				clearAbCodeCredentials()
 				await this.sendAuthStatusUpdate()
 				return
 			}
 
-			writeClineCredentials({
+			writeAbCodeCredentials({
 				accessToken: validCredentials.access,
 				refreshToken: validCredentials.refresh,
 				expiresAt: validCredentials.expires,
@@ -1026,7 +1026,7 @@ export class AuthService {
 				sessionStartedAtMs: readSessionStartedAtMs(validCredentials.metadata),
 			})
 
-			this._clineAuthInfo = {
+			this._abCodeAuthInfo = {
 				idToken: validCredentials.access,
 				refreshToken: validCredentials.refresh,
 				expiresAt: validCredentials.expires ? validCredentials.expires / 1000 : undefined,
@@ -1042,10 +1042,10 @@ export class AuthService {
 
 			// Fetch full user info from the API (the key step — fills in
 			// email, displayName, organizations that providers.json doesn't store)
-			if (this._authenticated && this._clineAuthInfo) {
-				const userInfo = await this.fetchUserInfoFromApi(this._clineAuthInfo.idToken)
+			if (this._authenticated && this._abCodeAuthInfo) {
+				const userInfo = await this.fetchUserInfoFromApi(this._abCodeAuthInfo.idToken)
 				if (userInfo) {
-					this._clineAuthInfo.userInfo = userInfo
+					this._abCodeAuthInfo.userInfo = userInfo
 				} else {
 					Logger.warn("[SdkAuthService] Could not fetch user info on restore — UI will show limited profile")
 				}
@@ -1054,7 +1054,7 @@ export class AuthService {
 			await this.sendAuthStatusUpdate()
 
 			// Notify BannerService of auth change (mirrors classic AuthService)
-			BannerService.onAuthUpdate(this._clineAuthInfo?.userInfo?.id || null).catch((error) => {
+			BannerService.onAuthUpdate(this._abCodeAuthInfo?.userInfo?.id || null).catch((error) => {
 				Logger.error("[SdkAuthService] Banner update failed after restore", error)
 			})
 		} catch (error) {
@@ -1064,7 +1064,7 @@ export class AuthService {
 			Logger.error("[SdkAuthService] Error restoring auth token:", error)
 			telemetryService.captureAuthLoggedOut("ab-code", LogoutReason.RESTORE_ERROR)
 			this._authenticated = false
-			this._clineAuthInfo = null
+			this._abCodeAuthInfo = null
 		}
 	}
 
@@ -1127,7 +1127,7 @@ export class AuthService {
 
 		// Poll feature flags immediately for the current auth context so cache-only
 		// consumers (for example BannerService) see the latest remote config.
-		const authInfo = this._clineAuthInfo
+		const authInfo = this._abCodeAuthInfo
 		if (authInfo?.userInfo) {
 			await telemetryService.identifyAccount(authInfo.userInfo)
 		}
@@ -1141,7 +1141,7 @@ export class AuthService {
 		await Promise.all(Array.from(uniqueControllers).map((c) => c.postStateToWebview()))
 	}
 
-	async refreshFeatureFlags(userId = this._clineAuthInfo?.userInfo?.id || null): Promise<void> {
+	async refreshFeatureFlags(userId = this._abCodeAuthInfo?.userInfo?.id || null): Promise<void> {
 		await featureFlagsService
 			.poll(userId)
 			.catch((error) => Logger.error("[SdkAuthService] Feature flag refresh failed:", error))

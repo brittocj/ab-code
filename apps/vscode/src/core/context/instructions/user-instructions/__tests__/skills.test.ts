@@ -98,7 +98,7 @@ describe("Skills Utility Functions", () => {
 		readFileStub = readFileStub_
 
 		getSkillsDirectoriesForScanStub.returns([
-			{ path: path.join(TEST_CWD, ".clinerules", "skills"), source: "project" },
+			{ path: path.join(TEST_CWD, ".abCoderules", "skills"), source: "project" },
 			{ path: path.join(TEST_CWD, ".ab-code", "skills"), source: "project" },
 			{ path: path.join(TEST_CWD, ".claude", "skills"), source: "project" },
 			{ path: path.join(TEST_CWD, ".agents", "skills"), source: "project" },
@@ -167,8 +167,8 @@ This is a test skill.`)
 			expect(skills[0].source).to.equal("global")
 		})
 
-		it("should discover skills from project .clinerules/skills directory", async () => {
-			const projectSkillsDir = path.join(TEST_CWD, ".clinerules", "skills")
+		it("should discover skills from project .abCoderules/skills directory", async () => {
+			const projectSkillsDir = path.join(TEST_CWD, ".abCoderules", "skills")
 			const skillDir = path.join(projectSkillsDir, "explaining-code")
 			const skillMdPath = path.join(skillDir, "SKILL.md")
 
@@ -191,14 +191,14 @@ Use analogies and ASCII diagrams when explaining code.`)
 		})
 
 		it("should discover skills from project .ab-code/skills directory", async () => {
-			const clineSkillsDir = path.join(TEST_CWD, ".ab-code", "skills")
-			const skillDir = path.join(clineSkillsDir, "debugging")
+			const abCodeSkillsDir = path.join(TEST_CWD, ".ab-code", "skills")
+			const skillDir = path.join(abCodeSkillsDir, "debugging")
 			const skillMdPath = path.join(skillDir, "SKILL.md")
 
-			fileExistsStub.withArgs(clineSkillsDir).resolves(true)
+			fileExistsStub.withArgs(abCodeSkillsDir).resolves(true)
 			fileExistsStub.withArgs(skillMdPath).resolves(true)
-			isDirectoryStub.withArgs(clineSkillsDir).resolves(true)
-			readdirStub.withArgs(clineSkillsDir).resolves(["debugging"])
+			isDirectoryStub.withArgs(abCodeSkillsDir).resolves(true)
+			readdirStub.withArgs(abCodeSkillsDir).resolves(["debugging"])
 			statStub.withArgs(skillDir).resolves({ isDirectory: () => true })
 			readFileStub.withArgs(skillMdPath, "utf-8").resolves(`---
 name: debugging
@@ -326,7 +326,7 @@ description: Global coding skill
 Global instructions`)
 
 			// Setup project skill with same name (lower priority)
-			const projectSkillsDir = path.join(TEST_CWD, ".clinerules", "skills")
+			const projectSkillsDir = path.join(TEST_CWD, ".abCoderules", "skills")
 			const projectSkillDir = path.join(projectSkillsDir, "coding")
 			const projectSkillMdPath = path.join(projectSkillDir, "SKILL.md")
 
@@ -366,7 +366,7 @@ description: A global skill
 Content`)
 
 			// Setup project skill with different name
-			const projectSkillsDir = path.join(TEST_CWD, ".clinerules", "skills")
+			const projectSkillsDir = path.join(TEST_CWD, ".abCoderules", "skills")
 			const projectSkillDir = path.join(projectSkillsDir, "project-skill")
 			const projectSkillMdPath = path.join(projectSkillDir, "SKILL.md")
 
@@ -688,7 +688,7 @@ description: Test
 
 			it("remote overrides project skill of same name", async () => {
 				const entries = [makeEntry("coding", "Remote coding")]
-				const projDir = path.join(TEST_CWD, ".clinerules", "skills")
+				const projDir = path.join(TEST_CWD, ".abCoderules", "skills")
 				const projSkillDir = path.join(projDir, "coding")
 				const projMd = path.join(projSkillDir, "SKILL.md")
 				fileExistsStub.withArgs(projDir).resolves(true)

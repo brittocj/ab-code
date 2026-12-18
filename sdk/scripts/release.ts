@@ -50,7 +50,7 @@ if (!target || !["sdk", "cli"].includes(target)) {
 	console.error(
 		"  sdk   Publish @ab-code/{shared,llms,agents,core,sdk,ui} to npm",
 	);
-	console.error("  cli   Publish cline from an existing cli-vX.Y.Z git tag");
+	console.error("  cli   Publish abCode from an existing cli-vX.Y.Z git tag");
 	console.error("");
 	console.error("Options:");
 	console.error(
@@ -531,7 +531,7 @@ async function releaseCLI(version: string): Promise<number> {
 		console.log(`  CLI v${version} published to npm.`);
 		console.log("");
 		console.log("  Install via npm:");
-		console.log("    npm install -g cline");
+		console.log("    npm install -g abCode");
 	}
 	console.log(`${"═".repeat(60)}\n`);
 

@@ -49,7 +49,7 @@ describe("AgentEventBridge.dispatchAgentEvent", () => {
 		const telemetry = createTelemetryStub();
 		const config = {
 			telemetry,
-			providerId: "cline",
+			providerId: "abCode",
 			modelId: "model-a",
 			mode: "act",
 		} as unknown as CoreSessionConfig;
@@ -137,7 +137,7 @@ describe("AgentEventBridge.dispatchAgentEvent", () => {
 describe("AgentEventBridge.handleTeamEvent", () => {
 	it("attributes a teammate tool that finishes after a same-id rebuild to the mode it started in", async () => {
 		const telemetry = createTelemetryStub();
-		const shared = { telemetry, providerId: "cline", modelId: "model-a" };
+		const shared = { telemetry, providerId: "abCode", modelId: "model-a" };
 		const planConfig = {
 			...shared,
 			mode: "plan",

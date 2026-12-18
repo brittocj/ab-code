@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
-	buildClinePostHogClient: vi.fn(() => ({ kind: "posthog-client" })),
+	buildAbCodePostHogClient: vi.fn(() => ({ kind: "posthog-client" })),
 	getAllFlagsAndPayloads: vi.fn(
 		async (): Promise<Record<string, unknown>> => ({ featureFlags: {} }),
 	),
@@ -54,7 +54,7 @@ vi.mock("@ab-code/core", async () => {
 });
 
 vi.mock("@ab-code/core/services/feature-flags/posthog", () => ({
-	buildClinePostHogClient: mocks.buildClinePostHogClient,
+	buildAbCodePostHogClient: mocks.buildAbCodePostHogClient,
 	PostHogFeatureFlagsProvider: mocks.PostHogFeatureFlagsProvider,
 }));
 
@@ -73,7 +73,7 @@ import {
 
 const originalApiKey = process.env.TELEMETRY_SERVICE_API_KEY;
 const originalIsTest = process.env.IS_TEST;
-const originalDataDir = process.env.CLINE_DATA_DIR;
+const originalDataDir = process.env.AB_CODE_DATA_DIR;
 let tempDataDir: string;
 
 function accountContextPath(): string {
@@ -89,7 +89,7 @@ beforeEach(() => {
 	delete process.env.E2E_TEST;
 	// Account context persists under the data dir; sandbox it per test.
 	tempDataDir = mkdtempSync(join(tmpdir(), "desktop-ff-test-"));
-	process.env.CLINE_DATA_DIR = tempDataDir;
+	process.env.AB_CODE_DATA_DIR = tempDataDir;
 });
 
 afterEach(() => {
@@ -104,9 +104,9 @@ afterEach(() => {
 		process.env.IS_TEST = originalIsTest;
 	}
 	if (originalDataDir === undefined) {
-		delete process.env.CLINE_DATA_DIR;
+		delete process.env.AB_CODE_DATA_DIR;
 	} else {
-		process.env.CLINE_DATA_DIR = originalDataDir;
+		process.env.AB_CODE_DATA_DIR = originalDataDir;
 	}
 	rmSync(tempDataDir, { recursive: true, force: true });
 });
@@ -116,7 +116,7 @@ describe("getDesktopFeatureFlagsService", () => {
 		process.env.TELEMETRY_SERVICE_API_KEY = "phc_key";
 		getDesktopFeatureFlagsService();
 		expect(mocks.PostHogFeatureFlagsProvider).toHaveBeenCalledTimes(1);
-		expect(mocks.buildClinePostHogClient).toHaveBeenCalledWith("phc_key");
+		expect(mocks.buildAbCodePostHogClient).toHaveBeenCalledWith("phc_key");
 		expect(mocks.NoOpFeatureFlagsProvider).not.toHaveBeenCalled();
 	});
 
@@ -347,7 +347,7 @@ describe("AB Code provider stage", () => {
 		});
 		expect(
 			buildFeatureFlagsSnapshot(getDesktopFeatureFlagsService())
-				.clineProviderStage,
+				.abCodeProviderStage,
 		).toEqual({ stage: "paused" });
 
 		mocks.getCacheSnapshot.mockReturnValue({
@@ -358,7 +358,7 @@ describe("AB Code provider stage", () => {
 		});
 		expect(
 			buildFeatureFlagsSnapshot(getDesktopFeatureFlagsService())
-				.clineProviderStage,
+				.abCodeProviderStage,
 		).toBeUndefined();
 	});
 
@@ -373,7 +373,7 @@ describe("AB Code provider stage", () => {
 		});
 		expect(
 			buildFeatureFlagsSnapshot(getDesktopFeatureFlagsService())
-				.clineProviderStage,
+				.abCodeProviderStage,
 		).toEqual({ stage: "warning", announcement: { title: "Heads up" } });
 	});
 });
@@ -418,7 +418,7 @@ describe("disposeDesktopFeatureFlagsService", () => {
 
 describe("cloud agents gate", () => {
 	beforeEach(() => {
-		delete process.env.CLINE_CODE_CLOUD_AGENTS;
+		delete process.env.AB_CODE_CODE_CLOUD_AGENTS;
 	});
 
 	it("is disabled while the rollout flag is off", async () => {
@@ -446,16 +446,16 @@ describe("cloud agents gate", () => {
 	it("lets the env override force the gate in both directions", async () => {
 		const { isCloudAgentsEnabled } = await import("./feature-flags");
 		mocks.getFlagPayload.mockReturnValue(undefined);
-		process.env.CLINE_CODE_CLOUD_AGENTS = "1";
+		process.env.AB_CODE_CODE_CLOUD_AGENTS = "1";
 		expect(isCloudAgentsEnabled()).toBe(true);
-		process.env.CLINE_CODE_CLOUD_AGENTS = "0";
+		process.env.AB_CODE_CODE_CLOUD_AGENTS = "0";
 		expect(isCloudAgentsEnabled()).toBe(false);
 	});
 
 	it("is disabled by any AB Code provider stage, even with the env override", async () => {
 		const { isCloudAgentsEnabled } = await import("./feature-flags");
 		mocks.getBooleanFlagEnabled.mockReturnValue(true);
-		process.env.CLINE_CODE_CLOUD_AGENTS = "1";
+		process.env.AB_CODE_CODE_CLOUD_AGENTS = "1";
 		for (const stage of ["paused", "warning", "removed", "unknown"]) {
 			mocks.getCacheSnapshot.mockReturnValue({
 				flagsPayload: { featureFlags: { "code-ab-code-provider-stage": stage } },

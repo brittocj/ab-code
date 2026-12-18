@@ -4,8 +4,8 @@ import { basename } from "node:path";
 import type { ToolPolicy } from "@ab-code/core";
 
 import {
-	CLINE_DEFAULT_MODEL_ID,
-	isClineProvider,
+	AB_CODE_DEFAULT_MODEL_ID,
+	isAbCodeProvider,
 	registerDisposable,
 } from "@ab-code/shared";
 import type { Command } from "commander";
@@ -26,7 +26,7 @@ import {
 	CLI_DEFAULT_MAX_CONSECUTIVE_MISTAKES,
 } from "./runtime/defaults";
 import type { TuiStartupTarget } from "./tui/types";
-import { registerClineClientIdentity } from "./utils/ab-code-client-identity";
+import { registerAbCodeClientIdentity } from "./utils/ab-code-client-identity";
 import { filterChatModels } from "./utils/chat-models";
 import { getCliBuildInfo } from "./utils/common";
 import {
@@ -105,7 +105,7 @@ async function loadInteractiveRuntimeModule() {
 
 /**
  * Two-pass approach for --config: a quick scan of process.argv extracts the
- * config directory before commander parses, because setClineDir() must run
+ * config directory before commander parses, because setAbCodeDir() must run
  * before any code that reads the home/config directory.
  *
  * Recognizes both Commander spellings:
@@ -154,7 +154,7 @@ function startupTargetTakesPrecedenceOverMigrationNotice(
 }
 
 export async function runCli(): Promise<void> {
-	registerClineClientIdentity("ab-code-cli");
+	registerAbCodeClientIdentity("ab-code-cli");
 	installStreamErrorGuards();
 	autoUpdateOnStartup();
 
@@ -170,9 +170,9 @@ export async function runCli(): Promise<void> {
 		);
 	};
 	const configDir = resolveConfigDirArg(cliArgs);
-	const { setClineDir, setHomeDir } = await import("@ab-code/shared/storage");
+	const { setAbCodeDir, setHomeDir } = await import("@ab-code/shared/storage");
 	if (configDir) {
-		setClineDir(configDir);
+		setAbCodeDir(configDir);
 	}
 	setHomeDir(homedir());
 
@@ -237,19 +237,19 @@ export async function runCli(): Promise<void> {
 				verbose?: boolean;
 			}>();
 			// Honor --config inside the action as a defense-in-depth measure.
-			// The early pre-pass in runCli() also calls setClineDir(), but only
+			// The early pre-pass in runCli() also calls setAbCodeDir(), but only
 			// for argv tokens it can spot before commander runs. Reapplying
 			// here ensures opts.config (parsed by commander, including the
 			// --config=<dir> form) is always respected before any provider
 			// settings manager is constructed against ~/.ab-code.
 			if (opts.config?.trim()) {
-				const { setClineDir } = await import("@ab-code/shared/storage");
-				setClineDir(opts.config.trim());
+				const { setAbCodeDir } = await import("@ab-code/shared/storage");
+				setAbCodeDir(opts.config.trim());
 			}
 			// Honor --data-dir before constructing the provider settings manager
 			// so writes land under the chosen data dir instead of ~/.ab-code.
 			configureSandboxEnvironment({
-				enabled: !!opts.dataDir || process.env.CLINE_SANDBOX?.trim() === "1",
+				enabled: !!opts.dataDir || process.env.AB_CODE_SANDBOX?.trim() === "1",
 				cwd: opts.cwd ?? process.cwd(),
 				explicitDir: opts.dataDir,
 			});
@@ -780,9 +780,9 @@ export async function runCli(): Promise<void> {
 		}
 		resumeSessionId = sessionId;
 		startupTarget = "chat";
-		process.env.CLINE_HOOK_AGENT_RESUME = "1";
+		process.env.AB_CODE_HOOK_AGENT_RESUME = "1";
 	} else {
-		delete process.env.CLINE_HOOK_AGENT_RESUME;
+		delete process.env.AB_CODE_HOOK_AGENT_RESUME;
 	}
 	if (startupTarget) {
 		args = {
@@ -826,7 +826,7 @@ export async function runCli(): Promise<void> {
 		);
 	}
 	if (args.hooksDir?.trim()) {
-		process.env.CLINE_HOOKS_DIR = args.hooksDir.trim();
+		process.env.AB_CODE_HOOKS_DIR = args.hooksDir.trim();
 	}
 	if (args.prompt && !args.interactive) {
 		if (program.args.length > 1 || !promptArgLooksQuoted(program.args[0])) {
@@ -908,10 +908,10 @@ export async function runCli(): Promise<void> {
 	const cwd = args.cwd ?? process.cwd();
 	const workspaceRoot = resolveWorkspaceRoot(cwd);
 	// Sandbox mode is enabled implicitly whenever --data-dir is provided, or
-	// when CLINE_SANDBOX=1 is set in the environment (in which case the data
-	// dir falls back to $CLINE_SANDBOX_DATA_DIR or /tmp/ab-code-sandbox).
+	// when AB_CODE_SANDBOX=1 is set in the environment (in which case the data
+	// dir falls back to $AB_CODE_SANDBOX_DATA_DIR or /tmp/ab-code-sandbox).
 	const sandboxEnabled =
-		!!args.dataDir || process.env.CLINE_SANDBOX?.trim() === "1";
+		!!args.dataDir || process.env.AB_CODE_SANDBOX?.trim() === "1";
 	const sandboxDataDir = configureSandboxEnvironment({
 		enabled: sandboxEnabled,
 		cwd,
@@ -959,7 +959,7 @@ export async function runCli(): Promise<void> {
 
 	// Register the SDK early logger as early as possible — before any
 	// provider settings reads — so the full startup sequence is captured.
-	// These components operate before/outside ClineCore sessions, so the
+	// These components operate before/outside AbCodeCore sessions, so the
 	// session-scoped logger can't reach them.
 	const { createCliLoggerAdapter } = await import("./logging/adapter");
 	const loggerAdapter = createCliLoggerAdapter({
@@ -988,16 +988,16 @@ export async function runCli(): Promise<void> {
 	};
 	registerDisposable(stopUserInstructionService);
 	try {
-		const persistedClineAccountId = providerSettingsManager
+		const persistedAbCodeAccountId = providerSettingsManager
 			.getProviderSettings("ab-code")
 			?.auth?.accountId?.trim();
-		if (persistedClineAccountId) {
-			setCliFeatureFlagsAccountContext({ id: persistedClineAccountId });
+		if (persistedAbCodeAccountId) {
+			setCliFeatureFlagsAccountContext({ id: persistedAbCodeAccountId });
 		}
 		refreshCliFeatureFlagsInBackground();
 		const lastUsedProviderSettings =
 			providerSettingsManager.getLastUsedProviderSettings({
-				isClinePassEnabled: true,
+				isAbCodePassEnabled: true,
 			});
 		const provider = normalizeProviderId(
 			args.provider?.trim() || lastUsedProviderSettings?.provider || "ab-code",
@@ -1009,7 +1009,7 @@ export async function runCli(): Promise<void> {
 		// (task.*, workspace.initialized) carry user_id when available.
 		// Note: user.extension_activated fires anonymously earlier in startup
 		// and cannot be retroactively updated; this is by design for
-		// lightweight subcommand and pre-auth CLI flows. See CLINE-2406.
+		// lightweight subcommand and pre-auth CLI flows. See AB_CODE-2406.
 		if (provider === "ab-code") {
 			const savedAuth = selectedProviderSettings?.auth;
 			if (savedAuth?.accountId) {
@@ -1043,42 +1043,42 @@ export async function runCli(): Promise<void> {
 			(!process.stdin.isTTY && !args.interactive);
 		const isInteractive = (args.interactive || !args.prompt) && !isHeadless;
 
-		let clineProviderStageNotice: CliMigrationNotice | undefined;
-		if (isClineProvider(provider)) {
+		let abCodeProviderStageNotice: CliMigrationNotice | undefined;
+		if (isAbCodeProvider(provider)) {
 			const {
 				CHOOSE_ANOTHER_PROVIDER,
-				clineProviderCapabilities,
-				clineProviderRemovedMessage,
-				getClineProviderStage,
-				getClineProviderStageNotice,
+				abCodeProviderCapabilities,
+				abCodeProviderRemovedMessage,
+				getAbCodeProviderStage,
+				getAbCodeProviderStageNotice,
 			} = await import("./utils/ab-code-provider-stage");
-			const stage = getClineProviderStage();
+			const stage = getAbCodeProviderStage();
 			if (
 				!isInteractive &&
-				!clineProviderCapabilities(stage).canUseClineProvider
+				!abCodeProviderCapabilities(stage).canUseAbCodeProvider
 			) {
-				writeErr(clineProviderRemovedMessage(stage));
+				writeErr(abCodeProviderRemovedMessage(stage));
 				process.exitCode = 1;
 				return;
 			}
-			const notice = getClineProviderStageNotice(provider, stage);
+			const notice = getAbCodeProviderStageNotice(provider, stage);
 			if (notice && !isInteractive && args.outputMode !== "json") {
 				// Once per stage, so scripted runs are not nagged on every call.
-				const { isClineCliNoticeShown, markClineCliMigrationNoticeShown } =
+				const { isAbCodeCliNoticeShown, markAbCodeCliMigrationNoticeShown } =
 					await import("./kanban-migration/notice");
 				const headlessId = `${notice.id}-headless`;
-				if (!isClineCliNoticeShown(headlessId)) {
+				if (!isAbCodeCliNoticeShown(headlessId)) {
 					writeDiagnostic(
 						`${notice.title}. ${CHOOSE_ANOTHER_PROVIDER}. Read the announcement: ${notice.url}`,
 					);
 					try {
-						markClineCliMigrationNoticeShown(undefined, headlessId);
+						markAbCodeCliMigrationNoticeShown(undefined, headlessId);
 					} catch {
 						// A read-only data dir must not fail the run.
 					}
 				}
 			}
-			if (isInteractive) clineProviderStageNotice = notice;
+			if (isInteractive) abCodeProviderStageNotice = notice;
 		}
 
 		if (!apiKey && isOAuthProvider(provider) && !isHeadless && !isInteractive) {
@@ -1124,7 +1124,7 @@ export async function runCli(): Promise<void> {
 				// A new user has no saved model: start on the first free one.
 				if (!args.model && !selectedProviderSettings?.model) {
 					providerDefaultModelId =
-						(await coreServer.resolveClineDefaultModelId()) ||
+						(await coreServer.resolveAbCodeDefaultModelId()) ||
 						providerDefaultModelId;
 				}
 			}
@@ -1162,7 +1162,7 @@ export async function runCli(): Promise<void> {
 				selectedProviderSettings?.model ??
 				providerDefaultModelId ??
 				knownModelIds[0] ??
-				CLINE_DEFAULT_MODEL_ID,
+				AB_CODE_DEFAULT_MODEL_ID,
 			apiKey: apiKey ?? "",
 			knownModels,
 			systemPrompt: await resolveSystemPrompt({
@@ -1284,7 +1284,7 @@ export async function runCli(): Promise<void> {
 				return;
 			}
 			const runInteractive = await loadInteractiveRuntimeModule();
-			const initialClineProviderSettings =
+			const initialAbCodeProviderSettings =
 				provider === "ab-code" ? selectedProviderSettings : undefined;
 			let initialNotice:
 				| import("./kanban-migration/notice").CliMigrationNotice
@@ -1295,37 +1295,37 @@ export async function runCli(): Promise<void> {
 				  ) => void)
 				| undefined;
 			const {
-				getClineCliMigrationNotice,
-				isClineCliNoticeShown,
-				markClineCliMigrationNoticeShown,
+				getAbCodeCliMigrationNotice,
+				isAbCodeCliNoticeShown,
+				markAbCodeCliMigrationNoticeShown,
 			} = await import("./kanban-migration/notice");
-			if (clineProviderStageNotice) {
+			if (abCodeProviderStageNotice) {
 				// The dialog once per stage; after that only the banner.
 				initialNotice = {
-					...clineProviderStageNotice,
-					dismissed: isClineCliNoticeShown(clineProviderStageNotice.id),
+					...abCodeProviderStageNotice,
+					dismissed: isAbCodeCliNoticeShown(abCodeProviderStageNotice.id),
 				};
 			} else if (
 				!startupTargetTakesPrecedenceOverMigrationNotice(startupTarget) &&
 				isFullTTY
 			) {
-				const { getClineProviderCapabilities } = await import(
+				const { getAbCodeProviderCapabilities } = await import(
 					"./utils/ab-code-provider-stage"
 				);
-				initialNotice = getClineCliMigrationNotice(undefined, process.env, {
+				initialNotice = getAbCodeCliMigrationNotice(undefined, process.env, {
 					activeProviderId: provider,
-					hideClinePass: !getClineProviderCapabilities().canSignUp,
+					hideAbCodePass: !getAbCodeProviderCapabilities().canSignUp,
 				});
 			}
 			if (initialNotice) {
 				markInitialNoticeShown = (notice) => {
-					markClineCliMigrationNoticeShown(undefined, notice.id);
+					markAbCodeCliMigrationNoticeShown(undefined, notice.id);
 				};
 			}
 			await runInteractive(config, userInstructionService, resumeSessionId, {
 				initialPrompt: args.prompt,
-				clineApiBaseUrl: initialClineProviderSettings?.baseUrl,
-				clineProviderSettings: initialClineProviderSettings,
+				abCodeApiBaseUrl: initialAbCodeProviderSettings?.baseUrl,
+				abCodeProviderSettings: initialAbCodeProviderSettings,
 				startupTarget,
 				initialNotice,
 				onInitialNoticeShown: markInitialNoticeShown,

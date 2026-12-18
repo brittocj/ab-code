@@ -63,14 +63,14 @@ export const AwsBedrockSettingsSchema = z.object({
 })
 
 // AB Code Provider model schema with per-model settings
-const ClineModelSchema = z.object({
+const AbCodeModelSchema = z.object({
 	id: z.string(), // The model ID is required
 })
 
 // AB Code Provider specific settings
-export const ClineSettingsSchema = z.object({
+export const AbCodeSettingsSchema = z.object({
 	// A list of the allowed models with their settings
-	models: z.array(ClineModelSchema).optional(),
+	models: z.array(AbCodeModelSchema).optional(),
 })
 
 // Vertex Provider model schema with per-model settings
@@ -113,7 +113,7 @@ const AnthropicSchema = z.object({
 const ProviderSettingsSchema = z.object({
 	OpenAiCompatible: OpenAiCompatibleSchema.optional(),
 	AwsBedrock: AwsBedrockSettingsSchema.optional(),
-	"AB Code": ClineSettingsSchema.optional(),
+	"AB Code": AbCodeSettingsSchema.optional(),
 	Vertex: VertexSettingsSchema.optional(),
 	LiteLLM: LiteLLMSchema.optional(),
 	Anthropic: AnthropicSchema.optional(),

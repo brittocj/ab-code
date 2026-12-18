@@ -12,7 +12,7 @@ import type {
 import { describe, expect, it, vi } from "vitest";
 import {
 	createAnthropicProvider,
-	createClineProvider,
+	createAbCodeProvider,
 	createOllamaProvider,
 	createOpenAICompatibleProvider,
 	withEmptyResponseRetry,
@@ -194,7 +194,7 @@ describe("openai-compatible wire format (openrouter / ab-code / custom endpoints
 						},
 					})) as typeof fetch,
 			};
-			const provider = await createClineProvider(config);
+			const provider = await createAbCodeProvider(config);
 			const events = await collect(
 				await provider.stream(
 					{ ...streamRequest(), providerId },

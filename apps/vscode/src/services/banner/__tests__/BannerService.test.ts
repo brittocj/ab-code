@@ -4,10 +4,10 @@
  */
 
 import { afterEach, beforeEach, describe, it } from "bun:test";
-import type { BannerRules } from "@shared/ClineBanner";
+import type { BannerRules } from "@shared/AbCodeBanner";
 import { expect } from "chai";
 import * as sinon from "sinon";
-import { ClineEnv, Environment } from "@/config";
+import { AbCodeEnv, Environment } from "@/config";
 import type { Controller } from "@/core/controller";
 import { StateManager } from "@/core/storage/StateManager";
 import { HostRegistryInfo } from "@/registry";

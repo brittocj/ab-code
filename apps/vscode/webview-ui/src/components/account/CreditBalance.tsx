@@ -1,6 +1,6 @@
-import { CLINE_CREDIT_PURCHASES_ENDED } from "@shared/cline-provider-stage"
+import { AB_CODE_CREDIT_PURCHASES_ENDED } from "@shared/abCode-provider-stage"
 import { VSCodeButton } from "@vscode/webview-ui-toolkit/react"
-import { useClineProviderCapabilities } from "@/hooks/useClineProviderCapabilities"
+import { useAbCodeProviderCapabilities } from "@/hooks/useAbCodeProviderCapabilities"
 import VSCodeButtonLink from "../common/VSCodeButtonLink"
 import { StyledCreditDisplay } from "./StyledCreditDisplay"
 
@@ -13,7 +13,7 @@ type CreditBalanceProps = {
 }
 
 export const CreditBalance = ({ balance, fetchCreditBalance, creditUrl, lastFetchTime, isLoading }: CreditBalanceProps) => {
-	const { canPurchase } = useClineProviderCapabilities()
+	const { canPurchase } = useAbCodeProviderCapabilities()
 	return (
 		<div
 			className="w-full flex flex-col items-center"
@@ -38,7 +38,7 @@ export const CreditBalance = ({ balance, fetchCreditBalance, creditUrl, lastFetc
 					</VSCodeButtonLink>
 				</div>
 			) : (
-				<p className="m-0 text-sm text-description">{CLINE_CREDIT_PURCHASES_ENDED}</p>
+				<p className="m-0 text-sm text-description">{AB_CODE_CREDIT_PURCHASES_ENDED}</p>
 			)}
 		</div>
 	)

@@ -8,15 +8,15 @@ import {
 	type HubProtocolMetadata,
 	isHubProtocolCompatible,
 } from "@ab-code/shared";
-import { resolveClineDataDir, resolveClineDir } from "@ab-code/shared/storage";
+import { resolveAbCodeDataDir, resolveAbCodeDir } from "@ab-code/shared/storage";
 import corePackage from "../../../package.json";
 
-declare const __CLINE_CORE_RUNTIME_BUILD_ID__: string | undefined;
-declare const __CLINE_CORE_RUNTIME_BUILD_EPOCH_MS__: number | undefined;
+declare const __AB_CODE_CORE_RUNTIME_BUILD_ID__: string | undefined;
+declare const __AB_CODE_CORE_RUNTIME_BUILD_EPOCH_MS__: number | undefined;
 
-const HUB_DISCOVERY_ENV = "CLINE_HUB_DISCOVERY_PATH";
-const HUB_BUILD_ID_ENV = "CLINE_HUB_BUILD_ID";
-const HUB_BUILD_EPOCH_ENV = "CLINE_HUB_BUILD_EPOCH_MS";
+const HUB_DISCOVERY_ENV = "AB_CODE_HUB_DISCOVERY_PATH";
+const HUB_BUILD_ID_ENV = "AB_CODE_HUB_BUILD_ID";
+const HUB_BUILD_EPOCH_ENV = "AB_CODE_HUB_BUILD_EPOCH_MS";
 const HUB_STARTUP_LOCK_MAX_AGE_MS = 30_000;
 const HUB_STARTUP_LOCK_WAIT_MS = 15_000;
 const HUB_STARTUP_LOCK_POLL_MS = 100;
@@ -125,8 +125,8 @@ export function resolveHubBuildId(): string {
 		return configured;
 	}
 	const embedded =
-		typeof __CLINE_CORE_RUNTIME_BUILD_ID__ === "string"
-			? __CLINE_CORE_RUNTIME_BUILD_ID__.trim()
+		typeof __AB_CODE_CORE_RUNTIME_BUILD_ID__ === "string"
+			? __AB_CODE_CORE_RUNTIME_BUILD_ID__.trim()
 			: "";
 	return embedded || `source-${String(corePackage.version)}`;
 }
@@ -142,9 +142,9 @@ export function resolveHubBuildEpochMs(): number | undefined {
 	if (Number.isFinite(configured) && configured > 0) {
 		return configured;
 	}
-	return typeof __CLINE_CORE_RUNTIME_BUILD_EPOCH_MS__ === "number" &&
-		Number.isFinite(__CLINE_CORE_RUNTIME_BUILD_EPOCH_MS__)
-		? __CLINE_CORE_RUNTIME_BUILD_EPOCH_MS__
+	return typeof __AB_CODE_CORE_RUNTIME_BUILD_EPOCH_MS__ === "number" &&
+		Number.isFinite(__AB_CODE_CORE_RUNTIME_BUILD_EPOCH_MS__)
+		? __AB_CODE_CORE_RUNTIME_BUILD_EPOCH_MS__
 		: undefined;
 }
 
@@ -329,7 +329,7 @@ export function resolveHubOwnerContext(
 	const discoveryPath =
 		process.env[HUB_DISCOVERY_ENV]?.trim() ||
 		join(
-			resolveClineDataDir(),
+			resolveAbCodeDataDir(),
 			"locks",
 			"hub",
 			"owners",
@@ -653,4 +653,4 @@ export function isDiscoveryFilePresent(pathname: string): boolean {
 	return existsSync(pathname);
 }
 
-export { resolveClineDataDir, resolveClineDir };
+export { resolveAbCodeDataDir, resolveAbCodeDir };

@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
-	buildClineSystemPrompt,
+	buildAbCodeSystemPrompt,
 	MODE_TAG_INSTRUCTIONS,
 	PLAN_MODE_INSTRUCTIONS,
 	PLAN_MODE_INSTRUCTIONS_MANUAL_SWITCH,
 	processWorkspaceInfo,
-} from "cline";
+} from "abCode";
 
 const BASE_OPTIONS = {
 	ide: "VS Code",
@@ -37,9 +37,9 @@ describe("processWorkspaceInfo", () => {
 	});
 });
 
-describe("buildClineSystemPrompt mode instructions", () => {
+describe("buildAbCodeSystemPrompt mode instructions", () => {
 	it("explains the user_input mode attribute in act mode", () => {
-		const prompt = buildClineSystemPrompt({ ...BASE_OPTIONS, mode: "act" });
+		const prompt = buildAbCodeSystemPrompt({ ...BASE_OPTIONS, mode: "act" });
 		expect(prompt).toContain(MODE_TAG_INSTRUCTIONS);
 		expect(prompt).toContain('<user_input mode="...">');
 		expect(prompt).toContain("<mode_notice>");
@@ -47,7 +47,7 @@ describe("buildClineSystemPrompt mode instructions", () => {
 	});
 
 	it("appends the plan-mode contract only in plan mode", () => {
-		const prompt = buildClineSystemPrompt({ ...BASE_OPTIONS, mode: "plan" });
+		const prompt = buildAbCodeSystemPrompt({ ...BASE_OPTIONS, mode: "plan" });
 		expect(prompt).toContain(MODE_TAG_INSTRUCTIONS);
 		expect(prompt).toContain(PLAN_MODE_INSTRUCTIONS);
 		// The mode-tag explanation precedes the plan contract, matching the
@@ -68,7 +68,7 @@ describe("buildClineSystemPrompt mode instructions", () => {
 	});
 
 	it("swaps in the manual-switch plan contract when the host has no switch tool", () => {
-		const prompt = buildClineSystemPrompt({
+		const prompt = buildAbCodeSystemPrompt({
 			...BASE_OPTIONS,
 			mode: "plan",
 			planModeSwitchTool: false,
@@ -81,14 +81,14 @@ describe("buildClineSystemPrompt mode instructions", () => {
 	});
 
 	it("explains mode tags when the mode defaults to act", () => {
-		expect(buildClineSystemPrompt({ ...BASE_OPTIONS })).toContain(
+		expect(buildAbCodeSystemPrompt({ ...BASE_OPTIONS })).toContain(
 			MODE_TAG_INSTRUCTIONS,
 		);
 	});
 
 	it("omits plan/act instructions in YOLO while preserving caller rules", () => {
 		const rules = "# Custom Rules\n\nAlways speak like a pirate.";
-		const prompt = buildClineSystemPrompt({
+		const prompt = buildAbCodeSystemPrompt({
 			...BASE_OPTIONS,
 			mode: "yolo",
 			rules,
@@ -102,7 +102,7 @@ describe("buildClineSystemPrompt mode instructions", () => {
 	});
 
 	it("places caller rules before the mode instructions", () => {
-		const prompt = buildClineSystemPrompt({
+		const prompt = buildAbCodeSystemPrompt({
 			...BASE_OPTIONS,
 			mode: "plan",
 			rules: "# Custom Rules\n\nAlways speak like a pirate.",
@@ -122,7 +122,7 @@ describe("buildClineSystemPrompt mode instructions", () => {
 				},
 			},
 		});
-		const prompt = buildClineSystemPrompt({
+		const prompt = buildAbCodeSystemPrompt({
 			...BASE_OPTIONS,
 			providerId: "ab-code",
 			metadata,
@@ -132,7 +132,7 @@ describe("buildClineSystemPrompt mode instructions", () => {
 	});
 
 	it("respects an explicit override prompt without injecting mode sections", () => {
-		const prompt = buildClineSystemPrompt({
+		const prompt = buildAbCodeSystemPrompt({
 			...BASE_OPTIONS,
 			mode: "plan",
 			overridePrompt: "You are a custom agent.",

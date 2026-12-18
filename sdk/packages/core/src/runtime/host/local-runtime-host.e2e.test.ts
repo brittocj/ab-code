@@ -11,7 +11,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type * as LlmsProviders from "@ab-code/llms";
 import type { AgentResult } from "@ab-code/shared";
-import { setClineDir, setHomeDir } from "@ab-code/shared/storage";
+import { setAbCodeDir, setHomeDir } from "@ab-code/shared/storage";
 import { nanoid } from "nanoid";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { deriveTitleFromPrompt } from "../../services/session-data";
@@ -276,7 +276,7 @@ class LocalFileSessionService {
 describe("LocalRuntimeHost e2e", () => {
 	const envSnapshot = {
 		HOME: process.env.HOME,
-		CLINE_DIR: process.env.CLINE_DIR,
+		AB_CODE_DIR: process.env.AB_CODE_DIR,
 	};
 	const tempDirs: string[] = [];
 	let isolatedHomeDir = "";
@@ -284,16 +284,16 @@ describe("LocalRuntimeHost e2e", () => {
 	beforeEach(() => {
 		isolatedHomeDir = mkdtempSync(join(tmpdir(), "core-session-home-"));
 		process.env.HOME = isolatedHomeDir;
-		process.env.CLINE_DIR = join(isolatedHomeDir, ".cline");
+		process.env.AB_CODE_DIR = join(isolatedHomeDir, ".abCode");
 		setHomeDir(isolatedHomeDir);
-		setClineDir(process.env.CLINE_DIR);
+		setAbCodeDir(process.env.AB_CODE_DIR);
 	});
 
 	afterEach(() => {
 		process.env.HOME = envSnapshot.HOME;
-		process.env.CLINE_DIR = envSnapshot.CLINE_DIR;
+		process.env.AB_CODE_DIR = envSnapshot.AB_CODE_DIR;
 		setHomeDir(envSnapshot.HOME ?? "~");
-		setClineDir(envSnapshot.CLINE_DIR ?? join("~", ".cline"));
+		setAbCodeDir(envSnapshot.AB_CODE_DIR ?? join("~", ".abCode"));
 		for (const dir of tempDirs.splice(0)) {
 			rmSync(dir, { recursive: true, force: true });
 		}

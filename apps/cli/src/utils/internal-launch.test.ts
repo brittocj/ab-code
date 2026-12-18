@@ -59,7 +59,7 @@ describe("internal launch helpers", () => {
 			argv: ["node", "./apps/cli/src/index.ts"],
 			execArgv: [],
 			cwd: repoRoot,
-			env: { CLINE_BUILD_ENV: "development" },
+			env: { AB_CODE_BUILD_ENV: "development" },
 		});
 
 		expect(command).toEqual({

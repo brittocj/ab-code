@@ -4,7 +4,7 @@ const state = { stage: undefined as { stage: string } | undefined, rollout: true
 
 mock.module("@/services/feature-flags", () => ({
 	featureFlagsService: {
-		getClineProviderStage: () => state.stage,
+		getAbCodeProviderStage: () => state.stage,
 		getBooleanFlagEnabled: () => state.rollout,
 	},
 }))
@@ -17,10 +17,10 @@ const { isCloudSessionsFeatureAvailable, isCloudSessionsFeatureEnabled } = await
 describe("cloud sessions feature", () => {
 	beforeEach(() => {
 		state.stage = undefined
-		delete process.env.CLINE_CLOUD_SESSIONS
+		delete process.env.AB_CODE_CLOUD_SESSIONS
 	})
 	afterEach(() => {
-		delete process.env.CLINE_CLOUD_SESSIONS
+		delete process.env.AB_CODE_CLOUD_SESSIONS
 	})
 
 	it("stays available without a AB Code provider stage", () => {
@@ -29,7 +29,7 @@ describe("cloud sessions feature", () => {
 	})
 
 	it("stops new cloud tasks in every AB Code provider stage, even with the dev override", () => {
-		process.env.CLINE_CLOUD_SESSIONS = "1"
+		process.env.AB_CODE_CLOUD_SESSIONS = "1"
 		for (const stage of ["paused", "warning", "removed"]) {
 			state.stage = { stage }
 			expect(isCloudSessionsFeatureAvailable()).toBe(false)

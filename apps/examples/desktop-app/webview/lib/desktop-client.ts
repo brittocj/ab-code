@@ -245,7 +245,7 @@ function webviewDebugLoggingEnabled(): boolean {
 	}
 	return (
 		process.env.NODE_ENV !== "production" ||
-		process.env.NEXT_PUBLIC_CLINE_DEBUG_LOGS === "1" ||
+		process.env.NEXT_PUBLIC_AB_CODE_DEBUG_LOGS === "1" ||
 		runtimeEnabled
 	);
 }

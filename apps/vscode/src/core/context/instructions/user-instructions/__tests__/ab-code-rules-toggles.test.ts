@@ -4,18 +4,18 @@ import fs from "fs/promises"
 import os from "os"
 import path from "path"
 import type { Controller } from "@/core/controller"
-import { refreshClineRulesToggles } from "../ab-code-rules"
+import { refreshAbCodeRulesToggles } from "../ab-code-rules"
 
 /**
- * Minimal Controller stub: refreshClineRulesToggles only touches the
+ * Minimal Controller stub: refreshAbCodeRulesToggles only touches the
  * stateManager toggle accessors.
  */
 function makeControllerStub(initial: {
-	globalClineRulesToggles?: Record<string, boolean>
-	localClineRulesToggles?: Record<string, boolean>
+	globalAbCodeRulesToggles?: Record<string, boolean>
+	localAbCodeRulesToggles?: Record<string, boolean>
 }) {
-	const globalState = new Map<string, unknown>([["globalClineRulesToggles", initial.globalClineRulesToggles ?? {}]])
-	const workspaceState = new Map<string, unknown>([["localClineRulesToggles", initial.localClineRulesToggles ?? {}]])
+	const globalState = new Map<string, unknown>([["globalAbCodeRulesToggles", initial.globalAbCodeRulesToggles ?? {}]])
+	const workspaceState = new Map<string, unknown>([["localAbCodeRulesToggles", initial.localAbCodeRulesToggles ?? {}]])
 	const controller = {
 		stateManager: {
 			getGlobalSettingsKey: (key: string) => globalState.get(key) ?? {},
@@ -28,39 +28,39 @@ function makeControllerStub(initial: {
 	return controller as unknown as Controller
 }
 
-describe("refreshClineRulesToggles workspace layouts", () => {
-	it("discovers rules in both .clinerules and .ab-code/rules", async () => {
+describe("refreshAbCodeRulesToggles workspace layouts", () => {
+	it("discovers rules in both .abCoderules and .ab-code/rules", async () => {
 		const workspace = await fs.mkdtemp(path.join(os.tmpdir(), "ab-code-rules-layouts-"))
 		try {
-			const legacyDir = path.join(workspace, ".clinerules")
-			const clineRulesDir = path.join(workspace, ".ab-code", "rules")
+			const legacyDir = path.join(workspace, ".abCoderules")
+			const abCodeRulesDir = path.join(workspace, ".ab-code", "rules")
 			await fs.mkdir(legacyDir, { recursive: true })
-			await fs.mkdir(clineRulesDir, { recursive: true })
+			await fs.mkdir(abCodeRulesDir, { recursive: true })
 			await fs.writeFile(path.join(legacyDir, "legacy-rule.md"), "Legacy layout rule")
-			await fs.writeFile(path.join(clineRulesDir, "new-rule.md"), "New layout rule")
+			await fs.writeFile(path.join(abCodeRulesDir, "new-rule.md"), "New layout rule")
 
 			const controller = makeControllerStub({})
-			const { localToggles } = await refreshClineRulesToggles(controller, workspace)
+			const { localToggles } = await refreshAbCodeRulesToggles(controller, workspace)
 
 			expect(localToggles).to.have.property(path.join(legacyDir, "legacy-rule.md"), true)
-			expect(localToggles).to.have.property(path.join(clineRulesDir, "new-rule.md"), true)
+			expect(localToggles).to.have.property(path.join(abCodeRulesDir, "new-rule.md"), true)
 		} finally {
 			await fs.rm(workspace, { recursive: true, force: true })
 		}
 	})
 
-	it("discovers .ab-code/rules rules when no .clinerules directory exists", async () => {
+	it("discovers .ab-code/rules rules when no .abCoderules directory exists", async () => {
 		const workspace = await fs.mkdtemp(path.join(os.tmpdir(), "ab-code-rules-newonly-"))
 		try {
-			const clineRulesDir = path.join(workspace, ".ab-code", "rules")
-			await fs.mkdir(clineRulesDir, { recursive: true })
-			await fs.writeFile(path.join(clineRulesDir, "only-rule.md"), "Only .ab-code/rules layout")
+			const abCodeRulesDir = path.join(workspace, ".ab-code", "rules")
+			await fs.mkdir(abCodeRulesDir, { recursive: true })
+			await fs.writeFile(path.join(abCodeRulesDir, "only-rule.md"), "Only .ab-code/rules layout")
 
 			const controller = makeControllerStub({})
-			const { localToggles } = await refreshClineRulesToggles(controller, workspace)
+			const { localToggles } = await refreshAbCodeRulesToggles(controller, workspace)
 
 			expect(localToggles).to.deep.equal({
-				[path.join(clineRulesDir, "only-rule.md")]: true,
+				[path.join(abCodeRulesDir, "only-rule.md")]: true,
 			})
 		} finally {
 			await fs.rm(workspace, { recursive: true, force: true })
@@ -70,25 +70,25 @@ describe("refreshClineRulesToggles workspace layouts", () => {
 	it("preserves disabled toggles per layout and prunes deleted files", async () => {
 		const workspace = await fs.mkdtemp(path.join(os.tmpdir(), "ab-code-rules-toggles-"))
 		try {
-			const legacyDir = path.join(workspace, ".clinerules")
-			const clineRulesDir = path.join(workspace, ".ab-code", "rules")
+			const legacyDir = path.join(workspace, ".abCoderules")
+			const abCodeRulesDir = path.join(workspace, ".ab-code", "rules")
 			await fs.mkdir(legacyDir, { recursive: true })
-			await fs.mkdir(clineRulesDir, { recursive: true })
+			await fs.mkdir(abCodeRulesDir, { recursive: true })
 			const legacyRule = path.join(legacyDir, "a.md")
-			const newRule = path.join(clineRulesDir, "b.md")
+			const newRule = path.join(abCodeRulesDir, "b.md")
 			// Disabled rules carry `disabled: true`, which is what the SDK loader
 			// and the panel read.
 			await fs.writeFile(legacyRule, "---\ndisabled: true\n---\nA")
 			await fs.writeFile(newRule, "---\ndisabled: true\n---\nB")
 
 			const controller = makeControllerStub({
-				localClineRulesToggles: {
+				localAbCodeRulesToggles: {
 					[legacyRule]: false,
 					[newRule]: false,
-					[path.join(clineRulesDir, "deleted.md")]: true,
+					[path.join(abCodeRulesDir, "deleted.md")]: true,
 				},
 			})
-			const { localToggles } = await refreshClineRulesToggles(controller, workspace)
+			const { localToggles } = await refreshAbCodeRulesToggles(controller, workspace)
 
 			expect(localToggles).to.deep.equal({
 				[legacyRule]: false,
@@ -99,10 +99,10 @@ describe("refreshClineRulesToggles workspace layouts", () => {
 		}
 	})
 
-	it("still excludes .clinerules workflows/hooks/skills sub-directories", async () => {
+	it("still excludes .abCoderules workflows/hooks/skills sub-directories", async () => {
 		const workspace = await fs.mkdtemp(path.join(os.tmpdir(), "ab-code-rules-excl-"))
 		try {
-			const legacyDir = path.join(workspace, ".clinerules")
+			const legacyDir = path.join(workspace, ".abCoderules")
 			await fs.mkdir(path.join(legacyDir, "workflows"), { recursive: true })
 			await fs.mkdir(path.join(legacyDir, "hooks"), { recursive: true })
 			await fs.writeFile(path.join(legacyDir, "rule.md"), "Rule")
@@ -110,7 +110,7 @@ describe("refreshClineRulesToggles workspace layouts", () => {
 			await fs.writeFile(path.join(legacyDir, "hooks", "hook.sh"), "#!/bin/sh")
 
 			const controller = makeControllerStub({})
-			const { localToggles } = await refreshClineRulesToggles(controller, workspace)
+			const { localToggles } = await refreshAbCodeRulesToggles(controller, workspace)
 
 			expect(localToggles).to.deep.equal({
 				[path.join(legacyDir, "rule.md")]: true,

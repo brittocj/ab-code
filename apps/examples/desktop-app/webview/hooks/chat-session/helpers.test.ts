@@ -138,7 +138,7 @@ describe("resolveCredentialError", () => {
 		"openai-codex",
 	])("allows OAuth-managed provider %s without a visible API key", (provider) => {
 		// OAuth credentials live in the backend provider settings store
-		// (ClinePass shares the AB Code account login), never in the webview
+		// (AbCodePass shares the AB Code account login), never in the webview
 		// config, so the pre-flight gate must not demand an API key.
 		expect(resolveCredentialError(makeConfig({ provider }))).toBeNull();
 	});

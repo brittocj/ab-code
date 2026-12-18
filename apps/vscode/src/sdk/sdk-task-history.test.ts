@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import type { McpHub } from "@/services/mcp/McpHub"
 import type { TelemetryService } from "@/services/telemetry/TelemetryService"
 import { deleteLegacyTask, readApiConversationHistory, readTaskHistory, readUiMessages } from "./legacy-state-reader"
-import { sdkMessagesToClineMessages } from "./message-translator"
+import { sdkMessagesToAbCodeMessages } from "./message-translator"
 import type { SdkSessionLifecycle } from "./sdk-session-lifecycle"
 import { type CloudHistorySource, SdkTaskHistory, sessionHistoryRecordToHistoryItem } from "./sdk-task-history"
 import type { VscodeSessionHost } from "./vscode-session-host"
@@ -123,7 +123,7 @@ describe("SdkTaskHistory", () => {
 	})
 
 	it("converts SDK persisted conversation messages to AB Code messages", () => {
-		const result = sdkMessagesToClineMessages([
+		const result = sdkMessagesToAbCodeMessages([
 			{ role: "user", content: "Build the feature" },
 			{ role: "assistant", content: [{ type: "text", text: "Done" }] },
 			{ role: "user", content: "Follow up" },
@@ -142,7 +142,7 @@ describe("SdkTaskHistory", () => {
 	})
 
 	it("includes persisted SDK message metrics for task header pricing", () => {
-		const result = sdkMessagesToClineMessages([
+		const result = sdkMessagesToAbCodeMessages([
 			{ role: "user", content: "Build the feature" },
 			{
 				role: "assistant",
@@ -175,7 +175,7 @@ describe("SdkTaskHistory", () => {
 			success: true,
 		})
 
-		const result = sdkMessagesToClineMessages([
+		const result = sdkMessagesToAbCodeMessages([
 			{ role: "user", content: "add a joke" },
 			{
 				role: "assistant",
@@ -229,7 +229,7 @@ describe("SdkTaskHistory", () => {
 			{ role: "assistant", content: [{ type: "text", text: "Implemented." }] },
 		] as never)
 
-		const result = await history.getClineMessages("task-1")
+		const result = await history.getAbCodeMessages("task-1")
 
 		expect(result).toMatchObject([
 			// The <user_input mode="..."> wrapper is stripped for display but its mode
@@ -252,7 +252,7 @@ describe("SdkTaskHistory", () => {
 			{ role: "assistant", content: [{ type: "text", text: "Phase two plan." }] },
 		] as never)
 
-		const result = await history.getClineMessages("task-1")
+		const result = await history.getAbCodeMessages("task-1")
 
 		expect(result).toContainEqual(
 			expect.objectContaining({ type: "say", say: "plan_completion_result", text: "Phase two plan." }),
@@ -275,7 +275,7 @@ describe("SdkTaskHistory", () => {
 			{ role: "assistant", content: [{ type: "text", text: "Implemented." }] },
 		] as never)
 
-		const result = await history.getClineMessages("task-1")
+		const result = await history.getAbCodeMessages("task-1")
 
 		expect(result.filter((m) => m.say === "user_feedback")).toHaveLength(0)
 		expect(result.map((m) => m.text).join("\n")).not.toContain("The user approved switching to act mode")
@@ -296,7 +296,7 @@ describe("SdkTaskHistory", () => {
 			{ role: "assistant", content: [{ type: "text", text: "Finished." }] },
 		] as never)
 
-		const result = await history.getClineMessages("task-1")
+		const result = await history.getAbCodeMessages("task-1")
 
 		expect(result.filter((m) => m.say === "user_feedback")).toHaveLength(0)
 		expect(result.map((m) => m.text).join("\n")).not.toContain("[TASK RESUMPTION]")
@@ -312,7 +312,7 @@ describe("SdkTaskHistory", () => {
 			{ role: "assistant", content: [{ type: "text", text: "Final answer." }] },
 		] as never)
 
-		const result = await history.getClineMessages("task-1")
+		const result = await history.getAbCodeMessages("task-1")
 
 		expect(result).toContainEqual(expect.objectContaining({ type: "say", say: "completion_result", text: "Final answer." }))
 	})
@@ -331,7 +331,7 @@ describe("SdkTaskHistory", () => {
 				{ role: "assistant", content: [{ type: "text", text: "Dangling partial answer" }] },
 			] as never)
 
-			const result = await history.getClineMessages("task-1")
+			const result = await history.getAbCodeMessages("task-1")
 
 			expect(result).toContainEqual(expect.objectContaining({ type: "say", say: "text", text: "Dangling partial answer" }))
 			expect(result.filter((m) => m.say === "completion_result" || m.say === "plan_completion_result")).toHaveLength(0)
@@ -345,14 +345,14 @@ describe("SdkTaskHistory", () => {
 			{ role: "assistant", content: [{ type: "text", text: "Answer of unknown outcome" }] },
 		] as never)
 
-		const result = await history.getClineMessages("task-without-record")
+		const result = await history.getAbCodeMessages("task-without-record")
 
 		expect(result).toContainEqual(expect.objectContaining({ type: "say", say: "text", text: "Answer of unknown outcome" }))
 		expect(result.filter((m) => m.say === "completion_result" || m.say === "plan_completion_result")).toHaveLength(0)
 	})
 
 	it("does not retag a transcript that ends on a dangling tool call", () => {
-		const result = sdkMessagesToClineMessages([
+		const result = sdkMessagesToAbCodeMessages([
 			{ role: "user", content: "do the thing" },
 			{
 				role: "assistant",
@@ -597,7 +597,7 @@ describe("SdkTaskHistory", () => {
 		legacyStateReaderMock.uiMessages = [{ ts: 1, type: "say", say: "task", text: "legacy prompt" }]
 		const { history, startSession } = makeHistory([])
 
-		const messages = await history.getClineMessages("legacy-task")
+		const messages = await history.getAbCodeMessages("legacy-task")
 
 		expect(readUiMessages).toHaveBeenCalledWith("legacy-task", undefined)
 		expect(messages).toEqual(legacyStateReaderMock.uiMessages)
@@ -651,13 +651,13 @@ describe("SdkTaskHistory", () => {
 			},
 		]
 
-		const clineMessages = await history.getClineMessages("legacy-task")
+		const abCodeMessages = await history.getAbCodeMessages("legacy-task")
 		const resumeMessages = await history.getLegacyResumeInitialMessages("legacy-task", fallbackMessages)
 
 		expect(readUiMessages).toHaveBeenCalledWith("legacy-task", undefined)
 		expect(readApiConversationHistory).not.toHaveBeenCalled()
 		expect(readMessages).toHaveBeenCalledWith("legacy-task")
-		expect(clineMessages).toEqual([
+		expect(abCodeMessages).toEqual([
 			{ ts: 1, type: "say", say: "task", text: "old legacy UI" },
 			expect.objectContaining({ text: "new SDK answer" }),
 			expect.objectContaining({ type: "ask", ask: "completion_result" }),

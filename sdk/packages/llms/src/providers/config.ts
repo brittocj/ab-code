@@ -276,7 +276,7 @@ export interface ModelCatalogConfig {
 	 * Include models that are only valid for AB Code Cloud sessions.
 	 * Defaults to false; cloud-inclusive and local catalogs use separate caches.
 	 */
-	includeClineCloudModels?: boolean;
+	includeAbCodeCloudModels?: boolean;
 	/** Fetch provider-private models when auth is available */
 	loadPrivateOnAuth?: boolean;
 	/** Catalog endpoint URL */

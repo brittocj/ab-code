@@ -5,7 +5,7 @@ import type { UpdateApiConfigurationRequestNew } from "@/shared/proto/index.ab_c
 import { Logger } from "@/shared/services/Logger"
 import type { Secrets } from "@/shared/storage/state-keys"
 import type { Controller } from "../index"
-import { clearOrganizationForClinePassProviderSelection } from "./handleAbCodePassProviderSelection"
+import { clearOrganizationForAbCodePassProviderSelection } from "./handleAbCodePassProviderSelection"
 import { normalizeProviderSwitchModel } from "./providerSwitchNormalization"
 import { createTaskApiModelShim, resolveActiveModelIdFromApiConfiguration } from "./taskApiModel"
 
@@ -148,7 +148,7 @@ export async function updateApiConfiguration(controller: Controller, request: Up
 					options,
 				),
 			)
-			clearOrganizationForClinePassProviderSelection(controller, controller.stateManager.getApiConfiguration())
+			clearOrganizationForAbCodePassProviderSelection(controller, controller.stateManager.getApiConfiguration())
 		}
 
 		// Update the task's API model shim if there's an active task

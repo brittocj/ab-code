@@ -1,11 +1,11 @@
 import { VSCodeButton } from "@vscode/webview-ui-toolkit/react"
 import { useState } from "react"
-import { useClineAuth } from "@/context/ClineAuthContext"
+import { useAbCodeAuth } from "@/context/AbCodeAuthContext"
 
-const ORG_CLINE_PASS_RESTRICTION_MESSAGE = "Organization accounts cannot use ClinePass subscriptions."
+const ORG_AB_CODE_PASS_RESTRICTION_MESSAGE = "Organization accounts cannot use AbCodePass subscriptions."
 
-const OrgClinePassRestrictionError = () => {
-	const { accountSwitch, switchOrganization } = useClineAuth()
+const OrgAbCodePassRestrictionError = () => {
+	const { accountSwitch, switchOrganization } = useAbCodeAuth()
 	const isSwitching = !!accountSwitch
 	const [didSwitch, setDidSwitch] = useState(false)
 	const [error, setError] = useState<string | undefined>()
@@ -25,9 +25,9 @@ const OrgClinePassRestrictionError = () => {
 		<div
 			className="p-2 border-none rounded-md mb-2 bg-(--vscode-textBlockQuote-background)"
 			data-testid="org-ab-code-pass-restriction-error">
-			<div className="text-error mb-2">Organization account cannot use ClinePass</div>
+			<div className="text-error mb-2">Organization account cannot use AbCodePass</div>
 			<div className="text-(--vscode-descriptionForeground) text-xs wrap-anywhere">
-				{ORG_CLINE_PASS_RESTRICTION_MESSAGE}
+				{ORG_AB_CODE_PASS_RESTRICTION_MESSAGE}
 			</div>
 			<VSCodeButton className="w-full mt-3" disabled={isSwitching || didSwitch} onClick={handleSwitchToPersonalAccount}>
 				{isSwitching ? "Switching..." : didSwitch ? "Switched to personal account" : "Switch to personal account"}
@@ -40,5 +40,5 @@ const OrgClinePassRestrictionError = () => {
 	)
 }
 
-export { ORG_CLINE_PASS_RESTRICTION_MESSAGE }
-export default OrgClinePassRestrictionError
+export { ORG_AB_CODE_PASS_RESTRICTION_MESSAGE }
+export default OrgAbCodePassRestrictionError

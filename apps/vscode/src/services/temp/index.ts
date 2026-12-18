@@ -1,1 +1,1 @@
-export { ClineTempManager } from "./AbCodeTempManager"
+export { AbCodeTempManager } from "./AbCodeTempManager"

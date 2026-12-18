@@ -17,7 +17,7 @@ const SKILLS_PACKAGE = SKILLS_CLI_PACKAGE;
 // own agent. `use` is intentionally excluded: without --agent it prints the
 // generated prompt to stdout, whereas adding --agent would launch that agent
 // interactively instead — not what someone scoping to AB Code would expect.
-const CLINE_SCOPED_SUBCOMMANDS = new Set([
+const AB_CODE_SCOPED_SUBCOMMANDS = new Set([
 	"add",
 	"install",
 	"i",
@@ -81,7 +81,7 @@ export function buildSkillsArgs(userArgs: readonly string[]): string[] {
 	normalizeSkillsSubcommandAliases(args);
 	if (
 		subcommand &&
-		CLINE_SCOPED_SUBCOMMANDS.has(subcommand) &&
+		AB_CODE_SCOPED_SUBCOMMANDS.has(subcommand) &&
 		!hasAgentFlag(args)
 	) {
 		args.push("--agent", "ab-code");

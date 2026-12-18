@@ -14,7 +14,7 @@ import {
 	useRef,
 	useState,
 } from "react";
-import { ClineProviderStageNotice } from "@/components/ab-code-provider-stage-notice";
+import { AbCodeProviderStageNotice } from "@/components/ab-code-provider-stage-notice";
 import { AgentHeader } from "@/components/agent-header";
 import { AgentSidebar } from "@/components/agent-sidebar";
 import { HubStartupScreen } from "@/components/hub-startup-screen";
@@ -3302,7 +3302,7 @@ function ChatThreadPane({
 	if (workspaceTrust.status === "untrusted") {
 		return (
 			<WorkspaceTrustGate
-				onDecline={
+				onDeabCode={
 					sessionId || historySession ? undefined : () => void selectChat()
 				}
 				onTrust={workspaceTrust.trust}
@@ -3384,7 +3384,7 @@ function ChatThreadPane({
 
 	return (
 		<WorkspaceProvider value={workspaceContextValue}>
-			<ClineProviderStageNotice
+			<AbCodeProviderStageNotice
 				provider={config.provider}
 				visible={stageNoticeVisible && !isCloudSession}
 				onConfigure={() => onOpenModelSettings?.()}

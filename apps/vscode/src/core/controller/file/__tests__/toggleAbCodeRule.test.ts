@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from "bun:test"
-import { RuleScope, ToggleClineRuleRequest } from "@shared/proto/ab-code/file"
+import { RuleScope, ToggleAbCodeRuleRequest } from "@shared/proto/ab-code/file"
 import fs from "fs/promises"
 import os from "os"
 import path from "path"
@@ -7,7 +7,7 @@ import sinon from "sinon"
 import { parseYamlFrontmatter, readSdkEnabledState } from "@/core/context/instructions/user-instructions/frontmatter"
 import { HostProvider } from "@/hosts/host-provider"
 import { setVscodeHostProviderMock } from "@/test/host-provider-test-utils"
-import { toggleClineRule } from "../toggleAbCodeRule"
+import { toggleAbCodeRule } from "../toggleAbCodeRule"
 
 let sandbox: sinon.SinonSandbox
 let workspace: string
@@ -15,7 +15,7 @@ let workspace: string
 beforeEach(async () => {
 	sandbox = sinon.createSandbox()
 	workspace = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), "ab-code-toggle-rule-test-")))
-	await fs.mkdir(path.join(workspace, ".clinerules"), { recursive: true })
+	await fs.mkdir(path.join(workspace, ".abCoderules"), { recursive: true })
 	setVscodeHostProviderMock()
 	// A fresh array per call: getCwd() consumes the array it receives with shift().
 	sandbox.stub(HostProvider, "workspace").get(() => ({
@@ -32,10 +32,10 @@ afterEach(async () => {
 function createController() {
 	const localToggles: Record<string, boolean> = {}
 	const globalState = new Map<string, unknown>([
-		["globalClineRulesToggles", {}],
+		["globalAbCodeRulesToggles", {}],
 		["remoteRulesToggles", {}],
 	])
-	const workspaceState = new Map<string, unknown>([["localClineRulesToggles", localToggles]])
+	const workspaceState = new Map<string, unknown>([["localAbCodeRulesToggles", localToggles]])
 
 	return {
 		controller: {
@@ -51,23 +51,23 @@ function createController() {
 	}
 }
 
-describe("toggleClineRule", () => {
+describe("toggleAbCodeRule", () => {
 	it("persists a workspace rule toggle in both extension state and the rule file the SDK reads", async () => {
-		const rulePath = path.join(workspace, ".clinerules", "project-rule.md")
+		const rulePath = path.join(workspace, ".abCoderules", "project-rule.md")
 		await fs.writeFile(rulePath, "Follow this rule")
 		const { controller, localToggles } = createController()
 
-		await toggleClineRule(
+		await toggleAbCodeRule(
 			controller as never,
-			ToggleClineRuleRequest.create({ scope: RuleScope.LOCAL, rulePath, enabled: false }),
+			ToggleAbCodeRuleRequest.create({ scope: RuleScope.LOCAL, rulePath, enabled: false }),
 		)
 
 		expect(localToggles[rulePath]).toBe(false)
 		expect(parseYamlFrontmatter(await fs.readFile(rulePath, "utf-8")).data.disabled).toBe(true)
 
-		await toggleClineRule(
+		await toggleAbCodeRule(
 			controller as never,
-			ToggleClineRuleRequest.create({ scope: RuleScope.LOCAL, rulePath, enabled: true }),
+			ToggleAbCodeRuleRequest.create({ scope: RuleScope.LOCAL, rulePath, enabled: true }),
 		)
 
 		expect(localToggles[rulePath]).toBe(true)
@@ -80,9 +80,9 @@ describe("toggleClineRule", () => {
 		await fs.writeFile(rulePath, "New layout rule")
 		const { controller } = createController()
 
-		await toggleClineRule(
+		await toggleAbCodeRule(
 			controller as never,
-			ToggleClineRuleRequest.create({ scope: RuleScope.LOCAL, rulePath, enabled: false }),
+			ToggleAbCodeRuleRequest.create({ scope: RuleScope.LOCAL, rulePath, enabled: false }),
 		)
 
 		expect(parseYamlFrontmatter(await fs.readFile(rulePath, "utf-8")).data.disabled).toBe(true)
@@ -93,9 +93,9 @@ describe("toggleClineRule", () => {
 		await fs.writeFile(rulePath, "Not a rule")
 		const { controller, localToggles } = createController()
 
-		await toggleClineRule(
+		await toggleAbCodeRule(
 			controller as never,
-			ToggleClineRuleRequest.create({ scope: RuleScope.LOCAL, rulePath, enabled: false }),
+			ToggleAbCodeRuleRequest.create({ scope: RuleScope.LOCAL, rulePath, enabled: false }),
 		)
 
 		expect(localToggles[rulePath]).toBe(false)
@@ -103,18 +103,18 @@ describe("toggleClineRule", () => {
 	})
 
 	it("reverts the state toggle when the rule file cannot be written", async () => {
-		const rulePath = path.join(workspace, ".clinerules", "read-only.md")
+		const rulePath = path.join(workspace, ".abCoderules", "read-only.md")
 		await fs.writeFile(rulePath, "Locked rule")
 		await fs.chmod(rulePath, 0o444)
 		const { controller, localToggles } = createController()
 		try {
-			const response = await toggleClineRule(
+			const response = await toggleAbCodeRule(
 				controller as never,
-				ToggleClineRuleRequest.create({ scope: RuleScope.LOCAL, rulePath, enabled: false }),
+				ToggleAbCodeRuleRequest.create({ scope: RuleScope.LOCAL, rulePath, enabled: false }),
 			)
 
 			expect(localToggles[rulePath]).toBe(true)
-			expect(response.localClineRulesToggles?.toggles[rulePath]).toBe(true)
+			expect(response.localAbCodeRulesToggles?.toggles[rulePath]).toBe(true)
 			expect(await fs.readFile(rulePath, "utf-8")).toBe("Locked rule")
 		} finally {
 			await fs.chmod(rulePath, 0o644)
@@ -122,60 +122,60 @@ describe("toggleClineRule", () => {
 	})
 
 	it("reverts the state toggle when malformed frontmatter prevents a safe edit", async () => {
-		const rulePath = path.join(workspace, ".clinerules", "broken.md")
+		const rulePath = path.join(workspace, ".abCoderules", "broken.md")
 		const content = "---\npaths: [invalid\n---\nBody"
 		await fs.writeFile(rulePath, content)
 		const { controller, localToggles } = createController()
 
-		const response = await toggleClineRule(
+		const response = await toggleAbCodeRule(
 			controller as never,
-			ToggleClineRuleRequest.create({ scope: RuleScope.LOCAL, rulePath, enabled: false }),
+			ToggleAbCodeRuleRequest.create({ scope: RuleScope.LOCAL, rulePath, enabled: false }),
 		)
 
 		expect(localToggles[rulePath]).toBe(true)
-		expect(response.localClineRulesToggles?.toggles[rulePath]).toBe(true)
+		expect(response.localAbCodeRulesToggles?.toggles[rulePath]).toBe(true)
 		expect(await fs.readFile(rulePath, "utf-8")).toBe(content)
 	})
 
 	it("re-enables a rule whose legacy enabled: false value is on the next line", async () => {
-		const rulePath = path.join(workspace, ".clinerules", "split-enabled.md")
+		const rulePath = path.join(workspace, ".abCoderules", "split-enabled.md")
 		await fs.writeFile(rulePath, ["---", "disabled: true", "enabled:", "  false", "---", "Body"].join("\n"))
 		const { controller, localToggles } = createController()
 		localToggles[rulePath] = false
 
-		const response = await toggleClineRule(
+		const response = await toggleAbCodeRule(
 			controller as never,
-			ToggleClineRuleRequest.create({ scope: RuleScope.LOCAL, rulePath, enabled: true }),
+			ToggleAbCodeRuleRequest.create({ scope: RuleScope.LOCAL, rulePath, enabled: true }),
 		)
 
-		expect(response.localClineRulesToggles?.toggles[rulePath]).toBe(true)
+		expect(response.localAbCodeRulesToggles?.toggles[rulePath]).toBe(true)
 		expect(readSdkEnabledState(await fs.readFile(rulePath, "utf-8"))).toBe(true)
 	})
 
 	it("reverts instead of reporting success when the SDK would still not load the rule as requested", async () => {
-		const rulePath = path.join(workspace, ".clinerules", "non-boolean.md")
+		const rulePath = path.join(workspace, ".abCoderules", "non-boolean.md")
 		const content = ["---", "disabled: [", "  true,", "]", "---", "Body"].join("\n")
 		await fs.writeFile(rulePath, content)
 		const { controller, localToggles } = createController()
 
-		const response = await toggleClineRule(
+		const response = await toggleAbCodeRule(
 			controller as never,
-			ToggleClineRuleRequest.create({ scope: RuleScope.LOCAL, rulePath, enabled: false }),
+			ToggleAbCodeRuleRequest.create({ scope: RuleScope.LOCAL, rulePath, enabled: false }),
 		)
 
-		expect(response.localClineRulesToggles?.toggles[rulePath]).toBe(true)
+		expect(response.localAbCodeRulesToggles?.toggles[rulePath]).toBe(true)
 		expect(localToggles[rulePath]).toBe(true)
 		expect(await fs.readFile(rulePath, "utf-8")).toBe(content)
 	})
 
-	it("does not write frontmatter into non-rule files that happen to live in .clinerules", async () => {
-		const rulePath = path.join(workspace, ".clinerules", "notes.json")
+	it("does not write frontmatter into non-rule files that happen to live in .abCoderules", async () => {
+		const rulePath = path.join(workspace, ".abCoderules", "notes.json")
 		await fs.writeFile(rulePath, "{}")
 		const { controller } = createController()
 
-		await toggleClineRule(
+		await toggleAbCodeRule(
 			controller as never,
-			ToggleClineRuleRequest.create({ scope: RuleScope.LOCAL, rulePath, enabled: false }),
+			ToggleAbCodeRuleRequest.create({ scope: RuleScope.LOCAL, rulePath, enabled: false }),
 		)
 
 		expect(await fs.readFile(rulePath, "utf-8")).toBe("{}")

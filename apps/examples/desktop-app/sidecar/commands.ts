@@ -22,7 +22,7 @@ import {
 } from "node:path";
 import { promisify } from "node:util";
 import type {
-	ClineAccountActionRequest,
+	AbCodeAccountActionRequest,
 	CoreSettingsSnapshot,
 	ProviderCapability,
 	ProviderClient,
@@ -33,14 +33,14 @@ import type {
 	SaveProviderSettingsActionRequest,
 } from "@ab-code/core";
 import {
-	ClineAccountService,
-	type ClineAccountUser,
+	AbCodeAccountService,
+	type AbCodeAccountUser,
 	clearAccountTelemetryIdentity,
 	createConfiguredStreamingTranscriptionSession,
 	createHubMcpApi,
 	createHubProvidersApi,
 	createUserInstructionConfigService,
-	executeClineAccountAction,
+	executeAbCodeAccountAction,
 	getCoreBuiltinToolCatalog,
 	getLocalTranscriptionModels,
 	getProviderAuthHandler,
@@ -49,11 +49,11 @@ import {
 	listHookConfigFiles,
 	normalizeOAuthProvider,
 	ProviderSettingsManager,
-	persistClineAccountTelemetryIdentity,
+	persistAbCodeAccountTelemetryIdentity,
 	RemoteEnvironmentService,
 	readGlobalSettings,
 	readSessionCheckpointHistory,
-	resolveClineAccountTelemetryIdentity,
+	resolveAbCodeAccountTelemetryIdentity,
 	resolveSessionBackend,
 	resolveAgentConfigSearchPaths as resolveSharedAgentConfigSearchPaths,
 	SESSION_IMPORT_TOOLS,
@@ -70,10 +70,10 @@ import {
 import { CloudSessionApi } from "@ab-code/core/cloud";
 import { resolveAudioTranscriptionRoute } from "@ab-code/llms";
 import {
-	CLINE_DEFAULT_MODEL_ID,
+	AB_CODE_DEFAULT_MODEL_ID,
 	formatSessionSearchPreview,
 	formatSessionSearchTitle,
-	getClineEnvironmentConfig,
+	getAbCodeEnvironmentConfig,
 	isCanonicalBase64,
 	ONE_TIME_SCHEDULE_CRON_PATTERN,
 	ONE_TIME_SCHEDULE_RUN_AT_METADATA_KEY,
@@ -84,21 +84,21 @@ import { readFileSyncStrippingUtf8Bom } from "@ab-code/shared/node";
 import {
 	isWorkspaceTrusted,
 	resolveChatWorkspacePath,
-	resolveClineDir,
+	resolveAbCodeDir,
 	trustWorkspace,
 } from "@ab-code/shared/storage";
 import { z } from "zod";
 import packageJson from "../package.json";
-import { CLINE_ACCOUNT_NOT_AUTHENTICATED_RESULT } from "../webview/lib/ab-code-account-state";
+import { AB_CODE_ACCOUNT_NOT_AUTHENTICATED_RESULT } from "../webview/lib/ab-code-account-state";
 import {
-	assertClineProviderAvailable,
-	clineProviderCapabilities,
+	assertAbCodeProviderAvailable,
+	abCodeProviderCapabilities,
 } from "../webview/lib/ab-code-provider-stage";
 import { MAX_RECORDED_AUDIO_BYTES } from "../webview/lib/voice-input-limits";
 import {
-	getClineAccountId,
-	getClineApiBaseUrl,
-	resolveFreshClineAuthToken,
+	getAbCodeAccountId,
+	getAbCodeApiBaseUrl,
+	resolveFreshAbCodeAuthToken,
 } from "./ab-code-auth";
 import { resolveDesktopTelemetryUser } from "./client-context";
 import {
@@ -106,8 +106,8 @@ import {
 	resetCloudSessionManager,
 } from "./cloud-sessions";
 import {
-	listClineGitHubRepositories,
-	listClineIntegrations,
+	listAbCodeGitHubRepositories,
+	listAbCodeIntegrations,
 	resolveGitHubInstallUrl,
 } from "./commands-integrations";
 import {
@@ -522,16 +522,16 @@ function syncAccountContextFromResult(
 	result: unknown,
 ): void {
 	if (operation === "fetchMe") {
-		const user = result as ClineAccountUser | undefined;
+		const user = result as AbCodeAccountUser | undefined;
 		if (user?.id) {
-			const identity = resolveClineAccountTelemetryIdentity(user);
+			const identity = resolveAbCodeAccountTelemetryIdentity(user);
 			ctx.telemetryUser = resolveDesktopTelemetryUser({
 				accountId: identity.id,
 				email: identity.email,
 				organizationId: identity.organizationId,
 			});
 			identifyAccount(ctx.telemetry, identity);
-			persistClineAccountTelemetryIdentity(manager, identity);
+			persistAbCodeAccountTelemetryIdentity(manager, identity);
 			void identifyDesktopFeatureFlagsAccount(
 				{ id: user.id, email: user.email },
 				{ logger: ctx.logger, telemetry: ctx.telemetry },
@@ -977,9 +977,9 @@ async function listGitBranches(
 	return { current, branches };
 }
 
-/** Where task worktrees live; honors `CLINE_DIR` like the rest of the AB Code dir. */
+/** Where task worktrees live; honors `AB_CODE_DIR` like the rest of the AB Code dir. */
 function taskWorktreesRoot(): string {
-	return join(resolveClineDir(), "worktrees");
+	return join(resolveAbCodeDir(), "worktrees");
 }
 
 /**
@@ -1307,11 +1307,11 @@ async function handleRoutineScheduleCommand(
 		return (reply.payload ?? {}) as Record<string, unknown>;
 	};
 	const assertScheduleProviderAvailable = async (providerId: unknown) => {
-		const { clineProviderStage } = await refreshDesktopFeatureFlags({
+		const { abCodeProviderStage } = await refreshDesktopFeatureFlags({
 			logger: ctx.logger,
 			telemetry: ctx.telemetry,
 		});
-		assertClineProviderAvailable(clineProviderStage, String(providerId ?? ""));
+		assertAbCodeProviderAvailable(abCodeProviderStage, String(providerId ?? ""));
 	};
 	if (command === "list_routine_schedules") {
 		const [schedules, activeExecutions, upcomingRuns, lastExecutions] =
@@ -1384,7 +1384,7 @@ async function handleRoutineScheduleCommand(
 			prompt,
 			modelSelection: {
 				providerId,
-				modelId: asTrimmedString(args?.model) ?? CLINE_DEFAULT_MODEL_ID,
+				modelId: asTrimmedString(args?.model) ?? AB_CODE_DEFAULT_MODEL_ID,
 			},
 			mode: readHubScheduleMode(args, "yolo"),
 			workspaceRoot,
@@ -1420,7 +1420,7 @@ async function handleRoutineScheduleCommand(
 			prompt,
 			modelSelection: {
 				providerId,
-				modelId: asTrimmedString(args?.model) ?? CLINE_DEFAULT_MODEL_ID,
+				modelId: asTrimmedString(args?.model) ?? AB_CODE_DEFAULT_MODEL_ID,
 			},
 			...(mode === undefined ? {} : { mode }),
 			workspaceRoot,
@@ -2270,7 +2270,7 @@ export async function handleCommand(
 				"Artifact access is not available for local sessions yet.",
 			);
 		}
-		const accountId = getClineAccountId();
+		const accountId = getAbCodeAccountId();
 		try {
 			return await cloud.getArtifactDownloadUrl(sessionId, artifactId);
 		} catch (error) {
@@ -2282,16 +2282,16 @@ export async function handleCommand(
 		}
 		// A busy older Hub stays running during upgrades; do not interrupt its sessions.
 		const checkAccount = () => {
-			if (!accountId || getClineAccountId() !== accountId) {
+			if (!accountId || getAbCodeAccountId() !== accountId) {
 				throw new Error("AB Code account changed during artifact access");
 			}
 		};
 		checkAccount();
 		const api = new CloudSessionApi({
-			apiBaseUrl: getClineApiBaseUrl().replace(/\/api\/v1\/*$/, ""),
-			appBaseUrl: getClineEnvironmentConfig().appBaseUrl,
+			apiBaseUrl: getAbCodeApiBaseUrl().replace(/\/api\/v1\/*$/, ""),
+			appBaseUrl: getAbCodeEnvironmentConfig().appBaseUrl,
 			getAuthToken: async () => {
-				const token = await resolveFreshClineAuthToken(
+				const token = await resolveFreshAbCodeAuthToken(
 					new ProviderSettingsManager(),
 					ctx,
 				);
@@ -2407,7 +2407,7 @@ export async function handleCommand(
 			telemetry: ctx.telemetry,
 		});
 		if (
-			!clineProviderCapabilities(snapshot.clineProviderStage).canUseConnectors
+			!abCodeProviderCapabilities(snapshot.abCodeProviderStage).canUseConnectors
 		) {
 			// The status check uninstalls saved connectors in this stage.
 			void getComposioStatus({ logger: ctx.logger }).catch(() => undefined);
@@ -2753,7 +2753,7 @@ export async function handleCommand(
 		// the caller sends no selection, use the app default like other
 		// server-started sessions do.
 		const provider = asTrimmedString(args?.provider) ?? "ab-code";
-		const model = asTrimmedString(args?.model) ?? CLINE_DEFAULT_MODEL_ID;
+		const model = asTrimmedString(args?.model) ?? AB_CODE_DEFAULT_MODEL_ID;
 		const results = await importer.importMany(
 			requests,
 			(result, index) => {
@@ -2992,7 +2992,7 @@ export async function handleCommand(
 	}
 
 	// ── AB Code account ──────────────────────────────────────────────────
-	if (command === "cline_account") {
+	if (command === "abCode_account") {
 		const operation = String(args?.operation ?? "").trim();
 		if (!operation) throw new Error("operation is required");
 		const manager = new ProviderSettingsManager();
@@ -3000,23 +3000,23 @@ export async function handleCommand(
 		// token up front and return a typed result the webview can act on
 		// instead of letting the account service throw a generic error that
 		// would be captured as error telemetry and shown raw to the user.
-		const authToken = await resolveFreshClineAuthToken(manager, ctx);
+		const authToken = await resolveFreshAbCodeAuthToken(manager, ctx);
 		if (!authToken) {
 			// Backstop for credentials that go away without a settings write —
 			// an expired or server-revoked token. Explicit sign-out is handled
 			// at its source in `save_provider_settings`; this catches the rest
 			// so a stale account never keeps serving its rollout cohort.
 			syncSignedOutAccountContext(ctx);
-			return CLINE_ACCOUNT_NOT_AUTHENTICATED_RESULT;
+			return AB_CODE_ACCOUNT_NOT_AUTHENTICATED_RESULT;
 		}
 		const settings = manager.getProviderSettings("ab-code");
-		const accountService = new ClineAccountService({
+		const accountService = new AbCodeAccountService({
 			apiBaseUrl:
-				settings?.baseUrl?.trim() || getClineEnvironmentConfig().apiBaseUrl,
+				settings?.baseUrl?.trim() || getAbCodeEnvironmentConfig().apiBaseUrl,
 			getAuthToken: async () => authToken,
 		});
-		const result = await executeClineAccountAction(
-			args as ClineAccountActionRequest,
+		const result = await executeAbCodeAccountAction(
+			args as AbCodeAccountActionRequest,
 			accountService,
 		);
 		if (operation === "switchAccount") {
@@ -3037,17 +3037,17 @@ export async function handleCommand(
 	}
 
 	// ── AB Code integrations (GitHub App) ────────────────────────────────
-	if (command === "cline_integrations") {
+	if (command === "abCode_integrations") {
 		const operation = String(args?.operation ?? "").trim();
 		if (!operation) throw new Error("operation is required");
 		const manager = new ProviderSettingsManager();
 
-		const authToken = await resolveFreshClineAuthToken(manager, ctx);
+		const authToken = await resolveFreshAbCodeAuthToken(manager, ctx);
 		if (!authToken) {
-			return CLINE_ACCOUNT_NOT_AUTHENTICATED_RESULT;
+			return AB_CODE_ACCOUNT_NOT_AUTHENTICATED_RESULT;
 		}
 		const settings = manager.getProviderSettings("ab-code");
-		const environment = getClineEnvironmentConfig();
+		const environment = getAbCodeEnvironmentConfig();
 		const requestOptions = {
 			apiBaseUrl: settings?.baseUrl?.trim() || environment.apiBaseUrl,
 			appBaseUrl: environment.appBaseUrl,
@@ -3055,9 +3055,9 @@ export async function handleCommand(
 		};
 		switch (operation) {
 			case "list":
-				return await listClineIntegrations(requestOptions);
+				return await listAbCodeIntegrations(requestOptions);
 			case "listGitHubRepositories":
-				return await listClineGitHubRepositories(requestOptions);
+				return await listAbCodeGitHubRepositories(requestOptions);
 			case "githubInstallUrl":
 				return await resolveGitHubInstallUrl(requestOptions);
 			default:
@@ -3117,7 +3117,7 @@ export async function handleCommand(
 	// ── Provider management ────────────────────────────────────────────
 	if (command === "list_provider_catalog") {
 		const providers = createHubProvidersApi(await ensureSharedHubClient(ctx));
-		return await providers.list({ isClinePassEnabled: true });
+		return await providers.list({ isAbCodePassEnabled: true });
 	}
 	if (command === "list_transcription_models") {
 		const manager = new ProviderSettingsManager();
@@ -3133,7 +3133,7 @@ export async function handleCommand(
 			providerId: String(args?.provider ?? "").trim(),
 		});
 	}
-	if (command === "list_cline_recommended_models") {
+	if (command === "list_abCode_recommended_models") {
 		return await createHubProvidersApi(
 			await ensureSharedHubClient(ctx),
 		).recommendedModels();
@@ -3275,14 +3275,14 @@ export async function handleCommand(
 	}
 	if (command === "save_provider_settings") {
 		const providers = createHubProvidersApi(await ensureSharedHubClient(ctx));
-		const { clineCredentialsChanged, ...saved } = await providers.saveSettings({
+		const { abCodeCredentialsChanged, ...saved } = await providers.saveSettings({
 			...readProviderSettingsUpdate(args),
 			providerId: String(args?.provider ?? "").trim(),
 			enabled: typeof args?.enabled === "boolean" ? args.enabled : undefined,
 			apiKey: typeof args?.api_key === "string" ? args.api_key : undefined,
 			baseUrl: typeof args?.base_url === "string" ? args.base_url : undefined,
 		});
-		if (clineCredentialsChanged) {
+		if (abCodeCredentialsChanged) {
 			// Reset also notifies viewers; ordinary preference changes keep the view.
 			await resetCloudSessionManager(ctx);
 		}

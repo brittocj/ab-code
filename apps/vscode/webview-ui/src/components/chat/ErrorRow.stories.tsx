@@ -1,4 +1,4 @@
-import type { ClineMessage } from "@shared/ExtensionMessage";
+import type { AbCodeMessage } from "@shared/ExtensionMessage";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useMemo } from "react";
 import { expect, userEvent, within } from "storybook/test";
@@ -7,8 +7,8 @@ import ErrorRow from "./ErrorRow";
 
 // Mock data factories
 const createMockMessage = (
-	overrides: Partial<ClineMessage> = {},
-): ClineMessage => ({
+	overrides: Partial<AbCodeMessage> = {},
+): AbCodeMessage => ({
 	ts: Date.now(),
 	type: "say",
 	say: "error",
@@ -17,7 +17,7 @@ const createMockMessage = (
 });
 
 const createMockAuthState = (overrides: any = {}) => ({
-	clineUser: null,
+	abCodeUser: null,
 	activeOrganization: null,
 	isAuthenticated: false,
 	...overrides,
@@ -25,7 +25,7 @@ const createMockAuthState = (overrides: any = {}) => ({
 
 const createMockExtensionState = (overrides: any = {}) => ({
 	version: "1.0.0",
-	clineMessages: [],
+	abCodeMessages: [],
 	taskHistory: [],
 	shouldShowAnnouncement: false,
 	...overrides,
@@ -57,7 +57,7 @@ const meta: Meta<typeof ErrorRow> = {
 		docs: {
 			description: {
 				component:
-					"Displays different types of error messages in the chat interface, including API errors, credit limit errors, diff errors, and clineignore errors. Handles special error parsing for AB Code provider errors and provides appropriate user actions.",
+					"Displays different types of error messages in the chat interface, including API errors, credit limit errors, diff errors, and abCodeignore errors. Handles special error parsing for AB Code provider errors and provides appropriate user actions.",
 			},
 		},
 	},
@@ -83,7 +83,7 @@ export const Default: Story = {
 				"error",
 				"mistake_limit_reached",
 				"diff_error",
-				"clineignore_error",
+				"abCodeignore_error",
 			],
 			description: "Type of error to display",
 		},
@@ -136,7 +136,7 @@ export const ApiStreamingFailed: Story = {
 };
 
 // AB Code-specific errors
-export const ClineBalanceError: Story = {
+export const AbCodeBalanceError: Story = {
 	args: {
 		message: createMockMessage(),
 		errorType: "error",
@@ -158,7 +158,7 @@ export const ClineBalanceError: Story = {
 	},
 };
 
-export const ClineRateLimitError: Story = {
+export const AbCodeRateLimitError: Story = {
 	args: {
 		message: createMockMessage(),
 		errorType: "error",
@@ -171,7 +171,7 @@ export const ClineRateLimitError: Story = {
 	},
 };
 
-export const ClineSpendLimitDaily: Story = {
+export const AbCodeSpendLimitDaily: Story = {
 	args: {
 		message: createMockMessage(),
 		errorType: "error",
@@ -193,7 +193,7 @@ export const ClineSpendLimitDaily: Story = {
 	},
 };
 
-export const ClineSpendLimitMonthly: Story = {
+export const AbCodeSpendLimitMonthly: Story = {
 	args: {
 		message: createMockMessage(),
 		errorType: "error",
@@ -215,7 +215,7 @@ export const ClineSpendLimitMonthly: Story = {
 	},
 };
 
-export const ClineSpendLimitMinimal: Story = {
+export const AbCodeSpendLimitMinimal: Story = {
 	args: {
 		message: createMockMessage(),
 		errorType: "error",
@@ -232,19 +232,19 @@ export const ClineSpendLimitMinimal: Story = {
 	},
 };
 
-// ClinePass entitlement error (user not subscribed to a required model plan)
-export const ClinePassEntitlementError: Story = {
+// AbCodePass entitlement error (user not subscribed to a required model plan)
+export const AbCodePassEntitlementError: Story = {
 	args: {
 		message: createMockMessage(),
 		errorType: "error",
 		apiRequestFailedMessage:
-			"No access to ClinePass subscription models yet. Subscribe to ClinePass, the low cost open weights model coding plan:",
+			"No access to AbCodePass subscription models yet. Subscribe to AbCodePass, the low cost open weights model coding plan:",
 	},
 	parameters: {
 		docs: {
 			description: {
 				story:
-					"ClinePass model returns the SDK ClineNotSubscribedError message when the user is not subscribed. A human-readable message with a 'Get ClinePass' subscribe link and a retry button is shown.",
+					"AbCodePass model returns the SDK AbCodeNotSubscribedError message when the user is not subscribed. A human-readable message with a 'Get AbCodePass' subscribe link and a retry button is shown.",
 			},
 		},
 	},
@@ -283,7 +283,7 @@ export const AuthErrorSignedIn: Story = {
 	...AuthenticationErrors,
 	decorators: [
 		createStoryDecorator({
-			clineUser: { id: "user123", email: "user@example.com" },
+			abCodeUser: { id: "user123", email: "user@example.com" },
 			isAuthenticated: true,
 		}),
 	],

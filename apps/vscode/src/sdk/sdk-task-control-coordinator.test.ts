@@ -1,4 +1,4 @@
-import type { ClineMessage } from "@shared/ExtensionMessage"
+import type { AbCodeMessage } from "@shared/ExtensionMessage"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import { SdkInteractionCoordinator } from "./sdk-interaction-coordinator"
 import { SdkMessageCoordinator } from "./sdk-message-coordinator"
@@ -66,7 +66,7 @@ describe("SdkTaskControlCoordinator", () => {
 		const activeSession = makeActiveSession()
 		const { coordinator, options } = makeCoordinator({ activeSession })
 
-		await coordinator.cancelClineTaskOnSignOut(true)
+		await coordinator.cancelAbCodeTaskOnSignOut(true)
 
 		expect(activeSession.sdkHost.abort).toHaveBeenCalledWith("session-123")
 		expect(options.sessions.setRunning).toHaveBeenCalledWith(false)
@@ -76,7 +76,7 @@ describe("SdkTaskControlCoordinator", () => {
 		const activeSession = makeActiveSession()
 		const { coordinator, options } = makeCoordinator({ activeSession })
 
-		await coordinator.cancelClineTaskOnSignOut(false)
+		await coordinator.cancelAbCodeTaskOnSignOut(false)
 
 		expect(activeSession.sdkHost.abort).not.toHaveBeenCalled()
 		expect(options.sessions.setRunning).not.toHaveBeenCalled()
@@ -87,7 +87,7 @@ describe("SdkTaskControlCoordinator", () => {
 		Object.assign(activeSession.sdkHost, { isCloud: true })
 		const { coordinator, options } = makeCoordinator({ activeSession })
 
-		await coordinator.cancelClineTaskOnSignOut(true)
+		await coordinator.cancelAbCodeTaskOnSignOut(true)
 
 		expect(activeSession.sdkHost.abort).not.toHaveBeenCalled()
 		expect(options.sessions.setRunning).not.toHaveBeenCalled()
@@ -190,7 +190,7 @@ describe("SdkTaskControlCoordinator", () => {
 			activeSession: makeActiveSession(),
 			task: makeTask("old-task"),
 			hasHistoryItem: true,
-			clineMessages: [{ ts: 1, type: "say", say: "task", text: "hello" }],
+			abCodeMessages: [{ ts: 1, type: "say", say: "task", text: "hello" }],
 			sessionStatus: "completed",
 		})
 
@@ -205,7 +205,7 @@ describe("SdkTaskControlCoordinator", () => {
 	it("shows a task by creating a proxy, loading messages, and appending a fresh resume ask", async () => {
 		const existingTask = makeTask("old-task")
 		const activeSession = makeActiveSession()
-		const sdkClineMessages: ClineMessage[] = [
+		const sdkAbCodeMessages: AbCodeMessage[] = [
 			{ ts: 1, type: "say", say: "task", text: "hello" },
 			{ ts: 2, type: "ask", ask: "completion_result", text: "" },
 		]
@@ -213,7 +213,7 @@ describe("SdkTaskControlCoordinator", () => {
 			activeSession,
 			task: existingTask,
 			hasHistoryItem: true,
-			clineMessages: sdkClineMessages,
+			abCodeMessages: sdkAbCodeMessages,
 			sessionStatus: "completed",
 		})
 
@@ -224,8 +224,8 @@ describe("SdkTaskControlCoordinator", () => {
 		expect(existingTask.messageStateHandler.clear).toHaveBeenCalledOnce()
 		expect(options.resetMessageTranslator).toHaveBeenCalledOnce()
 		expect(state.task?.taskId).toBe("task-1")
-		expect(options.taskHistory.getClineMessages).toHaveBeenCalledWith("task-1")
-		expect(state.task?.messageStateHandler.getClineMessages()).toEqual([
+		expect(options.taskHistory.getAbCodeMessages).toHaveBeenCalledWith("task-1")
+		expect(state.task?.messageStateHandler.getAbCodeMessages()).toEqual([
 			{ ts: 1, type: "say", say: "task", text: "hello" },
 			{ ts: 2, type: "ask", ask: "completion_result", text: "" },
 			expect.objectContaining({ type: "ask", ask: "resume_completed_task" }),
@@ -243,7 +243,7 @@ describe("SdkTaskControlCoordinator", () => {
 		const { options } = makeCoordinator({
 			activeSession: makeActiveSession(),
 			hasHistoryItem: true,
-			clineMessages: [],
+			abCodeMessages: [],
 		})
 		const coordinator = new SdkTaskControlCoordinator({ ...options, interactions })
 		const approvalPromise = interactions.handleRequestToolApproval({
@@ -255,7 +255,7 @@ describe("SdkTaskControlCoordinator", () => {
 			input: {},
 			policy: { autoApprove: false },
 		})
-		await vi.waitFor(() => expect(pendingTask.messageStateHandler.getClineMessages()).toHaveLength(1))
+		await vi.waitFor(() => expect(pendingTask.messageStateHandler.getAbCodeMessages()).toHaveLength(1))
 
 		await coordinator.showTaskWithId("new-task")
 
@@ -273,11 +273,11 @@ describe("SdkTaskControlCoordinator", () => {
 		const { options } = makeCoordinator({
 			activeSession: makeActiveSession(),
 			hasHistoryItem: true,
-			clineMessages: [],
+			abCodeMessages: [],
 		})
 		const coordinator = new SdkTaskControlCoordinator({ ...options, interactions })
 		const questionPromise = interactions.handleAskQuestion("Which option?", ["A", "B"], {})
-		await vi.waitFor(() => expect(pendingTask.messageStateHandler.getClineMessages()).toHaveLength(1))
+		await vi.waitFor(() => expect(pendingTask.messageStateHandler.getAbCodeMessages()).toHaveLength(1))
 
 		await coordinator.showTaskWithId("new-task")
 
@@ -286,17 +286,17 @@ describe("SdkTaskControlCoordinator", () => {
 	})
 
 	it("shows a legacy task with a warning and a resume ask", async () => {
-		const legacyMessages: ClineMessage[] = [{ ts: 1, type: "say", say: "task", text: "legacy task" }]
+		const legacyMessages: AbCodeMessage[] = [{ ts: 1, type: "say", say: "task", text: "legacy task" }]
 		const { coordinator, options, state } = makeCoordinator({
 			hasHistoryItem: true,
-			clineMessages: legacyMessages,
+			abCodeMessages: legacyMessages,
 			isLegacyTask: true,
 		})
 
 		await coordinator.showTaskWithId("legacy-task")
 
 		expect(options.taskHistory.isLegacyTask).toHaveBeenCalledWith("legacy-task")
-		expect(state.task?.messageStateHandler.getClineMessages()).toEqual([
+		expect(state.task?.messageStateHandler.getAbCodeMessages()).toEqual([
 			{ ts: 1, type: "say", say: "task", text: "legacy task" },
 			expect.objectContaining({
 				type: "say",
@@ -313,7 +313,7 @@ describe("SdkTaskControlCoordinator", () => {
 		await coordinator.showTaskWithId("missing-task")
 
 		expect(options.setTask).not.toHaveBeenCalled()
-		expect(options.taskHistory.getClineMessages).not.toHaveBeenCalled()
+		expect(options.taskHistory.getAbCodeMessages).not.toHaveBeenCalled()
 		expect(options.setTurnPhase).not.toHaveBeenCalled()
 	})
 
@@ -321,32 +321,32 @@ describe("SdkTaskControlCoordinator", () => {
 		// History rendering appends a synthetic trailing ask:"completion_result"
 		// to every reopened conversation, so the persisted session status — not
 		// the message tail — must decide the resume affordance.
-		const sdkClineMessages: ClineMessage[] = [
+		const sdkAbCodeMessages: AbCodeMessage[] = [
 			{ ts: 1, type: "say", say: "task", text: "hello" },
 			{ ts: 2, type: "ask", ask: "completion_result", text: "" },
 		]
 		const { coordinator, options, state } = makeCoordinator({
 			hasHistoryItem: true,
-			clineMessages: sdkClineMessages,
+			abCodeMessages: sdkAbCodeMessages,
 			sessionStatus: "cancelled",
 		})
 
 		await coordinator.showTaskWithId("task-1")
 
-		expect(state.task?.messageStateHandler.getClineMessages().at(-1)).toEqual(
+		expect(state.task?.messageStateHandler.getAbCodeMessages().at(-1)).toEqual(
 			expect.objectContaining({ type: "ask", ask: "resume_task" }),
 		)
 		expect(options.setTurnPhase).toHaveBeenCalledWith("resumable", expect.any(Number))
 	})
 
 	it("sets the turn phase to resumable when showing a failed task", async () => {
-		const sdkClineMessages: ClineMessage[] = [
+		const sdkAbCodeMessages: AbCodeMessage[] = [
 			{ ts: 1, type: "say", say: "task", text: "hello" },
 			{ ts: 2, type: "say", say: "text", text: "partial answer" },
 		]
 		const { coordinator, options } = makeCoordinator({
 			hasHistoryItem: true,
-			clineMessages: sdkClineMessages,
+			abCodeMessages: sdkAbCodeMessages,
 			sessionStatus: "failed",
 		})
 
@@ -356,19 +356,19 @@ describe("SdkTaskControlCoordinator", () => {
 	})
 
 	it("sets the turn phase to completed when showing a completed task", async () => {
-		const sdkClineMessages: ClineMessage[] = [
+		const sdkAbCodeMessages: AbCodeMessage[] = [
 			{ ts: 1, type: "say", say: "task", text: "hello" },
 			{ ts: 2, type: "ask", ask: "completion_result", text: "" },
 		]
 		const { coordinator, options, state } = makeCoordinator({
 			hasHistoryItem: true,
-			clineMessages: sdkClineMessages,
+			abCodeMessages: sdkAbCodeMessages,
 			sessionStatus: "completed",
 		})
 
 		await coordinator.showTaskWithId("task-1")
 
-		expect(state.task?.messageStateHandler.getClineMessages().at(-1)).toEqual(
+		expect(state.task?.messageStateHandler.getAbCodeMessages().at(-1)).toEqual(
 			expect.objectContaining({ type: "ask", ask: "resume_completed_task" }),
 		)
 		expect(options.setTurnPhase).toHaveBeenCalledWith("completed", expect.any(Number))
@@ -377,7 +377,7 @@ describe("SdkTaskControlCoordinator", () => {
 	it("sets the turn phase to idle when showing a task with no messages", async () => {
 		const { coordinator, options } = makeCoordinator({
 			hasHistoryItem: true,
-			clineMessages: [],
+			abCodeMessages: [],
 		})
 
 		await coordinator.showTaskWithId("task-1")
@@ -388,7 +388,7 @@ describe("SdkTaskControlCoordinator", () => {
 	it("keeps the newest selection when an older open's history lookup resolves last", async () => {
 		const { coordinator, options, state } = makeCoordinator({
 			hasHistoryItem: true,
-			clineMessages: [{ ts: 1, type: "say", say: "task", text: "hello" }],
+			abCodeMessages: [{ ts: 1, type: "say", say: "task", text: "hello" }],
 			sessionStatus: "cancelled",
 		})
 
@@ -424,16 +424,16 @@ describe("SdkTaskControlCoordinator", () => {
 	it("abandons a superseded showTaskWithId so the newest selection wins", async () => {
 		const { coordinator, options, state } = makeCoordinator({
 			hasHistoryItem: true,
-			clineMessages: [{ ts: 1, type: "say", say: "task", text: "hello" }],
+			abCodeMessages: [{ ts: 1, type: "say", say: "task", text: "hello" }],
 			sessionStatus: "cancelled",
 		})
 
 		// Park the FIRST open on its message read so a second open can start
 		// and finish while the first is still in flight.
-		let resolveFirstRead: ((messages: ClineMessage[]) => void) | undefined
-		options.taskHistory.getClineMessages.mockImplementationOnce(
+		let resolveFirstRead: ((messages: AbCodeMessage[]) => void) | undefined
+		options.taskHistory.getAbCodeMessages.mockImplementationOnce(
 			() =>
-				new Promise<ClineMessage[]>((resolve) => {
+				new Promise<AbCodeMessage[]>((resolve) => {
 					resolveFirstRead = resolve
 				}),
 		)
@@ -451,21 +451,21 @@ describe("SdkTaskControlCoordinator", () => {
 
 		// The stale open must not replace the newer selection or its turn phase.
 		expect(state.task?.taskId).toBe("task-new")
-		expect(state.task?.messageStateHandler.getClineMessages().length).toBeGreaterThan(0)
+		expect(state.task?.messageStateHandler.getAbCodeMessages().length).toBeGreaterThan(0)
 		expect(options.setTurnPhase.mock.calls.length).toBe(phaseCallsAfterSecondOpen)
 	})
 
 	it("abandons a superseded showTaskWithId when the user clears the task", async () => {
 		const { coordinator, options, state } = makeCoordinator({
 			hasHistoryItem: true,
-			clineMessages: [{ ts: 1, type: "say", say: "task", text: "hello" }],
+			abCodeMessages: [{ ts: 1, type: "say", say: "task", text: "hello" }],
 			sessionStatus: "cancelled",
 		})
 
-		let resolveRead: ((messages: ClineMessage[]) => void) | undefined
-		options.taskHistory.getClineMessages.mockImplementationOnce(
+		let resolveRead: ((messages: AbCodeMessage[]) => void) | undefined
+		options.taskHistory.getAbCodeMessages.mockImplementationOnce(
 			() =>
-				new Promise<ClineMessage[]>((resolve) => {
+				new Promise<AbCodeMessage[]>((resolve) => {
 					resolveRead = resolve
 				}),
 		)
@@ -481,31 +481,31 @@ describe("SdkTaskControlCoordinator", () => {
 	})
 
 	it("does not install the new task proxy until its messages are loaded", async () => {
-		const sdkClineMessages: ClineMessage[] = [
+		const sdkAbCodeMessages: AbCodeMessage[] = [
 			{ ts: 1, type: "say", say: "task", text: "hello" },
 			{ ts: 2, type: "ask", ask: "completion_result", text: "" },
 		]
 
-		let resolveGetClineMessages: ((messages: ClineMessage[]) => void) | undefined
-		const getClineMessagesDeferred = new Promise<ClineMessage[]>((resolve) => {
-			resolveGetClineMessages = resolve
+		let resolveGetAbCodeMessages: ((messages: AbCodeMessage[]) => void) | undefined
+		const getAbCodeMessagesDeferred = new Promise<AbCodeMessage[]>((resolve) => {
+			resolveGetAbCodeMessages = resolve
 		})
 
 		const { coordinator, options, state } = makeCoordinator({
 			hasHistoryItem: true,
-			clineMessages: sdkClineMessages,
+			abCodeMessages: sdkAbCodeMessages,
 		})
-		options.taskHistory.getClineMessages.mockReturnValueOnce(getClineMessagesDeferred)
+		options.taskHistory.getAbCodeMessages.mockReturnValueOnce(getAbCodeMessagesDeferred)
 
 		let setTaskHadMessages: boolean | undefined
 		options.setTask.mockImplementation((task: any) => {
-			setTaskHadMessages = (task?.messageStateHandler?.getClineMessages?.() ?? []).length > 0
+			setTaskHadMessages = (task?.messageStateHandler?.getAbCodeMessages?.() ?? []).length > 0
 			state.task = task
 		})
 
 		const inFlight = coordinator.showTaskWithId("task-1")
 
-		// While getClineMessages is still pending, the new task proxy must not be
+		// While getAbCodeMessages is still pending, the new task proxy must not be
 		// installed — otherwise concurrent postStateToWebview() callers would see
 		// currentTaskItem.id with an empty messageStateHandler.
 		await Promise.resolve()
@@ -513,7 +513,7 @@ describe("SdkTaskControlCoordinator", () => {
 		expect(options.setTask).not.toHaveBeenCalled()
 		expect(state.task).toBeUndefined()
 
-		resolveGetClineMessages?.(sdkClineMessages)
+		resolveGetAbCodeMessages?.(sdkAbCodeMessages)
 		await inFlight
 
 		expect(options.setTask).toHaveBeenCalledTimes(1)
@@ -540,7 +540,7 @@ function makeCoordinator(input: Partial<MakeCoordinatorInput> = {}) {
 			appendAndEmit: vi.fn(),
 			appendMessages: vi.fn(),
 			cancelPendingSave: vi.fn(),
-			finalizeMessagesForSave: vi.fn((messages: ClineMessage[]) =>
+			finalizeMessagesForSave: vi.fn((messages: AbCodeMessage[]) =>
 				messages.map((message) => {
 					if (!message.partial) {
 						return message
@@ -551,7 +551,7 @@ function makeCoordinator(input: Partial<MakeCoordinatorInput> = {}) {
 			),
 		},
 		taskHistory: {
-			getClineMessages: vi.fn().mockResolvedValue(input.clineMessages ?? []),
+			getAbCodeMessages: vi.fn().mockResolvedValue(input.abCodeMessages ?? []),
 			getSessionStatus: vi.fn().mockResolvedValue(input.sessionStatus),
 			isLegacyTask: vi.fn().mockResolvedValue(input.isLegacyTask ?? false),
 			findHistoryItem: vi.fn(() =>
@@ -595,7 +595,7 @@ function makeCoordinator(input: Partial<MakeCoordinatorInput> = {}) {
 		}
 		taskHistory: SdkTaskControlCoordinatorOptions["taskHistory"] & {
 			findHistoryItem: ReturnType<typeof vi.fn>
-			getClineMessages: ReturnType<typeof vi.fn>
+			getAbCodeMessages: ReturnType<typeof vi.fn>
 			isLegacyTask: ReturnType<typeof vi.fn>
 		}
 		getTask: ReturnType<typeof vi.fn>
@@ -618,7 +618,7 @@ interface MakeCoordinatorInput {
 	activeSession: ReturnType<typeof makeActiveSession>
 	task: ReturnType<typeof makeTask>
 	hasHistoryItem: boolean
-	clineMessages: ClineMessage[]
+	abCodeMessages: AbCodeMessage[]
 	isLegacyTask: boolean
 	sessionStatus: string
 }
@@ -636,11 +636,11 @@ function makeActiveSession() {
 	}
 }
 
-function makeTask(taskId: string, messages: ClineMessage[] = []) {
+function makeTask(taskId: string, messages: AbCodeMessage[] = []) {
 	return {
 		taskId,
 		messageStateHandler: {
-			getClineMessages: vi.fn(() => messages),
+			getAbCodeMessages: vi.fn(() => messages),
 			clear: vi.fn(),
 		},
 	}

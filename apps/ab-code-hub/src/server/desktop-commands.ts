@@ -1,14 +1,14 @@
 import {
 	addLocalProvider,
-	type ClineAccountActionRequest,
-	ClineAccountService,
+	type AbCodeAccountActionRequest,
+	AbCodeAccountService,
 	ensureCustomProvidersLoaded,
-	executeClineAccountAction,
+	executeAbCodeAccountAction,
 	formatProviderOAuthApiKey,
 	getLocalProviderModels,
 	getPersistedProviderApiKey,
 	getProviderOAuthCredentialsFromSettings,
-	getValidClineCredentials,
+	getValidAbCodeCredentials,
 	listLocalProviders,
 	loginAndSaveLocalProviderOAuthCredentials,
 	markLocalProviderEnabled,
@@ -23,7 +23,7 @@ import {
 	setAutoUpdateEnabledGlobally,
 	setTelemetryOptOutGlobally,
 } from "@ab-code/core";
-import { getClineEnvironmentConfig } from "@ab-code/shared";
+import { getAbCodeEnvironmentConfig } from "@ab-code/shared";
 import {
 	connectorChannelsPayload,
 	startConnectorChannel,
@@ -61,7 +61,7 @@ const ROUTINE_SCHEDULE_COMMANDS = new Set([
 	"delete_routine_schedule",
 ]);
 
-async function resolveHubClineAccountAuthToken(input: {
+async function resolveHubAbCodeAccountAuthToken(input: {
 	settings?: ProviderSettings;
 	apiBaseUrl: string;
 }): Promise<string | undefined> {
@@ -72,7 +72,7 @@ async function resolveHubClineAccountAuthToken(input: {
 		return getPersistedProviderApiKey("ab-code", input.settings);
 	}
 
-	const nextCredentials = await getValidClineCredentials(credentials, {
+	const nextCredentials = await getValidAbCodeCredentials(credentials, {
 		apiBaseUrl: input.apiBaseUrl,
 	});
 	if (!nextCredentials) {
@@ -102,7 +102,7 @@ export async function handleDesktopCommand(
 	if (command === "list_provider_catalog") {
 		await ensureCustomProvidersLoaded(providerSettingsManager);
 		return await listLocalProviders(providerSettingsManager, {
-			isClinePassEnabled: true,
+			isAbCodePassEnabled: true,
 		});
 	}
 	if (command === "list_provider_models") {
@@ -177,23 +177,23 @@ export async function handleDesktopCommand(
 			accessToken: saved.auth?.accessToken ?? saved.apiKey ?? "",
 		};
 	}
-	if (command === "cline_account") {
+	if (command === "abCode_account") {
 		const settings = providerSettingsManager.getProviderSettings("ab-code");
 		const apiBaseUrl =
-			settings?.baseUrl?.trim() || getClineEnvironmentConfig().apiBaseUrl;
-		const authToken = await resolveHubClineAccountAuthToken({
+			settings?.baseUrl?.trim() || getAbCodeEnvironmentConfig().apiBaseUrl;
+		const authToken = await resolveHubAbCodeAccountAuthToken({
 			settings,
 			apiBaseUrl,
 		});
 		if (!authToken) {
 			throw new Error("No AB Code account auth token found");
 		}
-		const accountService = new ClineAccountService({
+		const accountService = new AbCodeAccountService({
 			apiBaseUrl,
 			getAuthToken: async () => authToken,
 		});
-		return await executeClineAccountAction(
-			args as ClineAccountActionRequest,
+		return await executeAbCodeAccountAction(
+			args as AbCodeAccountActionRequest,
 			accountService,
 		);
 	}

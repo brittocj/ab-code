@@ -55,7 +55,7 @@ function inspection(
 	prefix = "",
 ): RemoteCommandResult {
 	return success(
-		`${prefix}\0CLINE_REMOTE_INSPECT_V1\0${platform}\0${arch}\0${home}\0`,
+		`${prefix}\0AB_CODE_REMOTE_INSPECT_V1\0${platform}\0${arch}\0${home}\0`,
 	);
 }
 
@@ -550,7 +550,7 @@ describe("RemoteEnvironmentService", () => {
 			/\/home\/dev\/\.ab-code\/data\/remote\/[a-f0-9-]+\.json/,
 		);
 		expect(ensure?.args.at(-1)).toContain(
-			"exec 'env' 'CLINE_NO_AUTO_UPDATE=1' 'CLINE_HUB_LAUNCHER_CLIENT=ab-code' 'CLINE_HUB_LAUNCHER_TRANSPORT=ssh' '/home/dev/.ab-code/remote/ab-code-linux-arm64-abcdef0123456789' 'hub' 'ensure' '--json' '--allow-port-fallback' '--no-connectors' '--login-shell-path' '--cwd' '/home/dev' '--host' '127.0.0.1' '--port' '0' '--pathname' '/hub' '--discovery-path' ",
+			"exec 'env' 'AB_CODE_NO_AUTO_UPDATE=1' 'AB_CODE_HUB_LAUNCHER_CLIENT=ab-code' 'AB_CODE_HUB_LAUNCHER_TRANSPORT=ssh' '/home/dev/.ab-code/remote/ab-code-linux-arm64-abcdef0123456789' 'hub' 'ensure' '--json' '--allow-port-fallback' '--no-connectors' '--login-shell-path' '--cwd' '/home/dev' '--host' '127.0.0.1' '--port' '0' '--pathname' '/hub' '--discovery-path' ",
 		);
 		expect(spawnTunnel).toHaveBeenCalledWith(
 			"ssh",

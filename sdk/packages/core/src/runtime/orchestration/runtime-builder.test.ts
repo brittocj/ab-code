@@ -63,13 +63,13 @@ async function collectExtensionTools(
 
 describe("DefaultRuntimeBuilder", () => {
 	const previousHome = process.env.HOME;
-	const previousGlobalSettingsPath = process.env.CLINE_GLOBAL_SETTINGS_PATH;
+	const previousGlobalSettingsPath = process.env.AB_CODE_GLOBAL_SETTINGS_PATH;
 	const tempDirs: string[] = [];
 
 	afterEach(() => {
 		process.env.HOME = previousHome;
 		setHomeDir(previousHome ?? "~");
-		process.env.CLINE_GLOBAL_SETTINGS_PATH = previousGlobalSettingsPath;
+		process.env.AB_CODE_GLOBAL_SETTINGS_PATH = previousGlobalSettingsPath;
 		for (const dir of tempDirs.splice(0)) {
 			rmSync(dir, { recursive: true, force: true });
 		}
@@ -133,9 +133,9 @@ describe("DefaultRuntimeBuilder", () => {
 	});
 
 	it("enables provider web search by default without a local executor", async () => {
-		const settingsRoot = mkdtempSync(join(tmpdir(), "cline-model-tools-"));
+		const settingsRoot = mkdtempSync(join(tmpdir(), "abCode-model-tools-"));
 		tempDirs.push(settingsRoot);
-		process.env.CLINE_GLOBAL_SETTINGS_PATH = join(
+		process.env.AB_CODE_GLOBAL_SETTINGS_PATH = join(
 			settingsRoot,
 			"global-settings.json",
 		);
@@ -151,9 +151,9 @@ describe("DefaultRuntimeBuilder", () => {
 	});
 
 	it("excludes provider web search in yolo mode", async () => {
-		const settingsRoot = mkdtempSync(join(tmpdir(), "cline-model-tools-"));
+		const settingsRoot = mkdtempSync(join(tmpdir(), "abCode-model-tools-"));
 		tempDirs.push(settingsRoot);
-		process.env.CLINE_GLOBAL_SETTINGS_PATH = join(
+		process.env.AB_CODE_GLOBAL_SETTINGS_PATH = join(
 			settingsRoot,
 			"global-settings.json",
 		);
@@ -166,14 +166,14 @@ describe("DefaultRuntimeBuilder", () => {
 	});
 
 	it("honors an explicit web search opt-out", async () => {
-		const settingsRoot = mkdtempSync(join(tmpdir(), "cline-model-tools-"));
+		const settingsRoot = mkdtempSync(join(tmpdir(), "abCode-model-tools-"));
 		tempDirs.push(settingsRoot);
-		process.env.CLINE_GLOBAL_SETTINGS_PATH = join(
+		process.env.AB_CODE_GLOBAL_SETTINGS_PATH = join(
 			settingsRoot,
 			"global-settings.json",
 		);
 		writeFileSync(
-			process.env.CLINE_GLOBAL_SETTINGS_PATH,
+			process.env.AB_CODE_GLOBAL_SETTINGS_PATH,
 			JSON.stringify({ tools: { web_search: { enabled: false } } }),
 		);
 
@@ -217,12 +217,12 @@ describe("DefaultRuntimeBuilder", () => {
 	});
 
 	it("loads configured agent files as named subagent tools", async () => {
-		const tempHome = mkdtempSync(join(tmpdir(), "cline-agent-home-"));
-		const workspaceRoot = mkdtempSync(join(tmpdir(), "cline-agent-workspace-"));
+		const tempHome = mkdtempSync(join(tmpdir(), "abCode-agent-home-"));
+		const workspaceRoot = mkdtempSync(join(tmpdir(), "abCode-agent-workspace-"));
 		tempDirs.push(tempHome, workspaceRoot);
 		setHomeDir(tempHome);
 
-		const globalAgentsDir = join(tempHome, ".cline", "agents");
+		const globalAgentsDir = join(tempHome, ".abCode", "agents");
 		mkdirSync(globalAgentsDir, { recursive: true });
 		writeFileSync(
 			join(globalAgentsDir, "code-reviewer.yml"),
@@ -257,15 +257,15 @@ You are a code reviewer.`,
 	});
 
 	it("does not register root skills when only configured agents declare skills", async () => {
-		const tempHome = mkdtempSync(join(tmpdir(), "cline-agent-home-"));
-		const workspaceRoot = mkdtempSync(join(tmpdir(), "cline-agent-workspace-"));
+		const tempHome = mkdtempSync(join(tmpdir(), "abCode-agent-home-"));
+		const workspaceRoot = mkdtempSync(join(tmpdir(), "abCode-agent-workspace-"));
 		const cwd = join(workspaceRoot, "packages", "app");
 		tempDirs.push(tempHome, workspaceRoot);
 		setHomeDir(tempHome);
 		mkdirSync(cwd, { recursive: true });
 
-		const agentsDir = join(workspaceRoot, ".cline", "agents");
-		const skillDir = join(workspaceRoot, ".cline", "skills", "review");
+		const agentsDir = join(workspaceRoot, ".abCode", "agents");
+		const skillDir = join(workspaceRoot, ".abCode", "skills", "review");
 		mkdirSync(agentsDir, { recursive: true });
 		mkdirSync(skillDir, { recursive: true });
 		writeFileSync(
@@ -524,7 +524,7 @@ Use the review guidance.`,
 	it("omits tools disabled by global settings from the advertised runtime tool list", async () => {
 		const tempRoot = mkdtempSync(join(tmpdir(), "runtime-builder-global-"));
 		const settingsPath = join(tempRoot, "global-settings.json");
-		process.env.CLINE_GLOBAL_SETTINGS_PATH = settingsPath;
+		process.env.AB_CODE_GLOBAL_SETTINGS_PATH = settingsPath;
 		writeFileSync(
 			settingsPath,
 			JSON.stringify({ disabledTools: ["search_codebase"] }, null, 2),
@@ -565,8 +565,8 @@ Use the review guidance.`,
 	it("includes MCP tools from configured servers", async () => {
 		const tempRoot = mkdtempSync(join(tmpdir(), "runtime-builder-mcp-"));
 		const serverPath = join(tempRoot, "mock-mcp-server.js");
-		const settingsPath = join(tempRoot, "cline_mcp_settings.json");
-		const previousSettingsPath = process.env.CLINE_MCP_SETTINGS_PATH;
+		const settingsPath = join(tempRoot, "abCode_mcp_settings.json");
+		const previousSettingsPath = process.env.AB_CODE_MCP_SETTINGS_PATH;
 
 		writeFileSync(
 			serverPath,
@@ -619,7 +619,7 @@ process.stdin.on("data", (chunk) => {
 			"utf8",
 		);
 
-		process.env.CLINE_MCP_SETTINGS_PATH = settingsPath;
+		process.env.AB_CODE_MCP_SETTINGS_PATH = settingsPath;
 		try {
 			const runtime = await new DefaultRuntimeBuilder().build({
 				config: makeBaseConfig(),
@@ -627,7 +627,7 @@ process.stdin.on("data", (chunk) => {
 			expect(runtime.tools.map((tool) => tool.name)).toContain("mock__echo");
 			await runtime.shutdown("test");
 		} finally {
-			process.env.CLINE_MCP_SETTINGS_PATH = previousSettingsPath;
+			process.env.AB_CODE_MCP_SETTINGS_PATH = previousSettingsPath;
 		}
 	});
 
@@ -635,8 +635,8 @@ process.stdin.on("data", (chunk) => {
 		const tempRoot = mkdtempSync(join(tmpdir(), "runtime-builder-mcp-apps-"));
 		tempDirs.push(tempRoot);
 		const serverPath = join(tempRoot, "apps-mcp-server.js");
-		const settingsPath = join(tempRoot, "cline_mcp_settings.json");
-		const previousSettingsPath = process.env.CLINE_MCP_SETTINGS_PATH;
+		const settingsPath = join(tempRoot, "abCode_mcp_settings.json");
+		const previousSettingsPath = process.env.AB_CODE_MCP_SETTINGS_PATH;
 
 		writeFileSync(
 			serverPath,
@@ -676,7 +676,7 @@ process.stdin.on("data", (chunk) => {
 			"utf8",
 		);
 
-		process.env.CLINE_MCP_SETTINGS_PATH = settingsPath;
+		process.env.AB_CODE_MCP_SETTINGS_PATH = settingsPath;
 		let runtime:
 			| Awaited<ReturnType<DefaultRuntimeBuilder["build"]>>
 			| undefined;
@@ -723,10 +723,10 @@ process.stdin.on("data", (chunk) => {
 			});
 		} finally {
 			await runtime?.shutdown("test");
-			process.env.CLINE_MCP_SETTINGS_PATH = previousSettingsPath;
+			process.env.AB_CODE_MCP_SETTINGS_PATH = previousSettingsPath;
 		}
 
-		process.env.CLINE_MCP_SETTINGS_PATH = settingsPath;
+		process.env.AB_CODE_MCP_SETTINGS_PATH = settingsPath;
 		try {
 			runtime = await new DefaultRuntimeBuilder().build({
 				config: makeBaseConfig(),
@@ -734,10 +734,10 @@ process.stdin.on("data", (chunk) => {
 			expect(runtime.mcpApps).toBeUndefined();
 		} finally {
 			await runtime?.shutdown("test");
-			process.env.CLINE_MCP_SETTINGS_PATH = previousSettingsPath;
+			process.env.AB_CODE_MCP_SETTINGS_PATH = previousSettingsPath;
 		}
 
-		process.env.CLINE_MCP_SETTINGS_PATH = settingsPath;
+		process.env.AB_CODE_MCP_SETTINGS_PATH = settingsPath;
 		try {
 			runtime = await new DefaultRuntimeBuilder().build({
 				config: makeBaseConfig({
@@ -753,7 +753,7 @@ process.stdin.on("data", (chunk) => {
 			).rejects.toThrow("is disabled for this session");
 		} finally {
 			await runtime?.shutdown("test");
-			process.env.CLINE_MCP_SETTINGS_PATH = previousSettingsPath;
+			process.env.AB_CODE_MCP_SETTINGS_PATH = previousSettingsPath;
 		}
 
 		const globalSettingsRoot = mkdtempSync(
@@ -766,8 +766,8 @@ process.stdin.on("data", (chunk) => {
 			JSON.stringify({ disabledTools: ["weather__refresh_view"] }),
 			"utf8",
 		);
-		process.env.CLINE_GLOBAL_SETTINGS_PATH = globalSettingsPath;
-		process.env.CLINE_MCP_SETTINGS_PATH = settingsPath;
+		process.env.AB_CODE_GLOBAL_SETTINGS_PATH = globalSettingsPath;
+		process.env.AB_CODE_MCP_SETTINGS_PATH = settingsPath;
 		try {
 			runtime = await new DefaultRuntimeBuilder().build({
 				config: makeBaseConfig({ mcpApps: true }),
@@ -780,7 +780,7 @@ process.stdin.on("data", (chunk) => {
 			).rejects.toThrow("is disabled for this session");
 		} finally {
 			await runtime?.shutdown("test");
-			process.env.CLINE_MCP_SETTINGS_PATH = previousSettingsPath;
+			process.env.AB_CODE_MCP_SETTINGS_PATH = previousSettingsPath;
 		}
 	});
 
@@ -789,8 +789,8 @@ process.stdin.on("data", (chunk) => {
 			mkdtempSync(join(tmpdir(), "runtime-builder-agent-plugin-")),
 		);
 		tempDirs.push(tempRoot);
-		const previousSettingsPath = process.env.CLINE_MCP_SETTINGS_PATH;
-		process.env.CLINE_MCP_SETTINGS_PATH = join(
+		const previousSettingsPath = process.env.AB_CODE_MCP_SETTINGS_PATH;
+		process.env.AB_CODE_MCP_SETTINGS_PATH = join(
 			tempRoot,
 			"missing-settings.json",
 		);
@@ -916,7 +916,7 @@ process.stdin.on("data", (chunk) => {
 		} finally {
 			await runtime?.shutdown("test");
 			clientInstructionService.stop();
-			process.env.CLINE_MCP_SETTINGS_PATH = previousSettingsPath;
+			process.env.AB_CODE_MCP_SETTINGS_PATH = previousSettingsPath;
 		}
 	});
 
@@ -925,8 +925,8 @@ process.stdin.on("data", (chunk) => {
 			join(tmpdir(), "runtime-builder-mcp-disabled-"),
 		);
 		const serverPath = join(tempRoot, "mock-mcp-server.js");
-		const settingsPath = join(tempRoot, "cline_mcp_settings.json");
-		const previousSettingsPath = process.env.CLINE_MCP_SETTINGS_PATH;
+		const settingsPath = join(tempRoot, "abCode_mcp_settings.json");
+		const previousSettingsPath = process.env.AB_CODE_MCP_SETTINGS_PATH;
 
 		writeFileSync(
 			serverPath,
@@ -978,7 +978,7 @@ process.stdin.on("data", (chunk) => {
 			"utf8",
 		);
 
-		process.env.CLINE_MCP_SETTINGS_PATH = settingsPath;
+		process.env.AB_CODE_MCP_SETTINGS_PATH = settingsPath;
 		try {
 			const runtime = await new DefaultRuntimeBuilder().build({
 				config: makeBaseConfig({
@@ -990,15 +990,15 @@ process.stdin.on("data", (chunk) => {
 			);
 			await runtime.shutdown("test");
 		} finally {
-			process.env.CLINE_MCP_SETTINGS_PATH = previousSettingsPath;
+			process.env.AB_CODE_MCP_SETTINGS_PATH = previousSettingsPath;
 		}
 	});
 
 	it("skips broken MCP servers without crashing", async () => {
 		const tempRoot = mkdtempSync(join(tmpdir(), "runtime-builder-mcp-bad-"));
 		const serverPath = join(tempRoot, "malformed-mcp-server.js");
-		const settingsPath = join(tempRoot, "cline_mcp_settings.json");
-		const previousSettingsPath = process.env.CLINE_MCP_SETTINGS_PATH;
+		const settingsPath = join(tempRoot, "abCode_mcp_settings.json");
+		const previousSettingsPath = process.env.AB_CODE_MCP_SETTINGS_PATH;
 
 		writeFileSync(
 			serverPath,
@@ -1028,7 +1028,7 @@ process.stdin.on("data", (chunk) => {
 			"utf8",
 		);
 
-		process.env.CLINE_MCP_SETTINGS_PATH = settingsPath;
+		process.env.AB_CODE_MCP_SETTINGS_PATH = settingsPath;
 		try {
 			const runtime = await new DefaultRuntimeBuilder().build({
 				config: makeBaseConfig(),
@@ -1039,7 +1039,7 @@ process.stdin.on("data", (chunk) => {
 			expect(mcpTools).toEqual([]);
 			await runtime.shutdown("test");
 		} finally {
-			process.env.CLINE_MCP_SETTINGS_PATH = previousSettingsPath;
+			process.env.AB_CODE_MCP_SETTINGS_PATH = previousSettingsPath;
 		}
 	});
 
@@ -1047,12 +1047,12 @@ process.stdin.on("data", (chunk) => {
 		const tempRoot = mkdtempSync(
 			join(tmpdir(), "runtime-builder-mcp-invalid-"),
 		);
-		const settingsPath = join(tempRoot, "cline_mcp_settings.json");
-		const previousSettingsPath = process.env.CLINE_MCP_SETTINGS_PATH;
+		const settingsPath = join(tempRoot, "abCode_mcp_settings.json");
+		const previousSettingsPath = process.env.AB_CODE_MCP_SETTINGS_PATH;
 
 		writeFileSync(settingsPath, "{ not valid json !!!", "utf8");
 
-		process.env.CLINE_MCP_SETTINGS_PATH = settingsPath;
+		process.env.AB_CODE_MCP_SETTINGS_PATH = settingsPath;
 		try {
 			const runtime = await new DefaultRuntimeBuilder().build({
 				config: makeBaseConfig(),
@@ -1061,13 +1061,13 @@ process.stdin.on("data", (chunk) => {
 			expect(mcpTools).toEqual([]);
 			await runtime.shutdown("test");
 		} finally {
-			process.env.CLINE_MCP_SETTINGS_PATH = previousSettingsPath;
+			process.env.AB_CODE_MCP_SETTINGS_PATH = previousSettingsPath;
 		}
 	});
 
 	it("includes skills tool when workspace skills are available", async () => {
 		const cwd = mkdtempSync(join(tmpdir(), "runtime-builder-skills-"));
-		const skillDir = join(cwd, ".cline", "skills", "commit");
+		const skillDir = join(cwd, ".abCode", "skills", "commit");
 		mkdirSync(skillDir, { recursive: true });
 		writeFileSync(
 			join(skillDir, "SKILL.md"),
@@ -1093,7 +1093,7 @@ Use conventional commits.`,
 		const cwd = mkdtempSync(join(tmpdir(), "runtime-builder-plugin-skills-"));
 		process.env.HOME = cwd;
 		setHomeDir(cwd);
-		const pluginDir = join(cwd, ".cline", "plugins", "review-plugin");
+		const pluginDir = join(cwd, ".abCode", "plugins", "review-plugin");
 		const skillDir = join(pluginDir, "skills", "review");
 		mkdirSync(skillDir, { recursive: true });
 		writeFileSync(
@@ -1102,7 +1102,7 @@ Use conventional commits.`,
 				{
 					name: "review-plugin",
 					private: true,
-					cline: {
+					abCode: {
 						plugins: [{ paths: ["./index.ts"] }],
 					},
 				},
@@ -1152,7 +1152,7 @@ Use the review plugin guidance.`,
 		);
 		process.env.HOME = cwd;
 		setHomeDir(cwd);
-		const pluginDir = join(cwd, ".cline", "plugins", "review-plugin");
+		const pluginDir = join(cwd, ".abCode", "plugins", "review-plugin");
 		const skillRoot = join(pluginDir, "skills");
 		const skillDir = join(skillRoot, "review");
 		mkdirSync(skillDir, { recursive: true });
@@ -1161,7 +1161,7 @@ Use the review plugin guidance.`,
 			JSON.stringify({
 				name: "review-plugin",
 				private: true,
-				cline: {
+				abCode: {
 					plugins: [{ paths: ["./index.ts"] }],
 				},
 			}),
@@ -1210,7 +1210,7 @@ Use the review plugin guidance.`,
 		);
 		process.env.HOME = cwd;
 		setHomeDir(cwd);
-		const pluginDir = join(cwd, ".cline", "plugins", "review-plugin");
+		const pluginDir = join(cwd, ".abCode", "plugins", "review-plugin");
 		const skillDir = join(pluginDir, "skills", "review");
 		mkdirSync(skillDir, { recursive: true });
 		writeFileSync(
@@ -1218,7 +1218,7 @@ Use the review plugin guidance.`,
 			JSON.stringify({
 				name: "review-plugin",
 				private: true,
-				cline: {
+				abCode: {
 					plugins: [{ paths: ["./index.ts"] }],
 				},
 			}),
@@ -1249,7 +1249,7 @@ Use the review plugin guidance.`,
 		const cwd = mkdtempSync(
 			join(tmpdir(), "runtime-builder-skills-routing-disabled-"),
 		);
-		const skillDir = join(cwd, ".cline", "skills", "commit");
+		const skillDir = join(cwd, ".abCode", "skills", "commit");
 		mkdirSync(skillDir, { recursive: true });
 		writeFileSync(
 			join(skillDir, "SKILL.md"),
@@ -1288,8 +1288,8 @@ Use conventional commits.`,
 
 	it("marks configured but disabled skills in executor metadata", async () => {
 		const cwd = mkdtempSync(join(tmpdir(), "runtime-builder-skills-disabled-"));
-		const enabledDir = join(cwd, ".cline", "skills", "commit");
-		const disabledDir = join(cwd, ".cline", "skills", "review");
+		const enabledDir = join(cwd, ".abCode", "skills", "commit");
+		const disabledDir = join(cwd, ".abCode", "skills", "review");
 		mkdirSync(enabledDir, { recursive: true });
 		mkdirSync(disabledDir, { recursive: true });
 		writeFileSync(
@@ -1336,8 +1336,8 @@ Disabled skill.`,
 
 	it("scopes skills tool to session-configured skills", async () => {
 		const cwd = mkdtempSync(join(tmpdir(), "runtime-builder-skills-scoped-"));
-		const commitDir = join(cwd, ".cline", "skills", "commit");
-		const reviewDir = join(cwd, ".cline", "skills", "review");
+		const commitDir = join(cwd, ".abCode", "skills", "commit");
+		const reviewDir = join(cwd, ".abCode", "skills", "review");
 		mkdirSync(commitDir, { recursive: true });
 		mkdirSync(reviewDir, { recursive: true });
 		writeFileSync(
@@ -1398,7 +1398,7 @@ Review skill.`,
 
 	it("does not register the skills tool when all configured skills are disabled", async () => {
 		const cwd = mkdtempSync(join(tmpdir(), "runtime-disabled-skills-"));
-		const skillDir = join(cwd, ".cline", "skills", "review");
+		const skillDir = join(cwd, ".abCode", "skills", "review");
 		mkdirSync(skillDir, { recursive: true });
 		writeFileSync(
 			join(skillDir, "SKILL.md"),
@@ -1410,7 +1410,7 @@ Review skill.`,
 			"utf8",
 		);
 		const userInstructionService = createUserInstructionConfigService({
-			skills: { directories: [join(cwd, ".cline", "skills")] },
+			skills: { directories: [join(cwd, ".abCode", "skills")] },
 			rules: { directories: [] },
 			workflows: { directories: [] },
 		});

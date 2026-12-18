@@ -16,12 +16,12 @@ import { createConnection, createServer } from "node:net";
 import { homedir } from "node:os";
 import { basename, dirname, join } from "node:path";
 import {
-	CLINE_HUB_LAUNCHER_CLIENT_ENV,
-	CLINE_HUB_LAUNCHER_TRANSPORT_ENV,
-	CLINE_HUB_LAUNCHER_VERSION_ENV,
-	getClineClientIdentity,
+	AB_CODE_HUB_LAUNCHER_CLIENT_ENV,
+	AB_CODE_HUB_LAUNCHER_TRANSPORT_ENV,
+	AB_CODE_HUB_LAUNCHER_VERSION_ENV,
+	getAbCodeClientIdentity,
 } from "@ab-code/shared";
-import { resolveClineDataDir } from "@ab-code/shared/storage";
+import { resolveAbCodeDataDir } from "@ab-code/shared/storage";
 import { requestHubShutdown } from "../hub/client";
 
 export interface RemoteEnvironmentProfile {
@@ -181,7 +181,7 @@ const DEFAULT_TUNNEL_TIMEOUT_MS = 40_000;
 const DEFAULT_HUB_SHUTDOWN_TIMEOUT_MS = 2_000;
 const REMOTE_HELPER_DIRECTORY = ".ab-code/remote";
 const REMOTE_DISCOVERY_DIRECTORY = ".ab-code/data/remote";
-const REMOTE_INSPECTION_SENTINEL = "CLINE_REMOTE_INSPECT_V1";
+const REMOTE_INSPECTION_SENTINEL = "AB_CODE_REMOTE_INSPECT_V1";
 
 export class RemoteEnvironmentService {
 	private readonly profilesPath: string;
@@ -204,9 +204,9 @@ export class RemoteEnvironmentService {
 	public constructor(options: RemoteEnvironmentServiceOptions = {}) {
 		const env = options.env ?? process.env;
 		const configuredHelper =
-			options.helperBinaryPath ?? env.CLINE_REMOTE_HELPER_BINARY;
+			options.helperBinaryPath ?? env.AB_CODE_REMOTE_HELPER_BINARY;
 		const configuredHelperDirectory =
-			options.helperBinaryDirectory ?? env.CLINE_REMOTE_HELPER_DIRECTORY;
+			options.helperBinaryDirectory ?? env.AB_CODE_REMOTE_HELPER_DIRECTORY;
 		const defaults = createDefaultDependencies(
 			configuredHelper,
 			configuredHelperDirectory,
@@ -214,10 +214,10 @@ export class RemoteEnvironmentService {
 
 		this.profilesPath =
 			options.profilesPath ??
-			join(resolveClineDataDir(), "settings", "remote-environments.json");
-		this.sshPath = options.sshPath ?? env.CLINE_SSH_PATH ?? "ssh";
+			join(resolveAbCodeDataDir(), "settings", "remote-environments.json");
+		this.sshPath = options.sshPath ?? env.AB_CODE_SSH_PATH ?? "ssh";
 		this.knownHostsPath =
-			options.knownHostsPath ?? env.CLINE_SSH_KNOWN_HOSTS_FILE;
+			options.knownHostsPath ?? env.AB_CODE_SSH_KNOWN_HOSTS_FILE;
 		this.connectTimeoutSeconds =
 			options.connectTimeoutSeconds ?? DEFAULT_CONNECT_TIMEOUT_SECONDS;
 		this.commandTimeoutMs =
@@ -536,7 +536,7 @@ export class RemoteEnvironmentService {
 			throw new Error(
 				`Remote target ${inspection.platform}/${inspection.arch} is unsupported in SSH: ` +
 					"no compatible AB Code CLI binary is available. Build the AB Code CLI for that target and set " +
-					"CLINE_REMOTE_HELPER_BINARY; network installers are intentionally not used.",
+					"AB_CODE_REMOTE_HELPER_BINARY; network installers are intentionally not used.",
 			);
 		}
 
@@ -1020,18 +1020,18 @@ function remoteHubEnsureCommand(
 	cwd: string,
 	discoveryPath: string,
 ): RemoteCommandInput {
-	const launcher = getClineClientIdentity();
+	const launcher = getAbCodeClientIdentity();
 	return {
 		command: "env",
 		args: [
-			"CLINE_NO_AUTO_UPDATE=1",
+			"AB_CODE_NO_AUTO_UPDATE=1",
 			// The remote daemon's telemetry records who started it; the staged
 			// CLI would otherwise report itself.
-			`${CLINE_HUB_LAUNCHER_CLIENT_ENV}=${launcher?.name?.trim() || "ab-code"}`,
+			`${AB_CODE_HUB_LAUNCHER_CLIENT_ENV}=${launcher?.name?.trim() || "ab-code"}`,
 			...(launcher?.version?.trim()
-				? [`${CLINE_HUB_LAUNCHER_VERSION_ENV}=${launcher.version.trim()}`]
+				? [`${AB_CODE_HUB_LAUNCHER_VERSION_ENV}=${launcher.version.trim()}`]
 				: []),
-			`${CLINE_HUB_LAUNCHER_TRANSPORT_ENV}=ssh`,
+			`${AB_CODE_HUB_LAUNCHER_TRANSPORT_ENV}=ssh`,
 			cli,
 			"hub",
 			"ensure",
@@ -1070,7 +1070,7 @@ function remoteHubStopCommand(
 	return {
 		command: "env",
 		args: [
-			"CLINE_NO_AUTO_UPDATE=1",
+			"AB_CODE_NO_AUTO_UPDATE=1",
 			cli,
 			"hub",
 			"stop",

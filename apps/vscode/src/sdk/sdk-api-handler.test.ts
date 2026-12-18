@@ -28,7 +28,7 @@ describe("buildSdkProviderConfig", () => {
 		vi.clearAllMocks()
 	})
 
-	it("uses shared AB Code OAuth credentials for ClinePass direct handlers", () => {
+	it("uses shared AB Code OAuth credentials for AbCodePass direct handlers", () => {
 		mocks.providerSettingsManager.getProviderSettings.mockImplementation((providerId: string) => {
 			if (providerId !== "ab-code") {
 				return undefined
@@ -45,7 +45,7 @@ describe("buildSdkProviderConfig", () => {
 		const providerConfig = buildSdkProviderConfig(
 			{
 				actModeApiProvider: "ab-code-pass",
-				actModeClinePassModelId: "ab-code-pass/glm-5.2",
+				actModeAbCodePassModelId: "ab-code-pass/glm-5.2",
 			},
 			"act",
 		)
@@ -143,7 +143,7 @@ describe("buildSdkProviderConfig", () => {
 		expect(providerConfig.headers && "X-Task-ID" in providerConfig.headers).toBe(false)
 	})
 
-	it("attaches the AB Code surface headers for ClinePass", () => {
+	it("attaches the AB Code surface headers for AbCodePass", () => {
 		mocks.providerSettingsManager.getProviderSettings.mockReturnValue({
 			provider: "ab-code",
 			auth: { accessToken: "workos:shared-ab-code-token" },
@@ -152,7 +152,7 @@ describe("buildSdkProviderConfig", () => {
 		const providerConfig = buildSdkProviderConfig(
 			{
 				actModeApiProvider: "ab-code-pass",
-				actModeClinePassModelId: "ab-code-pass/glm-5.2",
+				actModeAbCodePassModelId: "ab-code-pass/glm-5.2",
 			},
 			"act",
 		)

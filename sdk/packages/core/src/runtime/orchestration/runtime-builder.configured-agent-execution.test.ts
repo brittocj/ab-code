@@ -112,16 +112,16 @@ describe("DefaultRuntimeBuilder configured agent execution", () => {
 
 	it("invokes configured agents with host callbacks, scoped tools, skills, overrides, and parent context", async () => {
 		const { DefaultRuntimeBuilder } = await import("./runtime-builder");
-		const tempHome = mkdtempSync(join(tmpdir(), "cline-agent-home-"));
-		const workspaceRoot = mkdtempSync(join(tmpdir(), "cline-agent-root-"));
+		const tempHome = mkdtempSync(join(tmpdir(), "abCode-agent-home-"));
+		const workspaceRoot = mkdtempSync(join(tmpdir(), "abCode-agent-root-"));
 		const cwd = join(workspaceRoot, "packages", "app");
 		tempDirs.push(tempHome, workspaceRoot);
 		process.env.HOME = tempHome;
 		setHomeDir(tempHome);
 		mkdirSync(cwd, { recursive: true });
 
-		const agentsDir = join(workspaceRoot, ".cline", "agents");
-		const skillDir = join(workspaceRoot, ".cline", "skills", "commit");
+		const agentsDir = join(workspaceRoot, ".abCode", "agents");
+		const skillDir = join(workspaceRoot, ".abCode", "skills", "commit");
 		mkdirSync(agentsDir, { recursive: true });
 		mkdirSync(skillDir, { recursive: true });
 		writeFileSync(
@@ -346,9 +346,9 @@ Write a concise commit message.`,
 
 	it("does not require custom user instruction services to implement createSkillsExecutor", async () => {
 		const { DefaultRuntimeBuilder } = await import("./runtime-builder");
-		const workspaceRoot = mkdtempSync(join(tmpdir(), "cline-agent-compat-"));
+		const workspaceRoot = mkdtempSync(join(tmpdir(), "abCode-agent-compat-"));
 		tempDirs.push(workspaceRoot);
-		const agentsDir = join(workspaceRoot, ".cline", "agents");
+		const agentsDir = join(workspaceRoot, ".abCode", "agents");
 		mkdirSync(agentsDir, { recursive: true });
 		writeFileSync(
 			join(agentsDir, "reviewer.yml"),

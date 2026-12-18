@@ -387,17 +387,17 @@ export const CLOUD_MODEL_PROVIDERS: {
 	id: CloudModel["catalogId"];
 	name: string;
 }[] = [
-	{ id: "ab-code-pass", name: "ClinePass" },
+	{ id: "ab-code-pass", name: "AbCodePass" },
 	{ id: "ab-code", name: "AB Code Usage-Billing" },
-	{ id: "ab-code-cloud", name: "ClineFree" },
+	{ id: "ab-code-cloud", name: "AbCodeFree" },
 ];
 
-/** ClinePass/ClineFree names are raw `ab-code-pass/...` ids; drop the catalog prefix. */
+/** AbCodePass/AbCodeFree names are raw `ab-code-pass/...` ids; drop the catalog prefix. */
 export function cloudModelLabel(model: CloudModel): string {
 	return model.name.replace(/^ab-code-(pass|cloud)\//, "");
 }
 
-/** Status bar form, matching the local "ClinePass: model" display. */
+/** Status bar form, matching the local "AbCodePass: model" display. */
 export function cloudModelStatusName(model: CloudModel): string {
 	if (model.catalogId === "ab-code") return model.name;
 	const provider = CLOUD_MODEL_PROVIDERS.find((p) => p.id === model.catalogId);

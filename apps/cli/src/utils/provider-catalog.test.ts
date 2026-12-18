@@ -9,7 +9,7 @@ const mocks = vi.hoisted(() => ({
 }));
 
 vi.mock("./feature-flags", () => ({
-	CLINE_PROVIDER_STAGE_FLAG: "cli-ab-code-provider-stage",
+	AB_CODE_PROVIDER_STAGE_FLAG: "cli-ab-code-provider-stage",
 	getCliFeatureFlagsService: () => ({
 		getCacheSnapshot: () => ({
 			flagsPayload: {
@@ -28,14 +28,14 @@ vi.mock("@ab-code/core", async (importOriginal) => {
 });
 
 describe("listLocalProviders", () => {
-	it("enables ClinePass when listing the SDK provider list", async () => {
+	it("enables AbCodePass when listing the SDK provider list", async () => {
 		const { listLocalProviders } = await import("./provider-catalog");
 		const manager = {} as never;
 
 		await listLocalProviders(manager);
 
 		expect(mocks.listLocalProviders).toHaveBeenCalledWith(manager, {
-			isClinePassEnabled: true,
+			isAbCodePassEnabled: true,
 		});
 	});
 

@@ -4,7 +4,7 @@ import { join } from "node:path";
 import type { RuntimeCapabilities } from "@ab-code/core";
 import { HubCloudSessionService } from "@ab-code/core/hub";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import * as clineAuth from "./ab-code-auth";
+import * as abCodeAuth from "./ab-code-auth";
 import { materializeUserFiles } from "./attachments";
 import { createCloudSessionTestRuntime } from "./cloud-session-test-runtime";
 import type { CloudSessionManager, CloudSessionRecord } from "./cloud-sessions";
@@ -30,7 +30,7 @@ vi.mock("@ab-code/core", async () => {
 		await vi.importActual<typeof import("@ab-code/core")>("@ab-code/core");
 	return {
 		...actual,
-		ClineCore: {
+		AbCodeCore: {
 			create: createCoreMock,
 		},
 		ensureCompatibleLocalHubUrl: ensureCompatibleLocalHubUrlMock,
@@ -67,7 +67,7 @@ async function createSearchCloudManager(
 	ctx: SidecarContext,
 	list: () => Promise<CloudSessionRecord[]>,
 ): Promise<CloudSessionManager> {
-	vi.stubEnv("CLINE_CODE_CLOUD_AGENTS", "1");
+	vi.stubEnv("AB_CODE_CODE_CLOUD_AGENTS", "1");
 	await createCloudSessionTestRuntime(ctx, {
 		api: { list } as never,
 		apiBaseUrl: "https://api.example",
@@ -327,10 +327,10 @@ describe("Code sidecar runtime capabilities", () => {
 		vi.spyOn(HubCloudSessionService.prototype, "command").mockRejectedValue(
 			new Error("Unknown cloud operation: getArtifactDownloadUrl"),
 		);
-		vi.spyOn(clineAuth, "getClineAccountId").mockReturnValue("account-one");
-		vi.spyOn(clineAuth, "getClineApiBaseUrl").mockReturnValue(baseUrl);
+		vi.spyOn(abCodeAuth, "getAbCodeAccountId").mockReturnValue("account-one");
+		vi.spyOn(abCodeAuth, "getAbCodeApiBaseUrl").mockReturnValue(baseUrl);
 		const refresh = vi
-			.spyOn(clineAuth, "resolveFreshClineAuthToken")
+			.spyOn(abCodeAuth, "resolveFreshAbCodeAuthToken")
 			.mockResolvedValue("fresh-token");
 		const download = {
 			url: "https://storage.example/frame.png",
@@ -389,17 +389,17 @@ describe("Code sidecar runtime capabilities", () => {
 		const ctx = createSidecarContext("/workspace/project");
 		const manager = await createSearchCloudManager(ctx, async () => []);
 		let accountId = "account-one";
-		vi.spyOn(clineAuth, "getClineAccountId").mockImplementation(
+		vi.spyOn(abCodeAuth, "getAbCodeAccountId").mockImplementation(
 			() => accountId,
 		);
-		vi.spyOn(clineAuth, "getClineApiBaseUrl").mockReturnValue(
+		vi.spyOn(abCodeAuth, "getAbCodeApiBaseUrl").mockReturnValue(
 			"https://api.example",
 		);
 		vi.spyOn(manager, "getArtifactDownloadUrl").mockImplementation(async () => {
 			if (phase === "hub") accountId = "account-two";
 			throw new Error("Unknown cloud operation: getArtifactDownloadUrl");
 		});
-		vi.spyOn(clineAuth, "resolveFreshClineAuthToken").mockImplementation(
+		vi.spyOn(abCodeAuth, "resolveFreshAbCodeAuthToken").mockImplementation(
 			async () => {
 				if (phase === "refresh") accountId = "account-two";
 				return "fresh-token";
@@ -1817,19 +1817,19 @@ describe("disposeSidecarContext attachment cleanup", () => {
 	let testSessionDataDir: string;
 
 	beforeEach(() => {
-		previousSessionDataDir = process.env.CLINE_SESSION_DATA_DIR;
+		previousSessionDataDir = process.env.AB_CODE_SESSION_DATA_DIR;
 		testSessionDataDir = join(
 			tmpdir(),
 			`ab-code-desktop-dispose-${Date.now()}-${Math.random().toString(36).slice(2)}`,
 		);
-		process.env.CLINE_SESSION_DATA_DIR = testSessionDataDir;
+		process.env.AB_CODE_SESSION_DATA_DIR = testSessionDataDir;
 	});
 
 	afterEach(() => {
 		if (previousSessionDataDir === undefined) {
-			delete process.env.CLINE_SESSION_DATA_DIR;
+			delete process.env.AB_CODE_SESSION_DATA_DIR;
 		} else {
-			process.env.CLINE_SESSION_DATA_DIR = previousSessionDataDir;
+			process.env.AB_CODE_SESSION_DATA_DIR = previousSessionDataDir;
 		}
 		rmSync(testSessionDataDir, { recursive: true, force: true });
 	});
@@ -1955,7 +1955,7 @@ describe("Chat chunk pipe selection", () => {
 		const { handleCoreSessionEvent, handleHubLiveEvent } = await import(
 			"./context"
 		);
-		// Opening a session arms both pipes: ClineCore subscribes to the session
+		// Opening a session arms both pipes: AbCodeCore subscribes to the session
 		// and `attach` enables the observer projection, so the hub publishes each
 		// delta to both sockets.
 		const ctx = await createStreamingContext(
@@ -2032,7 +2032,7 @@ describe("Chat chunk pipe selection", () => {
 			});
 
 		delta("observer first");
-		// A send (or pending-prompt list) subscribes ClineCore.
+		// A send (or pending-prompt list) subscribes AbCodeCore.
 		coreSubscriptions.add("session-1");
 		delta("muted");
 		// `stop` drops the subscription; a run another client starts on the

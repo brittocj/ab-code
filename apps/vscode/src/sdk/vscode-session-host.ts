@@ -1,15 +1,15 @@
-// VscodeSessionHost — wraps ClineCore with VSCode-specific customizations
+// VscodeSessionHost — wraps AbCodeCore with VSCode-specific customizations
 //
-// Uses ClineCore.create() so the SDK owns session input normalization,
+// Uses AbCodeCore.create() so the SDK owns session input normalization,
 // lifecycle bootstrapping, and host selection while the VSCode extension
 // still provides its custom McpHub-backed runtime builder.
 
 import {
 	type ApplyPatchExecutor,
 	type AskQuestionExecutor,
-	ClineCore,
-	type ClineCoreListHistoryOptions,
-	type ClineCoreStartInput,
+	AbCodeCore,
+	type AbCodeCoreListHistoryOptions,
+	type AbCodeCoreStartInput,
 	type CompareCheckpointInput,
 	type CompareCheckpointResult,
 	type CoreSessionEvent,
@@ -32,7 +32,7 @@ import {
 	type StartSessionInput,
 	type StartSessionResult,
 	type ToolExecutors,
-	toClineCoreStartInput,
+	toAbCodeCoreStartInput,
 } from "@ab-code/core"
 import { RUNTIME_CONFIG_EXTENSION_KINDS, type ToolApprovalRequest, type ToolApprovalResult, type ToolPolicy } from "@ab-code/shared"
 import { isWorkspaceTrusted } from "@ab-code/shared/storage"
@@ -94,12 +94,12 @@ export interface VscodeSessionHostOptions {
 
 export class VscodeSessionHost implements SdkSessionHost {
 	readonly runtimeAddress: string | undefined
-	private readonly inner: ClineCore
-	private readonly prepareStartSessionInput: (input: ClineCoreStartInput) => Promise<ClineCoreStartInput>
+	private readonly inner: AbCodeCore
+	private readonly prepareStartSessionInput: (input: AbCodeCoreStartInput) => Promise<AbCodeCoreStartInput>
 
 	private constructor(
-		inner: ClineCore,
-		prepareStartSessionInput: (input: ClineCoreStartInput) => Promise<ClineCoreStartInput>,
+		inner: AbCodeCore,
+		prepareStartSessionInput: (input: AbCodeCoreStartInput) => Promise<AbCodeCoreStartInput>,
 	) {
 		this.inner = inner
 		this.runtimeAddress = inner.runtimeAddress
@@ -135,7 +135,7 @@ export class VscodeSessionHost implements SdkSessionHost {
 		}
 
 		// Both start and checkpoint restore use the same input preparation.
-		const prepareStartSessionInput = async (input: ClineCoreStartInput): Promise<ClineCoreStartInput> => {
+		const prepareStartSessionInput = async (input: AbCodeCoreStartInput): Promise<AbCodeCoreStartInput> => {
 			// The trust view only covers the open folders. A task resumed from
 			// History runs in the folder it was saved with, which may be another.
 			const { cwd } = input.config
@@ -157,7 +157,7 @@ export class VscodeSessionHost implements SdkSessionHost {
 				vscodeTerminalExecutionMode: getEffectiveTerminalExecutionMode(requestedTerminalExecutionMode),
 				foregroundCommands: options.foregroundCommands,
 			})
-			const config: ClineCoreStartInput["config"] = {
+			const config: AbCodeCoreStartInput["config"] = {
 				...inputWithRemoteConfig.config,
 				telemetry: inputWithRemoteConfig.config.telemetry ?? options.telemetry,
 				extraTools: [...(inputWithRemoteConfig.config.extraTools ?? []), ...extraTools],
@@ -180,7 +180,7 @@ export class VscodeSessionHost implements SdkSessionHost {
 			}
 		}
 
-		const inner = await ClineCore.create({
+		const inner = await AbCodeCore.create({
 			backendMode: "local",
 			capabilities: {
 				requestToolApproval: options.requestToolApproval as
@@ -193,7 +193,7 @@ export class VscodeSessionHost implements SdkSessionHost {
 			distinctId: getDistinctId() || undefined,
 		})
 
-		Logger.log("[VscodeSessionHost] Initialized with ClineCore + VSCode extra tools")
+		Logger.log("[VscodeSessionHost] Initialized with AbCodeCore + VSCode extra tools")
 		if (options.getTerminalManager) {
 			Logger.log("[VscodeSessionHost] SDK run_commands suppressed; using custom foreground/background terminal tool")
 		}
@@ -201,9 +201,9 @@ export class VscodeSessionHost implements SdkSessionHost {
 	}
 
 	async start(input: StartSessionInput): Promise<StartSessionResult>
-	async start(input: ClineCoreStartInput): Promise<StartSessionResult>
-	async start(input: StartSessionInput | ClineCoreStartInput): Promise<StartSessionResult> {
-		return this.inner.start(await this.prepareStartSessionInput(toClineCoreStartInput(input)))
+	async start(input: AbCodeCoreStartInput): Promise<StartSessionResult>
+	async start(input: StartSessionInput | AbCodeCoreStartInput): Promise<StartSessionResult> {
+		return this.inner.start(await this.prepareStartSessionInput(toAbCodeCoreStartInput(input)))
 	}
 
 	async send(input: SendSessionInput) {
@@ -252,11 +252,11 @@ export class VscodeSessionHost implements SdkSessionHost {
 		return this.inner.get(sessionId)
 	}
 
-	async list(limit?: number, options: Omit<ClineCoreListHistoryOptions, "limit"> = {}): Promise<SessionHistoryRecord[]> {
+	async list(limit?: number, options: Omit<AbCodeCoreListHistoryOptions, "limit"> = {}): Promise<SessionHistoryRecord[]> {
 		return this.inner.list(limit, options)
 	}
 
-	async listHistory(options: ClineCoreListHistoryOptions = {}): Promise<SessionHistoryRecord[]> {
+	async listHistory(options: AbCodeCoreListHistoryOptions = {}): Promise<SessionHistoryRecord[]> {
 		return this.inner.listHistory(options)
 	}
 
@@ -279,7 +279,7 @@ export class VscodeSessionHost implements SdkSessionHost {
 	async restore(input: RestoreInput): Promise<RestoreResult> {
 		// Apply the same preparation to checkpoint-restore replacement sessions.
 		if (input.start) {
-			input = { ...input, start: await this.prepareStartSessionInput(toClineCoreStartInput(input.start)) }
+			input = { ...input, start: await this.prepareStartSessionInput(toAbCodeCoreStartInput(input.start)) }
 		}
 		return this.inner.restore(input)
 	}

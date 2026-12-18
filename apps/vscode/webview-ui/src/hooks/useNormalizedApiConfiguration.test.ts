@@ -90,7 +90,7 @@ describe("useNormalizedApiConfiguration", () => {
 			actModeApiProvider: "ab-code",
 			actModeApiModelId: "openai/gpt-5.4",
 			actModeOpenRouterModelId: "anthropic/claude-sonnet-4.5",
-			actModeClineModelId: "anthropic/claude-sonnet-4.6",
+			actModeAbCodeModelId: "anthropic/claude-sonnet-4.6",
 		})
 		mockResolveModelInfo.mockResolvedValue(modelInfoResponse("ab-code", "anthropic/claude-sonnet-4.6"))
 

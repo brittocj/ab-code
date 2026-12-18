@@ -99,7 +99,7 @@ describe("config view helpers", () => {
 	});
 
 	it("separates AB Code and Agent Plugins into labeled sections", () => {
-		const clinePlugin = createItem({
+		const abCodePlugin = createItem({
 			kind: "plugin",
 			name: "ab-code-plugin",
 			source: "workspace-plugin",
@@ -111,8 +111,8 @@ describe("config view helpers", () => {
 			agentPlugin: true,
 		});
 
-		expect(getConfigPluginSections([clinePlugin, agentPlugin])).toEqual([
-			{ label: "AB Code Plugins (1)", items: [clinePlugin] },
+		expect(getConfigPluginSections([abCodePlugin, agentPlugin])).toEqual([
+			{ label: "AB Code Plugins (1)", items: [abCodePlugin] },
 			{ label: "Agent Plugins (1)", items: [agentPlugin] },
 		]);
 	});

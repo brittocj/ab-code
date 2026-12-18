@@ -1,19 +1,19 @@
 "use client";
 
 import type {
-	ClineAccountBalance,
-	ClineAccountOrganization,
-	ClineAccountOrganizationBalance,
-	ClineAccountOrganizationUsageTransaction,
-	ClineAccountPaymentTransaction,
-	ClineAccountUsageTransaction,
-	ClineAccountUser,
+	AbCodeAccountBalance,
+	AbCodeAccountOrganization,
+	AbCodeAccountOrganizationBalance,
+	AbCodeAccountOrganizationUsageTransaction,
+	AbCodeAccountPaymentTransaction,
+	AbCodeAccountUsageTransaction,
+	AbCodeAccountUser,
 	UserCurrentPlan,
 } from "@ab-code/core";
 import {
-	CLINE_CREDIT_PURCHASES_ENDED,
-	getClineEnvironmentConfig,
-	resolveClineAppUrl,
+	AB_CODE_CREDIT_PURCHASES_ENDED,
+	getAbCodeEnvironmentConfig,
+	resolveAbCodeAppUrl,
 } from "@ab-code/shared/browser";
 import {
 	AlertCircle,
@@ -33,10 +33,10 @@ import {
 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useAccount } from "@/contexts/account-context";
-import { useClineSignIn } from "@/hooks/use-ab-code-sign-in";
+import { useAbCodeSignIn } from "@/hooks/use-ab-code-sign-in";
 import { useFeatureFlags } from "@/hooks/use-feature-flags";
 import { useOAuthUserCode } from "@/hooks/use-oauth-user-code";
-import { isClineAccountNotAuthenticatedResult } from "@/lib/ab-code-account-state";
+import { isAbCodeAccountNotAuthenticatedResult } from "@/lib/ab-code-account-state";
 import { desktopClient, openExternalUrl } from "@/lib/desktop-client";
 import { buildModelPickerData } from "@/lib/featured-models";
 import {
@@ -55,12 +55,12 @@ const ORGANIZATION_CREDITS_URL =
 	"https://app.ab-code.bot/dashboard/organization?tab=credits&redirect=true";
 const CREATE_ORGANIZATION_URL = "https://app.ab-code.bot/onboarding?step=1";
 const CREATE_ACCOUNT_URL = "https://app.ab-code.bot";
-const CLINE_PASS_URL =
+const AB_CODE_PASS_URL =
 	"https://app.ab-code.bot/dashboard/subscription?personal=true";
 
 function normalizeAccountViewError(error: unknown): Error {
 	const message = error instanceof Error ? error.message : String(error);
-	if (message.includes("unsupported desktop command: cline_account")) {
+	if (message.includes("unsupported desktop command: abCode_account")) {
 		return new Error(
 			"The desktop sidecar is running an older build that does not support account commands. Restart the sidecar or reload the app, then try again.",
 		);
@@ -84,27 +84,27 @@ function isAccountAuthError(message: string): boolean {
 // Data fetching helpers via sidecar command
 // ---------------------------------------------------------------------------
 
-async function fetchAccountUser(): Promise<ClineAccountUser> {
-	return await desktopClient.invoke<ClineAccountUser>("cline_account", {
-		action: "clineAccount",
+async function fetchAccountUser(): Promise<AbCodeAccountUser> {
+	return await desktopClient.invoke<AbCodeAccountUser>("abCode_account", {
+		action: "abCodeAccount",
 		operation: "fetchMe",
 	});
 }
 
-async function fetchAccountBalance(): Promise<ClineAccountBalance> {
-	return await desktopClient.invoke<ClineAccountBalance>("cline_account", {
-		action: "clineAccount",
+async function fetchAccountBalance(): Promise<AbCodeAccountBalance> {
+	return await desktopClient.invoke<AbCodeAccountBalance>("abCode_account", {
+		action: "abCodeAccount",
 		operation: "fetchBalance",
 	});
 }
 
 async function fetchAccountOrganizations(): Promise<
-	ClineAccountOrganization[]
+	AbCodeAccountOrganization[]
 > {
-	return await desktopClient.invoke<ClineAccountOrganization[]>(
-		"cline_account",
+	return await desktopClient.invoke<AbCodeAccountOrganization[]>(
+		"abCode_account",
 		{
-			action: "clineAccount",
+			action: "abCodeAccount",
 			operation: "fetchUserOrganizations",
 		},
 	);
@@ -112,11 +112,11 @@ async function fetchAccountOrganizations(): Promise<
 
 async function fetchOrganizationBalance(
 	organizationId: string,
-): Promise<ClineAccountOrganizationBalance> {
-	return await desktopClient.invoke<ClineAccountOrganizationBalance>(
-		"cline_account",
+): Promise<AbCodeAccountOrganizationBalance> {
+	return await desktopClient.invoke<AbCodeAccountOrganizationBalance>(
+		"abCode_account",
 		{
-			action: "clineAccount",
+			action: "abCodeAccount",
 			operation: "fetchOrganizationBalance",
 			organizationId,
 		},
@@ -124,12 +124,12 @@ async function fetchOrganizationBalance(
 }
 
 async function fetchUsageTransactions(): Promise<
-	ClineAccountUsageTransaction[]
+	AbCodeAccountUsageTransaction[]
 > {
-	return await desktopClient.invoke<ClineAccountUsageTransaction[]>(
-		"cline_account",
+	return await desktopClient.invoke<AbCodeAccountUsageTransaction[]>(
+		"abCode_account",
 		{
-			action: "clineAccount",
+			action: "abCodeAccount",
 			operation: "fetchUsageTransactions",
 		},
 	);
@@ -138,11 +138,11 @@ async function fetchUsageTransactions(): Promise<
 async function fetchOrganizationUsageTransactions(
 	organizationId: string,
 	memberId?: string,
-): Promise<ClineAccountOrganizationUsageTransaction[]> {
-	return await desktopClient.invoke<ClineAccountOrganizationUsageTransaction[]>(
-		"cline_account",
+): Promise<AbCodeAccountOrganizationUsageTransaction[]> {
+	return await desktopClient.invoke<AbCodeAccountOrganizationUsageTransaction[]>(
+		"abCode_account",
 		{
-			action: "clineAccount",
+			action: "abCodeAccount",
 			operation: "fetchOrganizationUsageTransactions",
 			organizationId,
 			...(memberId?.trim() ? { memberId: memberId.trim() } : {}),
@@ -151,27 +151,27 @@ async function fetchOrganizationUsageTransactions(
 }
 
 async function fetchPaymentTransactions(): Promise<
-	ClineAccountPaymentTransaction[]
+	AbCodeAccountPaymentTransaction[]
 > {
-	return await desktopClient.invoke<ClineAccountPaymentTransaction[]>(
-		"cline_account",
+	return await desktopClient.invoke<AbCodeAccountPaymentTransaction[]>(
+		"abCode_account",
 		{
-			action: "clineAccount",
+			action: "abCodeAccount",
 			operation: "fetchPaymentTransactions",
 		},
 	);
 }
 
-/** The models a ClinePass subscription includes, or null without one. */
-async function fetchClinePassModels(): Promise<string[] | null> {
+/** The models a AbCodePass subscription includes, or null without one. */
+async function fetchAbCodePassModels(): Promise<string[] | null> {
 	const plan = await desktopClient.invoke<UserCurrentPlan | undefined>(
-		"cline_account",
-		{ action: "clineAccount", operation: "fetchCurrentUserPlan" },
+		"abCode_account",
+		{ action: "abCodeAccount", operation: "fetchCurrentUserPlan" },
 	);
 	const entitlements = plan?.plan?.entitlements as
-		| { cline_pass?: { enabled?: boolean } }
+		| { abCode_pass?: { enabled?: boolean } }
 		| undefined;
-	if (!entitlements?.cline_pass?.enabled) {
+	if (!entitlements?.abCode_pass?.enabled) {
 		return null;
 	}
 	const models = await loadProviderModels("ab-code-pass").catch(() => []);
@@ -183,8 +183,8 @@ async function fetchClinePassModels(): Promise<string[] | null> {
 async function switchActiveAccount(
 	organizationId: string | null,
 ): Promise<void> {
-	await desktopClient.invoke("cline_account", {
-		action: "clineAccount",
+	await desktopClient.invoke("abCode_account", {
+		action: "abCodeAccount",
 		operation: "switchAccount",
 		organizationId,
 	});
@@ -202,19 +202,19 @@ export function AccountView() {
 	const { refreshAccount } = useAccount();
 
 	// Overview data
-	const [user, setUser] = useState<ClineAccountUser | null>(null);
-	const privacySettingsUrl = resolveClineAppUrl(
+	const [user, setUser] = useState<AbCodeAccountUser | null>(null);
+	const privacySettingsUrl = resolveAbCodeAppUrl(
 		user?.dataPrivacyPath,
-		getClineEnvironmentConfig().appBaseUrl,
+		getAbCodeEnvironmentConfig().appBaseUrl,
 	);
-	const [balance, setBalance] = useState<ClineAccountBalance | null>(null);
+	const [balance, setBalance] = useState<AbCodeAccountBalance | null>(null);
 	const [organizationBalance, setOrganizationBalance] =
-		useState<ClineAccountOrganizationBalance | null>(null);
+		useState<AbCodeAccountOrganizationBalance | null>(null);
 	const [organizations, setOrganizations] = useState<
-		ClineAccountOrganization[]
+		AbCodeAccountOrganization[]
 	>([]);
-	const [clinePassModels, setClinePassModels] = useState<string[] | null>(null);
-	const clinePassGenerationRef = useRef(0);
+	const [abCodePassModels, setAbCodePassModels] = useState<string[] | null>(null);
+	const abCodePassGenerationRef = useRef(0);
 	const [overviewLoading, setOverviewLoading] = useState(true);
 	const [overviewError, setOverviewError] = useState<string | null>(null);
 	// Signed out is an expected state carried by a typed sidecar result (or a
@@ -228,7 +228,7 @@ export function AccountView() {
 
 	// Usage data
 	const [usageTransactions, setUsageTransactions] = useState<
-		ClineAccountUsageTransaction[]
+		AbCodeAccountUsageTransaction[]
 	>([]);
 	const [usageLoading, setUsageLoading] = useState(false);
 	const [usageError, setUsageError] = useState<string | null>(null);
@@ -237,7 +237,7 @@ export function AccountView() {
 
 	// Billing data
 	const [paymentTransactions, setPaymentTransactions] = useState<
-		ClineAccountPaymentTransaction[]
+		AbCodeAccountPaymentTransaction[]
 	>([]);
 	const [billingLoading, setBillingLoading] = useState(false);
 	const [billingError, setBillingError] = useState<string | null>(null);
@@ -249,8 +249,8 @@ export function AccountView() {
 		setBalance(null);
 		setOrganizationBalance(null);
 		setOrganizations([]);
-		clinePassGenerationRef.current += 1;
-		setClinePassModels(null);
+		abCodePassGenerationRef.current += 1;
+		setAbCodePassModels(null);
 		setUsageTransactions([]);
 		setUsageLoaded(false);
 		setUsageError(null);
@@ -268,17 +268,17 @@ export function AccountView() {
 			// remaining account commands would just fail the same way, so they
 			// are never fired.
 			const userData = await fetchAccountUser();
-			if (isClineAccountNotAuthenticatedResult(userData)) {
+			if (isAbCodeAccountNotAuthenticatedResult(userData)) {
 				resetAccountData();
 				setSignedOut(true);
 				return;
 			}
 			// The subscription card is optional, so it neither delays nor breaks the page.
-			const generation = ++clinePassGenerationRef.current;
-			void fetchClinePassModels().then(
+			const generation = ++abCodePassGenerationRef.current;
+			void fetchAbCodePassModels().then(
 				(models) => {
-					if (clinePassGenerationRef.current === generation) {
-						setClinePassModels(models);
+					if (abCodePassGenerationRef.current === generation) {
+						setAbCodePassModels(models);
 					}
 				},
 				() => {},
@@ -288,8 +288,8 @@ export function AccountView() {
 				fetchAccountOrganizations(),
 			]);
 			if (
-				isClineAccountNotAuthenticatedResult(balanceData) ||
-				isClineAccountNotAuthenticatedResult(orgsData)
+				isAbCodeAccountNotAuthenticatedResult(balanceData) ||
+				isAbCodeAccountNotAuthenticatedResult(orgsData)
 			) {
 				resetAccountData();
 				setSignedOut(true);
@@ -300,7 +300,7 @@ export function AccountView() {
 			const organizationBalanceData = nextActiveOrganization
 				? await fetchOrganizationBalance(nextActiveOrganization.organizationId)
 				: null;
-			if (isClineAccountNotAuthenticatedResult(organizationBalanceData)) {
+			if (isAbCodeAccountNotAuthenticatedResult(organizationBalanceData)) {
 				resetAccountData();
 				setSignedOut(true);
 				return;
@@ -333,7 +333,7 @@ export function AccountView() {
 		signingIn,
 		cancelling,
 		error: signInError,
-	} = useClineSignIn({
+	} = useAbCodeSignIn({
 		onSuccess: async () => {
 			await loadOverview();
 			setActiveTab("overview");
@@ -405,7 +405,7 @@ export function AccountView() {
 			if (usageGenerationRef.current !== generation) return;
 			// The token can expire mid-session: render the sign-in state
 			// instead of an error toast.
-			if (isClineAccountNotAuthenticatedResult(data)) {
+			if (isAbCodeAccountNotAuthenticatedResult(data)) {
 				resetAccountData();
 				setSignedOut(true);
 				setActiveTab("overview");
@@ -444,7 +444,7 @@ export function AccountView() {
 		setBillingError(null);
 		try {
 			const data = await fetchPaymentTransactions();
-			if (isClineAccountNotAuthenticatedResult(data)) {
+			if (isAbCodeAccountNotAuthenticatedResult(data)) {
 				resetAccountData();
 				setSignedOut(true);
 				setActiveTab("overview");
@@ -631,7 +631,7 @@ export function AccountView() {
 				description={
 					user || !canSignUp
 						? undefined
-						: "The latest models from Anthropic, OpenAI, Google, and more with one account. Pay as you go, or subscribe with ClinePass."
+						: "The latest models from Anthropic, OpenAI, Google, and more with one account. Pay as you go, or subscribe with AbCodePass."
 				}
 				meta={<InUseBadge section="Account" />}
 				title="AB Code Account"
@@ -732,13 +732,13 @@ export function AccountView() {
 								</div>
 							</div>
 
-							{clinePassModels ? (
+							{abCodePassModels ? (
 								<div className="rounded-lg border border-border p-5">
 									<div className="mb-4 flex items-center justify-between">
 										<div className="flex items-center gap-3">
 											<Sparkles className="h-5 w-5 text-primary" />
 											<h3 className="text-sm font-semibold text-foreground">
-												ClinePass
+												AbCodePass
 											</h3>
 											<span className="rounded-full bg-primary/20 px-2 py-0.5 text-xs font-medium text-primary">
 												Active
@@ -746,20 +746,20 @@ export function AccountView() {
 										</div>
 										<button
 											type="button"
-											onClick={() => void openExternalUrl(CLINE_PASS_URL)}
+											onClick={() => void openExternalUrl(AB_CODE_PASS_URL)}
 											className="flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium text-muted-foreground hover:bg-surface-hover hover:text-foreground transition-colors"
 										>
 											Manage
 											<ExternalLink className="h-3.5 w-3.5" />
 										</button>
 									</div>
-									{clinePassModels.length > 0 ? (
+									{abCodePassModels.length > 0 ? (
 										<>
 											<p className="mb-2 text-xs font-medium text-muted-foreground">
 												Included models
 											</p>
 											<div className="flex flex-wrap gap-1.5">
-												{clinePassModels.map((model) => (
+												{abCodePassModels.map((model) => (
 													<span
 														className="rounded-md border border-border px-2 py-0.5 text-xs text-foreground"
 														key={model}
@@ -772,8 +772,8 @@ export function AccountView() {
 									) : null}
 									<p className="mt-3 text-xs text-muted-foreground">
 										{activeOrganization
-											? "Organization accounts can't use ClinePass. Switch to your personal account below to use it."
-											: "Choose the ClinePass provider to use these. Other models use your credits."}
+											? "Organization accounts can't use AbCodePass. Switch to your personal account below to use it."
+											: "Choose the AbCodePass provider to use these. Other models use your credits."}
 									</p>
 								</div>
 							) : null}
@@ -807,7 +807,7 @@ export function AccountView() {
 											</button>
 										) : (
 											<span className="text-xs text-muted-foreground">
-												{CLINE_CREDIT_PURCHASES_ENDED}
+												{AB_CODE_CREDIT_PURCHASES_ENDED}
 											</span>
 										)}
 									</div>

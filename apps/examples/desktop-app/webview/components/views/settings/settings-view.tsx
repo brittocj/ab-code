@@ -12,7 +12,7 @@ import {
 import { Slider } from "@/components/ui/slider";
 import { useAccount } from "@/contexts/account-context";
 import { useFeatureFlags } from "@/hooks/use-feature-flags";
-import { isClineManagedProvider } from "@/lib/ab-code-provider-stage";
+import { isAbCodeManagedProvider } from "@/lib/ab-code-provider-stage";
 import {
 	DEFAULT_APP_FONT_SIZE,
 	isAppFontSize,
@@ -356,7 +356,7 @@ export function SettingsView({
 
 	const updateProvider = useCallback(
 		(id: string, updates: ProviderSettingsUpdate) => {
-			const clineKeyChanged =
+			const abCodeKeyChanged =
 				(id === "ab-code" || id === "ab-code-pass") &&
 				Boolean(updates.apiKey) &&
 				updates.apiKey !== providers.find((p) => p.id === id)?.apiKey;
@@ -388,7 +388,7 @@ export function SettingsView({
 				// A new AB Code key may belong to a different account than the
 				// stored identity; fetchMe writes the key's own account back
 				// (mirrors onboarding's save-then-verify).
-				if (saved && clineKeyChanged) {
+				if (saved && abCodeKeyChanged) {
 					void refreshAccount();
 				}
 			});
@@ -451,9 +451,9 @@ export function SettingsView({
 
 	// Hidden only from the list; saved settings and credentials stay untouched.
 	const { capabilities } = useFeatureFlags();
-	const visibleProviders = capabilities.canUseClineProvider
+	const visibleProviders = capabilities.canUseAbCodeProvider
 		? providers
-		: providers.filter((provider) => !isClineManagedProvider(provider.id));
+		: providers.filter((provider) => !isAbCodeManagedProvider(provider.id));
 	// The detail panel is always open: with no explicit selection, default to
 	// the provider the chat uses, then the first connected one, then the first.
 	const effectiveSelectedProviderId =

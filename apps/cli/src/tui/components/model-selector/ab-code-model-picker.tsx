@@ -1,8 +1,8 @@
 // @jsxImportSource @opentui/react
 
 import {
-	type ClineRecommendedModelsData,
-	fetchClineRecommendedModels,
+	type AbCodeRecommendedModelsData,
+	fetchAbCodeRecommendedModels,
 } from "@ab-code/core";
 import type { ReactNode } from "react";
 import { useEffect, useState } from "react";
@@ -10,18 +10,18 @@ import "opentui-spinner/react";
 import { useDialogPalette } from "../../hooks/use-theme";
 import type { DialogPalette } from "../../themes";
 import {
-	CLINE_MODEL_PICKER_TIER_LABELS,
-	type ClineModelPickerEntry,
+	AB_CODE_MODEL_PICKER_TIER_LABELS,
+	type AbCodeModelPickerEntry,
 	freeTierDescriptionFor,
 } from "./ab-code-model-entries";
 
 export {
 	buildFeaturedModelEntries,
-	CLINE_MODEL_PICKER_TIER_LABELS,
-	type ClineModelPickerBrowse,
-	type ClineModelPickerEntry,
-	type ClineModelPickerItem,
-	type ClineModelPickerTier,
+	AB_CODE_MODEL_PICKER_TIER_LABELS,
+	type AbCodeModelPickerBrowse,
+	type AbCodeModelPickerEntry,
+	type AbCodeModelPickerItem,
+	type AbCodeModelPickerTier,
 	freeTierDescriptionFor,
 } from "./ab-code-model-entries";
 
@@ -31,13 +31,13 @@ function tagColor(tag: string, palette: DialogPalette): string {
 	return palette.act;
 }
 
-export function useClineRecommendedModels() {
-	const [data, setData] = useState<ClineRecommendedModelsData | null>(null);
+export function useAbCodeRecommendedModels() {
+	const [data, setData] = useState<AbCodeRecommendedModelsData | null>(null);
 	const [loading, setLoading] = useState(true);
 
 	useEffect(() => {
 		let cancelled = false;
-		fetchClineRecommendedModels()
+		fetchAbCodeRecommendedModels()
 			.then((result) => {
 				if (!cancelled) setData(result);
 			})
@@ -52,8 +52,8 @@ export function useClineRecommendedModels() {
 	return { data, loading };
 }
 
-export function ClineModelPicker(props: {
-	entries: ClineModelPickerEntry[];
+export function AbCodeModelPicker(props: {
+	entries: AbCodeModelPickerEntry[];
 	selected: number;
 	loading?: boolean;
 	currentModelId?: string;
@@ -83,7 +83,7 @@ export function ClineModelPicker(props: {
 		if (entry.kind === "model") {
 			if (entry.tier !== lastTier) {
 				lastTier = entry.tier;
-				const label = CLINE_MODEL_PICKER_TIER_LABELS[entry.tier];
+				const label = AB_CODE_MODEL_PICKER_TIER_LABELS[entry.tier];
 				rows.push(
 					<box
 						key={`tier-${entry.tier}`}
@@ -103,7 +103,7 @@ export function ClineModelPicker(props: {
 			}
 
 			const tags = entry.model.tags;
-			// Names arrive display-ready from fetchClineRecommendedModels
+			// Names arrive display-ready from fetchAbCodeRecommendedModels
 			const name = entry.model.name || entry.model.id;
 			const isCurrent = currentModelId === entry.model.id;
 			rows.push(

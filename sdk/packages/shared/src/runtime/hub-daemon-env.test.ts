@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, it } from "vitest";
 import {
-	CLINE_CONNECTOR_CLI_LAUNCH_ENV,
-	CLINE_CONNECTOR_STARTING_INSTANCE_ENV,
-	CLINE_CONNECTOR_SUPERVISED_ENV,
-	CLINE_RUN_AS_HUB_DAEMON_ENV,
+	AB_CODE_CONNECTOR_CLI_LAUNCH_ENV,
+	AB_CODE_CONNECTOR_STARTING_INSTANCE_ENV,
+	AB_CODE_CONNECTOR_SUPERVISED_ENV,
+	AB_CODE_RUN_AS_HUB_DAEMON_ENV,
 	claimHubDaemonProcess,
 	claimHubLauncherIdentity,
 	claimSupervisedConnectorProcess,
@@ -21,12 +21,12 @@ describe("hub daemon environment helpers", () => {
 	it("detects hub daemon mode from the shared sentinel", () => {
 		expect(
 			isHubDaemonProcess({
-				[CLINE_RUN_AS_HUB_DAEMON_ENV]: "1",
+				[AB_CODE_RUN_AS_HUB_DAEMON_ENV]: "1",
 			}),
 		).toBe(true);
 		expect(
 			isHubDaemonProcess({
-				[CLINE_RUN_AS_HUB_DAEMON_ENV]: "0",
+				[AB_CODE_RUN_AS_HUB_DAEMON_ENV]: "0",
 			}),
 		).toBe(false);
 	});
@@ -42,7 +42,7 @@ describe("hub daemon environment helpers", () => {
 		setConnectorCliLaunchSpec(spec, env);
 
 		expect(readConnectorCliLaunchSpec(env)).toEqual(spec);
-		expect(env[CLINE_CONNECTOR_CLI_LAUNCH_ENV]).toBe(JSON.stringify(spec));
+		expect(env[AB_CODE_CONNECTOR_CLI_LAUNCH_ENV]).toBe(JSON.stringify(spec));
 	});
 
 	it("round-trips the connector instance that is starting", () => {
@@ -52,7 +52,7 @@ describe("hub daemon environment helpers", () => {
 		setStartingConnectorInstance(ref, env);
 
 		expect(readStartingConnectorInstance(env)).toEqual(ref);
-		expect(env[CLINE_CONNECTOR_STARTING_INSTANCE_ENV]).toBe(
+		expect(env[AB_CODE_CONNECTOR_STARTING_INSTANCE_ENV]).toBe(
 			JSON.stringify(ref),
 		);
 	});
@@ -61,12 +61,12 @@ describe("hub daemon environment helpers", () => {
 		expect(readStartingConnectorInstance({})).toBeUndefined();
 		expect(
 			readStartingConnectorInstance({
-				[CLINE_CONNECTOR_STARTING_INSTANCE_ENV]: "not json",
+				[AB_CODE_CONNECTOR_STARTING_INSTANCE_ENV]: "not json",
 			}),
 		).toBeUndefined();
 		expect(
 			readStartingConnectorInstance({
-				[CLINE_CONNECTOR_STARTING_INSTANCE_ENV]: JSON.stringify({
+				[AB_CODE_CONNECTOR_STARTING_INSTANCE_ENV]: JSON.stringify({
 					channel: "slack",
 					instanceId: "   ",
 				}),
@@ -77,7 +77,7 @@ describe("hub daemon environment helpers", () => {
 	it("rejects malformed connector CLI launch specifications", () => {
 		expect(
 			readConnectorCliLaunchSpec({
-				[CLINE_CONNECTOR_CLI_LAUNCH_ENV]: JSON.stringify({
+				[AB_CODE_CONNECTOR_CLI_LAUNCH_ENV]: JSON.stringify({
 					launcher: "bun",
 					connectArgsPrefix: [42],
 					cwd: "/workspace",
@@ -88,13 +88,13 @@ describe("hub daemon environment helpers", () => {
 });
 
 describe("claiming the hub daemon sentinel", () => {
-	const original = process.env[CLINE_RUN_AS_HUB_DAEMON_ENV];
+	const original = process.env[AB_CODE_RUN_AS_HUB_DAEMON_ENV];
 
 	afterEach(() => {
 		if (original === undefined) {
-			delete process.env[CLINE_RUN_AS_HUB_DAEMON_ENV];
+			delete process.env[AB_CODE_RUN_AS_HUB_DAEMON_ENV];
 		} else {
-			process.env[CLINE_RUN_AS_HUB_DAEMON_ENV] = original;
+			process.env[AB_CODE_RUN_AS_HUB_DAEMON_ENV] = original;
 		}
 		// Reset the module latch so cases do not leak into each other.
 		claimHubDaemonProcess({});
@@ -102,52 +102,52 @@ describe("claiming the hub daemon sentinel", () => {
 
 	it("removes the sentinel so spawned children cannot inherit it", () => {
 		const env: Record<string, string | undefined> = {
-			[CLINE_RUN_AS_HUB_DAEMON_ENV]: "1",
+			[AB_CODE_RUN_AS_HUB_DAEMON_ENV]: "1",
 			PATH: "/usr/bin",
 		};
 
 		expect(claimHubDaemonProcess(env)).toBe(true);
-		expect(CLINE_RUN_AS_HUB_DAEMON_ENV in env).toBe(false);
+		expect(AB_CODE_RUN_AS_HUB_DAEMON_ENV in env).toBe(false);
 		// Unrelated environment is untouched.
 		expect(env.PATH).toBe("/usr/bin");
 	});
 
 	it("still reports daemon mode after the sentinel is gone", () => {
-		process.env[CLINE_RUN_AS_HUB_DAEMON_ENV] = "1";
+		process.env[AB_CODE_RUN_AS_HUB_DAEMON_ENV] = "1";
 
 		claimHubDaemonProcess();
 
-		expect(process.env[CLINE_RUN_AS_HUB_DAEMON_ENV]).toBeUndefined();
+		expect(process.env[AB_CODE_RUN_AS_HUB_DAEMON_ENV]).toBeUndefined();
 		// The guards that stop a daemon spawning another daemon rely on this.
 		expect(isHubDaemonProcess()).toBe(true);
 	});
 
 	it("reports non-daemon mode when the sentinel was never set", () => {
-		delete process.env[CLINE_RUN_AS_HUB_DAEMON_ENV];
+		delete process.env[AB_CODE_RUN_AS_HUB_DAEMON_ENV];
 
 		expect(claimHubDaemonProcess()).toBe(false);
 		expect(isHubDaemonProcess()).toBe(false);
 	});
 
 	it("reads an explicitly passed environment verbatim, ignoring the latch", () => {
-		process.env[CLINE_RUN_AS_HUB_DAEMON_ENV] = "1";
+		process.env[AB_CODE_RUN_AS_HUB_DAEMON_ENV] = "1";
 		claimHubDaemonProcess();
 
 		expect(isHubDaemonProcess({})).toBe(false);
-		expect(isHubDaemonProcess({ [CLINE_RUN_AS_HUB_DAEMON_ENV]: "1" })).toBe(
+		expect(isHubDaemonProcess({ [AB_CODE_RUN_AS_HUB_DAEMON_ENV]: "1" })).toBe(
 			true,
 		);
 	});
 });
 
 describe("supervised connector marker", () => {
-	const original = process.env[CLINE_CONNECTOR_SUPERVISED_ENV];
+	const original = process.env[AB_CODE_CONNECTOR_SUPERVISED_ENV];
 
 	afterEach(() => {
 		if (original === undefined) {
-			delete process.env[CLINE_CONNECTOR_SUPERVISED_ENV];
+			delete process.env[AB_CODE_CONNECTOR_SUPERVISED_ENV];
 		} else {
-			process.env[CLINE_CONNECTOR_SUPERVISED_ENV] = original;
+			process.env[AB_CODE_CONNECTOR_SUPERVISED_ENV] = original;
 		}
 		// Reset the module latch so cases do not leak into each other.
 		claimSupervisedConnectorProcess({});
@@ -155,39 +155,39 @@ describe("supervised connector marker", () => {
 
 	it("removes the marker so spawned children cannot inherit it", () => {
 		const env: Record<string, string | undefined> = {
-			[CLINE_CONNECTOR_SUPERVISED_ENV]: "1",
+			[AB_CODE_CONNECTOR_SUPERVISED_ENV]: "1",
 			PATH: "/usr/bin",
 		};
 
 		expect(claimSupervisedConnectorProcess(env)).toBe(true);
-		expect(CLINE_CONNECTOR_SUPERVISED_ENV in env).toBe(false);
+		expect(AB_CODE_CONNECTOR_SUPERVISED_ENV in env).toBe(false);
 		expect(env.PATH).toBe("/usr/bin");
 	});
 
 	it("still reports supervision after the marker is gone", () => {
-		process.env[CLINE_CONNECTOR_SUPERVISED_ENV] = "1";
+		process.env[AB_CODE_CONNECTOR_SUPERVISED_ENV] = "1";
 
 		claimSupervisedConnectorProcess();
 
-		expect(process.env[CLINE_CONNECTOR_SUPERVISED_ENV]).toBeUndefined();
+		expect(process.env[AB_CODE_CONNECTOR_SUPERVISED_ENV]).toBeUndefined();
 		// The connector still has to run in-process rather than delegating.
 		expect(isSupervisedConnectorProcess()).toBe(true);
 	});
 
 	it("reports no supervision when the marker was never set", () => {
-		delete process.env[CLINE_CONNECTOR_SUPERVISED_ENV];
+		delete process.env[AB_CODE_CONNECTOR_SUPERVISED_ENV];
 
 		expect(claimSupervisedConnectorProcess()).toBe(false);
 		expect(isSupervisedConnectorProcess()).toBe(false);
 	});
 
 	it("reads an explicitly passed environment verbatim, ignoring the latch", () => {
-		process.env[CLINE_CONNECTOR_SUPERVISED_ENV] = "1";
+		process.env[AB_CODE_CONNECTOR_SUPERVISED_ENV] = "1";
 		claimSupervisedConnectorProcess();
 
 		expect(isSupervisedConnectorProcess({})).toBe(false);
 		expect(
-			isSupervisedConnectorProcess({ [CLINE_CONNECTOR_SUPERVISED_ENV]: "1" }),
+			isSupervisedConnectorProcess({ [AB_CODE_CONNECTOR_SUPERVISED_ENV]: "1" }),
 		).toBe(true);
 	});
 });
@@ -200,9 +200,9 @@ describe("hub launcher identity", () => {
 		);
 		expect(stamped).toEqual({
 			PATH: "/usr/bin",
-			CLINE_HUB_LAUNCHER_CLIENT: "ab-code-cli",
-			CLINE_HUB_LAUNCHER_VERSION: "3.0.72",
-			CLINE_HUB_LAUNCHER_TRANSPORT: "local",
+			AB_CODE_HUB_LAUNCHER_CLIENT: "ab-code-cli",
+			AB_CODE_HUB_LAUNCHER_VERSION: "3.0.72",
+			AB_CODE_HUB_LAUNCHER_TRANSPORT: "local",
 		});
 		// The desktop app runs `ab-code-cli hub ensure`; the CLI process that
 		// actually spawns the daemon must not replace the desktop's stamp.
@@ -214,10 +214,10 @@ describe("hub launcher identity", () => {
 		// A host that stamped only its client must not have another build's
 		// version filled in next to its name.
 		const clientOnly = withHubLauncherIdentity(
-			{ CLINE_HUB_LAUNCHER_CLIENT: "ab-code-desktop" },
+			{ AB_CODE_HUB_LAUNCHER_CLIENT: "ab-code-desktop" },
 			{ client: "ab-code-cli", version: "3.0.72" },
 		);
-		expect(clientOnly).toEqual({ CLINE_HUB_LAUNCHER_CLIENT: "ab-code-desktop" });
+		expect(clientOnly).toEqual({ AB_CODE_HUB_LAUNCHER_CLIENT: "ab-code-desktop" });
 		expect(withHubLauncherIdentity({ A: "1" }, undefined)).toEqual({ A: "1" });
 		expect(withHubLauncherIdentity({ A: "1" }, { client: "  " })).toEqual({
 			A: "1",
@@ -226,9 +226,9 @@ describe("hub launcher identity", () => {
 
 	it("claims the launcher stamp so hosted sessions do not pass it on", () => {
 		const env: Record<string, string | undefined> = {
-			CLINE_HUB_LAUNCHER_CLIENT: "ab-code-desktop",
-			CLINE_HUB_LAUNCHER_VERSION: "0.0.46",
-			CLINE_HUB_LAUNCHER_TRANSPORT: "ssh",
+			AB_CODE_HUB_LAUNCHER_CLIENT: "ab-code-desktop",
+			AB_CODE_HUB_LAUNCHER_VERSION: "0.0.46",
+			AB_CODE_HUB_LAUNCHER_TRANSPORT: "ssh",
 			PATH: "/usr/bin",
 		};
 		expect(claimHubLauncherIdentity(env)).toEqual({
@@ -240,7 +240,7 @@ describe("hub launcher identity", () => {
 		// A hub started by a command inside that session records itself.
 		expect(
 			withHubLauncherIdentity(env, { client: "ab-code-cli", version: "3.0.72" })
-				.CLINE_HUB_LAUNCHER_CLIENT,
+				.AB_CODE_HUB_LAUNCHER_CLIENT,
 		).toBe("ab-code-cli");
 		expect(claimHubLauncherIdentity({})).toBeUndefined();
 	});
@@ -249,15 +249,15 @@ describe("hub launcher identity", () => {
 		expect(readHubLauncherIdentity({})).toBeUndefined();
 		expect(
 			readHubLauncherIdentity({
-				CLINE_HUB_LAUNCHER_CLIENT: " ab-code-desktop ",
-				CLINE_HUB_LAUNCHER_VERSION: "0.0.46",
-				CLINE_HUB_LAUNCHER_TRANSPORT: "ssh",
+				AB_CODE_HUB_LAUNCHER_CLIENT: " ab-code-desktop ",
+				AB_CODE_HUB_LAUNCHER_VERSION: "0.0.46",
+				AB_CODE_HUB_LAUNCHER_TRANSPORT: "ssh",
 			}),
 		).toEqual({ client: "ab-code-desktop", version: "0.0.46", transport: "ssh" });
 		expect(
 			readHubLauncherIdentity({
-				CLINE_HUB_LAUNCHER_CLIENT: "ab-code-cli",
-				CLINE_HUB_LAUNCHER_TRANSPORT: "carrier-pigeon",
+				AB_CODE_HUB_LAUNCHER_CLIENT: "ab-code-cli",
+				AB_CODE_HUB_LAUNCHER_TRANSPORT: "carrier-pigeon",
 			}),
 		).toEqual({ client: "ab-code-cli" });
 	});

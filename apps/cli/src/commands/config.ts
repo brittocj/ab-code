@@ -29,8 +29,8 @@ type ConfigIo = {
 };
 
 function resolveCliAgentConfigSearchPaths(cwd: string): string[] {
-	const clineDir = process.env.CLINE_DIR?.trim() || join(homedir(), ".ab-code");
-	return [join(cwd, ".ab-code", "agents"), join(clineDir, "agents")];
+	const abCodeDir = process.env.AB_CODE_DIR?.trim() || join(homedir(), ".ab-code");
+	return [join(cwd, ".ab-code", "agents"), join(abCodeDir, "agents")];
 }
 
 function createConfigUserInstructionService(cwd: string) {

@@ -1,5 +1,5 @@
-import { GENERATED_CLINE_RECOMMENDED_MODELS } from "@ab-code/llms/browser";
-import { CLINE_DEFAULT_MODEL_ID, isClineProvider } from "@ab-code/shared/browser";
+import { GENERATED_AB_CODE_RECOMMENDED_MODELS } from "@ab-code/llms/browser";
+import { AB_CODE_DEFAULT_MODEL_ID, isAbCodeProvider } from "@ab-code/shared/browser";
 import type { ChatSessionConfig } from "@/lib/chat-schema";
 import { desktopClient } from "@/lib/desktop-client";
 import {
@@ -23,7 +23,7 @@ export const CHAT_WS_REQUEST_TIMEOUT_MS = 120000;
 export { OAUTH_PROVIDER_IDS as OAUTH_MANAGED_PROVIDERS } from "@/lib/provider-connection";
 
 const BUNDLED_DEFAULT_MODEL_ID =
-	GENERATED_CLINE_RECOMMENDED_MODELS.free?.[0]?.id ?? CLINE_DEFAULT_MODEL_ID;
+	GENERATED_AB_CODE_RECOMMENDED_MODELS.free?.[0]?.id ?? AB_CODE_DEFAULT_MODEL_ID;
 
 let liveDefaultModelId: string | undefined;
 let liveDefaultModelRequest: Promise<string | undefined> | undefined;
@@ -33,9 +33,9 @@ let liveDefaultModelRequest: Promise<string | undefined> | undefined;
  * the UI: callers keep the bundled default until it resolves, and it resolves
  * to undefined (keeping the bundled default) when the feed is unreachable.
  */
-export function loadLiveClineDefaultModelId(): Promise<string | undefined> {
+export function loadLiveAbCodeDefaultModelId(): Promise<string | undefined> {
 	liveDefaultModelRequest ??= desktopClient
-		.invoke<{ free?: { id: string }[] }>("list_cline_recommended_models")
+		.invoke<{ free?: { id: string }[] }>("list_abCode_recommended_models")
 		.then((response) => {
 			liveDefaultModelId = response?.free?.[0]?.id || undefined;
 			return liveDefaultModelId;
@@ -68,7 +68,7 @@ export const DEFAULT_CHAT_CONFIG: ChatSessionConfig = {
 	provider: "ab-code",
 	// New users start on the first bundled free model.
 	model: BUNDLED_DEFAULT_MODEL_ID,
-	apiKey: process.env.CLINE_API_KEY || "",
+	apiKey: process.env.AB_CODE_API_KEY || "",
 	mode: "act",
 	systemPrompt: undefined,
 	maxIterations: undefined,
@@ -129,9 +129,9 @@ export function getInitialChatConfig(
 }
 
 /**
- * The Cloud model picked in the model picker, else the local AB Code/ClinePass
+ * The Cloud model picked in the model picker, else the local AB Code/AbCodePass
  * model. Once the cloud catalog loads, the picker replaces a model it does not
- * offer with the first ClinePass model for local ClinePass users, else the
+ * offer with the first AbCodePass model for local AbCodePass users, else the
  * AB Code default.
  */
 export function getInitialCloudModel(
@@ -140,6 +140,6 @@ export function getInitialCloudModel(
 ): string {
 	return (
 		readModelSelectionStorageFromWindow("cloud").lastModelByProvider.ab-code ||
-		(isClineProvider(localProvider) ? localModel : CLINE_DEFAULT_MODEL_ID)
+		(isAbCodeProvider(localProvider) ? localModel : AB_CODE_DEFAULT_MODEL_ID)
 	);
 }

@@ -2,8 +2,8 @@ import { BROWSER_VIEWPORT_PRESETS } from "@shared/BrowserSettings";
 import type {
 	BrowserAction,
 	BrowserActionResult,
-	ClineMessage,
-	ClineSayBrowserAction,
+	AbCodeMessage,
+	AbCodeSayBrowserAction,
 } from "@shared/ExtensionMessage";
 import { StringRequest } from "@shared/proto/ab-code/common";
 import { VSCodeButton } from "@vscode/webview-ui-toolkit/react";
@@ -29,10 +29,10 @@ import { cn } from "@/lib/utils";
 import { FileServiceClient } from "@/services/grpc-client";
 
 interface BrowserSessionRowProps {
-	messages: ClineMessage[];
+	messages: AbCodeMessage[];
 	expandedRows: Record<number, boolean>;
 	onToggleExpand: (messageTs: number) => void;
-	lastModifiedMessage?: ClineMessage;
+	lastModifiedMessage?: AbCodeMessage;
 	isLast: boolean;
 	onHeightChange: (isTaller: boolean) => void;
 	onSetQuote: (text: string) => void;
@@ -175,15 +175,15 @@ const BrowserSessionRow = memo((props: BrowserSessionRowProps) => {
 				screenshot?: string;
 				mousePosition?: string;
 				consoleLogs?: string;
-				messages: ClineMessage[]; // messages up to and including the result
+				messages: AbCodeMessage[]; // messages up to and including the result
 			};
 			nextAction?: {
-				messages: ClineMessage[]; // messages leading to next result
+				messages: AbCodeMessage[]; // messages leading to next result
 			};
 		}[] = [];
 
-		let currentStateMessages: ClineMessage[] = [];
-		let nextActionMessages: ClineMessage[] = [];
+		let currentStateMessages: AbCodeMessage[] = [];
+		let nextActionMessages: AbCodeMessage[] = [];
 
 		messages.forEach((message) => {
 			if (
@@ -373,7 +373,7 @@ const BrowserSessionRow = memo((props: BrowserSessionRowProps) => {
 			if (message.say === "browser_action") {
 				const browserAction = JSON.parse(
 					message.text || "{}",
-				) as ClineSayBrowserAction;
+				) as AbCodeSayBrowserAction;
 				if (browserAction.action === "click" && browserAction.coordinate) {
 					return browserAction.coordinate;
 				}
@@ -572,7 +572,7 @@ const BrowserSessionRow = memo((props: BrowserSessionRowProps) => {
 
 interface BrowserSessionRowContentProps
 	extends Omit<BrowserSessionRowProps, "messages" | "onHeightChange"> {
-	message: ClineMessage;
+	message: AbCodeMessage;
 	setMaxActionHeight: (height: number) => void;
 	onSetQuote: (text: string) => void;
 }

@@ -1,14 +1,14 @@
 import {
-	completeClineDeviceAuth,
+	completeAbCodeDeviceAuth,
 	type ITelemetryService,
 	isOAuthProvider,
 	loginLocalProvider,
 	type ProviderSettingsManager,
 	saveLocalProviderOAuthCredentials,
-	startClineDeviceAuth,
+	startAbCodeDeviceAuth,
 } from "@ab-code/core";
-import { getClineEnvironmentConfig } from "@ab-code/shared";
-import { isClineProviderRemoved } from "../../../utils/ab-code-provider-stage";
+import { getAbCodeEnvironmentConfig } from "@ab-code/shared";
+import { isAbCodeProviderRemoved } from "../../../utils/ab-code-provider-stage";
 import { identifyFeatureFlagsAccount } from "../../../utils/feature-flags";
 import open from "../../../utils/open";
 
@@ -20,7 +20,7 @@ export function isOnboardingOAuthProviderId(
 	return isOAuthProvider(providerId);
 }
 
-function isClineAccountOAuthProvider(providerId: string): boolean {
+function isAbCodeAccountOAuthProvider(providerId: string): boolean {
 	return providerId === "ab-code" || providerId === "ab-code-pass";
 }
 
@@ -62,9 +62,9 @@ export function runOAuthAuthFlow(input: {
 				existing,
 				credentials,
 				// A removed AB Code provider can sign in but must not become the active provider.
-				{ setLastUsed: !isClineProviderRemoved(input.providerId) },
+				{ setLastUsed: !isAbCodeProviderRemoved(input.providerId) },
 			);
-			if (isClineAccountOAuthProvider(input.providerId)) {
+			if (isAbCodeAccountOAuthProvider(input.providerId)) {
 				void identifyFeatureFlagsAccount({
 					id: credentials.accountId,
 					email: credentials.email,
@@ -94,13 +94,13 @@ export function runDeviceCodeAuthFlow(input: {
 		input.providerId,
 	);
 	const apiBaseUrl =
-		existing?.baseUrl?.trim() || getClineEnvironmentConfig().apiBaseUrl;
+		existing?.baseUrl?.trim() || getAbCodeEnvironmentConfig().apiBaseUrl;
 
-	// `startClineDeviceAuth` only requests the user/device code pair; the
-	// `auth_started` telemetry event is emitted by `completeClineDeviceAuth`
+	// `startAbCodeDeviceAuth` only requests the user/device code pair; the
+	// `auth_started` telemetry event is emitted by `completeAbCodeDeviceAuth`
 	// (which owns the actual login lifecycle), so we intentionally do NOT
-	// pass telemetry into `startClineDeviceAuth` here.
-	startClineDeviceAuth()
+	// pass telemetry into `startAbCodeDeviceAuth` here.
+	startAbCodeDeviceAuth()
 		.then((result) => {
 			if (input.isAborted()) return;
 			const verifyUrl =
@@ -116,7 +116,7 @@ export function runDeviceCodeAuthFlow(input: {
 				input.setStatus("Could not open browser. Visit the URL below.");
 			}
 
-			completeClineDeviceAuth({
+			completeAbCodeDeviceAuth({
 				deviceCode: result.deviceCode,
 				expiresInSeconds: result.expiresInSeconds,
 				pollIntervalSeconds: result.pollIntervalSeconds,
@@ -131,9 +131,9 @@ export function runDeviceCodeAuthFlow(input: {
 						input.providerId,
 						existing,
 						credentials,
-						{ setLastUsed: !isClineProviderRemoved(input.providerId) },
+						{ setLastUsed: !isAbCodeProviderRemoved(input.providerId) },
 					);
-					if (isClineAccountOAuthProvider(input.providerId)) {
+					if (isAbCodeAccountOAuthProvider(input.providerId)) {
 						void identifyFeatureFlagsAccount({
 							id: credentials.accountId,
 							email: credentials.email,

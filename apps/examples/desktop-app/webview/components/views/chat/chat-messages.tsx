@@ -29,7 +29,7 @@ import type {
 	ChatMessageImage,
 	ChatSessionStatus,
 } from "@/lib/chat-schema";
-import { formatRunError, withoutClinePassOffer } from "@/lib/run-error";
+import { formatRunError, withoutAbCodePassOffer } from "@/lib/run-error";
 import type { SessionChangeSet } from "@/lib/session-changes";
 import type { SessionImportTool } from "@/lib/session-import";
 import { cn } from "@/lib/utils";
@@ -863,7 +863,7 @@ function ChatMessagesImpl({
 								{shouldShowErrorBanner ? (
 									<div className="ab-code-chat-selectable mt-4 rounded-md border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive">
 										{lastErrorMessage?.content !== error ? (
-											<p>{withoutClinePassOffer(error ?? "", canPurchase)}</p>
+											<p>{withoutAbCodePassOffer(error ?? "", canPurchase)}</p>
 										) : null}
 										{errorAction ? (
 											<Button

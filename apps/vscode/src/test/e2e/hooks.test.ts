@@ -22,7 +22,7 @@ const hooksE2e = e2e.extend({
 const HOOK_GATED_REPLY_TIMEOUT_MS = 45_000
 
 // The fixture ships a UserPromptSubmit hook
-// (.clinerules/hooks/UserPromptSubmit[.ps1]) that writes hook-ran.json into its
+// (.abCoderules/hooks/UserPromptSubmit[.ps1]) that writes hook-ran.json into its
 // working directory, recording process.cwd() and the workspaceRoots it received
 // on stdin. Discovery, cwd selection, and hook input metadata all resolve from
 // the window's actual workspace folders, so the marker must land in this

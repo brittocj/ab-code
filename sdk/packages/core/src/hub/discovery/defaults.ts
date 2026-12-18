@@ -1,15 +1,15 @@
 import {
-	CLINE_HUB_DEV_PORT,
-	CLINE_HUB_PORT,
-	resolveClineBuildEnv,
+	AB_CODE_HUB_DEV_PORT,
+	AB_CODE_HUB_PORT,
+	resolveAbCodeBuildEnv,
 } from "@ab-code/shared";
 
-const HUB_HOST_ENV = "CLINE_HUB_HOST";
-const HUB_PORT_ENV = "CLINE_HUB_PORT";
-const HUB_PATHNAME_ENV = "CLINE_HUB_PATHNAME";
+const HUB_HOST_ENV = "AB_CODE_HUB_HOST";
+const HUB_PORT_ENV = "AB_CODE_HUB_PORT";
+const HUB_PATHNAME_ENV = "AB_CODE_HUB_PATHNAME";
 
 export const DEFAULT_HUB_HOST = "127.0.0.1";
-export const DEFAULT_HUB_PORT = CLINE_HUB_PORT;
+export const DEFAULT_HUB_PORT = AB_CODE_HUB_PORT;
 export const DEFAULT_HUB_PATHNAME = "/hub";
 
 export interface HubEndpointOverrides {
@@ -24,8 +24,8 @@ export interface ResolveHubDefaultsOptions {
 }
 
 function fallbackHubPort(options: ResolveHubDefaultsOptions): number {
-	return resolveClineBuildEnv(options) === "development"
-		? CLINE_HUB_DEV_PORT
+	return resolveAbCodeBuildEnv(options) === "development"
+		? AB_CODE_HUB_DEV_PORT
 		: DEFAULT_HUB_PORT;
 }
 

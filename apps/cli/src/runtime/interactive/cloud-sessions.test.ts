@@ -1,16 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { clineProviderCapabilities } from "../../utils/ab-code-provider-stage";
+import { abCodeProviderCapabilities } from "../../utils/ab-code-provider-stage";
 import { isCloudSessionsEnabled } from "./cloud-sessions";
 
 describe("isCloudSessionsEnabled", () => {
-	const optedIn = { CLINE_CLOUD_SESSIONS: "1" };
+	const optedIn = { AB_CODE_CLOUD_SESSIONS: "1" };
 
 	it("follows the opt-in without a AB Code provider stage", () => {
 		expect(
-			isCloudSessionsEnabled(optedIn, clineProviderCapabilities(undefined)),
+			isCloudSessionsEnabled(optedIn, abCodeProviderCapabilities(undefined)),
 		).toBe(true);
 		expect(
-			isCloudSessionsEnabled({}, clineProviderCapabilities(undefined)),
+			isCloudSessionsEnabled({}, abCodeProviderCapabilities(undefined)),
 		).toBe(false);
 	});
 
@@ -20,7 +20,7 @@ describe("isCloudSessionsEnabled", () => {
 		"removed",
 	] as const)("stops new cloud sessions in the %s stage", (stage) => {
 		expect(
-			isCloudSessionsEnabled(optedIn, clineProviderCapabilities({ stage })),
+			isCloudSessionsEnabled(optedIn, abCodeProviderCapabilities({ stage })),
 		).toBe(false);
 	});
 });

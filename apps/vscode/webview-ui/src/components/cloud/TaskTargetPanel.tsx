@@ -3,7 +3,7 @@ import { CloudTaskTargetChoice, RepositoryBranchesRequest } from "@shared/proto/
 import { EmptyRequest } from "@shared/proto/ab-code/common"
 import { CloudIcon, GitBranchIcon, MonitorIcon } from "lucide-react"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
-import { useClineAuth, useClineSignIn } from "@/context/ClineAuthContext"
+import { useAbCodeAuth, useAbCodeSignIn } from "@/context/AbCodeAuthContext"
 import { useExtensionState } from "@/context/ExtensionStateContext"
 import { useGitHubConnection } from "@/hooks/useGitHubConnection"
 import { cn } from "@/lib/utils"
@@ -31,9 +31,9 @@ const GITHUB_ICON = (
 export function TaskTargetPanel() {
 	const { cloudTaskTarget, hostName } = useExtensionState()
 	const editor = editorName(hostName)
-	const { clineUser } = useClineAuth()
-	const { handleSignIn } = useClineSignIn()
-	const signedIn = !!clineUser?.uid
+	const { abCodeUser } = useAbCodeAuth()
+	const { handleSignIn } = useAbCodeSignIn()
+	const signedIn = !!abCodeUser?.uid
 	const isCloud = cloudTaskTarget?.target === "cloud"
 
 	const { connection, loading, refresh } = useGitHubConnection(isCloud && signedIn)

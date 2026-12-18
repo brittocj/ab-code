@@ -482,7 +482,7 @@ export async function appendHookAudit(event: HookEventPayload): Promise<void> {
 		ts: new Date().toISOString(),
 		...event,
 	})}\n`;
-	const envPath = process.env.CLINE_HOOKS_LOG_PATH?.trim() || undefined;
+	const envPath = process.env.AB_CODE_HOOKS_LOG_PATH?.trim() || undefined;
 	const logPath = envPath ?? join(ensureHookLogDir(), "hooks.jsonl");
 	ensureHookLogDir(logPath);
 	appendFileSync(logPath, line, "utf-8");
@@ -574,7 +574,7 @@ export function resolveSandboxDataDir(
 	cwd: string,
 	explicitDir?: string,
 ): string {
-	const envDir = process.env.CLINE_SANDBOX_DATA_DIR?.trim();
+	const envDir = process.env.AB_CODE_SANDBOX_DATA_DIR?.trim();
 	const baseDir =
 		explicitDir?.trim() || envDir || join(tmpdir(), "ab-code-sandbox");
 	return resolve(cwd, baseDir);
@@ -589,17 +589,17 @@ export function configureSandboxEnvironment(options: {
 		return undefined;
 	}
 	const dataDir = resolveSandboxDataDir(options.cwd, options.explicitDir);
-	process.env.CLINE_SANDBOX = "1";
-	process.env.CLINE_SANDBOX_DATA_DIR = dataDir;
-	process.env.CLINE_DATA_DIR = dataDir;
-	process.env.CLINE_DB_DATA_DIR = join(dataDir, "db");
-	process.env.CLINE_SESSION_DATA_DIR = join(dataDir, "sessions");
-	process.env.CLINE_TEAM_DATA_DIR = join(dataDir, "teams");
-	process.env.CLINE_PROVIDER_SETTINGS_PATH = join(
+	process.env.AB_CODE_SANDBOX = "1";
+	process.env.AB_CODE_SANDBOX_DATA_DIR = dataDir;
+	process.env.AB_CODE_DATA_DIR = dataDir;
+	process.env.AB_CODE_DB_DATA_DIR = join(dataDir, "db");
+	process.env.AB_CODE_SESSION_DATA_DIR = join(dataDir, "sessions");
+	process.env.AB_CODE_TEAM_DATA_DIR = join(dataDir, "teams");
+	process.env.AB_CODE_PROVIDER_SETTINGS_PATH = join(
 		dataDir,
 		"settings",
 		"providers.json",
 	);
-	process.env.CLINE_HOOKS_LOG_PATH = join(dataDir, "logs", "hooks.jsonl");
+	process.env.AB_CODE_HOOKS_LOG_PATH = join(dataDir, "logs", "hooks.jsonl");
 	return dataDir;
 }

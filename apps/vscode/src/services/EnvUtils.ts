@@ -4,7 +4,7 @@ import { EmptyRequest } from "@/shared/proto/ab-code/common"
 import { Logger } from "@/shared/services/Logger"
 
 // Canonical header names for extra client/host context
-const ClineHeaders = {
+const AbCodeHeaders = {
 	PLATFORM: "X-PLATFORM",
 	PLATFORM_VERSION: "X-PLATFORM-VERSION",
 	CLIENT_VERSION: "X-CLIENT-VERSION",
@@ -19,22 +19,22 @@ export function buildExternalBasicHeaders(): Record<string, string> {
 	}
 }
 
-export async function buildBasicClineHeaders(): Promise<Record<string, string>> {
+export async function buildBasicAbCodeHeaders(): Promise<Record<string, string>> {
 	const headers: Record<string, string> = buildExternalBasicHeaders()
 	try {
 		const host = await HostProvider.env.getHostVersion(EmptyRequest.create({}))
-		headers[ClineHeaders.PLATFORM] = host.platform || "unknown"
-		headers[ClineHeaders.PLATFORM_VERSION] = host.version || "unknown"
-		headers[ClineHeaders.CLIENT_TYPE] = host.clineType || "unknown"
-		headers[ClineHeaders.CLIENT_VERSION] = host.clineVersion || "unknown"
+		headers[AbCodeHeaders.PLATFORM] = host.platform || "unknown"
+		headers[AbCodeHeaders.PLATFORM_VERSION] = host.version || "unknown"
+		headers[AbCodeHeaders.CLIENT_TYPE] = host.abCodeType || "unknown"
+		headers[AbCodeHeaders.CLIENT_VERSION] = host.abCodeVersion || "unknown"
 	} catch (error) {
 		Logger.log("Failed to get IDE/platform info via HostBridge EnvService.getHostVersion", error)
-		headers[ClineHeaders.PLATFORM] = "unknown"
-		headers[ClineHeaders.PLATFORM_VERSION] = "unknown"
-		headers[ClineHeaders.CLIENT_TYPE] = "unknown"
-		headers[ClineHeaders.CLIENT_VERSION] = "unknown"
+		headers[AbCodeHeaders.PLATFORM] = "unknown"
+		headers[AbCodeHeaders.PLATFORM_VERSION] = "unknown"
+		headers[AbCodeHeaders.CLIENT_TYPE] = "unknown"
+		headers[AbCodeHeaders.CLIENT_VERSION] = "unknown"
 	}
-	headers[ClineHeaders.CORE_VERSION] = ExtensionRegistryInfo.version
+	headers[AbCodeHeaders.CORE_VERSION] = ExtensionRegistryInfo.version
 
 	return headers
 }

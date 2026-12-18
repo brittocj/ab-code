@@ -10,7 +10,7 @@ import type { ConsecutiveMistakeLimitContext } from "@ab-code/shared";
 import { createSessionId } from "@ab-code/shared";
 import { logCliError } from "../logging/errors";
 import { createCliCore } from "../session/session";
-import { resolveClineWelcomeLine } from "../tui/interactive-welcome";
+import { resolveAbCodeWelcomeLine } from "../tui/interactive-welcome";
 import { formatCliErrorMessage } from "../utils/ab-code-pass-errors";
 import {
 	askQuestionInTerminal,
@@ -19,7 +19,7 @@ import {
 } from "../utils/approval";
 import { handleEvent, handleTeamEvent } from "../utils/events";
 import {
-	shouldZeroClineFreeModelCost,
+	shouldZeroAbCodeFreeModelCost,
 	zeroCliAgentEventCost,
 	zeroCliUsageCost,
 } from "../utils/free-model-cost";
@@ -138,8 +138,8 @@ export async function runAgent(
 	config: Config,
 	userInstructionService?: UserInstructionConfigService,
 	options?: {
-		clineApiBaseUrl?: string;
-		clineProviderSettings?: ProviderSettings;
+		abCodeApiBaseUrl?: string;
+		abCodeProviderSettings?: ProviderSettings;
 	},
 ): Promise<void> {
 	// A clean one-shot run should not inherit a stale nonzero process exit code
@@ -147,13 +147,13 @@ export async function runAgent(
 	process.exitCode = 0;
 
 	if (config.verbose) {
-		const clineWelcomeLine = await resolveClineWelcomeLine({
+		const abCodeWelcomeLine = await resolveAbCodeWelcomeLine({
 			config,
-			clineApiBaseUrl: options?.clineApiBaseUrl,
-			clineProviderSettings: options?.clineProviderSettings,
+			abCodeApiBaseUrl: options?.abCodeApiBaseUrl,
+			abCodeProviderSettings: options?.abCodeProviderSettings,
 		});
-		if (clineWelcomeLine && config.outputMode !== "json") {
-			writeln(clineWelcomeLine);
+		if (abCodeWelcomeLine && config.outputMode !== "json") {
+			writeln(abCodeWelcomeLine);
 		}
 	}
 
@@ -191,7 +191,7 @@ export async function runAgent(
 	let reasoningChunkCount = 0;
 	let redactedReasoningChunkCount = 0;
 	const displayedErrorMessages = new Set<string>();
-	const shouldZeroCost = await shouldZeroClineFreeModelCost(config);
+	const shouldZeroCost = await shouldZeroAbCodeFreeModelCost(config);
 
 	const onAgentEvent = (rawEvent: AgentEvent): void => {
 		const event = zeroCliAgentEventCost(rawEvent, shouldZeroCost);

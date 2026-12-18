@@ -7,7 +7,7 @@ import {
 } from "@ab-code/core";
 import {
 	type ConnectorStartResult,
-	resolveClineBuildEnv,
+	resolveAbCodeBuildEnv,
 	type SupervisedConnectorRecord,
 } from "@ab-code/shared";
 import type { ConnectIo } from "../connectors/types";
@@ -30,7 +30,7 @@ export type HubDelegationOutcome =
 	| { delegated: false; reason: string };
 
 function resolveHubOwnerContext() {
-	return resolveClineBuildEnv() === "production"
+	return resolveAbCodeBuildEnv() === "production"
 		? resolveProductionHubOwnerContext()
 		: resolveSharedHubOwnerContext();
 }

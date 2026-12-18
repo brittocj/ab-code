@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
 	buildFeaturedModelEntries,
-	CLINE_PASS_FREE_SECTION_DESCRIPTION,
+	AB_CODE_PASS_FREE_SECTION_DESCRIPTION,
 	freeTierDescriptionFor,
 } from "./ab-code-model-entries";
 
@@ -12,7 +12,7 @@ describe("ab-code model picker entries", () => {
 		const entries = buildFeaturedModelEntries("ab-code", {
 			recommended: [model("anthropic/claude-sonnet-5")],
 			free: [model("deepseek/deepseek-v4-flash")],
-			clinePass: [model("ab-code-pass/glm-5.1")],
+			abCodePass: [model("ab-code-pass/glm-5.1")],
 		});
 
 		expect(entries).toEqual([
@@ -34,7 +34,7 @@ describe("ab-code model picker entries", () => {
 		const entries = buildFeaturedModelEntries("ab-code-pass", {
 			recommended: [model("anthropic/claude-sonnet-5")],
 			free: [model("deepseek/deepseek-v4-flash")],
-			clinePass: [model("ab-code-pass/glm-5.1"), model("ab-code-pass/kimi-k2.6")],
+			abCodePass: [model("ab-code-pass/glm-5.1"), model("ab-code-pass/kimi-k2.6")],
 		});
 
 		expect(entries).toEqual([
@@ -52,13 +52,13 @@ describe("ab-code model picker entries", () => {
 		]);
 	});
 
-	it("adds the browse-all escape when the clinePass bucket is empty", () => {
+	it("adds the browse-all escape when the abCodePass bucket is empty", () => {
 		// The fetch fell back to the bundled list (no pass models); the sections
 		// alone would leave a subscriber able to pick only free models.
 		const entries = buildFeaturedModelEntries("ab-code-pass", {
 			recommended: [],
 			free: [model("deepseek/deepseek-v4-flash")],
-			clinePass: [],
+			abCodePass: [],
 		});
 
 		expect(entries).toEqual([
@@ -71,16 +71,16 @@ describe("ab-code model picker entries", () => {
 		]);
 	});
 
-	it("attaches the quota explainer only to the ClinePass picker's free section", () => {
+	it("attaches the quota explainer only to the AbCodePass picker's free section", () => {
 		const data = {
 			recommended: [model("anthropic/claude-sonnet-5")],
 			free: [model("deepseek/deepseek-v4-flash")],
-			clinePass: [model("ab-code-pass/glm-5.1")],
+			abCodePass: [model("ab-code-pass/glm-5.1")],
 		};
 
 		expect(
 			freeTierDescriptionFor(buildFeaturedModelEntries("ab-code-pass", data)),
-		).toBe(CLINE_PASS_FREE_SECTION_DESCRIPTION);
+		).toBe(AB_CODE_PASS_FREE_SECTION_DESCRIPTION);
 		expect(
 			freeTierDescriptionFor(buildFeaturedModelEntries("ab-code", data)),
 		).toBe(undefined);

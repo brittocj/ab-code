@@ -3,7 +3,7 @@
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { clineProviderCapabilities as realCapabilities } from "@/lib/ab-code-provider-stage";
+import { abCodeProviderCapabilities as realCapabilities } from "@/lib/ab-code-provider-stage";
 import { RoutineSchedulesContent } from "./routine-view";
 
 const { invoke, subscribe, flags } = vi.hoisted(() => ({
@@ -13,7 +13,7 @@ const { invoke, subscribe, flags } = vi.hoisted(() => ({
 }));
 vi.mock("@/hooks/use-feature-flags", () => ({
 	useFeatureFlags: () => ({
-		clineProviderStage: flags.stage,
+		abCodeProviderStage: flags.stage,
 		capabilities: realCapabilities(flags.stage),
 	}),
 }));

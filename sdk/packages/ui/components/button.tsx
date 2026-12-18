@@ -19,24 +19,24 @@ import { ButtonControl, type ButtonControlProps } from "./button-control.js";
 // Defaults live in the component CSS layer so host utilities can override them.
 const VARIANTS = {
 	variant: {
-		primary: "cline-ui-button-primary",
-		secondary: "cline-ui-button-secondary",
-		ghost: "cline-ui-button-ghost",
+		primary: "abCode-ui-button-primary",
+		secondary: "abCode-ui-button-secondary",
+		ghost: "abCode-ui-button-ghost",
 		/** @deprecated Use primary. */
-		fill: "cline-ui-button-primary",
+		fill: "abCode-ui-button-primary",
 		/** @deprecated Use secondary. */
-		surface: "cline-ui-button-secondary",
+		surface: "abCode-ui-button-secondary",
 	},
 	tone: {
-		accent: "cline-ui-button-accent",
-		neutral: "cline-ui-button-neutral",
-		destructive: "cline-ui-button-destructive",
+		accent: "abCode-ui-button-accent",
+		neutral: "abCode-ui-button-neutral",
+		destructive: "abCode-ui-button-destructive",
 	},
 	size: {
-		xs: "cline-ui-button-xs",
-		sm: "cline-ui-button-sm",
-		md: "cline-ui-button-md",
-		lg: "cline-ui-button-lg",
+		xs: "abCode-ui-button-xs",
+		sm: "abCode-ui-button-sm",
+		md: "abCode-ui-button-md",
+		lg: "abCode-ui-button-lg",
 	},
 };
 
@@ -58,20 +58,20 @@ const ICON_BUTTON_CONFIG = {
 	},
 } as const;
 
-const buttonClasses = cva("cline-ui-button", BUTTON_CONFIG);
+const buttonClasses = cva("abCode-ui-button", BUTTON_CONFIG);
 const iconButtonClasses = cva(
-	"cline-ui-button cline-ui-icon-button",
+	"abCode-ui-button abCode-ui-icon-button",
 	ICON_BUTTON_CONFIG,
 );
 
 // Consumers of the helpers supply their own content, so retain the legacy SVG
 // defaults. React components opt into managed icons without sizing unrelated SVGs.
 export const buttonVariants = cva(
-	"cline-ui-button cline-ui-button-legacy-icons",
+	"abCode-ui-button abCode-ui-button-legacy-icons",
 	BUTTON_CONFIG,
 );
 export const iconButtonVariants = cva(
-	"cline-ui-button cline-ui-icon-button cline-ui-button-legacy-icons",
+	"abCode-ui-button abCode-ui-icon-button abCode-ui-button-legacy-icons",
 	ICON_BUTTON_CONFIG,
 );
 
@@ -111,7 +111,7 @@ function renderIcon(
 	return Icon ? (
 		<Icon
 			aria-hidden="true"
-			className={`cline-ui-button__icon${loading ? " cline-ui-button__icon--loading" : ""}`}
+			className={`abCode-ui-button__icon${loading ? " abCode-ui-button__icon--loading" : ""}`}
 			data-icon={position}
 			focusable="false"
 		/>
@@ -261,7 +261,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
 					className: [
 						!activeLeadingIcon &&
 							!trailingIcon &&
-							"cline-ui-button-legacy-icons",
+							"abCode-ui-button-legacy-icons",
 						className,
 					],
 					size,
@@ -323,7 +323,7 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(
 				aria-busy={loading || props["aria-busy"]}
 				asChild={asChild}
 				className={iconButtonClasses({
-					className: [!activeIcon && "cline-ui-button-legacy-icons", className],
+					className: [!activeIcon && "abCode-ui-button-legacy-icons", className],
 					size,
 					tone,
 					variant,

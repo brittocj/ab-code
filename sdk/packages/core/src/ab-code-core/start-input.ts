@@ -11,13 +11,13 @@ import {
 	withSessionHistoryOriginMetadata,
 } from "../session/history-origin";
 import { SessionSource } from "../types/common";
-import type { ClineCoreStartConfig } from "../types/config";
-import type { ClineCoreStartInput } from "./types";
+import type { AbCodeCoreStartConfig } from "../types/config";
+import type { AbCodeCoreStartInput } from "./types";
 
-export function toClineCoreStartInput(
-	input: StartSessionInput | ClineCoreStartInput,
-): ClineCoreStartInput {
-	const config = input.config as ClineCoreStartConfig;
+export function toAbCodeCoreStartInput(
+	input: StartSessionInput | AbCodeCoreStartInput,
+): AbCodeCoreStartInput {
+	const config = input.config as AbCodeCoreStartConfig;
 	return "providerId" in config
 		? {
 				...input,
@@ -27,19 +27,19 @@ export function toClineCoreStartInput(
 				},
 				localRuntime: input.localRuntime,
 			}
-		: (input as ClineCoreStartInput);
+		: (input as AbCodeCoreStartInput);
 }
 
-export interface NormalizeClineCoreStartInputOptions {
+export interface NormalizeAbCodeCoreStartInputOptions {
 	defaultCapabilities?: RuntimeCapabilities;
 	withExtensionContext?: (
 		context?: ExtensionContext,
 	) => ExtensionContext | undefined;
 }
 
-export function normalizeClineCoreStartInput(
-	input: ClineCoreStartInput,
-	options: NormalizeClineCoreStartInputOptions = {},
+export function normalizeAbCodeCoreStartInput(
+	input: AbCodeCoreStartInput,
+	options: NormalizeAbCodeCoreStartInputOptions = {},
 ): StartSessionInput {
 	const split = splitCoreSessionConfig(input.config);
 	const capabilities = normalizeRuntimeCapabilities(
@@ -77,7 +77,7 @@ export function normalizeClineCoreStartInput(
 
 function coreConfigFromLocalRuntime(
 	localRuntime: LocalRuntimeStartOptions | undefined,
-): Partial<ClineCoreStartConfig> {
+): Partial<AbCodeCoreStartConfig> {
 	if (!localRuntime) {
 		return {};
 	}

@@ -34,13 +34,13 @@ function asMs(value: unknown): number | undefined {
 }
 
 /** opencode provider ids that differ from AB Code's for the same vendor. */
-const OPENCODE_TO_CLINE_PROVIDER: Record<string, string> = {
+const OPENCODE_TO_AB_CODE_PROVIDER: Record<string, string> = {
 	openai: "openai-native",
 	google: "gemini",
 };
 
-function toClineProviderId(providerId: string): string {
-	return OPENCODE_TO_CLINE_PROVIDER[providerId] ?? providerId;
+function toAbCodeProviderId(providerId: string): string {
+	return OPENCODE_TO_AB_CODE_PROVIDER[providerId] ?? providerId;
 }
 
 export interface OpencodeAdapterOptions {
@@ -270,7 +270,7 @@ export class OpencodeImportAdapter implements SessionImportAdapter {
 				// tool_result forms the next user message) to keep the
 				// user/assistant structure providers expect.
 				if (typeof data.providerID === "string" && data.providerID.trim()) {
-					provider = toClineProviderId(data.providerID.trim());
+					provider = toAbCodeProviderId(data.providerID.trim());
 				}
 				if (typeof data.modelID === "string" && data.modelID.trim()) {
 					model = data.modelID.trim();

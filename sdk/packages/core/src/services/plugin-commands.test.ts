@@ -7,7 +7,7 @@ import type {
 	ITelemetryService,
 	Message,
 } from "@ab-code/shared";
-import { setClineDir, setHomeDir } from "@ab-code/shared/storage";
+import { setAbCodeDir, setHomeDir } from "@ab-code/shared/storage";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { getProcessPluginRegistry } from "../extensions/plugin/plugin-registry";
 import { writeGlobalSettings } from "./global-settings";
@@ -15,19 +15,19 @@ import { executePluginCommand, parsePluginCommand } from "./plugin-command-api";
 import { PluginCommandManager } from "./plugin-commands";
 
 const originalHome = process.env.HOME;
-const originalClineDir = process.env.CLINE_DIR;
+const originalAbCodeDir = process.env.AB_CODE_DIR;
 const roots: string[] = [];
 beforeEach(async () => {
 	const home = await workspace();
 	setHomeDir(home);
-	setClineDir(join(home, ".ab-code"));
+	setAbCodeDir(join(home, ".ab-code"));
 });
 const managers: PluginCommandManager[] = [];
 afterEach(async () => {
 	vi.useRealTimers();
 	await Promise.all(managers.splice(0).map((m) => m.dispose()));
 	setHomeDir(originalHome ?? "~");
-	setClineDir(originalClineDir ?? join(originalHome ?? "~", ".ab-code"));
+	setAbCodeDir(originalAbCodeDir ?? join(originalHome ?? "~", ".ab-code"));
 	await Promise.all(
 		roots.splice(0).map((r) => rm(r, { recursive: true, force: true })),
 	);

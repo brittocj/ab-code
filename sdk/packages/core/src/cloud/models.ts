@@ -78,8 +78,8 @@ export async function loadCloudModels(
 		recommendedEnvelope?.data && typeof recommendedEnvelope.data === "object"
 			? (recommendedEnvelope.data as Record<string, unknown>)
 			: recommendedEnvelope;
-	const pass = readCloudModels(recommended?.clinePass, "ab-code-pass");
-	const cloud = readCloudModels(recommended?.clineCloud, "ab-code-cloud");
+	const pass = readCloudModels(recommended?.abCodePass, "ab-code-pass");
+	const cloud = readCloudModels(recommended?.abCodeCloud, "ab-code-cloud");
 	const seen = new Set<string>();
 	return [
 		...(options.isOrganizationSession ? [] : pass),

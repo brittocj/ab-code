@@ -3,7 +3,7 @@ import { TOOL_REJECTION_SUFFIX, USER_REJECTED_TOOL_REASON } from "@ab-code/share
 import * as diff from "diff"
 import * as path from "path"
 import { Mode } from "@/shared/storage/types"
-import { ClineIgnoreController, LOCK_TEXT_SYMBOL } from "../ignore/AbCodeIgnoreController"
+import { AbCodeIgnoreController, LOCK_TEXT_SYMBOL } from "../ignore/AbCodeIgnoreController"
 
 const CONTEXT_WINDOW_WARNING_THRESHOLD_PERCENT = 50
 
@@ -26,8 +26,8 @@ export const formatResponse = {
 
 	toolError: (error?: string) => `The tool execution failed with the following error:\n<error>\n${error}\n</error>`,
 
-	clineIgnoreError: (path: string) =>
-		`Access to ${path} is blocked by the .clineignore file settings. You must try to continue in the task without using this file, or ask the user to update the .clineignore file.`,
+	abCodeIgnoreError: (path: string) =>
+		`Access to ${path} is blocked by the .abCodeignore file settings. You must try to continue in the task without using this file, or ask the user to update the .abCodeignore file.`,
 
 	noToolsUsed: (usingNativeToolCalls: boolean) =>
 		`[ERROR] You did not use a tool in your previous response! Please retry with a tool use.
@@ -160,7 +160,7 @@ Otherwise, if you have not completed the task and do not need additional informa
 		absolutePath: string,
 		files: string[],
 		didHitLimit: boolean,
-		clineIgnoreController?: ClineIgnoreController,
+		abCodeIgnoreController?: AbCodeIgnoreController,
 	): string => {
 		const sorted = files
 			.map((file) => {
@@ -193,13 +193,13 @@ Otherwise, if you have not completed the task and do not need additional informa
 				return aParts.length - bParts.length
 			})
 
-		const clineIgnoreParsed = clineIgnoreController
+		const abCodeIgnoreParsed = abCodeIgnoreController
 			? sorted.map((filePath) => {
 					// path is relative to absolute path, not cwd
 					// validateAccess expects either path relative to cwd or absolute path
 					// otherwise, for validating against ignore patterns like "assets/icons", we would end up with just "icons", which would result in the path not being ignored.
 					const absoluteFilePath = path.resolve(absolutePath, filePath)
-					const isIgnored = !clineIgnoreController.validateAccess(absoluteFilePath)
+					const isIgnored = !abCodeIgnoreController.validateAccess(absoluteFilePath)
 					if (isIgnored) {
 						return LOCK_TEXT_SYMBOL + " " + filePath
 					}
@@ -209,14 +209,14 @@ Otherwise, if you have not completed the task and do not need additional informa
 			: sorted
 
 		if (didHitLimit) {
-			return `${clineIgnoreParsed.join(
+			return `${abCodeIgnoreParsed.join(
 				"\n",
 			)}\n\n(File list truncated. Use list_files on specific subdirectories if you need to explore further.)`
 		}
-		if (clineIgnoreParsed.length === 0 || (clineIgnoreParsed.length === 1 && clineIgnoreParsed[0] === "")) {
+		if (abCodeIgnoreParsed.length === 0 || (abCodeIgnoreParsed.length === 1 && abCodeIgnoreParsed[0] === "")) {
 			return "No files found."
 		}
-		return clineIgnoreParsed.join("\n")
+		return abCodeIgnoreParsed.join("\n")
 	},
 
 	createPrettyPatch: (filename = "file", oldStr?: string, newStr?: string) => {
@@ -308,17 +308,17 @@ Otherwise, if you have not completed the task and do not need additional informa
 	repeatedToolCall: (toolName: string, count: number) =>
 		`Tool [${toolName}] has been called ${count} times consecutively with identical arguments. This is not making progress. Please use a different tool or different arguments instead of repeating the same call.`,
 
-	clineIgnoreInstructions: (content: string) =>
-		`# .clineignore\n\n(The following is provided by a root-level .clineignore file where the user has specified files and directories that should not be accessed. When using list_files, you'll notice a ${LOCK_TEXT_SYMBOL} next to files that are blocked. Attempting to access the file's contents e.g. through read_file will result in an error.)\n\n${content}\n.clineignore`,
+	abCodeIgnoreInstructions: (content: string) =>
+		`# .abCodeignore\n\n(The following is provided by a root-level .abCodeignore file where the user has specified files and directories that should not be accessed. When using list_files, you'll notice a ${LOCK_TEXT_SYMBOL} next to files that are blocked. Attempting to access the file's contents e.g. through read_file will result in an error.)\n\n${content}\n.abCodeignore`,
 
-	clineRulesGlobalDirectoryInstructions: (globalClineRulesFilePath: string, content: string) =>
-		`# .clinerules/\n\nThe following is provided by a global .clinerules/ directory, located at ${globalClineRulesFilePath.toPosix()}, where the user has specified instructions for all working directories:\n\n${content}`,
+	abCodeRulesGlobalDirectoryInstructions: (globalAbCodeRulesFilePath: string, content: string) =>
+		`# .abCoderules/\n\nThe following is provided by a global .abCoderules/ directory, located at ${globalAbCodeRulesFilePath.toPosix()}, where the user has specified instructions for all working directories:\n\n${content}`,
 
-	clineRulesLocalDirectoryInstructions: (cwd: string, content: string) =>
-		`# .clinerules/\n\nThe following is provided by a root-level .clinerules/ directory where the user has specified instructions for this working directory (${cwd.toPosix()})\n\n${content}`,
+	abCodeRulesLocalDirectoryInstructions: (cwd: string, content: string) =>
+		`# .abCoderules/\n\nThe following is provided by a root-level .abCoderules/ directory where the user has specified instructions for this working directory (${cwd.toPosix()})\n\n${content}`,
 
-	clineRulesLocalFileInstructions: (cwd: string, content: string) =>
-		`# .clinerules\n\nThe following is provided by a root-level .clinerules file where the user has specified instructions for this working directory (${cwd.toPosix()})\n\n${content}`,
+	abCodeRulesLocalFileInstructions: (cwd: string, content: string) =>
+		`# .abCoderules\n\nThe following is provided by a root-level .abCoderules file where the user has specified instructions for this working directory (${cwd.toPosix()})\n\n${content}`,
 
 	windsurfRulesLocalFileInstructions: (cwd: string, content: string) =>
 		`# .windsurfrules\n\nThe following is provided by a root-level .windsurfrules file where the user has specified instructions for this working directory (${cwd.toPosix()})\n\n${content}`,

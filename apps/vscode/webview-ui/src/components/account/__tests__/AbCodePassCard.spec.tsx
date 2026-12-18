@@ -1,79 +1,79 @@
 import { fireEvent, render, screen } from "@testing-library/react"
 import { beforeEach, describe, expect, it, vi } from "vitest"
-import { useClinePassPromo } from "@/hooks/useClinePassPromo"
-import { ClinePassCard, ClinePassWelcomeCallout } from "../AbCodePassCard"
+import { useAbCodePassPromo } from "@/hooks/useAbCodePassPromo"
+import { AbCodePassCard, AbCodePassWelcomeCallout } from "../AbCodePassCard"
 
-vi.mock("@/hooks/useClinePassPromo", async (importOriginal) => {
+vi.mock("@/hooks/useAbCodePassPromo", async (importOriginal) => {
 	const actual = await importOriginal()
 	return {
 		...(actual as Record<string, unknown>),
-		useClinePassPromo: vi.fn(),
+		useAbCodePassPromo: vi.fn(),
 	}
 })
 
-const mockPromo = (overrides: Partial<ReturnType<typeof useClinePassPromo>> = {}) => {
-	vi.mocked(useClinePassPromo).mockReturnValue({
-		isClinePassEnabled: true,
-		isUsingClinePass: false,
+const mockPromo = (overrides: Partial<ReturnType<typeof useAbCodePassPromo>> = {}) => {
+	vi.mocked(useAbCodePassPromo).mockReturnValue({
+		isAbCodePassEnabled: true,
+		isUsingAbCodePass: false,
 		subscribeUrl: "https://app.ab-code.bot/onboarding/individual-plan",
 		manageSubscriptionUrl: "https://app.ab-code.bot/dashboard/subscription",
 		openSubscribePage: vi.fn(),
 		openManageSubscriptionPage: vi.fn(),
-		selectClinePassProvider: vi.fn(),
-		switchToClinePassProvider: vi.fn(),
+		selectAbCodePassProvider: vi.fn(),
+		switchToAbCodePassProvider: vi.fn(),
 		...overrides,
 	})
 }
 
-describe("ClinePassCard", () => {
+describe("AbCodePassCard", () => {
 	beforeEach(() => {
 		vi.clearAllMocks()
 	})
 
-	it("renders nothing when ClinePass promotions are disabled", () => {
-		mockPromo({ isClinePassEnabled: false })
-		render(<ClinePassCard />)
+	it("renders nothing when AbCodePass promotions are disabled", () => {
+		mockPromo({ isAbCodePassEnabled: false })
+		render(<AbCodePassCard />)
 		expect(screen.queryByTestId("ab-code-pass-card")).not.toBeInTheDocument()
 	})
 
-	it("promotes ClinePass when the user is not on the ClinePass provider", () => {
+	it("promotes AbCodePass when the user is not on the AbCodePass provider", () => {
 		mockPromo()
-		render(<ClinePassCard />)
-		expect(screen.getByText("Get ClinePass")).toBeInTheDocument()
-		expect(screen.getByText("Use ClinePass Provider")).toBeInTheDocument()
+		render(<AbCodePassCard />)
+		expect(screen.getByText("Get AbCodePass")).toBeInTheDocument()
+		expect(screen.getByText("Use AbCodePass Provider")).toBeInTheDocument()
 		expect(screen.queryByText("Manage Subscription")).not.toBeInTheDocument()
 	})
 
-	it("switches to the ClinePass provider on click", () => {
-		const switchToClinePassProvider = vi.fn().mockResolvedValue(undefined)
-		mockPromo({ switchToClinePassProvider })
-		render(<ClinePassCard />)
-		fireEvent.click(screen.getByText("Use ClinePass Provider"))
-		expect(switchToClinePassProvider).toHaveBeenCalledTimes(1)
+	it("switches to the AbCodePass provider on click", () => {
+		const switchToAbCodePassProvider = vi.fn().mockResolvedValue(undefined)
+		mockPromo({ switchToAbCodePassProvider })
+		render(<AbCodePassCard />)
+		fireEvent.click(screen.getByText("Use AbCodePass Provider"))
+		expect(switchToAbCodePassProvider).toHaveBeenCalledTimes(1)
 	})
 
-	it("links to subscription management when already using ClinePass", () => {
-		mockPromo({ isUsingClinePass: true })
-		render(<ClinePassCard />)
+	it("links to subscription management when already using AbCodePass", () => {
+		mockPromo({ isUsingAbCodePass: true })
+		render(<AbCodePassCard />)
 		expect(screen.getByText("Manage Subscription")).toBeInTheDocument()
-		expect(screen.queryByText("Get ClinePass")).not.toBeInTheDocument()
+		expect(screen.queryByText("Get AbCodePass")).not.toBeInTheDocument()
 	})
 })
 
-describe("ClinePassWelcomeCallout", () => {
+describe("AbCodePassWelcomeCallout", () => {
 	beforeEach(() => {
 		vi.clearAllMocks()
 	})
 
-	it("renders nothing when ClinePass promotions are disabled", () => {
-		mockPromo({ isClinePassEnabled: false })
-		render(<ClinePassWelcomeCallout />)
+	it("renders nothing when AbCodePass promotions are disabled", () => {
+		mockPromo({ isAbCodePassEnabled: false })
+		render(<AbCodePassWelcomeCallout />)
 		expect(screen.queryByTestId("ab-code-pass-welcome-callout")).not.toBeInTheDocument()
 	})
 
-	it("mentions ClinePass when promotions are enabled", () => {
+	it("mentions AbCodePass when promotions are enabled", () => {
 		mockPromo()
-		render(<ClinePassWelcomeCallout />)
-		expect(screen.getByTestId("ab-code-pass-welcome-callout")).toHaveTextContent("ClinePass")
+		render(<AbCodePassWelcomeCallout />)
+		expect(screen.getByTestId("ab-code-pass-welcome-callout")).toHaveTextContent("AbCodePass")
 	})
 })

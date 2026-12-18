@@ -1,34 +1,34 @@
-import type { OnboardingModel, OnboardingModelGroup } from "@shared/cline/onboarding"
-import type { ClineRecommendedModel, OpenRouterModelInfo } from "@shared/proto/ab-code/models"
+import type { OnboardingModel, OnboardingModelGroup } from "@shared/abCode/onboarding"
+import type { AbCodeRecommendedModel, OpenRouterModelInfo } from "@shared/proto/ab-code/models"
 
-export const CLINEPASS_GROUP = "ab-code-pass"
+export const AB_CODEPASS_GROUP = "ab-code-pass"
 
 export interface RecommendedModelsData {
-	recommended: ClineRecommendedModel[]
-	free: ClineRecommendedModel[]
-	clinePass: ClineRecommendedModel[]
+	recommended: AbCodeRecommendedModel[]
+	free: AbCodeRecommendedModel[]
+	abCodePass: AbCodeRecommendedModel[]
 }
 
 type RecommendedModelsResponseLike = {
-	recommended?: ClineRecommendedModel[]
-	free?: ClineRecommendedModel[]
-	clinePass?: ClineRecommendedModel[]
+	recommended?: AbCodeRecommendedModel[]
+	free?: AbCodeRecommendedModel[]
+	abCodePass?: AbCodeRecommendedModel[]
 }
 
 export function getRecommendedModelsData(response: RecommendedModelsResponseLike): RecommendedModelsData | undefined {
 	const recommended = response.recommended ?? []
 	const free = response.free ?? []
-	const clinePass = response.clinePass ?? []
+	const abCodePass = response.abCodePass ?? []
 
-	if (recommended.length === 0 && free.length === 0 && clinePass.length === 0) {
+	if (recommended.length === 0 && free.length === 0 && abCodePass.length === 0) {
 		return undefined
 	}
 
-	return { recommended, free, clinePass }
+	return { recommended, free, abCodePass }
 }
 
 export interface OnboardingModelsByGroup {
-	clinePass: ModelGroup[]
+	abCodePass: ModelGroup[]
 	free: ModelGroup[]
 	power: ModelGroup[]
 }
@@ -38,20 +38,20 @@ interface ModelGroup {
 	models: OnboardingModel[]
 }
 
-function isClinePassOnboardingModel(model: OnboardingModel): boolean {
-	return model.group === CLINEPASS_GROUP
+function isAbCodePassOnboardingModel(model: OnboardingModel): boolean {
+	return model.group === AB_CODEPASS_GROUP
 }
 
-export function getClineUIOnboardingGroups(groupedModels: OnboardingModelGroup): OnboardingModelsByGroup {
+export function getAbCodeUIOnboardingGroups(groupedModels: OnboardingModelGroup): OnboardingModelsByGroup {
 	const { models } = groupedModels
 
-	const clinePassModels = models.filter(isClinePassOnboardingModel)
+	const abCodePassModels = models.filter(isAbCodePassOnboardingModel)
 	const freeModels = models.filter((m) => m.group === "free")
 	const frontierModels = models.filter((m) => m.group === "frontier")
 	const openSourceModels = models.filter((m) => m.group === "open source")
 
 	return {
-		clinePass: clinePassModels.length > 0 ? [{ group: CLINEPASS_GROUP, models: clinePassModels }] : [],
+		abCodePass: abCodePassModels.length > 0 ? [{ group: AB_CODEPASS_GROUP, models: abCodePassModels }] : [],
 		free: freeModels.length > 0 ? [{ group: "free", models: freeModels }] : [],
 		power: [
 			...(frontierModels.length > 0 ? [{ group: "frontier", models: frontierModels }] : []),
@@ -61,8 +61,8 @@ export function getClineUIOnboardingGroups(groupedModels: OnboardingModelGroup):
 }
 
 export function getOnboardingGroupDisplayName(group: string): string {
-	if (group === CLINEPASS_GROUP) {
-		return "ClinePass"
+	if (group === AB_CODEPASS_GROUP) {
+		return "AbCodePass"
 	}
 	return group
 }

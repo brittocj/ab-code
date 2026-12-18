@@ -1,17 +1,17 @@
 import { fireEvent, render, screen } from "@testing-library/react"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import { useExtensionState } from "@/context/ExtensionStateContext"
-import { useClinePassPromo } from "@/hooks/useClinePassPromo"
+import { useAbCodePassPromo } from "@/hooks/useAbCodePassPromo"
 import { StateServiceClient } from "@/services/grpc-client"
 import { clearSessionBannerDismissalsForTesting } from "@/utils/sessionBannerDismissals"
-import { ClinePassHint } from "../AbCodePassHint"
+import { AbCodePassHint } from "../AbCodePassHint"
 import { useApiConfigurationHandlers } from "../utils/useApiConfigurationHandlers"
 
-vi.mock("@/hooks/useClinePassPromo", async (importOriginal) => {
+vi.mock("@/hooks/useAbCodePassPromo", async (importOriginal) => {
 	const actual = await importOriginal()
 	return {
 		...(actual as Record<string, unknown>),
-		useClinePassPromo: vi.fn(),
+		useAbCodePassPromo: vi.fn(),
 	}
 })
 
@@ -38,14 +38,14 @@ const mockExtensionState = (overrides: Record<string, unknown> = {}) => {
 	} as any)
 }
 
-const mockPromo = (overrides: Partial<ReturnType<typeof useClinePassPromo>> = {}) => {
-	vi.mocked(useClinePassPromo).mockReturnValue({
-		isClinePassEnabled: true,
+const mockPromo = (overrides: Partial<ReturnType<typeof useAbCodePassPromo>> = {}) => {
+	vi.mocked(useAbCodePassPromo).mockReturnValue({
+		isAbCodePassEnabled: true,
 		...overrides,
 	} as any)
 }
 
-describe("ClinePassHint", () => {
+describe("AbCodePassHint", () => {
 	beforeEach(() => {
 		vi.clearAllMocks()
 		clearSessionBannerDismissalsForTesting()
@@ -56,13 +56,13 @@ describe("ClinePassHint", () => {
 		mockExtensionState()
 	})
 
-	it("shows the hint for non-ClinePass providers", () => {
-		render(<ClinePassHint currentMode="plan" selectedProvider="anthropic" />)
+	it("shows the hint for non-AbCodePass providers", () => {
+		render(<AbCodePassHint currentMode="plan" selectedProvider="anthropic" />)
 		expect(screen.getByTestId("ab-code-pass-settings-hint")).toBeInTheDocument()
 	})
 
-	it("selects the ClinePass provider for the current mode when clicking Try it", () => {
-		render(<ClinePassHint currentMode="plan" selectedProvider="anthropic" />)
+	it("selects the AbCodePass provider for the current mode when clicking Try it", () => {
+		render(<AbCodePassHint currentMode="plan" selectedProvider="anthropic" />)
 		fireEvent.click(screen.getByText("Try it"))
 		expect(mockHandleModeFieldChange).toHaveBeenCalledWith(
 			{ plan: "planModeApiProvider", act: "actModeApiProvider" },
@@ -71,36 +71,36 @@ describe("ClinePassHint", () => {
 		)
 	})
 
-	it("hides the hint when ClinePass promotions are disabled (self-hosted or org allowlist)", () => {
-		mockPromo({ isClinePassEnabled: false })
-		render(<ClinePassHint currentMode="plan" selectedProvider="anthropic" />)
+	it("hides the hint when AbCodePass promotions are disabled (self-hosted or org allowlist)", () => {
+		mockPromo({ isAbCodePassEnabled: false })
+		render(<AbCodePassHint currentMode="plan" selectedProvider="anthropic" />)
 		expect(screen.queryByTestId("ab-code-pass-settings-hint")).not.toBeInTheDocument()
 	})
 
-	it("hides the hint when ClinePass is already selected", () => {
-		render(<ClinePassHint currentMode="plan" selectedProvider="ab-code-pass" />)
+	it("hides the hint when AbCodePass is already selected", () => {
+		render(<AbCodePassHint currentMode="plan" selectedProvider="ab-code-pass" />)
 		expect(screen.queryByTestId("ab-code-pass-settings-hint")).not.toBeInTheDocument()
 	})
 
 	it("hides the hint once dismissed and persists the dismissal", () => {
-		render(<ClinePassHint currentMode="plan" selectedProvider="anthropic" />)
-		fireEvent.click(screen.getByLabelText("Dismiss ClinePass hint"))
+		render(<AbCodePassHint currentMode="plan" selectedProvider="anthropic" />)
+		fireEvent.click(screen.getByLabelText("Dismiss AbCodePass hint"))
 		expect(screen.queryByTestId("ab-code-pass-settings-hint")).not.toBeInTheDocument()
 		expect(StateServiceClient.dismissBanner).toHaveBeenCalledWith({ value: "ab-code-pass-settings-hint-v1" })
 	})
 
 	it("stays hidden after a remount within the same session", () => {
-		const { unmount } = render(<ClinePassHint currentMode="plan" selectedProvider="anthropic" />)
-		fireEvent.click(screen.getByLabelText("Dismiss ClinePass hint"))
+		const { unmount } = render(<AbCodePassHint currentMode="plan" selectedProvider="anthropic" />)
+		fireEvent.click(screen.getByLabelText("Dismiss AbCodePass hint"))
 		unmount()
 		// Remount before the persisted dismissal has synced back from the host
-		render(<ClinePassHint currentMode="plan" selectedProvider="anthropic" />)
+		render(<AbCodePassHint currentMode="plan" selectedProvider="anthropic" />)
 		expect(screen.queryByTestId("ab-code-pass-settings-hint")).not.toBeInTheDocument()
 	})
 
 	it("stays hidden when a previous dismissal is in extension state", () => {
 		mockExtensionState({ dismissedBanners: [{ bannerId: "ab-code-pass-settings-hint-v1", dismissedAt: 1 }] })
-		render(<ClinePassHint currentMode="plan" selectedProvider="anthropic" />)
+		render(<AbCodePassHint currentMode="plan" selectedProvider="anthropic" />)
 		expect(screen.queryByTestId("ab-code-pass-settings-hint")).not.toBeInTheDocument()
 	})
 })

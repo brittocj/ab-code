@@ -2,9 +2,9 @@
 // Environment helpers for test setup.
 //
 // Usage:
-//   test.use({ env: clineEnv("default") });
-//   test.use({ env: clineEnv("claude-sonnet-4.6") });
-//   test.use({ env: clineEnv("/absolute/path/to/config") });
+//   test.use({ env: abCodeEnv("default") });
+//   test.use({ env: abCodeEnv("claude-sonnet-4.6") });
+//   test.use({ env: abCodeEnv("/absolute/path/to/config") });
 // ---------------------------------------------------------------------------
 
 import { execFileSync } from "node:child_process";
@@ -32,7 +32,7 @@ export function trustTestWorkspaces(dataDir: string): void {
 	);
 }
 
-function createIsolatedClineDir(sourceDir: string): string {
+function createIsolatedAbCodeDir(sourceDir: string): string {
 	const tempRoot = mkdtempSync(path.join(os.tmpdir(), "ab-code-tui-test-"));
 	const targetDir = path.join(tempRoot, "ab-code");
 	cpSync(sourceDir, targetDir, {
@@ -56,20 +56,20 @@ function nextHubPort(): string {
  * @param configDir - Named config under `configs/`, or an absolute path.
  * @param extra     - Additional env vars to merge in (override defaults).
  */
-export function clineEnv(
+export function abCodeEnv(
 	configDir: string,
 	extra: NodeJS.ProcessEnv = {},
 ): NodeJS.ProcessEnv {
-	const clinePath = path.isAbsolute(configDir)
+	const abCodePath = path.isAbsolute(configDir)
 		? configDir
 		: path.join(TEST_SUITE_ROOT, "configs", configDir);
-	const isolatedClinePath = createIsolatedClineDir(clinePath);
-	const dataDir = path.join(isolatedClinePath, "data");
+	const isolatedAbCodePath = createIsolatedAbCodeDir(abCodePath);
+	const dataDir = path.join(isolatedAbCodePath, "data");
 	trustTestWorkspaces(dataDir);
 
 	// Determine effective VCR mode: extra overrides > parent env > default "playback"
 	const effectiveVcrMode =
-		extra.CLINE_VCR ?? process.env.CLINE_VCR ?? "playback";
+		extra.AB_CODE_VCR ?? process.env.AB_CODE_VCR ?? "playback";
 
 	// During recording, authenticated configs read real OAuth credentials from
 	// ~/.ab-code/data/settings/providers.json while keeping all other settings
@@ -88,17 +88,17 @@ export function clineEnv(
 	// recording/playback is silently skipped.
 	const { CI: _ci, VITEST: _vitest, ...cleanEnv } = process.env;
 	if (!isAuthenticated) {
-		delete cleanEnv.CLINE_API_KEY;
+		delete cleanEnv.AB_CODE_API_KEY;
 	}
 
 	// Only enable VCR when a cassette path is provided (via extra or parent env),
 	// otherwise tests without cassettes would trigger a spurious
-	// "[VCR] No CLINE_VCR_CASSETTE" warning on every run.
+	// "[VCR] No AB_CODE_VCR_CASSETTE" warning on every run.
 	const hasCassette = !!(
-		extra.CLINE_VCR_CASSETTE ?? process.env.CLINE_VCR_CASSETTE
+		extra.AB_CODE_VCR_CASSETTE ?? process.env.AB_CODE_VCR_CASSETTE
 	);
 	const vcrDefaults = hasCassette
-		? { CLINE_VCR: "playback", CLINE_VCR_FILTER: "" }
+		? { AB_CODE_VCR: "playback", AB_CODE_VCR_FILTER: "" }
 		: {};
 
 	// the order of these env vars matter; later ones override earlier ones
@@ -106,45 +106,45 @@ export function clineEnv(
 		...vcrDefaults,
 		...cleanEnv,
 		...(realProvidersFile
-			? { CLINE_PROVIDER_SETTINGS_PATH: realProvidersFile }
+			? { AB_CODE_PROVIDER_SETTINGS_PATH: realProvidersFile }
 			: {}),
-		CLINE_TELEMETRY_DISABLED: "1",
-		HOME: path.join(isolatedClinePath, "home"),
-		CLINE_DIR: isolatedClinePath,
-		CLINE_DATA_DIR: dataDir,
-		CLINE_DB_DATA_DIR: path.join(dataDir, "db"),
-		CLINE_GLOBAL_SETTINGS_PATH: path.join(
+		AB_CODE_TELEMETRY_DISABLED: "1",
+		HOME: path.join(isolatedAbCodePath, "home"),
+		AB_CODE_DIR: isolatedAbCodePath,
+		AB_CODE_DATA_DIR: dataDir,
+		AB_CODE_DB_DATA_DIR: path.join(dataDir, "db"),
+		AB_CODE_GLOBAL_SETTINGS_PATH: path.join(
 			dataDir,
 			"settings",
 			"global-settings.json",
 		),
-		CLINE_HOOKS_LOG_PATH: path.join(dataDir, "logs", "hooks.jsonl"),
-		CLINE_HUB_DISCOVERY_PATH: path.join(
+		AB_CODE_HOOKS_LOG_PATH: path.join(dataDir, "logs", "hooks.jsonl"),
+		AB_CODE_HUB_DISCOVERY_PATH: path.join(
 			dataDir,
 			"locks",
 			"hub",
 			"discovery.json",
 		),
-		CLINE_HUB_PORT: nextHubPort(),
-		CLINE_MCP_SETTINGS_PATH: path.join(
+		AB_CODE_HUB_PORT: nextHubPort(),
+		AB_CODE_MCP_SETTINGS_PATH: path.join(
 			dataDir,
 			"settings",
-			"cline_mcp_settings.json",
+			"abCode_mcp_settings.json",
 		),
 		...(realProvidersFile
 			? {}
 			: {
-					CLINE_PROVIDER_SETTINGS_PATH: path.join(
+					AB_CODE_PROVIDER_SETTINGS_PATH: path.join(
 						dataDir,
 						"settings",
 						"providers.json",
 					),
 				}),
-		CLINE_SESSION_DATA_DIR: path.join(dataDir, "sessions"),
-		CLINE_TEAM_DATA_DIR: path.join(dataDir, "teams"),
-		CLINE_DISABLE_CLINE_PASS_NOTICE: "1",
+		AB_CODE_SESSION_DATA_DIR: path.join(dataDir, "sessions"),
+		AB_CODE_TEAM_DATA_DIR: path.join(dataDir, "teams"),
+		AB_CODE_DISABLE_AB_CODE_PASS_NOTICE: "1",
 		NO_UPDATE_NOTIFIER: "1",
-		CLINE_NO_AUTO_UPDATE: "1",
+		AB_CODE_NO_AUTO_UPDATE: "1",
 		...extra,
 	};
 }

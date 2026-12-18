@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
-	CLINE_PROVIDER_ANNOUNCEMENT_URL,
-	CLINE_PROVIDER_REFUNDS_URL,
-	clineProviderCapabilities,
-	clineProviderStageNotice,
-	clineProviderStageTitle,
-	resolveClineProviderStage,
+	AB_CODE_PROVIDER_ANNOUNCEMENT_URL,
+	AB_CODE_PROVIDER_REFUNDS_URL,
+	abCodeProviderCapabilities,
+	abCodeProviderStageNotice,
+	abCodeProviderStageTitle,
+	resolveAbCodeProviderStage,
 } from "./ab-code-provider-stage";
 
 const payload = {
@@ -14,14 +14,14 @@ const payload = {
 	supportUrl: "https://example.com/support",
 };
 
-describe("resolveClineProviderStage", () => {
+describe("resolveAbCodeProviderStage", () => {
 	it.each([
 		false,
 		undefined,
 		null,
 		"",
 	])("returns no stage when the flag is off (%s)", (variant) => {
-		expect(resolveClineProviderStage(variant, payload)).toBeUndefined();
+		expect(resolveAbCodeProviderStage(variant, payload)).toBeUndefined();
 	});
 
 	it.each([
@@ -31,12 +31,12 @@ describe("resolveClineProviderStage", () => {
 		[true, "paused"],
 		["unknown", "paused"],
 	])("maps variant %s to %s", (variant, stage) => {
-		expect(resolveClineProviderStage(variant)).toEqual({ stage });
+		expect(resolveAbCodeProviderStage(variant)).toEqual({ stage });
 	});
 
 	it("accepts a JSON payload and trims the copy", () => {
 		expect(
-			resolveClineProviderStage("warning", JSON.stringify(payload)),
+			resolveAbCodeProviderStage("warning", JSON.stringify(payload)),
 		).toEqual({
 			stage: "warning",
 			announcement: {
@@ -54,7 +54,7 @@ describe("resolveClineProviderStage", () => {
 		[{ ...payload, supportUrl: "https://user:pass@example.com" }, "supportUrl"],
 		[{ ...payload, supportUrl: "javascript:alert(1)" }, "supportUrl"],
 	] as const)("drops only the invalid field %#", (invalid, field) => {
-		const announcement = resolveClineProviderStage(
+		const announcement = resolveAbCodeProviderStage(
 			"warning",
 			invalid,
 		)?.announcement;
@@ -63,63 +63,63 @@ describe("resolveClineProviderStage", () => {
 	});
 
 	it("keeps the stage with a malformed payload", () => {
-		expect(resolveClineProviderStage("removed", "not json")).toEqual({
+		expect(resolveAbCodeProviderStage("removed", "not json")).toEqual({
 			stage: "removed",
 		});
 	});
 });
 
-describe("clineProviderCapabilities", () => {
+describe("abCodeProviderCapabilities", () => {
 	it("opens everything without a stage and closes more at each stage", () => {
-		expect(clineProviderCapabilities(undefined)).toEqual({
+		expect(abCodeProviderCapabilities(undefined)).toEqual({
 			canSignUp: true,
 			canPurchase: true,
 			canStartCloud: true,
 			showNotice: false,
-			canUseClineProvider: true,
+			canUseAbCodeProvider: true,
 			canUseConnectors: true,
 		});
-		expect(clineProviderCapabilities({ stage: "paused" })).toMatchObject({
+		expect(abCodeProviderCapabilities({ stage: "paused" })).toMatchObject({
 			canSignUp: false,
 			showNotice: false,
-			canUseClineProvider: true,
+			canUseAbCodeProvider: true,
 		});
-		expect(clineProviderCapabilities({ stage: "warning" })).toMatchObject({
+		expect(abCodeProviderCapabilities({ stage: "warning" })).toMatchObject({
 			showNotice: true,
-			canUseClineProvider: true,
+			canUseAbCodeProvider: true,
 		});
-		expect(clineProviderCapabilities({ stage: "removed" })).toMatchObject({
+		expect(abCodeProviderCapabilities({ stage: "removed" })).toMatchObject({
 			showNotice: true,
-			canUseClineProvider: false,
+			canUseAbCodeProvider: false,
 			canUseConnectors: false,
 		});
 	});
 });
 
-describe("clineProviderStageNotice", () => {
+describe("abCodeProviderStageNotice", () => {
 	it.each([
 		undefined,
 		{ stage: "paused" } as const,
 	])("has no notice for %s", (state) => {
-		expect(clineProviderStageNotice(state, "tasks")).toBeUndefined();
+		expect(abCodeProviderStageNotice(state, "tasks")).toBeUndefined();
 	});
 
 	it("uses the built-in copy and links", () => {
-		const warning = clineProviderStageNotice({ stage: "warning" }, "tasks");
+		const warning = abCodeProviderStageNotice({ stage: "warning" }, "tasks");
 		expect(warning).toMatchObject({
 			stage: "warning",
-			title: clineProviderStageTitle("warning"),
-			announcementUrl: CLINE_PROVIDER_ANNOUNCEMENT_URL,
-			refundsUrl: CLINE_PROVIDER_REFUNDS_URL,
+			title: abCodeProviderStageTitle("warning"),
+			announcementUrl: AB_CODE_PROVIDER_ANNOUNCEMENT_URL,
+			refundsUrl: AB_CODE_PROVIDER_REFUNDS_URL,
 		});
 		expect(warning?.message).toContain(
-			`read full announcement and timeline here: ${CLINE_PROVIDER_ANNOUNCEMENT_URL}\n\n`,
+			`read full announcement and timeline here: ${AB_CODE_PROVIDER_ANNOUNCEMENT_URL}\n\n`,
 		);
 		expect(warning?.message).toContain("Your local tasks will stay available.");
 		expect(
-			clineProviderStageNotice({ stage: "warning" }, "conversations")?.message,
+			abCodeProviderStageNotice({ stage: "warning" }, "conversations")?.message,
 		).toContain("Your local conversations and projects will stay available.");
-		const removed = clineProviderStageNotice(
+		const removed = abCodeProviderStageNotice(
 			{ stage: "removed" },
 			"conversations",
 		);
@@ -128,29 +128,29 @@ describe("clineProviderStageNotice", () => {
 	});
 
 	it("names the payload title in removed-stage messages", () => {
-		const state = resolveClineProviderStage("removed", {
+		const state = resolveAbCodeProviderStage("removed", {
 			title: "AB Code ended on May 1.",
 		});
-		expect(clineProviderStageTitle("removed", state)).toBe(
+		expect(abCodeProviderStageTitle("removed", state)).toBe(
 			"AB Code ended on May 1",
 		);
 		// A title for another stage does not leak in.
-		expect(clineProviderStageTitle("warning", state)).toBe(
-			clineProviderStageTitle("warning"),
+		expect(abCodeProviderStageTitle("warning", state)).toBe(
+			abCodeProviderStageTitle("warning"),
 		);
 	});
 
 	it("lets the payload override the title, message and announcement link", () => {
 		expect(
-			clineProviderStageNotice(
-				resolveClineProviderStage("warning", payload),
+			abCodeProviderStageNotice(
+				resolveAbCodeProviderStage("warning", payload),
 				"tasks",
 			),
 		).toMatchObject({
 			title: "Title",
 			message: "Message",
 			announcementUrl: "https://example.com/support",
-			refundsUrl: CLINE_PROVIDER_REFUNDS_URL,
+			refundsUrl: AB_CODE_PROVIDER_REFUNDS_URL,
 		});
 	});
 });

@@ -1,11 +1,11 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { resolveClineDataDir } from "@ab-code/shared/storage";
+import { resolveAbCodeDataDir } from "@ab-code/shared/storage";
 
 const MAX_HISTORY = 20;
 
 function resolveHistoryPath(): string {
-	return join(resolveClineDataDir(), "cache", "user_input_history.jsonl");
+	return join(resolveAbCodeDataDir(), "cache", "user_input_history.jsonl");
 }
 
 function readEntries(path: string): string[] {

@@ -1,5 +1,5 @@
 // MCP OAuth state is stored in the shared MCP settings file
-// (~/.ab-code/data/settings/cline_mcp_settings.json) under each server's `oauth`
+// (~/.ab-code/data/settings/abCode_mcp_settings.json) under each server's `oauth`
 // key, in the format @ab-code/core (CLI, JetBrains) reads and writes:
 //
 //   { "mcpServers": { "linear": { "transport": {...}, "oauth": { "tokens": {...}, ... } } } }
@@ -106,7 +106,7 @@ async function patchOAuthState(
  * through McpOAuthManager.startOAuthFlow → authorizeMcpServerOAuth, which
  * runs its own provider with a live local callback server.
  */
-class ClineOAuthClientProvider implements OAuthClientProvider {
+class AbCodeOAuthClientProvider implements OAuthClientProvider {
 	constructor(
 		private readonly serverName: string,
 		private readonly settingsPath: string,
@@ -251,7 +251,7 @@ export class McpOAuthManager {
 		// Import tokens from the legacy `mcpOAuthSecrets` store into the shared
 		// settings file before the first read, if any are present.
 		await this.migrateLegacySecrets(serverName, serverUrl);
-		const provider = new ClineOAuthClientProvider(
+		const provider = new AbCodeOAuthClientProvider(
 			serverName,
 			await this.getSettingsPath(),
 		);

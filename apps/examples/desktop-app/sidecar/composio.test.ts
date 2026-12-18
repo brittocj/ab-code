@@ -21,7 +21,7 @@ const identity = vi.hoisted(() => ({
 }));
 vi.mock("./ab-code-auth", async () => ({
 	...(await vi.importActual<typeof import("./ab-code-auth")>("./ab-code-auth")),
-	getClineAccountId: () => identity.accountId,
+	getAbCodeAccountId: () => identity.accountId,
 }));
 
 const beta = vi.hoisted(() => ({
@@ -31,10 +31,10 @@ const beta = vi.hoisted(() => ({
 }));
 vi.mock("@ab-code/core", async () => ({
 	...(await vi.importActual<typeof import("@ab-code/core")>("@ab-code/core")),
-	isClineAccountFeatureEnabled: async () => beta.enabled,
-	isClineConnectorsEnabled: async () =>
+	isAbCodeAccountFeatureEnabled: async () => beta.enabled,
+	isAbCodeConnectorsEnabled: async () =>
 		!beta.unavailable && beta.enabled && !beta.removed,
-	isClineConnectorsRemoved: async () => !beta.unavailable && beta.removed,
+	isAbCodeConnectorsRemoved: async () => !beta.unavailable && beta.removed,
 }));
 
 const proxy = vi.hoisted(() => ({
@@ -70,15 +70,15 @@ import {
 	parseComposioToolkitSlug,
 } from "./composio";
 
-const originalDataDir = process.env.CLINE_DATA_DIR;
-const originalClineDir = process.env.CLINE_DIR;
+const originalDataDir = process.env.AB_CODE_DATA_DIR;
+const originalAbCodeDir = process.env.AB_CODE_DIR;
 const cleanupPaths: string[] = [];
 
 function useTempDataDir(): string {
 	const dir = mkdtempSync(join(tmpdir(), "composio-proxy-test-"));
 	cleanupPaths.push(dir);
-	process.env.CLINE_DATA_DIR = dir;
-	process.env.CLINE_DIR = dir;
+	process.env.AB_CODE_DATA_DIR = dir;
+	process.env.AB_CODE_DIR = dir;
 	return dir;
 }
 
@@ -131,10 +131,10 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-	if (originalDataDir === undefined) delete process.env.CLINE_DATA_DIR;
-	else process.env.CLINE_DATA_DIR = originalDataDir;
-	if (originalClineDir === undefined) delete process.env.CLINE_DIR;
-	else process.env.CLINE_DIR = originalClineDir;
+	if (originalDataDir === undefined) delete process.env.AB_CODE_DATA_DIR;
+	else process.env.AB_CODE_DATA_DIR = originalDataDir;
+	if (originalAbCodeDir === undefined) delete process.env.AB_CODE_DIR;
+	else process.env.AB_CODE_DIR = originalAbCodeDir;
 	for (const path of cleanupPaths.splice(0)) {
 		rmSync(path, { recursive: true, force: true });
 	}

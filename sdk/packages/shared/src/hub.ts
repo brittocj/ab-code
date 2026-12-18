@@ -606,7 +606,7 @@ export interface HubPluginsReloadInput {
 	plugin: string;
 }
 
-export interface ClineRecommendedModel {
+export interface AbCodeRecommendedModel {
 	id: string;
 	/** Display-ready model name resolved against the model catalog. */
 	name: string;
@@ -614,12 +614,12 @@ export interface ClineRecommendedModel {
 	tags: string[];
 }
 
-export interface ClineRecommendedModelsData {
-	recommended: ClineRecommendedModel[];
-	free: ClineRecommendedModel[];
-	clinePass: ClineRecommendedModel[];
-	/** Free models offered only to cloud sessions (ClineFree). */
-	clineCloud?: ClineRecommendedModel[];
+export interface AbCodeRecommendedModelsData {
+	recommended: AbCodeRecommendedModel[];
+	free: AbCodeRecommendedModel[];
+	abCodePass: AbCodeRecommendedModel[];
+	/** Free models offered only to cloud sessions (AbCodeFree). */
+	abCodeCloud?: AbCodeRecommendedModel[];
 }
 
 export interface HubProviderSaveResult {
@@ -627,7 +627,7 @@ export interface HubProviderSaveResult {
 	enabled: boolean;
 	settingsPath: string;
 	/** Whether the shared AB Code account credentials changed during this write. */
-	clineCredentialsChanged: boolean;
+	abCodeCredentialsChanged: boolean;
 }
 
 export interface HubProviderModelsUpdateInput {
@@ -656,7 +656,7 @@ export interface HubCommandInputMap {
 	"mcp.servers.inspect": { name: string };
 	"mcp.servers.install": { args: string[] };
 
-	"providers.list": { isClinePassEnabled?: boolean };
+	"providers.list": { isAbCodePassEnabled?: boolean };
 	"providers.models.list": { providerId: string; includeCloudModels?: boolean };
 	"providers.models.recommended": Record<string, never>;
 	"providers.settings.save": Omit<SaveProviderSettingsActionRequest, "action">;
@@ -710,7 +710,7 @@ export interface HubCommandOutputMap {
 
 	"providers.list": ProviderCatalogResponse;
 	"providers.models.list": ProviderModelsResponse;
-	"providers.models.recommended": ClineRecommendedModelsData;
+	"providers.models.recommended": AbCodeRecommendedModelsData;
 	"providers.settings.save": HubProviderSaveResult;
 	"providers.add": HubProviderMutationResult;
 	"providers.models.update": HubProviderMutationResult;

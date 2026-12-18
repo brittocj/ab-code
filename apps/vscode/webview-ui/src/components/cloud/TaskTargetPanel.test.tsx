@@ -11,7 +11,7 @@ const mocks = vi.hoisted(() => ({
 		branch?: string
 		workspaceRepoUrl?: string
 	},
-	clineUser: undefined as { uid: string } | undefined,
+	abCodeUser: undefined as { uid: string } | undefined,
 	hostName: undefined as string | undefined,
 	connection: undefined as
 		| {
@@ -30,9 +30,9 @@ vi.mock("@/context/ExtensionStateContext", () => ({
 	useExtensionState: () => ({ cloudTaskTarget: mocks.cloudTaskTarget, hostName: mocks.hostName }),
 }))
 
-vi.mock("@/context/ClineAuthContext", () => ({
-	useClineAuth: () => ({ clineUser: mocks.clineUser }),
-	useClineSignIn: () => ({ handleSignIn: vi.fn() }),
+vi.mock("@/context/AbCodeAuthContext", () => ({
+	useAbCodeAuth: () => ({ abCodeUser: mocks.abCodeUser }),
+	useAbCodeSignIn: () => ({ handleSignIn: vi.fn() }),
 }))
 
 vi.mock("@/hooks/useGitHubConnection", () => ({
@@ -47,7 +47,7 @@ vi.mock("@/services/grpc-client", () => ({
 	},
 }))
 
-const clineRepo = { id: 7, name: "ab-code", fullName: "ab-code/ab-code", url: "https://github.com/ab-code/ab-code", defaultBranch: "main" }
+const abCodeRepo = { id: 7, name: "ab-code", fullName: "ab-code/ab-code", url: "https://github.com/ab-code/ab-code", defaultBranch: "main" }
 
 describe("TaskTargetPanel", () => {
 	afterEach(() => vi.unstubAllGlobals())
@@ -63,7 +63,7 @@ describe("TaskTargetPanel", () => {
 			},
 		)
 		mocks.cloudTaskTarget = { target: "cloud" }
-		mocks.clineUser = undefined
+		mocks.abCodeUser = undefined
 		mocks.hostName = undefined
 		mocks.connection = undefined
 		mocks.getRepositoryBranches.mockResolvedValue({ branches: [] })
@@ -86,7 +86,7 @@ describe("TaskTargetPanel", () => {
 	})
 
 	it("shows repository onboarding when GitHub has no accessible repositories", async () => {
-		mocks.clineUser = { uid: "user-1" }
+		mocks.abCodeUser = { uid: "user-1" }
 		mocks.connection = { signedIn: true, connected: true, connectUrl: "", repositories: [] }
 
 		render(<TaskTargetPanel />)
@@ -96,9 +96,9 @@ describe("TaskTargetPanel", () => {
 	})
 
 	it("shows the repository and branch the extension resolved and loads that repository's branches", async () => {
-		mocks.clineUser = { uid: "user-1" }
-		mocks.connection = { signedIn: true, connected: true, connectUrl: "", repositories: [clineRepo] }
-		mocks.cloudTaskTarget = { target: "cloud", repositoryId: 7, repoUrl: clineRepo.url, branch: "feature/cloud" }
+		mocks.abCodeUser = { uid: "user-1" }
+		mocks.connection = { signedIn: true, connected: true, connectUrl: "", repositories: [abCodeRepo] }
+		mocks.cloudTaskTarget = { target: "cloud", repositoryId: 7, repoUrl: abCodeRepo.url, branch: "feature/cloud" }
 		mocks.getRepositoryBranches.mockResolvedValue({ branches: ["main", "develop"] })
 
 		render(<TaskTargetPanel />)
@@ -117,9 +117,9 @@ describe("TaskTargetPanel", () => {
 			url: "https://github.com/ab-code/other",
 			defaultBranch: "main",
 		}
-		mocks.clineUser = { uid: "user-1" }
-		mocks.connection = { signedIn: true, connected: true, connectUrl: "", repositories: [clineRepo, otherRepo] }
-		mocks.cloudTaskTarget = { target: "cloud", repositoryId: 7, repoUrl: clineRepo.url, branch: "main" }
+		mocks.abCodeUser = { uid: "user-1" }
+		mocks.connection = { signedIn: true, connected: true, connectUrl: "", repositories: [abCodeRepo, otherRepo] }
+		mocks.cloudTaskTarget = { target: "cloud", repositoryId: 7, repoUrl: abCodeRepo.url, branch: "main" }
 		mocks.getRepositoryBranches.mockResolvedValueOnce({ branches: ["main", "develop"] })
 
 		const { rerender } = render(<TaskTargetPanel />)
@@ -136,9 +136,9 @@ describe("TaskTargetPanel", () => {
 	})
 
 	it("sends Local as one choice and nothing else, even while GitHub is still answering", async () => {
-		mocks.clineUser = { uid: "user-1" }
-		mocks.connection = { signedIn: true, connected: true, connectUrl: "", repositories: [clineRepo] }
-		mocks.cloudTaskTarget = { target: "cloud", repositoryId: 7, repoUrl: clineRepo.url, branch: "main" }
+		mocks.abCodeUser = { uid: "user-1" }
+		mocks.connection = { signedIn: true, connected: true, connectUrl: "", repositories: [abCodeRepo] }
+		mocks.cloudTaskTarget = { target: "cloud", repositoryId: 7, repoUrl: abCodeRepo.url, branch: "main" }
 		mocks.getRepositoryBranches.mockReturnValue(new Promise(() => {}))
 
 		render(<TaskTargetPanel />)
@@ -149,9 +149,9 @@ describe("TaskTargetPanel", () => {
 	})
 
 	it("hides the previous repository's branches while the new repository loads and ignores a cleared request", async () => {
-		mocks.clineUser = { uid: "user-1" }
-		mocks.connection = { signedIn: true, connected: true, connectUrl: "", repositories: [clineRepo] }
-		mocks.cloudTaskTarget = { target: "cloud", repositoryId: 7, repoUrl: clineRepo.url }
+		mocks.abCodeUser = { uid: "user-1" }
+		mocks.connection = { signedIn: true, connected: true, connectUrl: "", repositories: [abCodeRepo] }
+		mocks.cloudTaskTarget = { target: "cloud", repositoryId: 7, repoUrl: abCodeRepo.url }
 		let resolveBranches!: (value: { branches: string[] }) => void
 		mocks.getRepositoryBranches.mockResolvedValueOnce({ branches: ["a-only"] }).mockImplementationOnce(
 			() =>
@@ -174,12 +174,12 @@ describe("TaskTargetPanel", () => {
 	})
 
 	it("warns when the workspace's repository is not accessible to the GitHub App", async () => {
-		mocks.clineUser = { uid: "user-1" }
-		mocks.connection = { signedIn: true, connected: true, connectUrl: "", repositories: [clineRepo] }
+		mocks.abCodeUser = { uid: "user-1" }
+		mocks.connection = { signedIn: true, connected: true, connectUrl: "", repositories: [abCodeRepo] }
 		mocks.cloudTaskTarget = {
 			target: "cloud",
 			repositoryId: 7,
-			repoUrl: clineRepo.url,
+			repoUrl: abCodeRepo.url,
 			workspaceRepoUrl: "https://github.com/other/private",
 		}
 

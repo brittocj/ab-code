@@ -26,7 +26,7 @@ type IntegrationsMock = {
 function mockIntegrationsCommand(handlers: IntegrationsMock) {
 	invoke.mockImplementation(
 		async (command: string, args?: Record<string, unknown>) => {
-			if (command !== "cline_integrations") {
+			if (command !== "abCode_integrations") {
 				throw new Error(`unexpected command: ${command}`);
 			}
 			const operation = String(args?.operation);

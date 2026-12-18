@@ -1,5 +1,5 @@
 import {
-	type ClineCore,
+	type AbCodeCore,
 	CORE_BUILD_VERSION,
 	type HubUIClient,
 } from "@ab-code/core";
@@ -27,7 +27,7 @@ export class HubContext {
 	hubUrl = "";
 	hubAuthToken = "";
 	hubHealthy = false;
-	ab-code: ClineCore | undefined;
+	ab-code: AbCodeCore | undefined;
 	uiClient: HubUIClient | undefined;
 	hubStartedAt: string | undefined;
 	coreVersion: string | undefined = CORE_BUILD_VERSION;

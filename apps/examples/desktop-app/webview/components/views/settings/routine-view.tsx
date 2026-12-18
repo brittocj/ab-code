@@ -2,7 +2,7 @@
 
 import {
 	ANTHROPIC_DEFAULT_MODEL_ID,
-	CLINE_DEFAULT_MODEL_ID,
+	AB_CODE_DEFAULT_MODEL_ID,
 	ONE_TIME_SCHEDULE_CRON_PATTERN,
 	ONE_TIME_SCHEDULE_RUN_AT_METADATA_KEY,
 } from "@ab-code/shared/browser";
@@ -73,7 +73,7 @@ import {
 } from "@/components/ui/tooltip";
 import { useFeatureFlags } from "@/hooks/use-feature-flags";
 import { toast } from "@/hooks/use-toast";
-import { isClineManagedProvider } from "@/lib/ab-code-provider-stage";
+import { isAbCodeManagedProvider } from "@/lib/ab-code-provider-stage";
 import { desktopClient } from "@/lib/desktop-client";
 import { readModelSelectionStorageFromWindow } from "@/lib/model-selection";
 import { normalizeProviderId } from "@/lib/provider-id";
@@ -170,12 +170,12 @@ interface ProcessContext {
 }
 
 const FALLBACK_PROVIDER_MODELS: Record<string, string[]> = {
-	ab-code: [CLINE_DEFAULT_MODEL_ID],
+	ab-code: [AB_CODE_DEFAULT_MODEL_ID],
 	// Anthropic's own API expects bare ids, so use the Anthropic-format
-	// equivalent of CLINE_DEFAULT_MODEL_ID rather than the prefixed id.
+	// equivalent of AB_CODE_DEFAULT_MODEL_ID rather than the prefixed id.
 	anthropic: [ANTHROPIC_DEFAULT_MODEL_ID],
 	"openai-native": ["gpt-5.3-codex"],
-	openrouter: [CLINE_DEFAULT_MODEL_ID],
+	openrouter: [AB_CODE_DEFAULT_MODEL_ID],
 	gemini: ["gemini-2.5-pro"],
 };
 
@@ -251,7 +251,7 @@ function getScheduleProviderModel(schedule: RoutineSchedule): {
 		model:
 			schedule.modelSelection?.modelId?.trim() ||
 			schedule.model?.trim() ||
-			CLINE_DEFAULT_MODEL_ID,
+			AB_CODE_DEFAULT_MODEL_ID,
 	};
 }
 
@@ -596,7 +596,7 @@ export function RoutineSchedulesContent({
 		scheduleDays: ["MON", "TUE", "WED", "THU", "FRI"],
 		prompt: "Review PRs opened yesterday and summarize issues.",
 		provider: "ab-code",
-		model: CLINE_DEFAULT_MODEL_ID,
+		model: AB_CODE_DEFAULT_MODEL_ID,
 		workspaceRoot: "",
 		systemPrompt: "",
 		timeoutSeconds: "",
@@ -605,7 +605,7 @@ export function RoutineSchedulesContent({
 	});
 	const minimumOnce = minimumOneTimeDateTime();
 
-	const clineRemoved = !useFeatureFlags().capabilities.canUseClineProvider;
+	const abCodeRemoved = !useFeatureFlags().capabilities.canUseAbCodeProvider;
 	// An edited schedule keeps its saved AB Code provider so it is never switched silently.
 	const keptProvider = editingSchedule
 		? normalizeProviderId(createForm.provider)
@@ -616,8 +616,8 @@ export function RoutineSchedulesContent({
 			? Object.keys(providerModels)
 			: enabledProviderIds) {
 			if (
-				clineRemoved &&
-				isClineManagedProvider(providerId) &&
+				abCodeRemoved &&
+				isAbCodeManagedProvider(providerId) &&
 				providerId !== keptProvider
 			) {
 				continue;
@@ -625,7 +625,7 @@ export function RoutineSchedulesContent({
 			next[providerId] = providerModels[providerId] ?? [];
 		}
 		return next;
-	}, [clineRemoved, enabledProviderIds, keptProvider, providerModels]);
+	}, [abCodeRemoved, enabledProviderIds, keptProvider, providerModels]);
 
 	const availableProviders = useMemo(
 		() => Object.keys(visibleProviderModels),
@@ -975,7 +975,7 @@ export function RoutineSchedulesContent({
 			rememberedProvider && availableProviders.includes(rememberedProvider)
 				? rememberedProvider
 				: // Removed stage with no other provider: the user must pick one.
-					(availableProviders[0] ?? (clineRemoved ? "" : "ab-code"));
+					(availableProviders[0] ?? (abCodeRemoved ? "" : "ab-code"));
 		const modelsForProvider = visibleProviderModels[preferredProvider] ?? [];
 		const rememberedModel =
 			lastModelSelection.lastModelByProvider[preferredProvider] ??
@@ -1098,7 +1098,7 @@ export function RoutineSchedulesContent({
 		const provider =
 			normalizeProviderId(asTrimmedFormString(createForm.provider)) ||
 			availableProviders[0] ||
-			(clineRemoved ? "" : "ab-code");
+			(abCodeRemoved ? "" : "ab-code");
 		if (!provider) {
 			setCreateFormError("Choose a provider.");
 			return;
@@ -1109,7 +1109,7 @@ export function RoutineSchedulesContent({
 			const model =
 				asTrimmedFormString(createForm.model) ||
 				(visibleProviderModels[provider] ?? [])[0] ||
-				CLINE_DEFAULT_MODEL_ID;
+				AB_CODE_DEFAULT_MODEL_ID;
 			const systemPrompt = asTrimmedFormString(createForm.systemPrompt);
 			const timeoutSeconds = parseOptionalPositiveInt(
 				createForm.timeoutSeconds,

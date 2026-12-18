@@ -1,18 +1,18 @@
-export const CLINE_ENVIRONMENT_ENV = "CLINE_ENVIRONMENT";
-export const CLINE_ENVIRONMENT_OVERRIDE_ENV = "CLINE_ENVIRONMENT_OVERRIDE";
+export const AB_CODE_ENVIRONMENT_ENV = "AB_CODE_ENVIRONMENT";
+export const AB_CODE_ENVIRONMENT_OVERRIDE_ENV = "AB_CODE_ENVIRONMENT_OVERRIDE";
 
-export type ClineEnvironment = "production" | "staging" | "local";
+export type AbCodeEnvironment = "production" | "staging" | "local";
 
-export interface ClineEnvironmentConfig {
-	readonly environment: ClineEnvironment;
+export interface AbCodeEnvironmentConfig {
+	readonly environment: AbCodeEnvironment;
 	readonly appBaseUrl: string;
 	readonly apiBaseUrl: string;
 	readonly mcpBaseUrl: string;
 	readonly workOsClientId: string;
 }
 
-export const CLINE_ENVIRONMENTS: Readonly<
-	Record<ClineEnvironment, ClineEnvironmentConfig>
+export const AB_CODE_ENVIRONMENTS: Readonly<
+	Record<AbCodeEnvironment, AbCodeEnvironmentConfig>
 > = {
 	production: {
 		environment: "production",
@@ -37,15 +37,15 @@ export const CLINE_ENVIRONMENTS: Readonly<
 	},
 };
 
-export const DEFAULT_CLINE_ENVIRONMENT: ClineEnvironment = "production";
+export const DEFAULT_AB_CODE_ENVIRONMENT: AbCodeEnvironment = "production";
 
-export interface ResolveClineEnvironmentOptions {
+export interface ResolveAbCodeEnvironmentOptions {
 	env?: Partial<NodeJS.ProcessEnv>;
 }
 
-function normalizeClineEnvironment(
+function normalizeAbCodeEnvironment(
 	value: string | undefined,
-): ClineEnvironment | undefined {
+): AbCodeEnvironment | undefined {
 	const normalized = value?.trim().toLowerCase();
 	if (
 		normalized === "production" ||
@@ -67,40 +67,40 @@ function readProcessEnv(): NodeJS.ProcessEnv {
 	return process.env;
 }
 
-export function resolveClineEnvironment(): ClineEnvironment {
+export function resolveAbCodeEnvironment(): AbCodeEnvironment {
 	const env = readProcessEnv();
 	return (
-		normalizeClineEnvironment(env[CLINE_ENVIRONMENT_OVERRIDE_ENV]) ??
-		normalizeClineEnvironment(env[CLINE_ENVIRONMENT_ENV]) ??
-		DEFAULT_CLINE_ENVIRONMENT
+		normalizeAbCodeEnvironment(env[AB_CODE_ENVIRONMENT_OVERRIDE_ENV]) ??
+		normalizeAbCodeEnvironment(env[AB_CODE_ENVIRONMENT_ENV]) ??
+		DEFAULT_AB_CODE_ENVIRONMENT
 	);
 }
 
-function getEnvConfig(env?: ClineEnvironment) {
+function getEnvConfig(env?: AbCodeEnvironment) {
 	if (typeof env === "string") {
-		return CLINE_ENVIRONMENTS[env];
+		return AB_CODE_ENVIRONMENTS[env];
 	}
-	return CLINE_ENVIRONMENTS[resolveClineEnvironment()];
+	return AB_CODE_ENVIRONMENTS[resolveAbCodeEnvironment()];
 }
 
 function applyConfigOverrides(
-	config: ClineEnvironmentConfig,
+	config: AbCodeEnvironmentConfig,
 	env: NodeJS.ProcessEnv,
-): ClineEnvironmentConfig {
-	if (env.CLINE_API_BASE_URL) {
+): AbCodeEnvironmentConfig {
+	if (env.AB_CODE_API_BASE_URL) {
 		config = {
 			...config,
-			apiBaseUrl: env.CLINE_API_BASE_URL,
-			mcpBaseUrl: `${env.CLINE_API_BASE_URL}/v1/mcp`,
+			apiBaseUrl: env.AB_CODE_API_BASE_URL,
+			mcpBaseUrl: `${env.AB_CODE_API_BASE_URL}/v1/mcp`,
 		};
 	}
 
 	return config;
 }
 
-export function getClineEnvironmentConfig(
-	env?: ClineEnvironment,
-): ClineEnvironmentConfig {
+export function getAbCodeEnvironmentConfig(
+	env?: AbCodeEnvironment,
+): AbCodeEnvironmentConfig {
 	const config = getEnvConfig(env);
 
 	return applyConfigOverrides(config, readProcessEnv());
@@ -108,11 +108,11 @@ export function getClineEnvironmentConfig(
 
 /**
  * Resolves a web app path, such as a server-provided
- * `ClineAccountUser.dataPrivacyPath`, against the AB Code web app. Returns
+ * `AbCodeAccountUser.dataPrivacyPath`, against the AB Code web app. Returns
  * undefined when either input is missing or the result would leave the app's
  * origin, so a bad path never becomes a link to somewhere else.
  */
-export function resolveClineAppUrl(
+export function resolveAbCodeAppUrl(
 	path: string | undefined,
 	appBaseUrl: string | undefined,
 ): string | undefined {

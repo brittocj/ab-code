@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { CLINE_DEFAULT_MODEL_ID } from "@ab-code/shared/browser";
+import { AB_CODE_DEFAULT_MODEL_ID } from "@ab-code/shared/browser";
 import {
 	act,
 	Fragment,
@@ -12,7 +12,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { WorkspaceProvider } from "@/contexts/workspace-context";
 import { getInitialChatConfig } from "@/hooks/chat-session/constants";
 import { PromptDraftCache, usePromptDraft } from "@/hooks/use-prompt-draft";
-import { clineProviderCapabilities as realCapabilities } from "@/lib/ab-code-provider-stage";
+import { abCodeProviderCapabilities as realCapabilities } from "@/lib/ab-code-provider-stage";
 import type { ChatSessionStatus } from "@/lib/chat-schema";
 import { desktopClient } from "@/lib/desktop-client";
 import {
@@ -119,7 +119,7 @@ const stageFlags = vi.hoisted(() => ({
 }));
 vi.mock("@/hooks/use-feature-flags", () => ({
 	useFeatureFlags: () => ({
-		clineProviderStage: stageFlags.stage,
+		abCodeProviderStage: stageFlags.stage,
 		capabilities: realCapabilities(stageFlags.stage),
 	}),
 }));
@@ -1017,8 +1017,8 @@ describe("ChatInputBar", () => {
 			enabledProviderIds: ["ab-code", "ab-code-pass", "ab-code-cloud"],
 			providerNames: {
 				ab-code: "AB Code Usage-Billing",
-				"ab-code-pass": "ClinePass",
-				"ab-code-cloud": "ClineFree",
+				"ab-code-pass": "AbCodePass",
+				"ab-code-cloud": "AbCodeFree",
 			},
 			providerModels: {
 				"ab-code-pass": ["ab-code-pass/pass-model"],
@@ -1161,8 +1161,8 @@ describe("ChatInputBar", () => {
 			lastModelByProvider: { ab-code: "ab-code-alt" },
 		});
 		for (const [label, model] of [
-			["ClinePass", "ab-code-pass/pass-model"],
-			["ClineFree", "ab-code-cloud/free-model"],
+			["AbCodePass", "ab-code-pass/pass-model"],
+			["AbCodeFree", "ab-code-cloud/free-model"],
 		]) {
 			await act(async () =>
 				container
@@ -1191,7 +1191,7 @@ describe("ChatInputBar", () => {
 	it.each([
 		["an offered model", "ab-code-test", true, "ab-code-pass", undefined],
 		[
-			"a local ClinePass free model",
+			"a local AbCodePass free model",
 			"ab-code-free/free-model",
 			true,
 			"ab-code-pass",
@@ -1202,14 +1202,14 @@ describe("ChatInputBar", () => {
 			"ab-code-pass/retired",
 			true,
 			"ab-code",
-			CLINE_DEFAULT_MODEL_ID,
+			AB_CODE_DEFAULT_MODEL_ID,
 		],
 		[
-			"a local ClinePass model on an organization account",
+			"a local AbCodePass model on an organization account",
 			"ab-code-pass/retired",
 			false,
 			"ab-code-pass",
-			CLINE_DEFAULT_MODEL_ID,
+			AB_CODE_DEFAULT_MODEL_ID,
 		],
 	])("starts a new cloud chat on %s", async (_label, model, hasPass, localProvider, expected) => {
 		window.localStorage.clear();
@@ -1226,7 +1226,7 @@ describe("ChatInputBar", () => {
 				? ["ab-code", "ab-code-pass", "ab-code-cloud"]
 				: ["ab-code", "ab-code-cloud"],
 			providerModels: {
-				ab-code: ["ab-code-test", CLINE_DEFAULT_MODEL_ID],
+				ab-code: ["ab-code-test", AB_CODE_DEFAULT_MODEL_ID],
 				"ab-code-pass": hasPass
 					? ["ab-code-pass/first-pass", "ab-code-pass/second-pass"]
 					: [],
@@ -2982,7 +2982,7 @@ describe("ChatInputBar", () => {
 		});
 
 		beforeEach(() => {
-			// The ClinePass offer: one subscribed and one free model, stamped
+			// The AbCodePass offer: one subscribed and one free model, stamped
 			// by the SDK onto ProviderModel.featured. The catalog additionally
 			// contains a stale unstamped model outside the offer, which the
 			// picker hides while the subscribed tier is non-empty.
@@ -3012,7 +3012,7 @@ describe("ChatInputBar", () => {
 						{ id: "legacy/stale-model", name: "Stale Legacy" },
 					],
 				},
-				providerNames: { ab-code: "AB Code", "ab-code-pass": "ClinePass" },
+				providerNames: { ab-code: "AB Code", "ab-code-pass": "AbCodePass" },
 				providerReasoningModels: { ab-code: [], "ab-code-pass": [] },
 			});
 		});
@@ -3041,7 +3041,7 @@ describe("ChatInputBar", () => {
 					"ab-code-pass": [flash.id],
 				},
 				providerModelDetails: { "ab-code-pass": [flash] },
-				providerNames: { ab-code: "AB Code", "ab-code-pass": "ClinePass" },
+				providerNames: { ab-code: "AB Code", "ab-code-pass": "AbCodePass" },
 				providerReasoningModels: { ab-code: [], "ab-code-pass": [] },
 			});
 		}
@@ -3215,7 +3215,7 @@ describe("ChatInputBar", () => {
 			);
 			const option = [
 				...document.querySelectorAll<HTMLButtonElement>('[role="option"]'),
-			].find((entry) => entry.textContent?.includes("ClinePass"));
+			].find((entry) => entry.textContent?.includes("AbCodePass"));
 			expect(option).toBeTruthy();
 			await act(async () => option?.click());
 			expect(onProviderChange).toHaveBeenCalledWith("ab-code-pass");
@@ -3394,11 +3394,11 @@ describe("ChatInputBar", () => {
 			);
 			await act(async () => providerTrigger?.click());
 			const panel = document.querySelector('[role="dialog"]');
-			const clinePassOption = [
+			const abCodePassOption = [
 				...(panel?.querySelectorAll<HTMLButtonElement>('[role="option"]') ??
 					[]),
-			].find((option) => option.textContent?.includes("ClinePass"));
-			await act(async () => clinePassOption?.click());
+			].find((option) => option.textContent?.includes("AbCodePass"));
+			await act(async () => abCodePassOption?.click());
 
 			expect(onProviderChange).toHaveBeenCalledWith("ab-code-pass");
 			// The hidden remembered model is not restored; the selection falls

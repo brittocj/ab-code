@@ -1,4 +1,4 @@
-import type { UsageTransaction as ClineAccountUsageTransaction } from "@shared/ClineAccount"
+import type { UsageTransaction as AbCodeAccountUsageTransaction } from "@shared/AbCodeAccount"
 import type { UsageTransaction as ProtoUsageTransaction, UserOrganization } from "@shared/proto/ab-code/account"
 
 export const getMainRole = (roles?: string[]) => {
@@ -16,7 +16,7 @@ export const getMainRole = (roles?: string[]) => {
 	return "Member"
 }
 
-export const getClineUris = (base: string, type: "dashboard" | "credits", route?: "account" | "organization") => {
+export const getAbCodeUris = (base: string, type: "dashboard" | "credits", route?: "account" | "organization") => {
 	const dashboard = new URL("dashboard", base)
 
 	if (type === "dashboard") {
@@ -30,10 +30,10 @@ export const getClineUris = (base: string, type: "dashboard" | "credits", route?
 }
 
 /**
- * Converts a protobuf UsageTransaction to a ClineAccount UsageTransaction
+ * Converts a protobuf UsageTransaction to a AbCodeAccount UsageTransaction
  * by adding the missing id and metadata fields
  */
-function convertProtoUsageTransaction(protoTransaction: ProtoUsageTransaction): ClineAccountUsageTransaction {
+function convertProtoUsageTransaction(protoTransaction: ProtoUsageTransaction): AbCodeAccountUsageTransaction {
 	return {
 		...protoTransaction,
 		id: protoTransaction.generationId, // Use generationId as the id
@@ -46,9 +46,9 @@ function convertProtoUsageTransaction(protoTransaction: ProtoUsageTransaction): 
 }
 
 /**
- * Converts an array of protobuf UsageTransactions to ClineAccount UsageTransactions
+ * Converts an array of protobuf UsageTransactions to AbCodeAccount UsageTransactions
  */
-export function convertProtoUsageTransactions(protoTransactions: ProtoUsageTransaction[]): ClineAccountUsageTransaction[] {
+export function convertProtoUsageTransactions(protoTransactions: ProtoUsageTransaction[]): AbCodeAccountUsageTransaction[] {
 	return protoTransactions.map(convertProtoUsageTransaction)
 }
 

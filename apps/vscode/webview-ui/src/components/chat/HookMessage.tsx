@@ -1,4 +1,4 @@
-import type { ClineMessage } from "@shared/ExtensionMessage";
+import type { AbCodeMessage } from "@shared/ExtensionMessage";
 import { EmptyRequest } from "@shared/proto/ab-code/common";
 import { memo, useMemo, useState } from "react";
 import { TaskServiceClient } from "@/services/grpc-client";
@@ -24,7 +24,7 @@ const completedColor = "var(--vscode-descriptionForeground)";
  * @returns true if the hook output should be expanded by default
  */
 function shouldExpandHookByDefault(
-	message: ClineMessage,
+	message: AbCodeMessage,
 	metadata: HookMetadata,
 ): boolean {
 	// Always collapse historical messages (>5 seconds old) for better UX
@@ -38,7 +38,7 @@ function shouldExpandHookByDefault(
 }
 
 interface HookMessageProps {
-	message: ClineMessage;
+	message: AbCodeMessage;
 	// CommandOutput component - we'll import and use it here
 	CommandOutput: React.ComponentType<{
 		output: string;

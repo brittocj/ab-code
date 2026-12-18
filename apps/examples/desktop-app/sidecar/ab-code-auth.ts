@@ -6,7 +6,7 @@ import {
 	RuntimeOAuthTokenManager,
 } from "@ab-code/core";
 import type { BasicLogger, ITelemetryService } from "@ab-code/shared";
-import { getClineEnvironmentConfig } from "@ab-code/shared";
+import { getAbCodeEnvironmentConfig } from "@ab-code/shared";
 
 /**
  * Shared AB Code-account auth for the sidecar: one refresh-aware OAuth manager
@@ -14,9 +14,9 @@ import { getClineEnvironmentConfig } from "@ab-code/shared";
  * The singleton coalesces local callers; RuntimeOAuthTokenManager also locks
  * refresh/read/save across processes sharing the provider settings file.
  */
-let clineOAuthTokenManager: RuntimeOAuthTokenManager | undefined;
+let abCodeOAuthTokenManager: RuntimeOAuthTokenManager | undefined;
 
-export type ClineAuthTelemetryContext = {
+export type AbCodeAuthTelemetryContext = {
 	logger?: BasicLogger;
 	telemetry?: ITelemetryService;
 };
@@ -26,14 +26,14 @@ export type ClineAuthTelemetryContext = {
  * through the refresh-aware manager instead of reading the persisted token
  * directly; the persisted token is only the fallback when a refresh fails.
  */
-export async function resolveFreshClineAuthToken(
+export async function resolveFreshAbCodeAuthToken(
 	manager: ProviderSettingsManager,
-	ctx: ClineAuthTelemetryContext = {},
+	ctx: AbCodeAuthTelemetryContext = {},
 ): Promise<string | undefined> {
 	let refreshError: Error | undefined;
 	try {
-		clineOAuthTokenManager ??= new RuntimeOAuthTokenManager();
-		const resolution = await clineOAuthTokenManager.resolveProviderApiKey({
+		abCodeOAuthTokenManager ??= new RuntimeOAuthTokenManager();
+		const resolution = await abCodeOAuthTokenManager.resolveProviderApiKey({
 			providerId: "ab-code",
 		});
 		if (resolution?.apiKey) {
@@ -75,7 +75,7 @@ export async function resolveFreshClineAuthToken(
  * (persisted provider settings), so identity checks can run inside the
  * no-await state-mutation windows the connector lifecycle relies on.
  */
-export function getClineAccountId(): string | undefined {
+export function getAbCodeAccountId(): string | undefined {
 	const accountId = new ProviderSettingsManager()
 		.getProviderSettings("ab-code")
 		?.auth?.accountId?.trim();
@@ -84,11 +84,11 @@ export function getClineAccountId(): string | undefined {
 
 /** Base URL of the AB Code API (https://api.ab-code.bot in production), honoring
  * a per-provider baseUrl override and the environment config. */
-export function getClineApiBaseUrl(): string {
+export function getAbCodeApiBaseUrl(): string {
 	const override = new ProviderSettingsManager()
 		.getProviderSettings("ab-code")
 		?.baseUrl?.trim();
-	return (override || getClineEnvironmentConfig().apiBaseUrl).replace(
+	return (override || getAbCodeEnvironmentConfig().apiBaseUrl).replace(
 		/\/+$/,
 		"",
 	);
@@ -106,16 +106,16 @@ export type ConnectorsApiAuth = {
  * persisted fallback) — connector calls then fail closed.
  */
 export async function resolveConnectorsApiAuth(
-	ctx: ClineAuthTelemetryContext = {},
+	ctx: AbCodeAuthTelemetryContext = {},
 ): Promise<ConnectorsApiAuth | undefined> {
-	const accountId = getClineAccountId();
+	const accountId = getAbCodeAccountId();
 	if (!accountId) return undefined;
-	const token = await resolveFreshClineAuthToken(
+	const token = await resolveFreshAbCodeAuthToken(
 		new ProviderSettingsManager(),
 		ctx,
 	);
-	if (!token || getClineAccountId() !== accountId) {
+	if (!token || getAbCodeAccountId() !== accountId) {
 		return undefined;
 	}
-	return { accountId, baseUrl: getClineApiBaseUrl(), token };
+	return { accountId, baseUrl: getAbCodeApiBaseUrl(), token };
 }

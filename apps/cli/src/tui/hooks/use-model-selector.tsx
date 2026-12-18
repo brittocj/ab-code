@@ -1,16 +1,16 @@
 import {
-	fetchClineRecommendedModels,
+	fetchAbCodeRecommendedModels,
 	getProviderConfigFields,
 	Llms,
 	ProviderSettingsManager,
 	refreshProviderModelsFromSource,
 	resolveProviderConfig,
 } from "@ab-code/core";
-import { isClineProvider } from "@ab-code/shared";
+import { isAbCodeProvider } from "@ab-code/shared";
 import type { ChoiceContext } from "@opentui-ui/dialog";
 import type { DialogActions } from "@opentui-ui/dialog/react";
 import { useCallback } from "react";
-import { isClineProviderRemoved } from "../../utils/ab-code-provider-stage";
+import { isAbCodeProviderRemoved } from "../../utils/ab-code-provider-stage";
 import { getLocalCliInfo } from "../../utils/local-cli";
 import {
 	getPersistedProviderApiKey,
@@ -20,7 +20,7 @@ import {
 import type { Config } from "../../utils/types";
 import { withLoadingDialog } from "../components/dialogs/loading-dialog";
 import {
-	ClinePassSubscriptionContent,
+	AbCodePassSubscriptionContent,
 	type ExistingProviderOption,
 	LocalCliStatusContent,
 	OAuthApiKeyInputContent,
@@ -33,7 +33,7 @@ import {
 import { buildFeaturedModelEntries } from "../components/model-selector/ab-code-model-picker";
 import {
 	BROWSE_ALL_ACTION,
-	ClineModelSelectorDialogContent,
+	AbCodeModelSelectorDialogContent,
 } from "../components/model-selector/ab-code-model-selector";
 import {
 	buildModelOptions,
@@ -148,7 +148,7 @@ function providerToExistingProviderOptions(input: {
 					style: { maxHeight: input.termHeight - 2 },
 					closeOnEscape: false,
 					content: (ctx: ChoiceContext<boolean>) => (
-						<ClinePassSubscriptionContent
+						<AbCodePassSubscriptionContent
 							{...ctx}
 							providerName={input.providerName}
 						/>
@@ -228,7 +228,7 @@ async function runProviderChange(
 
 	// Manual API key entry is the escape hatch for when OAuth login isn't
 	// working; only the AB Code providers accept a dashboard API key.
-	const supportsManualApiKey = isClineProvider(newProviderId);
+	const supportsManualApiKey = isAbCodeProvider(newProviderId);
 	const openManualApiKeyDialog = async (): Promise<boolean | undefined> =>
 		await dialog.choice<boolean>({
 			style: { maxHeight: termHeight - 2 },
@@ -348,7 +348,7 @@ export function useModelSelector(opts: {
 		async (requested?: OpenModelSelectorOptions) => {
 			// A retired AB Code provider has no models to pick: choose another
 			// provider first.
-			const options = isClineProviderRemoved(config.providerId)
+			const options = isAbCodeProviderRemoved(config.providerId)
 				? { ...requested, startWithProviderChange: true }
 				: requested;
 			const handleCancel = async () => {
@@ -452,34 +452,34 @@ export function useModelSelector(opts: {
 					config.providerId === "ab-code" ||
 					config.providerId === "ab-code-pass"
 				) {
-					// ClinePass gets the same sectioned picker with Subscribed/Free
-					// sections — free models are selectable while staying on ClinePass
+					// AbCodePass gets the same sectioned picker with Subscribed/Free
+					// sections — free models are selectable while staying on AbCodePass
 					const featuredProviderId = config.providerId;
-					const clineResult = await dialog.choice<string>({
+					const abCodeResult = await dialog.choice<string>({
 						style: { maxHeight: termHeight - 2 },
 						content: (ctx: ChoiceContext<string>) => (
-							<ClineModelSelectorDialogContent
+							<AbCodeModelSelectorDialogContent
 								{...ctx}
 								currentModel={config.modelId}
 								currentProviderName={providerDisplayName}
 								loadEntries={async () =>
 									buildFeaturedModelEntries(
 										featuredProviderId,
-										await fetchClineRecommendedModels(),
+										await fetchAbCodeRecommendedModels(),
 									)
 								}
 							/>
 						),
 					});
-					if (!clineResult) {
+					if (!abCodeResult) {
 						await handleCancel();
 						return;
 					}
-					if (clineResult === CHANGE_PROVIDER_ACTION) {
+					if (abCodeResult === CHANGE_PROVIDER_ACTION) {
 						await changeProvider();
 						continue;
 					}
-					if (clineResult === BROWSE_ALL_ACTION) {
+					if (abCodeResult === BROWSE_ALL_ACTION) {
 						const browseResult = await dialog.choice<string>({
 							style: { maxHeight: termHeight - 2 },
 							content: (ctx: ChoiceContext<string>) => (
@@ -534,9 +534,9 @@ export function useModelSelector(opts: {
 						continue;
 					}
 
-					config.modelId = clineResult;
+					config.modelId = abCodeResult;
 					const selectedModel = modelOptions.find(
-						(m: ModelOption) => m.key === clineResult,
+						(m: ModelOption) => m.key === abCodeResult,
 					);
 					if (selectedModel?.supportsReasoning) {
 						const currentLevel: ThinkingLevel = config.reasoningEffort

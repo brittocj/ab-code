@@ -231,7 +231,7 @@ describe("buildEffectiveProviderConfig", () => {
 
 	it("keeps AB Code account auth in the auth envelope", async () => {
 		const { buildEffectiveProviderConfig } = await import("./effective-config")
-		mocks.setApiConfiguration({ clineApiKey: "ab-code-access-token", clineAccountId: "account-123" })
+		mocks.setApiConfiguration({ abCodeApiKey: "ab-code-access-token", abCodeAccountId: "account-123" })
 
 		expect(buildEffectiveProviderConfig(parseProviderId("ab-code"))).toEqual({
 			providerId: parseProviderId("ab-code"),

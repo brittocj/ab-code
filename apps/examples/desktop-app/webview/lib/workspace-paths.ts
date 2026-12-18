@@ -150,7 +150,7 @@ let taskWorktreeRoot = "";
 
 /**
  * The sidecar creates task worktrees under `<ab-code dir>/worktrees`, where the
- * AB Code dir honors `CLINE_DIR`, and reports that root through
+ * AB Code dir honors `AB_CODE_DIR`, and reports that root through
  * `get_process_context` so the webview matches the same location it uses.
  */
 export function registerTaskWorktreeRoot(path: string): void {

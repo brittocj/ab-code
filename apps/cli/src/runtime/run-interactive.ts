@@ -13,10 +13,10 @@ import { logCliError } from "../logging/errors";
 import { exportHistorySession } from "../session/history-export";
 import { deleteSession } from "../session/session";
 import {
-	loadClineAccountSnapshot,
+	loadAbCodeAccountSnapshot,
 	loadIndividualSubscriptionPlans,
 	onProviderChange,
-	switchClineAccount,
+	switchAbCodeAccount,
 } from "../tui/ab-code-account";
 import type {
 	InteractiveConfigItem,
@@ -25,15 +25,15 @@ import type {
 import {
 	type InteractiveSlashCommand,
 	listInteractiveSlashCommands,
-	resolveClineWelcomeLine,
+	resolveAbCodeWelcomeLine,
 } from "../tui/interactive-welcome";
 import { disableOpenTuiGraphicsProbe } from "../tui/opentui-env";
 import type { QueuedPromptItem, TuiStartupTarget } from "../tui/types";
-import { isClineProviderRemoved } from "../utils/ab-code-provider-stage";
+import { isAbCodeProviderRemoved } from "../utils/ab-code-provider-stage";
 import { type ChatCommandState, chatCommandHost } from "../utils/chat-commands";
 import { applyCliCompactionMode } from "../utils/compaction-mode";
 import {
-	shouldZeroClineFreeModelCost,
+	shouldZeroAbCodeFreeModelCost,
 	zeroCliAgentEventCost,
 	zeroCliUsageCost,
 } from "../utils/free-model-cost";
@@ -155,16 +155,16 @@ export async function resumeInteractiveSession(
 	>,
 	sessionId: string,
 ) {
-	const previousAgentResume = process.env.CLINE_HOOK_AGENT_RESUME;
-	process.env.CLINE_HOOK_AGENT_RESUME = "1";
+	const previousAgentResume = process.env.AB_CODE_HOOK_AGENT_RESUME;
+	process.env.AB_CODE_HOOK_AGENT_RESUME = "1";
 	let messages: Awaited<ReturnType<typeof sessionRuntime.resumeSession>>;
 	try {
 		messages = await sessionRuntime.resumeSession(sessionId);
 	} catch (error) {
 		if (previousAgentResume === undefined) {
-			delete process.env.CLINE_HOOK_AGENT_RESUME;
+			delete process.env.AB_CODE_HOOK_AGENT_RESUME;
 		} else {
-			process.env.CLINE_HOOK_AGENT_RESUME = previousAgentResume;
+			process.env.AB_CODE_HOOK_AGENT_RESUME = previousAgentResume;
 		}
 		throw error;
 	}
@@ -184,8 +184,8 @@ export async function runInteractive(
 	userInstructionService?: UserInstructionConfigService,
 	resumeSessionId?: string,
 	options?: {
-		clineApiBaseUrl?: string;
-		clineProviderSettings?: ProviderSettings;
+		abCodeApiBaseUrl?: string;
+		abCodeProviderSettings?: ProviderSettings;
 		startupTarget?: TuiStartupTarget;
 		initialPrompt?: string;
 		initialNotice?: CliMigrationNotice;
@@ -335,7 +335,7 @@ export async function runInteractive(
 			}
 			// A retired AB Code provider has no session; the mode applies once the
 			// user picks another provider.
-			if (!isClineProviderRemoved(config.providerId)) {
+			if (!isAbCodeProviderRemoved(config.providerId)) {
 				await sessionRuntime.ensureReady();
 			}
 			const from = config.mode;
@@ -544,27 +544,27 @@ export async function runInteractive(
 		loadAdditionalSlashCommands,
 		subscribeAdditionalSlashCommands,
 		loadWelcomeLine: async () =>
-			await resolveClineWelcomeLine({
+			await resolveAbCodeWelcomeLine({
 				config,
-				clineApiBaseUrl: options?.clineApiBaseUrl,
-				clineProviderSettings: options?.clineProviderSettings,
+				abCodeApiBaseUrl: options?.abCodeApiBaseUrl,
+				abCodeProviderSettings: options?.abCodeProviderSettings,
 			}),
-		loadClineAccount: async () =>
-			await loadClineAccountSnapshot({
+		loadAbCodeAccount: async () =>
+			await loadAbCodeAccountSnapshot({
 				config,
-				clineApiBaseUrl: options?.clineApiBaseUrl,
+				abCodeApiBaseUrl: options?.abCodeApiBaseUrl,
 			}),
 		loadIndividualSubscriptionPlans: async () =>
 			await loadIndividualSubscriptionPlans({
 				config,
-				clineApiBaseUrl: options?.clineApiBaseUrl,
-				clineProviderSettings: options?.clineProviderSettings,
+				abCodeApiBaseUrl: options?.abCodeApiBaseUrl,
+				abCodeProviderSettings: options?.abCodeProviderSettings,
 			}),
-		switchClineAccount: async (organizationId) =>
-			await switchClineAccount({
+		switchAbCodeAccount: async (organizationId) =>
+			await switchAbCodeAccount({
 				config,
 				organizationId,
-				clineApiBaseUrl: options?.clineApiBaseUrl,
+				abCodeApiBaseUrl: options?.abCodeApiBaseUrl,
 			}),
 		loadConfigData: configDataLoader.loadConfigData,
 		onToggleConfigItem,
@@ -616,7 +616,7 @@ export async function runInteractive(
 
 				input = chatCommandResult.input;
 				commandOutput = chatCommandResult.commandOutput;
-				zeroTurnCost = await shouldZeroClineFreeModelCost(config);
+				zeroTurnCost = await shouldZeroAbCodeFreeModelCost(config);
 				zeroCurrentTurnCost = zeroTurnCost;
 				const {
 					prompt: userInput,
@@ -804,9 +804,9 @@ export async function runInteractive(
 		},
 		onAccountChange: async () => {
 			await sessionRuntime.ensureReady();
-			await loadClineAccountSnapshot({
+			await loadAbCodeAccountSnapshot({
 				config,
-				clineApiBaseUrl: options?.clineApiBaseUrl,
+				abCodeApiBaseUrl: options?.abCodeApiBaseUrl,
 			}).catch((error) => {
 				logCliError(
 					config.logger,
@@ -865,7 +865,7 @@ export async function runInteractive(
 		!loadDeferredInitialMessages &&
 		options?.startupTarget !== "history" &&
 		// A blocked AB Code provider waits for a provider change; the notice explains.
-		!isClineProviderRemoved(config.providerId)
+		!isAbCodeProviderRemoved(config.providerId)
 	) {
 		setTimeout(() => {
 			void sessionRuntime.ensureReady().catch((error) => {

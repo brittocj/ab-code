@@ -247,7 +247,7 @@ describe("Routed Anthropic provider failover", () => {
 				provider: { allow_fallbacks: true },
 			});
 			expect(options).not.toHaveProperty("ab-code-pass");
-			expect(options).not.toHaveProperty("clinePass");
+			expect(options).not.toHaveProperty("abCodePass");
 		}
 	});
 
@@ -769,11 +769,11 @@ describe("composeAiSdkProviderOptions: Anthropic thinking precedence", () => {
 			],
 		},
 		{
-			// ClinePass is served by the shared "ab-code" AI SDK provider (same
+			// AbCodePass is served by the shared "ab-code" AI SDK provider (same
 			// AB Code API), which only reads the "ab-code" providerOptions bucket.
 			// Uses an explicit budget because effort-based reasoning is portable
 			// and never reaches provider-option buckets.
-			name: "ClinePass-routed Sonnet 4.5 budget -> gateway reasoning under the shared ab-code bucket",
+			name: "AbCodePass-routed Sonnet 4.5 budget -> gateway reasoning under the shared ab-code bucket",
 			request: {
 				providerId: "ab-code-pass",
 				modelId: "anthropic/claude-sonnet-4-5",
@@ -2663,8 +2663,8 @@ describe("composeAiSdkProviderOptions: provider-specific overlays", () => {
 	});
 });
 
-describe("composeAiSdkProviderOptions: ClinePass bucket normalization", () => {
-	it("keys ClinePass options to the shared ab-code bucket only", () => {
+describe("composeAiSdkProviderOptions: AbCodePass bucket normalization", () => {
+	it("keys AbCodePass options to the shared ab-code bucket only", () => {
 		const result = composeAiSdkProviderOptions(
 			makeRequest({
 				providerId: "ab-code-pass",
@@ -2687,6 +2687,6 @@ describe("composeAiSdkProviderOptions: ClinePass bucket normalization", () => {
 			}),
 		);
 		expect(result).not.toHaveProperty("ab-code-pass");
-		expect(result).not.toHaveProperty("clinePass");
+		expect(result).not.toHaveProperty("abCodePass");
 	});
 });

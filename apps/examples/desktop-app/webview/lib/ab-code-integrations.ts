@@ -1,43 +1,43 @@
-import { isClineAccountNotAuthenticatedResult } from "@/lib/ab-code-account-state";
+import { isAbCodeAccountNotAuthenticatedResult } from "@/lib/ab-code-account-state";
 import type {
-	ClineGitHubRepository,
-	ClineIntegration,
+	AbCodeGitHubRepository,
+	AbCodeIntegration,
 } from "@/lib/ab-code-integrations-types";
 import { desktopClient, openExternalUrl } from "@/lib/desktop-client";
 
 export * from "@/lib/ab-code-integrations-types";
 
-export type ClineIntegrationsListResult =
-	| { status: "ok"; integrations: ClineIntegration[] }
+export type AbCodeIntegrationsListResult =
+	| { status: "ok"; integrations: AbCodeIntegration[] }
 	| { status: "not-authenticated" };
 
-export async function listClineIntegrations(): Promise<ClineIntegrationsListResult> {
-	const result = await desktopClient.invoke("cline_integrations", {
+export async function listAbCodeIntegrations(): Promise<AbCodeIntegrationsListResult> {
+	const result = await desktopClient.invoke("abCode_integrations", {
 		operation: "list",
 	});
-	if (isClineAccountNotAuthenticatedResult(result)) {
+	if (isAbCodeAccountNotAuthenticatedResult(result)) {
 		return { status: "not-authenticated" };
 	}
 	return {
 		status: "ok",
-		integrations: Array.isArray(result) ? (result as ClineIntegration[]) : [],
+		integrations: Array.isArray(result) ? (result as AbCodeIntegration[]) : [],
 	};
 }
 
-export async function listClineGitHubRepositories(): Promise<
-	ClineGitHubRepository[]
+export async function listAbCodeGitHubRepositories(): Promise<
+	AbCodeGitHubRepository[]
 > {
-	const result = await desktopClient.invoke("cline_integrations", {
+	const result = await desktopClient.invoke("abCode_integrations", {
 		operation: "listGitHubRepositories",
 	});
-	return Array.isArray(result) ? (result as ClineGitHubRepository[]) : [];
+	return Array.isArray(result) ? (result as AbCodeGitHubRepository[]) : [];
 }
 
 export async function fetchGitHubInstallUrl(): Promise<string> {
-	const result = await desktopClient.invoke("cline_integrations", {
+	const result = await desktopClient.invoke("abCode_integrations", {
 		operation: "githubInstallUrl",
 	});
-	if (isClineAccountNotAuthenticatedResult(result)) {
+	if (isAbCodeAccountNotAuthenticatedResult(result)) {
 		throw new Error("sign in to your AB Code account first");
 	}
 	const url = (result as { url?: unknown } | null)?.url;

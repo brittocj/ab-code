@@ -1,7 +1,7 @@
 import type { ProviderSettingsManager } from "@ab-code/core";
 import { loginAndSaveProviderOAuthCredentials } from "@ab-code/core";
 import { getPersistedProviderApiKey } from "../commands/auth";
-import { isClineProviderRemoved } from "../utils/ab-code-provider-stage";
+import { isAbCodeProviderRemoved } from "../utils/ab-code-provider-stage";
 import { writeDiagnostic } from "../utils/output";
 
 /**
@@ -12,7 +12,7 @@ import { writeDiagnostic } from "../utils/output";
  */
 export const ACP_AUTH_METHODS = [
 	{ id: "ab-code", name: "Sign in with AB Code" },
-	{ id: "ab-code-pass", name: "Sign in with ClinePass" },
+	{ id: "ab-code-pass", name: "Sign in with AbCodePass" },
 	{ id: "openai-codex", name: "Sign in with ChatGPT Subscription" },
 ] as const;
 
@@ -24,7 +24,7 @@ export function isAcpAuthMethodId(id: string): id is AcpAuthMethodId {
 
 /** Auth methods offered right now; removed AB Code providers drop out. */
 export function getAcpAuthMethods() {
-	return ACP_AUTH_METHODS.filter((m) => !isClineProviderRemoved(m.id));
+	return ACP_AUTH_METHODS.filter((m) => !isAbCodeProviderRemoved(m.id));
 }
 
 /**

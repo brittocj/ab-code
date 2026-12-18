@@ -95,4 +95,4 @@ export interface UserRemoteConfigDiscoveryResponse {
 }
 
 // Used in ab-code.ts provider and in webview-ui/src/components/chat/ChatRow.tsx to display the login button
-export const CLINE_ACCOUNT_AUTH_ERROR_MESSAGE = "Unauthorized: Please sign in to AB Code before trying again."
+export const AB_CODE_ACCOUNT_AUTH_ERROR_MESSAGE = "Unauthorized: Please sign in to AB Code before trying again."

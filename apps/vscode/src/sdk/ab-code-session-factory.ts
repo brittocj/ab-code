@@ -1,9 +1,9 @@
 // Replaces classic task creation from src/core/task/index.ts (see origin/main)
 //
-// Creates and manages SDK sessions using ClineCore. This factory handles:
-// - Creating ClineCore instances with proper configuration
+// Creates and manages SDK sessions using AbCodeCore. This factory handles:
+// - Creating AbCodeCore instances with proper configuration
 // - Building session config from legacy state (provider, model, API key)
-// - Custom session persistence adapter reading ~/.cline/data/tasks/
+// - Custom session persistence adapter reading ~/.abCode/data/tasks/
 // - Mapping HistoryItem ↔ SDK session fields
 //
 // The factory does NOT handle UI concerns — that's the SdkController's job.
@@ -11,12 +11,12 @@
 import { BlockList, isIP } from "node:net"
 import {
 	buildWorkspaceMetadata,
-	type ClineCoreStartInput,
+	type AbCodeCoreStartInput,
 	type CoreSessionConfig,
 	getProviderAuthHandler,
 	type ProviderSettings,
 	readCompactionStrategyGlobally,
-	resolveClineDefaultModelId,
+	resolveAbCodeDefaultModelId,
 	resolveProviderApiKeyFromSettings,
 	type StartSessionResult,
 } from "@ab-code/core"
@@ -28,9 +28,9 @@ import {
 	MODEL_COLLECTIONS_BY_PROVIDER_ID,
 	OLLAMA_DEFAULT_CONTEXT_WINDOW,
 } from "@ab-code/llms"
-import { buildClineSystemPrompt, isClineProvider } from "@ab-code/shared"
+import { buildAbCodeSystemPrompt, isAbCodeProvider } from "@ab-code/shared"
 import type { ApiConfiguration } from "@shared/api"
-import { ClineClient } from "@shared/cline"
+import { AbCodeClient } from "@shared/abCode"
 import type { HistoryItem } from "@shared/HistoryItem"
 import { DEFAULT_LANGUAGE_SETTINGS, getLanguageKey, type LanguageDisplay } from "@shared/Languages"
 import { toLegacyApiProvider } from "@shared/model-catalog/provider-helpers"
@@ -135,9 +135,9 @@ function createSdkLogger() {
 /**
  * Host identity for the session's client context, resolved through HostProvider
  * rather than the `vscode` module directly: this file is also bundled into the
- * standalone cline-core (JetBrains), where `vscode` is a Proxy-stub module and
+ * standalone abCode-core (JetBrains), where `vscode` is a Proxy-stub module and
  * direct API reads would yield non-string values. The hostbridge returns the
- * per-host values (e.g. "Cline for JetBrains" + IDE version on JetBrains).
+ * per-host values (e.g. "AbCode for JetBrains" + IDE version on JetBrains).
  */
 async function resolveHostIdentity() {
 	try {
@@ -159,7 +159,7 @@ async function resolveIsMultiRootWorkspace(): Promise<boolean> {
 
 /**
  * Client identity the SDK reports for this host: the session's
- * `extensionContext.client`, and the source of the Cline surface headers
+ * `extensionContext.client`, and the source of the AbCode surface headers
  * (`X-CLIENT-TYPE`, `X-PLATFORM`, …). Standalone requests (commit message
  * generation) call this too, so a one-shot request and a task from the same
  * host report the same client by construction — there is no second mapping
@@ -174,11 +174,11 @@ export interface HostClientContext {
 	isMultiRoot: boolean
 }
 
-export async function resolveClineRequestClientContext(): Promise<HostClientContext> {
+export async function resolveAbCodeRequestClientContext(): Promise<HostClientContext> {
 	const [hostIdentity, isMultiRoot] = await Promise.all([resolveHostIdentity(), resolveIsMultiRootWorkspace()])
 	return {
-		name: hostIdentity?.clineType || ClineClient.VSCode,
-		version: hostIdentity?.clineVersion || ExtensionRegistryInfo.version,
+		name: hostIdentity?.abCodeType || AbCodeClient.VSCode,
+		version: hostIdentity?.abCodeVersion || ExtensionRegistryInfo.version,
 		platform: hostIdentity?.platform || undefined,
 		platformVersion: hostIdentity?.version || undefined,
 		isMultiRoot,
@@ -362,8 +362,8 @@ const PROVIDER_API_KEY_MAP: Record<string, keyof ApiConfiguration> = {
 	vertex: "geminiApiKey",
 	gemini: "geminiApiKey",
 	deepseek: "deepSeekApiKey",
-	cline: "clineApiKey",
-	"cline-pass": "clineApiKey",
+	abCode: "abCodeApiKey",
+	"abCode-pass": "abCodeApiKey",
 	ollama: "ollamaApiKey",
 	requesty: "requestyApiKey",
 	together: "togetherApiKey",
@@ -411,8 +411,8 @@ const PROVIDER_MODEL_ID_MAP: Record<string, { plan: keyof ApiConfiguration; act:
 	bedrock: { plan: "planModeApiModelId", act: "actModeApiModelId" },
 	vertex: { plan: "planModeApiModelId", act: "actModeApiModelId" },
 	deepseek: { plan: "planModeApiModelId", act: "actModeApiModelId" },
-	cline: { plan: "planModeClineModelId", act: "actModeClineModelId" },
-	"cline-pass": { plan: "planModeClinePassModelId", act: "actModeClinePassModelId" },
+	abCode: { plan: "planModeAbCodeModelId", act: "actModeAbCodeModelId" },
+	"abCode-pass": { plan: "planModeAbCodePassModelId", act: "actModeAbCodePassModelId" },
 	litellm: { plan: "planModeLiteLlmModelId", act: "actModeLiteLlmModelId" },
 	requesty: { plan: "planModeRequestyModelId", act: "actModeRequestyModelId" },
 	together: { plan: "planModeTogetherModelId", act: "actModeTogetherModelId" },
@@ -432,7 +432,7 @@ const PROVIDER_MODEL_ID_MAP: Record<string, { plan: keyof ApiConfiguration; act:
 // Provider/model defaults
 // ---------------------------------------------------------------------------
 
-const DEFAULT_PROVIDER_ID = "cline"
+const DEFAULT_PROVIDER_ID = "abCode"
 
 /**
  * Providers whose model list comes from a live local endpoint (Ollama's
@@ -484,7 +484,7 @@ export function resolveApiKey(providerId: string, config: ApiConfiguration): str
 
 		// Read from providers.json via the shared ProviderSettingsManager. This is
 		// intentionally keyed by the requested provider so SDK auth metadata can
-		// resolve shared storage (e.g. cline-pass -> cline) without VS Code
+		// resolve shared storage (e.g. abCode-pass -> abCode) without VS Code
 		// hardcoding provider exceptions.
 		try {
 			const manager = getProviderSettingsManager()
@@ -554,7 +554,7 @@ export function resolveModelId(providerId: string, mode: Mode, config: ApiConfig
 	// If the provider has a dedicated field, do not fall back to generic
 	// *ModeApiModelId. Those generic slots may contain a stale model from a
 	// previous provider (for example openai/gpt-5.4), which would make the SDK
-	// session use a different model than the Cline provider UI shows.
+	// session use a different model than the AbCode provider UI shows.
 	const modelFields = PROVIDER_MODEL_ID_MAP[providerId]
 	if (modelFields) {
 		const field = mode === "plan" ? modelFields.plan : modelFields.act
@@ -976,7 +976,7 @@ export async function buildSessionConfig(input: SessionConfigInput): Promise<Cor
 			const dataDir = resolveDataDir()
 			const manager = getProviderSettingsManager(dataDir)
 			const lastUsed = manager.getLastUsedProviderSettings({
-				isClinePassEnabled: true,
+				isAbCodePassEnabled: true,
 			})
 
 			if (lastUsed?.provider && lastUsed?.apiKey) {
@@ -1010,10 +1010,10 @@ export async function buildSessionConfig(input: SessionConfigInput): Promise<Cor
 		}
 		modelId = modelId || ""
 	} else {
-		// A Cline user with no saved model starts on the first free model
-		// (live feed, else bundled list, else the Cline default).
-		if (!modelId && providerId === "cline") {
-			modelId = await resolveClineDefaultModelId().catch(() => undefined)
+		// A AbCode user with no saved model starts on the first free model
+		// (live feed, else bundled list, else the AbCode default).
+		if (!modelId && providerId === "abCode") {
+			modelId = await resolveAbCodeDefaultModelId().catch(() => undefined)
 		}
 		modelId = modelId ?? getDefaultModelIdForProvider(providerId) ?? getDefaultModelIdForProvider(DEFAULT_PROVIDER_ID) ?? ""
 	}
@@ -1032,10 +1032,10 @@ export async function buildSessionConfig(input: SessionConfigInput): Promise<Cor
 			? (resolveOcaReasoningConfig(mode, apiConfig) ?? resolveProviderReasoningConfig(providerId))
 			: resolveProviderReasoningConfig(providerId)
 
-	// Include rich workspace metadata so Cline API observability can extract
+	// Include rich workspace metadata so AbCode API observability can extract
 	// git remotes and the latest commit hash from the system message.
 	let workspaceMetadata: string | undefined
-	if (isClineProvider(providerId)) {
+	if (isAbCodeProvider(providerId)) {
 		try {
 			workspaceMetadata = await buildWorkspaceMetadata(workspaceRoot)
 		} catch (error) {
@@ -1046,7 +1046,7 @@ export async function buildSessionConfig(input: SessionConfigInput): Promise<Cor
 	let systemPrompt = ""
 	try {
 		const workspaceName = resolveWorkspaceName(cwd)
-		systemPrompt = buildClineSystemPrompt({
+		systemPrompt = buildAbCodeSystemPrompt({
 			ide: "VS Code",
 			workspaceRoot,
 			workspaceName,
@@ -1063,7 +1063,7 @@ export async function buildSessionConfig(input: SessionConfigInput): Promise<Cor
 		Logger.log(`[SessionFactory] Built system prompt: ${systemPrompt.length} chars`)
 	} catch (error) {
 		Logger.warn("[SessionFactory] Failed to build system prompt, using minimal fallback:", error)
-		systemPrompt = "You are Cline, a highly skilled software engineer. Help the user with their request."
+		systemPrompt = "You are AbCode, a highly skilled software engineer. Help the user with their request."
 	}
 
 	// Inject preferred language instructions when a non-default language is selected.
@@ -1090,7 +1090,7 @@ export async function buildSessionConfig(input: SessionConfigInput): Promise<Cor
 	// own provider id spelling (e.g. "openai-compatible" rather than the
 	// extension's "openai"). Convert before handing the id to core.
 	const sdkProviderId = toSdkProviderId(providerId)
-	const client = await resolveClineRequestClientContext()
+	const client = await resolveAbCodeRequestClientContext()
 	let knownModels: Awaited<ReturnType<typeof getModelsForProvider>> | undefined
 	try {
 		// Constructing the settings manager loads providers.json and models.json into
@@ -1135,7 +1135,7 @@ export async function buildSessionConfig(input: SessionConfigInput): Promise<Cor
 		...(knownModels && Object.keys(knownModels).length > 0 ? { knownModels } : {}),
 		// Mirror the user's Max Output Tokens for consumers that build handlers
 		// straight from providerConfig — notably the compaction summarizer, which
-		// otherwise falls back to a small default output cap (CLINE-2911).
+		// otherwise falls back to a small default output cap (AB_CODE-2911).
 		...(maxTokensPerTurn !== undefined ? { maxOutputTokens: maxTokensPerTurn } : {}),
 		fetch: resolveProviderFetch(sdkProviderId, baseUrl),
 	}
@@ -1207,7 +1207,7 @@ export async function buildSessionConfig(input: SessionConfigInput): Promise<Cor
  * that same session ID before inference. This keeps initialization responsive
  * without leaving empty history entries when the user never sends a message.
  */
-export function buildStartSessionInput(config: CoreSessionConfig, input: SessionConfigInput): ClineCoreStartInput {
+export function buildStartSessionInput(config: CoreSessionConfig, input: SessionConfigInput): AbCodeCoreStartInput {
 	return {
 		config,
 		// Do NOT pass prompt here — start() should return immediately.

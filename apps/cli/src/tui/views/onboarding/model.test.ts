@@ -10,24 +10,24 @@ import {
 	getMainMenuOptions,
 	getOAuthProviderLabel,
 	resolveProviderSetupRoute,
-	shouldUseFeaturedClineModelPicker,
+	shouldUseFeaturedAbCodeModelPicker,
 	toModelEntriesFromKnownModels,
 	toModelEntry,
 	toProviderEntry,
 } from "./model";
 
 describe("onboarding model helpers", () => {
-	it("hides ClinePass from the main menu unless its feature flag is enabled", () => {
+	it("hides AbCodePass from the main menu unless its feature flag is enabled", () => {
 		expect(
 			getMainMenuOptions().some((option) => option.value === "ab-code-pass"),
 		).toBe(false);
 		expect(
-			getMainMenuOptions({ isClinePassEnabled: false }).some(
+			getMainMenuOptions({ isAbCodePassEnabled: false }).some(
 				(option) => option.value === "ab-code-pass",
 			),
 		).toBe(false);
 		expect(
-			getMainMenuOptions({ isClinePassEnabled: true }).some(
+			getMainMenuOptions({ isAbCodePassEnabled: true }).some(
 				(option) => option.value === "ab-code-pass",
 			),
 		).toBe(true);
@@ -35,8 +35,8 @@ describe("onboarding model helpers", () => {
 
 	it("offers provider setup and AB Code sign-in only while a provider stage is active", () => {
 		const options = getMainMenuOptions({
-			isClinePassEnabled: true,
-			clineProviderStage: { stage: "paused" },
+			isAbCodePassEnabled: true,
+			abCodeProviderStage: { stage: "paused" },
 		});
 		expect(options.map((option) => option.value)).toEqual([
 			"openai-codex",
@@ -46,7 +46,7 @@ describe("onboarding model helpers", () => {
 		]);
 		expect(options.at(-1)?.label).toBe("Sign in to AB Code");
 		expect(
-			getMainMenuOptions({ clineProviderStage: { stage: "warning" } }).at(-1)
+			getMainMenuOptions({ abCodeProviderStage: { stage: "warning" } }).at(-1)
 				?.label,
 		).toBe("Sign in to AB Code");
 	});
@@ -54,8 +54,8 @@ describe("onboarding model helpers", () => {
 	it("keeps AB Code sign-in in onboarding once the provider is removed", () => {
 		expect(
 			getMainMenuOptions({
-				isClinePassEnabled: true,
-				clineProviderStage: { stage: "removed" },
+				isAbCodePassEnabled: true,
+				abCodeProviderStage: { stage: "removed" },
 			}).map((option) => option.value),
 		).toEqual(["openai-codex", "local", "byo", "ab-code"]);
 	});
@@ -204,15 +204,15 @@ describe("onboarding model helpers", () => {
 
 	it("formats OAuth provider labels for onboarding status views", () => {
 		expect(getOAuthProviderLabel("ab-code")).toBe("AB Code");
-		expect(getOAuthProviderLabel("ab-code-pass")).toBe("ClinePass");
+		expect(getOAuthProviderLabel("ab-code-pass")).toBe("AbCodePass");
 		expect(getOAuthProviderLabel("openai-codex")).toBe("ChatGPT");
 		expect(getOAuthProviderLabel("oca")).toBe("oca");
 	});
 
-	it("uses the featured AB Code model picker for the AB Code and ClinePass providers", () => {
-		expect(shouldUseFeaturedClineModelPicker("ab-code")).toBe(true);
-		expect(shouldUseFeaturedClineModelPicker("ab-code-pass")).toBe(true);
-		expect(shouldUseFeaturedClineModelPicker("anthropic")).toBe(false);
+	it("uses the featured AB Code model picker for the AB Code and AbCodePass providers", () => {
+		expect(shouldUseFeaturedAbCodeModelPicker("ab-code")).toBe(true);
+		expect(shouldUseFeaturedAbCodeModelPicker("ab-code-pass")).toBe(true);
+		expect(shouldUseFeaturedAbCodeModelPicker("anthropic")).toBe(false);
 	});
 });
 

@@ -188,8 +188,8 @@ function hashSource(source: string): string {
 	return createHash("sha256").update(source).digest("hex").slice(0, 12)
 }
 
-function resolveClineHome(): string {
-	return process.env.CLINE_DIR?.trim() || join(homedir(), ".ab-code")
+function resolveAbCodeHome(): string {
+	return process.env.AB_CODE_DIR?.trim() || join(homedir(), ".ab-code")
 }
 
 function sanitizeSegment(value: string): string {
@@ -207,7 +207,7 @@ function isOfficialPluginInstalled(entry: MarketplaceEntry): boolean {
 	if (!source || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(source.trim())) return false
 	const sourceKey = `official:${OFFICIAL_PLUGINS_REPO}#plugins/${source.trim()}`
 	const installPath = join(
-		resolveClineHome(),
+		resolveAbCodeHome(),
 		"plugins",
 		"_installed",
 		"official",
@@ -450,9 +450,9 @@ function isPathWithin(parentPath: string, childPath: string): boolean {
 	return relativePath === "" || (!relativePath.startsWith("..") && !isAbsolute(relativePath))
 }
 
-function isGlobalClinePath(filePath: string | undefined): boolean {
+function isGlobalAbCodePath(filePath: string | undefined): boolean {
 	if (!filePath || filePath.startsWith("remote:")) return false
-	return [resolveClineHome(), join(homedir(), ".agents", "skills")].some((root) => isPathWithin(root, filePath))
+	return [resolveAbCodeHome(), join(homedir(), ".agents", "skills")].some((root) => isPathWithin(root, filePath))
 }
 
 async function listPluginLocalEntries(): Promise<MarketplaceLocalInstalledEntry[]> {
@@ -468,7 +468,7 @@ async function listPluginLocalEntries(): Promise<MarketplaceLocalInstalledEntry[
 					type: "plugin",
 					name: getPluginDisplayName(pluginPath, root),
 					path: pluginPath,
-					source: isGlobalClinePath(pluginPath) ? "global" : "workspace",
+					source: isGlobalAbCodePath(pluginPath) ? "global" : "workspace",
 					enabled: !disabledPlugins.has(pluginPath),
 				}),
 			)
@@ -507,7 +507,7 @@ export async function listLocalMarketplaceInstalledEntries(controller: Controlle
 				name: skill.name,
 				description: skill.description,
 				path: skill.path,
-				source: isGlobalClinePath(skill.path) ? "global" : "workspace",
+				source: isGlobalAbCodePath(skill.path) ? "global" : "workspace",
 				enabled: skill.enabled,
 			}),
 		),

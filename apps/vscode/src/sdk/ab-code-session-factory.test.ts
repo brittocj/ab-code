@@ -19,7 +19,7 @@ import {
 	resolveAzureProviderConfig,
 	resolveProviderFetch,
 	updateHistoryItem,
-} from "@/sdk/cline-session-factory"
+} from "@/sdk/abCode-session-factory"
 import { parseProviderId } from "./model-catalog/provider-id"
 import { createProviderConfigStore } from "./model-catalog/store"
 import { normalizeProviderReasoningSettings } from "./provider-reasoning"
@@ -83,13 +83,13 @@ vi.mock("@shared/services/Logger", () => ({
 // ---------------------------------------------------------------------------
 
 let tempDir: string
-const previousGlobalSettingsPath = process.env.CLINE_GLOBAL_SETTINGS_PATH
-const previousDataDir = process.env.CLINE_DATA_DIR
+const previousGlobalSettingsPath = process.env.AB_CODE_GLOBAL_SETTINGS_PATH
+const previousDataDir = process.env.AB_CODE_DATA_DIR
 
 beforeEach(() => {
 	tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "ab-code-session-factory-"))
-	process.env.CLINE_DATA_DIR = tempDir
-	process.env.CLINE_GLOBAL_SETTINGS_PATH = path.join(tempDir, "global-settings.json")
+	process.env.AB_CODE_DATA_DIR = tempDir
+	process.env.AB_CODE_GLOBAL_SETTINGS_PATH = path.join(tempDir, "global-settings.json")
 	vi.clearAllMocks()
 	LlmsModels.resetRegistry()
 	mocks.stateManager.getApiConfiguration.mockReturnValue({
@@ -112,8 +112,8 @@ beforeEach(() => {
 })
 
 afterEach(() => {
-	process.env.CLINE_GLOBAL_SETTINGS_PATH = previousGlobalSettingsPath
-	process.env.CLINE_DATA_DIR = previousDataDir
+	process.env.AB_CODE_GLOBAL_SETTINGS_PATH = previousGlobalSettingsPath
+	process.env.AB_CODE_DATA_DIR = previousDataDir
 	fs.rmSync(tempDir, { recursive: true, force: true })
 })
 
@@ -420,7 +420,7 @@ describe("buildSessionConfig", () => {
 		expect(config.systemPrompt).toContain(JSON.stringify("/tmp/workspace"))
 	})
 
-	it("resolves ClinePass from the shared AB Code OAuth credentials", async () => {
+	it("resolves AbCodePass from the shared AB Code OAuth credentials", async () => {
 		mocks.providerSettingsManager.getProviderSettings.mockImplementation((providerId?: string) => {
 			if (providerId !== "ab-code") {
 				return undefined
@@ -442,13 +442,13 @@ describe("buildSessionConfig", () => {
 		expect(mocks.providerSettingsManager.getProviderSettings).toHaveBeenCalledWith("ab-code")
 	})
 
-	it("preserves explicit ClinePass API keys from state before OAuth storage", () => {
+	it("preserves explicit AbCodePass API keys from state before OAuth storage", () => {
 		mocks.providerSettingsManager.getProviderSettings.mockReturnValue({
 			provider: "ab-code",
 			auth: { accessToken: "workos:stored-token" },
 		} as any)
 
-		expect(resolveApiKey("ab-code-pass", { clineApiKey: "workos:configured-token" } as any)).toBe("workos:configured-token")
+		expect(resolveApiKey("ab-code-pass", { abCodeApiKey: "workos:configured-token" } as any)).toBe("workos:configured-token")
 		expect(mocks.providerSettingsManager.getProviderSettings).not.toHaveBeenCalled()
 	})
 
@@ -458,7 +458,7 @@ describe("buildSessionConfig", () => {
 			auth: { accessToken: "workos:stored-token" },
 		} as any)
 
-		expect(resolveApiKey("ab-code", { clineApiKey: "workos:configured-ab-code-token" } as any)).toBe(
+		expect(resolveApiKey("ab-code", { abCodeApiKey: "workos:configured-ab-code-token" } as any)).toBe(
 			"workos:configured-ab-code-token",
 		)
 		expect(mocks.providerSettingsManager.getProviderSettings).not.toHaveBeenCalled()
@@ -1199,7 +1199,7 @@ describe("buildSessionConfig", () => {
 		// the top level (manual compaction budgets).
 		expect(config.knownModels).toBeDefined()
 		expect((config.providerConfig as any).knownModels).toBeDefined()
-		// Mirrored onto providerConfig for the compaction summarizer (CLINE-2911).
+		// Mirrored onto providerConfig for the compaction summarizer (AB_CODE-2911).
 		expect((config.providerConfig as any).maxOutputTokens).toBe(4_096)
 		expect((config as any).maxTokensPerTurn).toBe(4_096)
 	})
@@ -1573,10 +1573,10 @@ describe("buildSessionConfig", () => {
 		expect(config.providerConfig).not.toHaveProperty("sap")
 	})
 
-	it("uses ClinePass model storage and omits empty nested apiKey so SDK OAuth can fill it", async () => {
+	it("uses AbCodePass model storage and omits empty nested apiKey so SDK OAuth can fill it", async () => {
 		mocks.stateManager.getApiConfiguration.mockReturnValue({
 			actModeApiProvider: "ab-code-pass",
-			actModeClinePassModelId: "ab-code-pass/glm-5.2",
+			actModeAbCodePassModelId: "ab-code-pass/glm-5.2",
 		} as any)
 		mocks.providerSettingsManager.getProviderSettings.mockReturnValue(undefined)
 
@@ -1609,7 +1609,7 @@ describe("buildSessionConfig", () => {
 	})
 
 	it("uses the configured SDK compaction strategy when auto condense is enabled", async () => {
-		writeJson(process.env.CLINE_GLOBAL_SETTINGS_PATH!, { compactionStrategy: "basic" })
+		writeJson(process.env.AB_CODE_GLOBAL_SETTINGS_PATH!, { compactionStrategy: "basic" })
 		mocks.stateManager.getGlobalSettingsKey.mockImplementation((key: string) => {
 			if (key === "useAutoCondense") {
 				return true
@@ -1629,7 +1629,7 @@ describe("buildSessionConfig", () => {
 	})
 
 	it("falls back to agentic SDK compaction for an invalid stored strategy", async () => {
-		writeJson(process.env.CLINE_GLOBAL_SETTINGS_PATH!, { compactionStrategy: "invalid" })
+		writeJson(process.env.AB_CODE_GLOBAL_SETTINGS_PATH!, { compactionStrategy: "invalid" })
 		mocks.stateManager.getGlobalSettingsKey.mockImplementation((key: string) => {
 			if (key === "useAutoCondense") {
 				return true

@@ -2,8 +2,8 @@ import { Agent, Llms } from "@ab-code/sdk";
 
 const agent = new Agent({
 	providerId: "ab-code",
-	modelId: Llms.CLINE_DEFAULT_MODEL_ID,
-	apiKey: process.env.CLINE_API_KEY,
+	modelId: Llms.AB_CODE_DEFAULT_MODEL_ID,
+	apiKey: process.env.AB_CODE_API_KEY,
 	maxIterations: 1,
 });
 

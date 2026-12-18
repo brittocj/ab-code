@@ -1,4 +1,4 @@
-import type { ClineProviderStage } from "@shared/cline-provider-stage"
+import type { AbCodeProviderStage } from "@shared/abCode-provider-stage"
 import { render, screen } from "@testing-library/react"
 import type { PropsWithChildren } from "react"
 import { describe, expect, it, vi } from "vitest"
@@ -7,16 +7,16 @@ import { useExtensionState } from "./context/ExtensionStateContext"
 
 vi.mock("./Providers", () => ({ Providers: ({ children }: PropsWithChildren) => <>{children}</> }))
 vi.mock("./context/ExtensionStateContext", () => ({ useExtensionState: vi.fn() }))
-vi.mock("./context/ClineAuthContext", () => ({ useClineAuth: () => ({}) }))
+vi.mock("./context/AbCodeAuthContext", () => ({ useAbCodeAuth: () => ({}) }))
 vi.mock("./components/onboarding/OnboardingView", () => ({ default: () => <div>Original onboarding</div> }))
 vi.mock("./components/onboarding/ProviderSetupView", () => ({ default: () => <div>Provider setup</div> }))
-vi.mock("./components/onboarding/clinePassSubscribe", () => ({ openClinePassSubscriptionIfPending: vi.fn() }))
+vi.mock("./components/onboarding/abCodePassSubscribe", () => ({ openAbCodePassSubscriptionIfPending: vi.fn() }))
 
-function renderOnboarding(clineProviderStage?: ClineProviderStage) {
+function renderOnboarding(abCodeProviderStage?: AbCodeProviderStage) {
 	vi.mocked(useExtensionState).mockReturnValue({
 		didHydrateState: true,
 		showWelcome: true,
-		clineProviderStage,
+		abCodeProviderStage,
 		hideAccount: vi.fn(),
 	} as unknown as ReturnType<typeof useExtensionState>)
 	render(<App />)

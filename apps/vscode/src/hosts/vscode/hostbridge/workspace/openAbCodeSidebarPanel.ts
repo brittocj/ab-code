@@ -1,8 +1,8 @@
 import * as vscode from "vscode"
 import { ExtensionRegistryInfo } from "@/registry"
-import { OpenClineSidebarPanelRequest, OpenClineSidebarPanelResponse } from "@/shared/proto/index.host"
+import { OpenAbCodeSidebarPanelRequest, OpenAbCodeSidebarPanelResponse } from "@/shared/proto/index.host"
 
-export async function openClineSidebarPanel(_: OpenClineSidebarPanelRequest): Promise<OpenClineSidebarPanelResponse> {
+export async function openAbCodeSidebarPanel(_: OpenAbCodeSidebarPanelRequest): Promise<OpenAbCodeSidebarPanelResponse> {
 	await vscode.commands.executeCommand(`${ExtensionRegistryInfo.views.Sidebar}.focus`)
 	return {}
 }

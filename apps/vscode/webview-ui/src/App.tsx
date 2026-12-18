@@ -5,15 +5,15 @@ import ChatView from "./components/chat/ChatView"
 import HistoryView from "./components/history/HistoryView"
 import MarketplaceView from "./components/marketplace/MarketplaceView"
 import McpView from "./components/mcp/configuration/McpConfigurationView"
-import { openClinePassSubscriptionIfPending } from "./components/onboarding/clinePassSubscribe"
+import { openAbCodePassSubscriptionIfPending } from "./components/onboarding/abCodePassSubscribe"
 import OnboardingView from "./components/onboarding/OnboardingView"
 import ProviderSetupView from "./components/onboarding/ProviderSetupView"
 import SettingsView from "./components/settings/SettingsView"
 import WorkspaceTrustView from "./components/welcome/WorkspaceTrustView"
 import WorktreesView from "./components/worktrees/WorktreesView"
-import { useClineAuth } from "./context/AbCodeAuthContext"
+import { useAbCodeAuth } from "./context/AbCodeAuthContext"
 import { useExtensionState } from "./context/ExtensionStateContext"
-import { useClineProviderCapabilities } from "./hooks/useAbCodeProviderCapabilities"
+import { useAbCodeProviderCapabilities } from "./hooks/useAbCodeProviderCapabilities"
 import { Providers } from "./Providers"
 import { UiServiceClient } from "./services/grpc-client"
 
@@ -43,9 +43,9 @@ const AppContent = () => {
 		closeMarketplaceView,
 		hideAnnouncement,
 	} = useExtensionState()
-	const { canSignUp } = useClineProviderCapabilities()
+	const { canSignUp } = useAbCodeProviderCapabilities()
 
-	const { clineUser, organizations, activeOrganization, accountSwitch, accountSwitchError } = useClineAuth()
+	const { abCodeUser, organizations, activeOrganization, accountSwitch, accountSwitchError } = useAbCodeAuth()
 
 	const showUpdateAnnouncementModal = useCallback(() => {
 		setShowAnnouncement(true)
@@ -65,13 +65,13 @@ const AppContent = () => {
 		showUpdateAnnouncementModal()
 	}, [didHydrateState, showWelcome, shouldShowAnnouncement, showAnnouncement, showUpdateAnnouncementModal])
 
-	// Open the ClinePass subscription page once auth completes. Lives here (not in OnboardingView)
-	// because handleAuthCallback unmounts onboarding before the clineUser update arrives.
+	// Open the AbCodePass subscription page once auth completes. Lives here (not in OnboardingView)
+	// because handleAuthCallback unmounts onboarding before the abCodeUser update arrives.
 	useEffect(() => {
-		if (clineUser?.uid) {
-			openClinePassSubscriptionIfPending(clineUser.appBaseUrl)
+		if (abCodeUser?.uid) {
+			openAbCodePassSubscriptionIfPending(abCodeUser.appBaseUrl)
 		}
-	}, [clineUser?.uid, clineUser?.appBaseUrl])
+	}, [abCodeUser?.uid, abCodeUser?.appBaseUrl])
 
 	if (!didHydrateState) {
 		return null
@@ -103,7 +103,7 @@ const AppContent = () => {
 			{showAccount && (
 				<AccountView
 					activeOrganization={activeOrganization}
-					clineUser={clineUser}
+					abCodeUser={abCodeUser}
 					onDone={hideAccount}
 					organizations={organizations}
 				/>

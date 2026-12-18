@@ -12,18 +12,18 @@
  *
  * The following components are started automatically:
  *   1. HostBridge test server
- *   2. ClineApiServerMock (mock implementation of the AB Code API)
+ *   2. AbCodeApiServerMock (mock implementation of the AB Code API)
  *   3. SDK WorkOS device-auth flow, with WorkOS fetches mocked by testing-platform-workos-fetch-mock.cjs
  *
  * Environment Variables for Customization:
  *   PROJECT_ROOT - Override project root directory (default: parent of scripts dir)
- *   CLINE_DIST_DIR - Override distribution directory (default: PROJECT_ROOT/dist-standalone)
- *   CLINE_CORE_FILE - Override core file name (default: ab-code-core.js)
+ *   AB_CODE_DIST_DIR - Override distribution directory (default: PROJECT_ROOT/dist-standalone)
+ *   AB_CODE_CORE_FILE - Override core file name (default: ab-code-core.js)
  *   PROTOBUS_PORT - gRPC server port (default: 26040)
  *   HOSTBRIDGE_PORT - HostBridge server port (default: 26041)
  *   WORKSPACE_DIR - Working directory (default: current directory)
  *   E2E_TEST - Enable legacy mock auth mode (default: false)
- *   CLINE_ENVIRONMENT - Environment setting (default: local)
+ *   AB_CODE_ENVIRONMENT - Environment setting (default: local)
  *
  * Ideal for local development, testing, or lightweight E2E scenarios.
  */
@@ -33,21 +33,21 @@ import { mkdtempSync, rmSync } from "node:fs";
 import * as os from "node:os";
 import { type ChildProcess, execSync, spawn } from "child_process";
 import * as path from "path";
-import { ClineApiServerMock } from "../src/test/e2e/fixtures/server/index";
+import { AbCodeApiServerMock } from "../src/test/e2e/fixtures/server/index";
 
 const PROTOBUS_PORT = process.env.PROTOBUS_PORT || "26040";
 const HOSTBRIDGE_PORT = process.env.HOSTBRIDGE_PORT || "26041";
 const WORKSPACE_DIR = process.env.WORKSPACE_DIR || process.cwd();
 const E2E_TEST = process.env.E2E_TEST || "false";
-const CLINE_ENVIRONMENT = process.env.CLINE_ENVIRONMENT || "local";
+const AB_CODE_ENVIRONMENT = process.env.AB_CODE_ENVIRONMENT || "local";
 const USE_C8 = process.env.USE_C8 === "true";
 
 // Locate the standalone build directory and core file with flexible path resolution
 const projectRoot = process.env.PROJECT_ROOT || path.resolve(__dirname, "..");
 const distDir =
-	process.env.CLINE_DIST_DIR || path.join(projectRoot, "dist-standalone");
-const clineCoreFile = process.env.CLINE_CORE_FILE || "ab-code-core.js";
-const coreFile = path.join(distDir, clineCoreFile);
+	process.env.AB_CODE_DIST_DIR || path.join(projectRoot, "dist-standalone");
+const abCodeCoreFile = process.env.AB_CODE_CORE_FILE || "ab-code-core.js";
+const coreFile = path.join(distDir, abCodeCoreFile);
 
 const childProcesses: ChildProcess[] = [];
 
@@ -64,8 +64,8 @@ async function main(): Promise<void> {
 		console.error(`Standalone build not found at: ${coreFile}`);
 		console.error("Available environment variables for customization:");
 		console.error("  PROJECT_ROOT - Override project root directory");
-		console.error("  CLINE_DIST_DIR - Override distribution directory");
-		console.error("  CLINE_CORE_FILE - Override core file name");
+		console.error("  AB_CODE_DIST_DIR - Override distribution directory");
+		console.error("  AB_CODE_CORE_FILE - Override core file name");
 		console.error("");
 		console.error(
 			"To build the standalone version, run: bun run compile-standalone",
@@ -74,7 +74,7 @@ async function main(): Promise<void> {
 	}
 
 	try {
-		await ClineApiServerMock.startGlobalServer();
+		await AbCodeApiServerMock.startGlobalServer();
 		console.log("AB Code API Server started in-process");
 	} catch (error) {
 		console.error("Failed to start AB Code API Server:", error);
@@ -83,14 +83,14 @@ async function main(): Promise<void> {
 
 	const extensionsDir = path.join(distDir, "vsce-extension");
 	const userDataDir = mkdtempSync(path.join(os.tmpdir(), "vsce"));
-	const clineTestWorkspace = mkdtempSync(
+	const abCodeTestWorkspace = mkdtempSync(
 		path.join(os.tmpdir(), "ab-code-test-workspace-"),
 	);
 	// Trust the workspaces up front; nobody is there to answer the trust prompt.
 	fs.mkdirSync(path.join(userDataDir, "data", "settings"), { recursive: true });
 	fs.writeFileSync(
 		path.join(userDataDir, "data", "settings", "trusted-workspaces.json"),
-		JSON.stringify({ trustedWorkspaces: [clineTestWorkspace, WORKSPACE_DIR] }),
+		JSON.stringify({ trustedWorkspaces: [abCodeTestWorkspace, WORKSPACE_DIR] }),
 	);
 
 	console.log("Starting HostBridge test server...");
@@ -101,7 +101,7 @@ async function main(): Promise<void> {
 			stdio: "inherit",
 			env: {
 				...process.env,
-				TEST_HOSTBRIDGE_WORKSPACE_DIR: clineTestWorkspace,
+				TEST_HOSTBRIDGE_WORKSPACE_DIR: abCodeTestWorkspace,
 				HOST_BRIDGE_ADDRESS: `127.0.0.1:${HOSTBRIDGE_PORT}`,
 			},
 		},
@@ -169,8 +169,8 @@ async function main(): Promise<void> {
 			PROTOBUS_ADDRESS: `127.0.0.1:${PROTOBUS_PORT}`,
 			HOST_BRIDGE_ADDRESS: `localhost:${HOSTBRIDGE_PORT}`,
 			E2E_TEST,
-			CLINE_ENVIRONMENT,
-			CLINE_DIR: userDataDir,
+			AB_CODE_ENVIRONMENT,
+			AB_CODE_DIR: userDataDir,
 			INSTALL_DIR: extensionsDir,
 		},
 		stdio: "inherit",
@@ -185,11 +185,11 @@ async function main(): Promise<void> {
 			if (child && !child.killed) child.kill("SIGINT");
 		}
 
-		await ClineApiServerMock.stopGlobalServer();
+		await AbCodeApiServerMock.stopGlobalServer();
 
 		try {
 			rmSync(userDataDir, { recursive: true, force: true });
-			rmSync(clineTestWorkspace, { recursive: true, force: true });
+			rmSync(abCodeTestWorkspace, { recursive: true, force: true });
 			console.log("Cleaned up temporary directories");
 		} catch (err) {
 			console.warn("Failed to cleanup temp directories:", err);

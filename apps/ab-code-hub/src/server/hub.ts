@@ -1,5 +1,5 @@
 import {
-	ClineCore,
+	AbCodeCore,
 	ensureDetachedHubServer,
 	type HubServerDiscoveryRecord,
 	HubUIClient,
@@ -97,7 +97,7 @@ export async function attachHub(ctx: HubContext): Promise<void> {
 	ctx.hubUrl = hub.url;
 	ctx.hubAuthToken = hub.authToken;
 
-	ctx.ab-code = await ClineCore.create({
+	ctx.ab-code = await AbCodeCore.create({
 		clientName: "ab-code-hub",
 		backendMode: "hub",
 		capabilities: {

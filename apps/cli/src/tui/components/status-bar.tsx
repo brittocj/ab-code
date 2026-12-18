@@ -45,7 +45,7 @@ function formatCost(cost: number): string {
 }
 
 function formatCostText(providerId: string, totalCost: number): string {
-	// Subscription providers (ClinePass) have no per-use cost worth surfacing.
+	// Subscription providers (AbCodePass) have no per-use cost worth surfacing.
 	if (shouldShowCliUsageCoveredBySubscription(providerId)) {
 		return "";
 	}
@@ -103,7 +103,7 @@ export function resolveModelDisplayName(config: {
 		displayName = `${displayName} (${config.reasoningEffort})`;
 	}
 	if (config.providerId === "ab-code-pass") {
-		displayName = `ClinePass: ${displayName}`;
+		displayName = `AbCodePass: ${displayName}`;
 	}
 	return displayName;
 }

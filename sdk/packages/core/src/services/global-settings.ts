@@ -226,11 +226,11 @@ export function writeGlobalSettings(
 	invalidateSettingsCache();
 }
 
-/** The saved setting, or `DO_NOT_TRACK` / `CLINE_TELEMETRY_DISABLED` in the environment. */
+/** The saved setting, or `DO_NOT_TRACK` / `AB_CODE_TELEMETRY_DISABLED` in the environment. */
 export function isTelemetryOptedOutGlobally(): boolean {
 	const disabledByEnv = [
 		process.env.DO_NOT_TRACK,
-		process.env.CLINE_TELEMETRY_DISABLED,
+		process.env.AB_CODE_TELEMETRY_DISABLED,
 	].some((raw) => {
 		const value = raw?.trim().toLowerCase();
 		return !!value && value !== "0" && value !== "false";

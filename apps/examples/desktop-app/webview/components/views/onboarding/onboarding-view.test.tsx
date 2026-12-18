@@ -140,7 +140,7 @@ describe("OnboardingView", () => {
 		// AccountProvider fetches the account on mount; unresolved auth means
 		// the signed-out variant of the connect step renders.
 		invoke.mockImplementation(async (command: string) => {
-			if (command === "cline_account") {
+			if (command === "abCode_account") {
 				throw new Error("No AB Code account auth token found");
 			}
 			if (command === "list_provider_catalog") {
@@ -221,20 +221,20 @@ describe("OnboardingView", () => {
 		const original = invoke.getMockImplementation();
 		invoke.mockImplementation(async (command: string, ...args: unknown[]) =>
 			command === "get_feature_flags"
-				? { flags: {}, clineProviderStage: { stage: "paused" } }
+				? { flags: {}, abCodeProviderStage: { stage: "paused" } }
 				: original?.(command, ...args),
 		);
 		await render();
 		await act(async () => buttonByText("Get started").click());
 
-		const clineOption = container.querySelector(
+		const abCodeOption = container.querySelector(
 			'[data-onboarding-option="ab-code"]',
 		);
-		expect(clineOption?.textContent).toContain("Sign in to AB Code");
-		expect(clineOption?.textContent).toContain(
+		expect(abCodeOption?.textContent).toContain("Sign in to AB Code");
+		expect(abCodeOption?.textContent).toContain(
 			"Use your existing AB Code account",
 		);
-		expect(clineOption?.getAttribute("data-selected")).toBe("false");
+		expect(abCodeOption?.getAttribute("data-selected")).toBe("false");
 		// Sign-in for existing accounts goes last.
 		expect(
 			[...container.querySelectorAll("[data-onboarding-option]")].map(
@@ -247,12 +247,12 @@ describe("OnboardingView", () => {
 				?.getAttribute("data-selected"),
 		).toBe("true");
 		expect(container.textContent).not.toMatch(/sign up|create account/i);
-		expect(container.textContent).not.toContain("ClinePass");
+		expect(container.textContent).not.toContain("AbCodePass");
 		// The local model is recommended instead of AB Code.
 		expect(
 			container.querySelector('[data-onboarding-option="local"]')?.textContent,
 		).toContain("Recommended");
-		expect(clineOption?.textContent).not.toContain("Recommended");
+		expect(abCodeOption?.textContent).not.toContain("Recommended");
 
 		await act(async () =>
 			container
@@ -271,7 +271,7 @@ describe("OnboardingView", () => {
 		const original = invoke.getMockImplementation();
 		invoke.mockImplementation(async (command: string, ...args: unknown[]) =>
 			command === "get_feature_flags"
-				? { flags: {}, clineProviderStage: { stage } }
+				? { flags: {}, abCodeProviderStage: { stage } }
 				: original?.(command, ...args),
 		);
 		await render();
@@ -319,16 +319,16 @@ describe("OnboardingView", () => {
 		// AB Code is selected by default. The inactive API-key card is inert so its
 		// controls cannot receive pointer or keyboard input through the overlay.
 		expect(container.textContent).toContain("Set up AB Code");
-		const clineOption = container.querySelector(
+		const abCodeOption = container.querySelector(
 			'[data-onboarding-option="ab-code"]',
 		);
 		expect(
-			Array.from(clineOption?.querySelectorAll("li") ?? []).map((item) =>
+			Array.from(abCodeOption?.querySelectorAll("li") ?? []).map((item) =>
 				item.textContent?.trim(),
 			),
 		).toEqual([
 			"Regular free model promotions",
-			"Subscribe to ClinePass for generous usage across the best open weights models like DeepSeek, Kimi, and GLM",
+			"Subscribe to AbCodePass for generous usage across the best open weights models like DeepSeek, Kimi, and GLM",
 			"No API key needed",
 		]);
 		const apiKeyOption = container.querySelector(
@@ -337,7 +337,7 @@ describe("OnboardingView", () => {
 		const recommendedBadge = Array.from(
 			container.querySelectorAll<HTMLElement>('[data-slot="badge"]'),
 		).find((badge) => badge.textContent === "Recommended");
-		expect(clineOption?.getAttribute("data-selected")).toBe("true");
+		expect(abCodeOption?.getAttribute("data-selected")).toBe("true");
 		expect(apiKeyOption?.getAttribute("data-selected")).toBe("false");
 		expect(recommendedBadge).not.toBeNull();
 		// Preserve the appearance of the desktop-local Badge after decoupling
@@ -353,7 +353,7 @@ describe("OnboardingView", () => {
 			expect(recommendedBadge?.className).toContain(className);
 		}
 		expect(
-			clineOption
+			abCodeOption
 				?.querySelector("[data-onboarding-option-content]")
 				?.hasAttribute("inert"),
 		).toBe(false);
@@ -380,7 +380,7 @@ describe("OnboardingView", () => {
 			buttonByText("Get started").click();
 		});
 
-		const clineOption = container.querySelector(
+		const abCodeOption = container.querySelector(
 			'[data-onboarding-option="ab-code"]',
 		);
 		const apiKeyOption = container.querySelector(
@@ -400,10 +400,10 @@ describe("OnboardingView", () => {
 
 		// Selecting a card moves both the visual state and the accessibility
 		// boundary, expands its form, and focuses the first usable control.
-		expect(clineOption?.getAttribute("data-selected")).toBe("false");
+		expect(abCodeOption?.getAttribute("data-selected")).toBe("false");
 		expect(apiKeyOption?.getAttribute("data-selected")).toBe("true");
 		expect(
-			clineOption
+			abCodeOption
 				?.querySelector("[data-onboarding-option-content]")
 				?.hasAttribute("inert"),
 		).toBe(true);
@@ -418,16 +418,16 @@ describe("OnboardingView", () => {
 			container.querySelector('button[aria-label="Use your own API key"]'),
 		).toBeNull();
 
-		const clineCardAction = container.querySelector<HTMLButtonElement>(
+		const abCodeCardAction = container.querySelector<HTMLButtonElement>(
 			'button[aria-label="Sign in with AB Code"]',
 		);
-		expect(clineCardAction).not.toBeNull();
+		expect(abCodeCardAction).not.toBeNull();
 		await act(async () => {
-			clineCardAction?.click();
+			abCodeCardAction?.click();
 		});
 		// Switching back performs the inverse transition and restores focus to
 		// the primary AB Code action.
-		expect(clineOption?.getAttribute("data-selected")).toBe("true");
+		expect(abCodeOption?.getAttribute("data-selected")).toBe("true");
 		expect(apiKeyOption?.getAttribute("data-selected")).toBe("false");
 		expect(apiKeyForm?.getAttribute("aria-hidden")).toBe("true");
 		expect(document.activeElement?.textContent?.trim()).toBe("Sign in");
@@ -491,7 +491,7 @@ describe("OnboardingView", () => {
 			JSON.stringify({ lastProvider: "anthropic", lastModelByProvider: {} }),
 		);
 		invoke.mockImplementation(async (command: string) => {
-			if (command === "cline_account") {
+			if (command === "abCode_account") {
 				return { email: "dev@example.com", displayName: "Dev" };
 			}
 			if (command === "list_provider_catalog") {
@@ -500,14 +500,14 @@ describe("OnboardingView", () => {
 			if (command === "get_feature_flags") {
 				return GITHUB_STEP_ENABLED_FLAGS;
 			}
-			if (command === "list_cline_recommended_models") {
+			if (command === "list_abCode_recommended_models") {
 				return {
 					recommended: [],
 					free: [
 						{ id: "deepseek/deepseek-v4-flash", name: "deepseek-v4-flash" },
 						{ id: "ab-code-free/solar-pro4", name: "Solar Pro 4" },
 					],
-					clinePass: [],
+					abCodePass: [],
 				};
 			}
 			return {};
@@ -529,15 +529,15 @@ describe("OnboardingView", () => {
 		// The redesigned completion step places transparent content over a static,
 		// wide version of the hero grid.
 		expect(container.textContent).toContain("You're all set");
-		// A AB Code sign-in ends on the current free models plus the ClinePass upsell.
-		const clineModels = container.querySelector(
+		// A AB Code sign-in ends on the current free models plus the AbCodePass upsell.
+		const abCodeModels = container.querySelector(
 			"[data-onboarding-ab-code-models]",
 		);
-		expect(clineModels?.textContent).toContain("Free models");
-		expect(clineModels?.textContent).toContain("deepseek-v4-flash");
-		expect(clineModels?.textContent).toContain("Solar Pro 4");
+		expect(abCodeModels?.textContent).toContain("Free models");
+		expect(abCodeModels?.textContent).toContain("deepseek-v4-flash");
+		expect(abCodeModels?.textContent).toContain("Solar Pro 4");
 		await act(async () => {
-			buttonByText("Get ClinePass").click();
+			buttonByText("Get AbCodePass").click();
 		});
 		expect(openExternalUrl).toHaveBeenCalledWith(
 			"https://app.ab-code.bot/onboarding/individual-plan",
@@ -563,14 +563,14 @@ describe("OnboardingView", () => {
 			JSON.stringify({ lastProvider: "anthropic", lastModelByProvider: {} }),
 		);
 		invoke.mockImplementation(async (command: string) => {
-			if (command === "cline_account") {
+			if (command === "abCode_account") {
 				return { email: "dev@example.com", displayName: "Dev" };
 			}
 			if (command === "list_provider_catalog") {
 				return { providers: [makeProvider()], settingsPath: "/tmp/p.json" };
 			}
 			if (command === "get_feature_flags") {
-				return { flags: {}, clineProviderStage: { stage: "removed" } };
+				return { flags: {}, abCodeProviderStage: { stage: "removed" } };
 			}
 			return {};
 		});
@@ -592,10 +592,10 @@ describe("OnboardingView", () => {
 
 	it("skips the GitHub step silently when the integration is already connected", async () => {
 		invoke.mockImplementation(async (command: string) => {
-			if (command === "cline_account") {
+			if (command === "abCode_account") {
 				return { email: "dev@example.com", displayName: "Dev" };
 			}
-			if (command === "cline_integrations") {
+			if (command === "abCode_integrations") {
 				return [{ provider: "github" }];
 			}
 			if (command === "list_provider_catalog") {
@@ -619,7 +619,7 @@ describe("OnboardingView", () => {
 
 	it("bypasses the GitHub step when the rollout flag is off", async () => {
 		invoke.mockImplementation(async (command: string) => {
-			if (command === "cline_account") {
+			if (command === "abCode_account") {
 				return { email: "dev@example.com", displayName: "Dev" };
 			}
 			if (command === "list_provider_catalog") {
@@ -658,7 +658,7 @@ describe("OnboardingView", () => {
 				rejectLogin(new Error("Sign-in cancelled"));
 				return { cancelled: true };
 			}
-			if (command === "cline_account") {
+			if (command === "abCode_account") {
 				throw new Error("No AB Code account auth token found");
 			}
 			if (command === "list_provider_catalog") {
@@ -693,7 +693,7 @@ describe("OnboardingView", () => {
 					finishLogin = resolve;
 				});
 			}
-			if (command === "cline_account") {
+			if (command === "abCode_account") {
 				return { email: "dev@example.com", displayName: "Dev" };
 			}
 			return {};
@@ -720,7 +720,7 @@ describe("OnboardingView", () => {
 		await act(async () => buttonByText("Get started").click());
 		let finishRefresh!: (user: { email: string; displayName: string }) => void;
 		invoke.mockImplementation(async (command: string) => {
-			if (command === "cline_account") {
+			if (command === "abCode_account") {
 				return await new Promise((resolve) => {
 					finishRefresh = resolve;
 				});
@@ -758,7 +758,7 @@ describe("OnboardingView", () => {
 			if (command === "save_provider_settings") {
 				return { providerId: "ab-code", enabled: true };
 			}
-			if (command === "cline_account") {
+			if (command === "abCode_account") {
 				return { email: "dev@example.com", displayName: "Dev" };
 			}
 			return {};
@@ -769,7 +769,7 @@ describe("OnboardingView", () => {
 				window.HTMLInputElement.prototype,
 				"value",
 			)?.set;
-			setter?.call(keyInput, "cline_key_123");
+			setter?.call(keyInput, "abCode_key_123");
 			keyInput?.dispatchEvent(new Event("input", { bubbles: true }));
 		});
 		await act(async () => {
@@ -779,7 +779,7 @@ describe("OnboardingView", () => {
 		expect(invoke).toHaveBeenCalledWith("save_provider_settings", {
 			provider: "ab-code",
 			enabled: true,
-			api_key: "cline_key_123",
+			api_key: "abCode_key_123",
 		});
 		expect(container.textContent).toContain("Connect GitHub");
 		await act(async () => {
@@ -803,7 +803,7 @@ describe("OnboardingView", () => {
 		const original = invoke.getMockImplementation();
 		invoke.mockImplementation(async (command: string, ...args: unknown[]) =>
 			command === "get_feature_flags"
-				? { flags: {}, clineProviderStage: { stage: "removed" } }
+				? { flags: {}, abCodeProviderStage: { stage: "removed" } }
 				: original?.(command, ...args),
 		);
 		const onComplete = await render();
@@ -815,12 +815,12 @@ describe("OnboardingView", () => {
 
 		invoke.mockImplementation(async (command: string) => {
 			if (command === "get_feature_flags") {
-				return { flags: {}, clineProviderStage: { stage: "removed" } };
+				return { flags: {}, abCodeProviderStage: { stage: "removed" } };
 			}
 			if (command === "save_provider_settings") {
 				return { providerId: "ab-code", enabled: true };
 			}
-			if (command === "cline_account") {
+			if (command === "abCode_account") {
 				return { email: "dev@example.com", displayName: "Dev" };
 			}
 			return {};
@@ -830,7 +830,7 @@ describe("OnboardingView", () => {
 				window.HTMLInputElement.prototype,
 				"value",
 			)?.set;
-			setter?.call(keyInput, "cline_key_123");
+			setter?.call(keyInput, "abCode_key_123");
 			keyInput?.dispatchEvent(new Event("input", { bubbles: true }));
 		});
 		// The AB Code card is last here, after the API key card's own Connect.
@@ -879,7 +879,7 @@ describe("OnboardingView", () => {
 					savedKeys.push(args?.api_key as string | undefined);
 					return { providerId: "ab-code", enabled: true };
 				}
-				if (command === "cline_account") {
+				if (command === "abCode_account") {
 					throw new Error("AB Code account request failed with status 401");
 				}
 				return {};
@@ -935,7 +935,7 @@ describe("OnboardingView", () => {
 			if (command === "run_provider_oauth_login") {
 				return { provider: "ab-code", accessToken: "token" };
 			}
-			if (command === "cline_account") {
+			if (command === "abCode_account") {
 				throw new Error("No AB Code account auth token found");
 			}
 			return {};

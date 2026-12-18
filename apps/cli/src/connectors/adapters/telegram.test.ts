@@ -23,7 +23,7 @@ const parseTelegramArgs = (rawArgs: string[]): ConnectTelegramOptions =>
 		}
 	).parseArgs(rawArgs);
 
-const originalClineDataDir = process.env.CLINE_DATA_DIR;
+const originalAbCodeDataDir = process.env.AB_CODE_DATA_DIR;
 const tempDataDirs: string[] = [];
 
 beforeEach(() => {
@@ -31,19 +31,19 @@ beforeEach(() => {
 	mocks.spawnDetachedConnector.mockReturnValue(42);
 });
 
-function useTempClineDataDir(): string {
+function useTempAbCodeDataDir(): string {
 	const dataDir = mkdtempSync(join(tmpdir(), "ab-code-telegram-test-"));
 	tempDataDirs.push(dataDir);
-	process.env.CLINE_DATA_DIR = dataDir;
+	process.env.AB_CODE_DATA_DIR = dataDir;
 	return dataDir;
 }
 
 afterEach(() => {
 	vi.unstubAllGlobals();
-	if (originalClineDataDir === undefined) {
-		delete process.env.CLINE_DATA_DIR;
+	if (originalAbCodeDataDir === undefined) {
+		delete process.env.AB_CODE_DATA_DIR;
 	} else {
-		process.env.CLINE_DATA_DIR = originalClineDataDir;
+		process.env.AB_CODE_DATA_DIR = originalAbCodeDataDir;
 	}
 	for (const dir of tempDataDirs.splice(0)) {
 		rmSync(dir, { recursive: true, force: true });
@@ -122,8 +122,8 @@ describe("telegramConnector", () => {
 	});
 
 	it("rejects mixing --allowed-user-id with the hook command env var", () => {
-		const originalHookCommand = process.env.CLINE_CONNECT_HOOK_COMMAND;
-		process.env.CLINE_CONNECT_HOOK_COMMAND = "echo noop";
+		const originalHookCommand = process.env.AB_CODE_CONNECT_HOOK_COMMAND;
+		process.env.AB_CODE_CONNECT_HOOK_COMMAND = "echo noop";
 		try {
 			expect(() =>
 				parseTelegramArgs([
@@ -137,9 +137,9 @@ describe("telegramConnector", () => {
 			).toThrow("either --allowed-user-id or --hook-command");
 		} finally {
 			if (originalHookCommand === undefined) {
-				delete process.env.CLINE_CONNECT_HOOK_COMMAND;
+				delete process.env.AB_CODE_CONNECT_HOOK_COMMAND;
 			} else {
-				process.env.CLINE_CONNECT_HOOK_COMMAND = originalHookCommand;
+				process.env.AB_CODE_CONNECT_HOOK_COMMAND = originalHookCommand;
 			}
 		}
 	});
@@ -170,7 +170,7 @@ describe("telegramConnector", () => {
 	});
 
 	it("validates a token before reporting its connector as already running", async () => {
-		const dataDir = useTempClineDataDir();
+		const dataDir = useTempAbCodeDataDir();
 		const connectorDir = join(dataDir, "connectors", "telegram");
 		mkdirSync(connectorDir, { recursive: true });
 		writeFileSync(
@@ -215,7 +215,7 @@ describe("telegramConnector", () => {
 	});
 
 	it("reports the resolved bot username in persistence args", async () => {
-		const dataDir = useTempClineDataDir();
+		const dataDir = useTempAbCodeDataDir();
 		vi.stubGlobal(
 			"fetch",
 			vi.fn(async () => {

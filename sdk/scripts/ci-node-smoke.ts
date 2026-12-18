@@ -73,10 +73,10 @@ async function packWorkspace(
 }
 
 async function main(): Promise<void> {
-	const packDir = await mkdtemp(join(tmpdir(), "cline-node-smoke-packs-"));
-	const smokeDir = await mkdtemp(join(tmpdir(), "cline-node-smoke-"));
-	const sessionsDir = await mkdtemp(join(tmpdir(), "cline-node-sessions-"));
-	const npmCacheDir = await mkdtemp(join(tmpdir(), "cline-node-npm-cache-"));
+	const packDir = await mkdtemp(join(tmpdir(), "abCode-node-smoke-packs-"));
+	const smokeDir = await mkdtemp(join(tmpdir(), "abCode-node-smoke-"));
+	const sessionsDir = await mkdtemp(join(tmpdir(), "abCode-node-sessions-"));
+	const npmCacheDir = await mkdtemp(join(tmpdir(), "abCode-node-npm-cache-"));
 	const npmEnv = { npm_config_cache: npmCacheDir };
 
 	try {
@@ -99,7 +99,7 @@ async function main(): Promise<void> {
 			join(smokeDir, "package.json"),
 			`${JSON.stringify(
 				{
-					name: "cline-node-smoke",
+					name: "abCode-node-smoke",
 					private: true,
 					type: "module",
 					dependencies: {
@@ -129,7 +129,7 @@ async function main(): Promise<void> {
 			nodeMajor >= 24
 				? `
 					const { SqliteSessionStore } = await import("@ab-code/core");
-					const store = new SqliteSessionStore({ sessionsDir: process.env.CLINE_DATA_DIR });
+					const store = new SqliteSessionStore({ sessionsDir: process.env.AB_CODE_DATA_DIR });
 					try {
 						store.init();
 						console.log("SQLite smoke test passed");
@@ -150,7 +150,7 @@ async function main(): Promise<void> {
 			cwd: smokeDir,
 			env: {
 				...npmEnv,
-				CLINE_DATA_DIR: sessionsDir,
+				AB_CODE_DATA_DIR: sessionsDir,
 			},
 			timeoutMs: 2 * 60_000,
 		});

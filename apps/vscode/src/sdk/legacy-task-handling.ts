@@ -1,5 +1,5 @@
 import { type ContentBlock, formatDisplayUserInput, type MessageWithMetadata } from "@ab-code/shared"
-import type { ClineMessage } from "@shared/ExtensionMessage"
+import type { AbCodeMessage } from "@shared/ExtensionMessage"
 import type { HistoryItem } from "@shared/HistoryItem"
 import { sanitizeInitialMessagesForSessionStart } from "./initial-message-sanitizer"
 
@@ -170,14 +170,14 @@ export function legacyApiHistoryToSdkMessages(apiHistory: unknown[], historyItem
 }
 
 export function mergeLegacyUiMessagesWithResumedSdkMessages(
-	legacyUiMessages: ClineMessage[],
-	sdkClineMessages: ClineMessage[],
-): ClineMessage[] {
-	const warningIndex = sdkClineMessages.findIndex((message) => message.text?.includes(LEGACY_RESUME_MODEL_WARNING))
+	legacyUiMessages: AbCodeMessage[],
+	sdkAbCodeMessages: AbCodeMessage[],
+): AbCodeMessage[] {
+	const warningIndex = sdkAbCodeMessages.findIndex((message) => message.text?.includes(LEGACY_RESUME_MODEL_WARNING))
 	if (warningIndex === -1) {
-		return sdkClineMessages
+		return sdkAbCodeMessages
 	}
 
-	const resumedMessages = sdkClineMessages.slice(warningIndex + 1)
+	const resumedMessages = sdkAbCodeMessages.slice(warningIndex + 1)
 	return [...legacyUiMessages, ...resumedMessages]
 }

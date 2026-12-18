@@ -242,19 +242,19 @@ describe("handleEvent text formatting", () => {
 		expect(output).toContain("── aborted (2 iterations) ──");
 	});
 
-	it("formats ClinePass limit agent errors before writing to stderr", () => {
+	it("formats AbCodePass limit agent errors before writing to stderr", () => {
 		handleEvent(
 			{
 				type: "error",
 				error: new Error(
-					"Error: You have reached your 5-hour Clinepass limit. The limit resets in 5h, please try again later.",
+					"Error: You have reached your 5-hour AbCodepass limit. The limit resets in 5h, please try again later.",
 				),
 				recoverable: false,
 			} as unknown as AgentEvent,
 			{} as Config,
 		);
 
-		expect(errorOutput).toContain("ClinePass limit reached");
+		expect(errorOutput).toContain("AbCodePass limit reached");
 		expect(errorOutput).toContain("Switch to AB Code usage-based billing");
 		expect(errorOutput).toContain("--provider ab-code");
 	});

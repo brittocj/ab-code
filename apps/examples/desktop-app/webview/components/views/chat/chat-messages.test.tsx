@@ -3,7 +3,7 @@
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { CLINE_PROVIDER_REMOVED_MESSAGE } from "@/lib/ab-code-provider-stage";
+import { AB_CODE_PROVIDER_REMOVED_MESSAGE } from "@/lib/ab-code-provider-stage";
 import type { ChatMessage } from "@/lib/chat-schema";
 import { MAX_LIVE_COMMAND_OUTPUT_CHARS } from "@/lib/command-output";
 import { ChatMessages } from "./chat-messages";
@@ -2685,15 +2685,15 @@ describe("ChatMessages blocked AB Code provider", () => {
 					id: "error-removed",
 					sessionId: "session-1",
 					role: "error",
-					content: CLINE_PROVIDER_REMOVED_MESSAGE,
+					content: AB_CODE_PROVIDER_REMOVED_MESSAGE,
 					createdAt: 1,
 				},
 			],
-			{ error: CLINE_PROVIDER_REMOVED_MESSAGE, onFixCredentials },
+			{ error: AB_CODE_PROVIDER_REMOVED_MESSAGE, onFixCredentials },
 		);
 		expect(container.querySelector('[data-role="error"]')).toBeNull();
 		const notice = container.querySelector('[data-role="status"]');
-		expect(notice?.textContent).toContain(CLINE_PROVIDER_REMOVED_MESSAGE);
+		expect(notice?.textContent).toContain(AB_CODE_PROVIDER_REMOVED_MESSAGE);
 		expect(container.textContent).not.toContain("The run failed");
 		const action = [...(notice?.querySelectorAll("button") ?? [])].find(
 			(button) => button.textContent === "Open settings",

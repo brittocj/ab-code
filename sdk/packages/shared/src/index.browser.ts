@@ -1,15 +1,15 @@
 export {
-	CLINE_CREDIT_PURCHASES_ENDED,
-	CLINE_PASS_CLOSED,
-	CLINE_PROVIDER_ANNOUNCEMENT_URL,
-	CLINE_PROVIDER_END_DATE,
-	CLINE_PROVIDER_REFUNDS_URL,
-	type ClineProviderStage,
-	type ClineProviderStageNotice,
-	clineProviderCapabilities,
-	clineProviderStageNotice,
-	clineProviderStageTitle,
-	resolveClineProviderStage,
+	AB_CODE_CREDIT_PURCHASES_ENDED,
+	AB_CODE_PASS_CLOSED,
+	AB_CODE_PROVIDER_ANNOUNCEMENT_URL,
+	AB_CODE_PROVIDER_END_DATE,
+	AB_CODE_PROVIDER_REFUNDS_URL,
+	type AbCodeProviderStage,
+	type AbCodeProviderStageNotice,
+	abCodeProviderCapabilities,
+	abCodeProviderStageNotice,
+	abCodeProviderStageTitle,
+	resolveAbCodeProviderStage,
 } from "./ab-code-provider-stage";
 export * from "./agent";
 export * from "./agents";
@@ -309,9 +309,9 @@ export {
 } from "./parse/string";
 export { formatHumanReadableDate, formatUptime } from "./parse/time";
 export { validateWithZod, zodToJsonSchema } from "./parse/zod";
-export type { ClineSystemPromptOptions } from "./prompt/ab-code";
+export type { AbCodeSystemPromptOptions } from "./prompt/ab-code";
 export {
-	buildClineSystemPrompt,
+	buildAbCodeSystemPrompt,
 	MODE_TAG_INSTRUCTIONS,
 	PLAN_MODE_INSTRUCTIONS,
 	PLAN_MODE_INSTRUCTIONS_MANUAL_SWITCH,
@@ -344,9 +344,9 @@ export {
 } from "./provider-auth";
 export {
 	ANTHROPIC_DEFAULT_MODEL_ID,
-	CLINE_DEFAULT_MODEL_ID,
+	AB_CODE_DEFAULT_MODEL_ID,
 } from "./providers/defaults";
-export { isClineProvider } from "./providers/utils";
+export { isAbCodeProvider } from "./providers/utils";
 export { REMOTE_URI_SCHEME } from "./remote-config/constants";
 export type {
 	AnthropicModel,
@@ -378,8 +378,8 @@ export {
 	AwsBedrockCustomModelSchema,
 	AwsBedrockModelSchema,
 	AwsBedrockSettingsSchema,
-	ClineModelSchema,
-	ClineSettingsSchema,
+	AbCodeModelSchema,
+	AbCodeSettingsSchema,
 	EnterpriseTelemetrySchema,
 	GlobalInstructionsFileSchema,
 	LiteLLMModelSchema,
@@ -393,7 +393,7 @@ export {
 	VertexModelSchema,
 	VertexSettingsSchema,
 } from "./remote-config/schema";
-export { CLINE_DEFAULT_RPC_ADDRESS, CLINE_DEFAULT_RPC_PORT } from "./rpc";
+export { AB_CODE_DEFAULT_RPC_ADDRESS, AB_CODE_DEFAULT_RPC_PORT } from "./rpc";
 export type {
 	AddProviderActionRequest,
 	ChatAttachmentFile,
@@ -405,7 +405,7 @@ export type {
 	ChatStartSessionResponse,
 	ChatToolCallResult,
 	ChatTurnResult,
-	ClineAccountActionRequest,
+	AbCodeAccountActionRequest,
 	EnterpriseAuthenticateRequest,
 	EnterpriseAuthenticateResponse,
 	EnterpriseStatusRequest,
@@ -456,24 +456,24 @@ export {
 	TEAM_LIFECYCLE_EVENT_TYPE,
 	TEAM_PROGRESS_EVENT_TYPE,
 } from "./rpc/team-progress";
-export type { ClineClientIdentity } from "./runtime/ab-code-client-identity";
+export type { AbCodeClientIdentity } from "./runtime/ab-code-client-identity";
 export {
-	getClineClientIdentity,
-	setClineClientIdentity,
+	getAbCodeClientIdentity,
+	setAbCodeClientIdentity,
 } from "./runtime/ab-code-client-identity";
 export type {
-	ClineEnvironment,
-	ClineEnvironmentConfig,
-	ResolveClineEnvironmentOptions,
+	AbCodeEnvironment,
+	AbCodeEnvironmentConfig,
+	ResolveAbCodeEnvironmentOptions,
 } from "./runtime/ab-code-environment";
 export {
-	CLINE_ENVIRONMENT_ENV,
-	CLINE_ENVIRONMENT_OVERRIDE_ENV,
-	CLINE_ENVIRONMENTS,
-	DEFAULT_CLINE_ENVIRONMENT,
-	getClineEnvironmentConfig,
-	resolveClineAppUrl,
-	resolveClineEnvironment,
+	AB_CODE_ENVIRONMENT_ENV,
+	AB_CODE_ENVIRONMENT_OVERRIDE_ENV,
+	AB_CODE_ENVIRONMENTS,
+	DEFAULT_AB_CODE_ENVIRONMENT,
+	getAbCodeEnvironmentConfig,
+	resolveAbCodeAppUrl,
+	resolveAbCodeEnvironment,
 } from "./runtime/ab-code-environment";
 export type {
 	CaptureAgentUnexpectedReasoningTokensInput,
@@ -506,10 +506,10 @@ export {
 	TASK_PROVIDER_STREAM_FAILED_EVENT,
 	TASK_PROVIDER_STREAM_STARTED_EVENT,
 } from "./services/telemetry";
-export type { ClineTelemetryServiceConfig } from "./services/telemetry-config";
+export type { AbCodeTelemetryServiceConfig } from "./services/telemetry-config";
 export {
-	createClineTelemetryServiceConfig,
-	createClineTelemetryServiceMetadata,
+	createAbCodeTelemetryServiceConfig,
+	createAbCodeTelemetryServiceMetadata,
 } from "./services/telemetry-config";
 export type {
 	TelemetrySelfcheckConfig,
@@ -549,8 +549,8 @@ export {
 export type { RuntimeEnv } from "./session/runtime-env";
 export * from "./session/workspace";
 export {
-	CLINE_CHAT_WORKSPACE_DIRECTORY_NAME,
-	CLINE_WORKSPACES_DIRECTORY_NAME,
+	AB_CODE_CHAT_WORKSPACE_DIRECTORY_NAME,
+	AB_CODE_WORKSPACES_DIRECTORY_NAME,
 	isChatWorkspacePath,
 } from "./storage/chat-workspace-paths";
 export * from "./tasks";

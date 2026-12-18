@@ -1,47 +1,47 @@
 import {
-	type ClineSubscriptionPlan,
-	extractClineFreeModelLimitResetTime,
-	extractClinePassLimitMessage,
-	getClineOrgIndividualInferenceSubscriptionMessage,
-	isClineFreeModelLimitError,
-	isClineFreeModelLimitMessage,
-	isClineModelNotFoundMessage,
-	isClineNotSubscribedError,
-	isClineNotSubscribedMessage,
-	isClineOrgIndividualInferenceSubscriptionError,
-	isClineOrgIndividualInferenceSubscriptionMessage,
-	isClinePassLimitError,
-	isClinePassLimitMessage,
+	type AbCodeSubscriptionPlan,
+	extractAbCodeFreeModelLimitResetTime,
+	extractAbCodePassLimitMessage,
+	getAbCodeOrgIndividualInferenceSubscriptionMessage,
+	isAbCodeFreeModelLimitError,
+	isAbCodeFreeModelLimitMessage,
+	isAbCodeModelNotFoundMessage,
+	isAbCodeNotSubscribedError,
+	isAbCodeNotSubscribedMessage,
+	isAbCodeOrgIndividualInferenceSubscriptionError,
+	isAbCodeOrgIndividualInferenceSubscriptionMessage,
+	isAbCodePassLimitError,
+	isAbCodePassLimitMessage,
 } from "@ab-code/core";
 
-import { CLINE_PASS_CLOSED, getClineEnvironmentConfig } from "@ab-code/shared";
+import { AB_CODE_PASS_CLOSED, getAbCodeEnvironmentConfig } from "@ab-code/shared";
 import {
 	CHOOSE_ANOTHER_PROVIDER,
-	getClineProviderCapabilities,
+	getAbCodeProviderCapabilities,
 } from "./ab-code-provider-stage";
 
-export { getClineOrgIndividualInferenceSubscriptionMessage };
+export { getAbCodeOrgIndividualInferenceSubscriptionMessage };
 
 export function getCliSubscriptionUrl(): string {
 	return new URL(
 		`/dashboard/subscription?personal=true`,
-		getClineEnvironmentConfig().appBaseUrl,
+		getAbCodeEnvironmentConfig().appBaseUrl,
 	).toString();
 }
 
-export const CLI_CLINE_PASS_SUBSCRIBERS_ONLY_MESSAGE = `${CLINE_PASS_CLOSED} ${CHOOSE_ANOTHER_PROVIDER} to continue.`;
+export const CLI_AB_CODE_PASS_SUBSCRIBERS_ONLY_MESSAGE = `${AB_CODE_PASS_CLOSED} ${CHOOSE_ANOTHER_PROVIDER} to continue.`;
 
 export function getCliNotSubscribedMessage(
-	{ canPurchase } = getClineProviderCapabilities(),
+	{ canPurchase } = getAbCodeProviderCapabilities(),
 ): string {
-	if (!canPurchase) return CLI_CLINE_PASS_SUBSCRIBERS_ONLY_MESSAGE;
-	return `No access to ClinePass subscription models yet. Subscribe to ClinePass, the low cost open weights model coding plan: ${getCliSubscriptionUrl()}`;
+	if (!canPurchase) return CLI_AB_CODE_PASS_SUBSCRIBERS_ONLY_MESSAGE;
+	return `No access to AbCodePass subscription models yet. Subscribe to AbCodePass, the low cost open weights model coding plan: ${getCliSubscriptionUrl()}`;
 }
 
-export function getCliClinePassLimitMessage(message: string): string {
-	const detail = getClinePassLimitDetailMessage(message) ?? message.trim();
+export function getCliAbCodePassLimitMessage(message: string): string {
+	const detail = getAbCodePassLimitDetailMessage(message) ?? message.trim();
 	const lines = [
-		"ClinePass limit reached",
+		"AbCodePass limit reached",
 		detail,
 		"Switch to AB Code usage-based billing and retry with the AB Code provider.",
 		"Interactive CLI: open the model selector with /model, choose AB Code, then retry.",
@@ -50,23 +50,23 @@ export function getCliClinePassLimitMessage(message: string): string {
 	return lines.filter((line) => line.trim().length > 0).join("\n");
 }
 
-const CLINE_FREE_MODEL_PREFIX = "ab-code-free/";
-const CLINE_FREE_PROMOTION_ENDED_HEADER = "Free model promotion ended";
-const CLINE_FREE_MODEL_LIMIT_HEADER = "Daily free model limit reached";
+const AB_CODE_FREE_MODEL_PREFIX = "ab-code-free/";
+const AB_CODE_FREE_PROMOTION_ENDED_HEADER = "Free model promotion ended";
+const AB_CODE_FREE_MODEL_LIMIT_HEADER = "Daily free model limit reached";
 
-export function getCliClineFreePromotionEndedMessage(): string {
+export function getCliAbCodeFreePromotionEndedMessage(): string {
 	return [
-		CLINE_FREE_PROMOTION_ENDED_HEADER,
+		AB_CODE_FREE_PROMOTION_ENDED_HEADER,
 		"The free promotion for this model has ended and it is no longer available.",
 		"Select another model to continue.",
 		"Open the model selector with /model.",
 	].join("\n");
 }
 
-export function getCliClineFreeModelLimitMessage(message: string): string {
-	const resetTime = extractClineFreeModelLimitResetTime(message);
+export function getCliAbCodeFreeModelLimitMessage(message: string): string {
+	const resetTime = extractAbCodeFreeModelLimitResetTime(message);
 	return [
-		CLINE_FREE_MODEL_LIMIT_HEADER,
+		AB_CODE_FREE_MODEL_LIMIT_HEADER,
 		"You've reached today's free usage limit for this model.",
 		resetTime
 			? `Try again in ${resetTime} or select another model.`
@@ -76,85 +76,85 @@ export function getCliClineFreeModelLimitMessage(message: string): string {
 }
 
 export function getIndividualPlanFeatures(
-	plans: ClineSubscriptionPlan[],
+	plans: AbCodeSubscriptionPlan[],
 ): string[] {
 	const planWithFeatures = plans.find((plan) => plan.interval === "Monthly");
 
 	return planWithFeatures?.features?.included ?? [];
 }
 
-function isFormattedClinePassSubscriptionMessage(message: string): boolean {
+function isFormattedAbCodePassSubscriptionMessage(message: string): boolean {
 	const normalized = message.trim().toLowerCase();
 	return (
-		message.trim() === CLI_CLINE_PASS_SUBSCRIBERS_ONLY_MESSAGE ||
-		(normalized.includes("no access to clinepass subscription models yet") &&
-			normalized.includes("subscribe to clinepass"))
+		message.trim() === CLI_AB_CODE_PASS_SUBSCRIBERS_ONLY_MESSAGE ||
+		(normalized.includes("no access to abCodepass subscription models yet") &&
+			normalized.includes("subscribe to abCodepass"))
 	);
 }
 
-export function isClinePassSubscriptionError(error: unknown): boolean {
-	if (isClineNotSubscribedError(error)) {
+export function isAbCodePassSubscriptionError(error: unknown): boolean {
+	if (isAbCodeNotSubscribedError(error)) {
 		return true;
 	}
 	if (error instanceof Error) {
 		return (
-			error.name === "ClineNotSubscribedError" ||
-			isClineNotSubscribedMessage(error.message) ||
-			isFormattedClinePassSubscriptionMessage(error.message)
+			error.name === "AbCodeNotSubscribedError" ||
+			isAbCodeNotSubscribedMessage(error.message) ||
+			isFormattedAbCodePassSubscriptionMessage(error.message)
 		);
 	}
 	return (
 		typeof error === "string" &&
-		(isClineNotSubscribedMessage(error) ||
-			isFormattedClinePassSubscriptionMessage(error))
+		(isAbCodeNotSubscribedMessage(error) ||
+			isFormattedAbCodePassSubscriptionMessage(error))
 	);
 }
 
-export function isClineOrgIndividualInferenceSubscriptionErrorMessage(
+export function isAbCodeOrgIndividualInferenceSubscriptionErrorMessage(
 	error: unknown,
 ): boolean {
-	if (isClineOrgIndividualInferenceSubscriptionError(error)) {
+	if (isAbCodeOrgIndividualInferenceSubscriptionError(error)) {
 		return true;
 	}
 	if (error instanceof Error) {
 		return (
-			error.name === "ClineOrgIndividualInferenceSubscriptionError" ||
-			isClineOrgIndividualInferenceSubscriptionMessage(error.message) ||
-			error.message === getClineOrgIndividualInferenceSubscriptionMessage()
+			error.name === "AbCodeOrgIndividualInferenceSubscriptionError" ||
+			isAbCodeOrgIndividualInferenceSubscriptionMessage(error.message) ||
+			error.message === getAbCodeOrgIndividualInferenceSubscriptionMessage()
 		);
 	}
 	return (
 		typeof error === "string" &&
-		(isClineOrgIndividualInferenceSubscriptionMessage(error) ||
-			error === getClineOrgIndividualInferenceSubscriptionMessage())
+		(isAbCodeOrgIndividualInferenceSubscriptionMessage(error) ||
+			error === getAbCodeOrgIndividualInferenceSubscriptionMessage())
 	);
 }
 
-export function getClinePassLimitDetailMessage(
+export function getAbCodePassLimitDetailMessage(
 	error: unknown,
 ): string | undefined {
-	return extractClinePassLimitMessage(
+	return extractAbCodePassLimitMessage(
 		error instanceof Error ? error.message : String(error),
 	);
 }
 
-export function isClinePassLimitErrorMessage(error: unknown): boolean {
-	if (isClinePassLimitError(error)) {
+export function isAbCodePassLimitErrorMessage(error: unknown): boolean {
+	if (isAbCodePassLimitError(error)) {
 		return true;
 	}
 	if (error instanceof Error) {
 		return (
-			error.name === "ClinePassLimitError" ||
-			isClinePassLimitMessage(error.message)
+			error.name === "AbCodePassLimitError" ||
+			isAbCodePassLimitMessage(error.message)
 		);
 	}
-	return typeof error === "string" && isClinePassLimitMessage(error);
+	return typeof error === "string" && isAbCodePassLimitMessage(error);
 }
 
 // Detects that a deleted free model was requested: the backend answers "model
 // not found" once a free promotion ends and the ab-code-free/ model is removed.
 // The modelId gate keeps regular model-not-found errors on their generic path.
-export function isClineFreePromotionEndedErrorMessage(
+export function isAbCodeFreePromotionEndedErrorMessage(
 	error: unknown,
 	modelId?: string,
 ): boolean {
@@ -167,32 +167,32 @@ export function isClineFreePromotionEndedErrorMessage(
 	if (
 		message
 			.toLowerCase()
-			.includes(CLINE_FREE_PROMOTION_ENDED_HEADER.toLowerCase())
+			.includes(AB_CODE_FREE_PROMOTION_ENDED_HEADER.toLowerCase())
 	) {
 		return true;
 	}
-	if (!modelId?.startsWith(CLINE_FREE_MODEL_PREFIX)) {
+	if (!modelId?.startsWith(AB_CODE_FREE_MODEL_PREFIX)) {
 		return false;
 	}
-	return isClineModelNotFoundMessage(message);
+	return isAbCodeModelNotFoundMessage(message);
 }
 
-export function isClineFreeModelLimitErrorMessage(error: unknown): boolean {
-	if (isClineFreeModelLimitError(error)) {
+export function isAbCodeFreeModelLimitErrorMessage(error: unknown): boolean {
+	if (isAbCodeFreeModelLimitError(error)) {
 		return true;
 	}
 	if (error instanceof Error) {
 		return (
-			error.name === "ClineFreeModelLimitError" ||
-			isClineFreeModelLimitMessage(error.message)
+			error.name === "AbCodeFreeModelLimitError" ||
+			isAbCodeFreeModelLimitMessage(error.message)
 		);
 	}
 	return (
 		typeof error === "string" &&
 		(error
 			.toLowerCase()
-			.includes(CLINE_FREE_MODEL_LIMIT_HEADER.toLowerCase()) ||
-			isClineFreeModelLimitMessage(error))
+			.includes(AB_CODE_FREE_MODEL_LIMIT_HEADER.toLowerCase()) ||
+			isAbCodeFreeModelLimitMessage(error))
 	);
 }
 
@@ -200,24 +200,24 @@ export function formatCliErrorMessage(
 	error: unknown,
 	options?: { modelId?: string },
 ): string {
-	if (isClinePassSubscriptionError(error)) {
+	if (isAbCodePassSubscriptionError(error)) {
 		return getCliNotSubscribedMessage();
 	}
-	if (isClineOrgIndividualInferenceSubscriptionErrorMessage(error)) {
-		return getClineOrgIndividualInferenceSubscriptionMessage();
+	if (isAbCodeOrgIndividualInferenceSubscriptionErrorMessage(error)) {
+		return getAbCodeOrgIndividualInferenceSubscriptionMessage();
 	}
-	if (isClinePassLimitErrorMessage(error)) {
-		return getCliClinePassLimitMessage(
+	if (isAbCodePassLimitErrorMessage(error)) {
+		return getCliAbCodePassLimitMessage(
 			error instanceof Error ? error.message : String(error),
 		);
 	}
-	if (isClineFreeModelLimitErrorMessage(error)) {
-		return getCliClineFreeModelLimitMessage(
+	if (isAbCodeFreeModelLimitErrorMessage(error)) {
+		return getCliAbCodeFreeModelLimitMessage(
 			error instanceof Error ? error.message : String(error),
 		);
 	}
-	if (isClineFreePromotionEndedErrorMessage(error, options?.modelId)) {
-		return getCliClineFreePromotionEndedMessage();
+	if (isAbCodeFreePromotionEndedErrorMessage(error, options?.modelId)) {
+		return getCliAbCodeFreePromotionEndedMessage();
 	}
 	if (error instanceof Error) {
 		return error.message;

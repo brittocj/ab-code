@@ -1,4 +1,4 @@
-import { buildInviteUrl, resolveClineHubServerOptions } from "./options";
+import { buildInviteUrl, resolveAbCodeHubServerOptions } from "./options";
 
 function expectEqual<T>(actual: T, expected: T, label: string): void {
 	if (actual !== expected) {
@@ -17,15 +17,15 @@ function expectThrows(fn: () => unknown, label: string): void {
 	throw new Error(`${label}: expected an error`);
 }
 
-const defaults = resolveClineHubServerOptions({});
+const defaults = resolveAbCodeHubServerOptions({});
 expectEqual(defaults.host, "127.0.0.1", "default host");
 expectEqual(defaults.port, 8787, "default port");
 expectEqual(defaults.publicUrl, "http://127.0.0.1:8787", "default public URL");
 expectEqual(defaults.roomSecret, undefined, "default room secret");
 
-const lan = resolveClineHubServerOptions({
+const lan = resolveAbCodeHubServerOptions({
 	HOST: "0.0.0.0",
-	CLINE_HUB_DASHBOARD_PORT: "9000",
+	AB_CODE_HUB_DASHBOARD_PORT: "9000",
 	PUBLIC_URL: "https://example.ngrok-free.app/",
 	ROOM_SECRET: "invite-123",
 	WORKSPACE_ROOT: "/tmp/workspace",
@@ -41,9 +41,9 @@ expectEqual(
 	"invite URL",
 );
 
-const tailscale = resolveClineHubServerOptions({
+const tailscale = resolveAbCodeHubServerOptions({
 	HOST: "0.0.0.0",
-	CLINE_HUB_DASHBOARD_PORT: "8787",
+	AB_CODE_HUB_DASHBOARD_PORT: "8787",
 	PUBLIC_URL: "http://100.82.5.118",
 	ROOM_SECRET: "invite-123",
 });
@@ -59,15 +59,15 @@ expectEqual(
 );
 
 expectThrows(
-	() => resolveClineHubServerOptions({ HOST: "0.0.0.0" }),
+	() => resolveAbCodeHubServerOptions({ HOST: "0.0.0.0" }),
 	"non-local bind without ROOM_SECRET",
 );
 expectThrows(
-	() => resolveClineHubServerOptions({ CLINE_HUB_DASHBOARD_PORT: "70000" }),
+	() => resolveAbCodeHubServerOptions({ AB_CODE_HUB_DASHBOARD_PORT: "70000" }),
 	"invalid dashboard port",
 );
 expectThrows(
-	() => resolveClineHubServerOptions({ PUBLIC_URL: "ftp://example.test" }),
+	() => resolveAbCodeHubServerOptions({ PUBLIC_URL: "ftp://example.test" }),
 	"invalid PUBLIC_URL protocol",
 );
 

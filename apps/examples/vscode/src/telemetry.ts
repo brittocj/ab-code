@@ -4,13 +4,13 @@ import {
 	createConfiguredTelemetryHandle,
 } from "@ab-code/core";
 import {
-	createClineTelemetryServiceConfig,
-	createClineTelemetryServiceMetadata,
+	createAbCodeTelemetryServiceConfig,
+	createAbCodeTelemetryServiceMetadata,
 } from "@ab-code/shared";
 
 export interface VscodeTelemetryOptions {
 	extensionVersion: string;
-	clineType: string;
+	abCodeType: string;
 	platform: string;
 	platformVersion: string;
 	osType?: string;
@@ -36,10 +36,10 @@ export type VscodeTelemetryHandle = ConfiguredTelemetryHandle;
 export function createVscodeTelemetry(
 	options: VscodeTelemetryOptions,
 ): VscodeTelemetryHandle {
-	const config = createClineTelemetryServiceConfig({
-		metadata: createClineTelemetryServiceMetadata({
+	const config = createAbCodeTelemetryServiceConfig({
+		metadata: createAbCodeTelemetryServiceMetadata({
 			extension_version: options.extensionVersion,
-			cline_type: options.clineType,
+			abCode_type: options.abCodeType,
 			platform: options.platform,
 			platform_version: options.platformVersion,
 			os_type: options.osType ?? os.platform(),

@@ -1,7 +1,7 @@
 import { HeroUIProvider } from "@heroui/react"
 import { DEFAULT_AUTO_APPROVAL_SETTINGS } from "@shared/AutoApprovalSettings"
 import type { ApiConfiguration, ModelInfo } from "@shared/api"
-import type { ClineMessage, ClineSayTool } from "@shared/ExtensionMessage"
+import type { AbCodeMessage, AbCodeSayTool } from "@shared/ExtensionMessage"
 import type { HistoryItem } from "@shared/HistoryItem"
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import { useEffect, useMemo, useState } from "react"
@@ -139,11 +139,11 @@ const mockTaskHistory: HistoryItem[] = [
 
 const createMessage = (
 	minutesAgo: number,
-	type: ClineMessage["type"],
-	say: ClineMessage["say"],
+	type: AbCodeMessage["type"],
+	say: AbCodeMessage["say"],
 	text: string,
-	overrides: Partial<ClineMessage> = {},
-): ClineMessage => ({
+	overrides: Partial<AbCodeMessage> = {},
+): AbCodeMessage => ({
 	ts: Date.now() - minutesAgo * 60000,
 	type,
 	say,
@@ -153,9 +153,9 @@ const createMessage = (
 
 const createSayToolMessage = (
 	minutesAgo: number,
-	sayTool: ClineSayTool,
-	overrides: Partial<ClineMessage> = {},
-): ClineMessage => ({
+	sayTool: AbCodeSayTool,
+	overrides: Partial<AbCodeMessage> = {},
+): AbCodeMessage => ({
 	ts: Date.now() - minutesAgo * 60000,
 	type: "say",
 	say: "tool",
@@ -183,7 +183,7 @@ const createApiReqMessage = (minutesAgo: number, request: string, metrics: any =
 		}),
 	)
 
-const mockActiveMessages: ClineMessage[] = [
+const mockActiveMessages: AbCodeMessage[] = [
 	createMessage(5, "say", "task", "Help me create a responsive navigation component for a React application"),
 	createApiReqMessage(4.9, "Initial analysis request"),
 	createMessage(
@@ -219,7 +219,7 @@ const mockActiveMessages: ClineMessage[] = [
 	),
 ]
 
-const mockStreamingMessages: ClineMessage[] = [
+const mockStreamingMessages: AbCodeMessage[] = [
 	...mockActiveMessages,
 	createMessage(
 		0.17,
@@ -250,7 +250,7 @@ const createMockState = (overrides: any = {}) => ({
 	version: "0.0.1-stories",
 	welcomeViewCompleted: true,
 	showWelcome: false,
-	clineMessages: mockActiveMessages,
+	abCodeMessages: mockActiveMessages,
 	taskHistory: mockTaskHistory,
 	apiConfiguration: mockApiConfiguration,
 	openRouterModels: STORYBOOK_OPENROUTER_MODELS,
@@ -275,7 +275,7 @@ const createStoryDecorator =
 	}
 
 export const Welcome: Story = {
-	decorators: [createStoryDecorator({ welcomeViewCompleted: false, showWelcome: true, clineMessages: [] })],
+	decorators: [createStoryDecorator({ welcomeViewCompleted: false, showWelcome: true, abCodeMessages: [] })],
 	parameters: {
 		docs: {
 			description: {
@@ -303,7 +303,7 @@ export const Onboarding: Story = {
 		createStoryDecorator({
 			welcomeViewCompleted: false,
 			showWelcome: true,
-			clineMessages: [],
+			abCodeMessages: [],
 		}),
 	],
 	parameters: {
@@ -380,7 +380,7 @@ export const Onboarding: Story = {
 }
 
 export const EmptyState: Story = {
-	decorators: [createStoryDecorator({ clineMessages: [], taskHistory: [], isNewUser: true, showAnnouncement: true })],
+	decorators: [createStoryDecorator({ abCodeMessages: [], taskHistory: [], isNewUser: true, showAnnouncement: true })],
 	parameters: {
 		docs: {
 			description: {
@@ -392,7 +392,7 @@ export const EmptyState: Story = {
 
 export const ReturnUser: Story = {
 	decorators: [
-		createStoryDecorator({ clineMessages: [], taskHistory: mockTaskHistory, isNewUser: true, showAnnouncement: false }),
+		createStoryDecorator({ abCodeMessages: [], taskHistory: mockTaskHistory, isNewUser: true, showAnnouncement: false }),
 	],
 	parameters: {
 		docs: {
@@ -415,7 +415,7 @@ export const ActiveConversation: Story = {
 }
 
 export const StreamingResponse: Story = {
-	decorators: [createStoryDecorator({ clineMessages: mockStreamingMessages })],
+	decorators: [createStoryDecorator({ abCodeMessages: mockStreamingMessages })],
 	parameters: {
 		docs: {
 			description: {
@@ -425,7 +425,7 @@ export const StreamingResponse: Story = {
 	},
 }
 
-const createLongMessages = (): ClineMessage[] => [
+const createLongMessages = (): AbCodeMessage[] => [
 	createMessage(30, "say", "task", "Help me build a complete e-commerce application with React, Node.js, and MongoDB"),
 	createMessage(
 		29.7,
@@ -480,7 +480,7 @@ const createLongMessages = (): ClineMessage[] => [
 ]
 
 export const LongConversation: Story = {
-	decorators: [createStoryDecorator({ clineMessages: createLongMessages() })],
+	decorators: [createStoryDecorator({ abCodeMessages: createLongMessages() })],
 	parameters: {
 		docs: {
 			description: {
@@ -526,7 +526,7 @@ const createAskMessage = (type: string, text: string, streamingFailedMessage?: s
 })
 
 export const ErrorState: Story = {
-	decorators: [createStoryDecorator({ clineMessages: createErrorMessages() })],
+	decorators: [createStoryDecorator({ abCodeMessages: createErrorMessages() })],
 	parameters: {
 		docs: {
 			description: {
@@ -573,7 +573,7 @@ const createPlanModeMessages = () => [
 export const PlanMode: Story = {
 	decorators: [
 		createStoryDecorator({
-			clineMessages: createPlanModeMessages(),
+			abCodeMessages: createPlanModeMessages(),
 			apiConfiguration: mockApiConfigurationPlan,
 			mode: "plan" as const,
 		}),
@@ -613,7 +613,7 @@ const createBrowserMessages = () => [
 ]
 
 export const BrowserAutomation: Story = {
-	decorators: [createStoryDecorator({ clineMessages: createBrowserMessages() })],
+	decorators: [createStoryDecorator({ abCodeMessages: createBrowserMessages() })],
 	parameters: {
 		docs: {
 			description: {
@@ -631,7 +631,7 @@ const createToolApprovalMessages = () => [
 ]
 
 export const ToolApproval: Story = {
-	decorators: [createStoryDecorator({ clineMessages: createToolApprovalMessages() })],
+	decorators: [createStoryDecorator({ abCodeMessages: createToolApprovalMessages() })],
 	parameters: {
 		docs: {
 			description: {
@@ -644,7 +644,7 @@ export const ToolApproval: Story = {
 export const ToolSave: Story = {
 	decorators: [
 		createStoryDecorator({
-			clineMessages: [
+			abCodeMessages: [
 				createMessage(5, "say", "task", "Update the README file with new instructions"),
 				createMessage(4.7, "say", "text", "I'll update your README file with the new instructions."),
 				createAskMessage("tool", JSON.stringify({ tool: "editedExistingFile", path: "README.md" })),
@@ -670,7 +670,7 @@ const quickStory = (
 ): Story => ({
 	decorators: [
 		createStoryDecorator({
-			clineMessages: [
+			abCodeMessages: [
 				...createLongMessages(),
 				createMessage(6, "say", "task", `Help with ${name.toLowerCase()}`),
 				createMessage(5, "say", "reasoning", `Thinking about helping user with ${name.toLowerCase()}`),
@@ -692,7 +692,7 @@ export const CommandExecution: Story = quickStory(
 export const CommandOutput: Story = {
 	decorators: [
 		createStoryDecorator({
-			clineMessages: [
+			abCodeMessages: [
 				createAskMessage("command", "npm install"),
 				createAskMessage("command_output", "Installing packages... This may take a few minutes."),
 			],
@@ -759,7 +759,7 @@ export const NewTaskWithContext = quickStory(
 export const ApiRequestActive: Story = {
 	decorators: [
 		createStoryDecorator({
-			clineMessages: [
+			abCodeMessages: [
 				createMessage(5, "say", "text", "Processing your request...", { partial: true }),
 				createApiReqMessage(4.7, "Making API request to generate response", { partial: true }),
 			],
@@ -798,7 +798,7 @@ export const ResumeCompletedTask = quickStory(
 export const ShellIntegrationWarningWithSuggestion: Story = {
 	decorators: [
 		createStoryDecorator({
-			clineMessages: [
+			abCodeMessages: [
 				createMessage(5, "say", "task", "Run a command"),
 				createMessage(4.7, "say", "text", "I'll run the command for you."),
 				createMessage(4.5, "say", "shell_integration_warning_with_suggestion", ""),
@@ -818,7 +818,7 @@ export const ShellIntegrationWarningWithSuggestion: Story = {
 export const ShellIntegrationWarningBackgroundEnabled: Story = {
 	decorators: [
 		createStoryDecorator({
-			clineMessages: [
+			abCodeMessages: [
 				createMessage(5, "say", "task", "Run a command"),
 				createMessage(4.7, "say", "text", "I'll run the command for you."),
 				createMessage(4.5, "say", "shell_integration_warning_with_suggestion", ""),
@@ -838,7 +838,7 @@ export const ShellIntegrationWarningBackgroundEnabled: Story = {
 export const ShellIntegrationWarning: Story = {
 	decorators: [
 		createStoryDecorator({
-			clineMessages: [
+			abCodeMessages: [
 				createMessage(5, "say", "task", "Run a command"),
 				createMessage(4.7, "say", "text", "I'll run the command for you."),
 				createMessage(4.5, "say", "shell_integration_warning", ""),
@@ -902,7 +902,7 @@ const createNewFormatMultiFileMessages = () => [
 ]
 
 export const DiffEditNewFormat: Story = {
-	decorators: [createStoryDecorator({ backgroundEditEnabled: true, clineMessages: createNewFormatMultiFileMessages() })],
+	decorators: [createStoryDecorator({ backgroundEditEnabled: true, abCodeMessages: createNewFormatMultiFileMessages() })],
 	parameters: {
 		docs: {
 			description: {
@@ -915,11 +915,11 @@ export const DiffEditNewFormat: Story = {
 export const DiffEditNewFormatStreaming: Story = {
 	decorators: [
 		(Story) => {
-			const [messages, setMessages] = useState<ClineMessage[]>([
+			const [messages, setMessages] = useState<AbCodeMessage[]>([
 				createMessage(5, "say", "task", "Add TypeScript types to the user module"),
 				createMessage(4.7, "say", "text", "I'll add TypeScript types to improve type safety."),
 			])
-			const mockState = useMemo(() => createMockState({ backgroundEditEnabled: true, clineMessages: messages }), [messages])
+			const mockState = useMemo(() => createMockState({ backgroundEditEnabled: true, abCodeMessages: messages }), [messages])
 
 			useEffect(() => {
 				// Simulate streaming: progressively add more content
@@ -946,7 +946,7 @@ export const DiffEditNewFormatStreaming: Story = {
 
 				// Add initial partial message
 				const timer1 = setTimeout(() => {
-					setMessages((prev: ClineMessage[]) => [
+					setMessages((prev: AbCodeMessage[]) => [
 						...prev,
 						createSayToolMessage(
 							4.3,
@@ -962,7 +962,7 @@ export const DiffEditNewFormatStreaming: Story = {
 
 				// Add more content
 				const timer2 = setTimeout(() => {
-					setMessages((prev: ClineMessage[]) => {
+					setMessages((prev: AbCodeMessage[]) => {
 						const updated = [...prev]
 						updated[updated.length - 1] = createSayToolMessage(
 							4.3,
@@ -979,7 +979,7 @@ export const DiffEditNewFormatStreaming: Story = {
 
 				// Complete the patch
 				const timer3 = setTimeout(() => {
-					setMessages((prev: ClineMessage[]) => {
+					setMessages((prev: AbCodeMessage[]) => {
 						const updated = [...prev]
 						updated[updated.length - 1] = createSayToolMessage(
 							4.3,
@@ -1042,7 +1042,7 @@ function validateEmail(email: string): boolean {
 ]
 
 export const DiffEditReplaceDiffFormat: Story = {
-	decorators: [createStoryDecorator({ backgroundEditEnabled: true, clineMessages: createReplaceDiffFormatPatchMessages() })],
+	decorators: [createStoryDecorator({ backgroundEditEnabled: true, abCodeMessages: createReplaceDiffFormatPatchMessages() })],
 	parameters: {
 		docs: {
 			description: {
@@ -1055,11 +1055,11 @@ export const DiffEditReplaceDiffFormat: Story = {
 export const DiffEditReplaceDiffFormatStreaming: Story = {
 	decorators: [
 		(Story) => {
-			const [messages, setMessages] = useState<ClineMessage[]>([
+			const [messages, setMessages] = useState<AbCodeMessage[]>([
 				createMessage(5, "say", "task", "Update error handling"),
 				createMessage(4.7, "say", "text", "I'll improve the error handling in the API client."),
 			])
-			const mockState = useMemo(() => createMockState({ backgroundEditEnabled: true, clineMessages: messages }), [messages])
+			const mockState = useMemo(() => createMockState({ backgroundEditEnabled: true, abCodeMessages: messages }), [messages])
 
 			useEffect(() => {
 				const completePatch = `------- SEARCH
@@ -1091,7 +1091,7 @@ try {
 						return
 					}
 
-					setMessages((prev: ClineMessage[]) => {
+					setMessages((prev: AbCodeMessage[]) => {
 						const updated = [...prev]
 						updated[updated.length - 1] = createSayToolMessage(
 							4.3,
@@ -1177,7 +1177,7 @@ async function login(username: string, password: string): Promise<AuthResult> {
 ]
 
 export const DiffEditMixedFormats: Story = {
-	decorators: [createStoryDecorator({ clineMessages: createMixedFormatMessages() })],
+	decorators: [createStoryDecorator({ abCodeMessages: createMixedFormatMessages() })],
 	parameters: {
 		docs: {
 			description: {

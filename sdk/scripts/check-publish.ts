@@ -133,9 +133,9 @@ async function main(): Promise<number> {
 		`\nFound ${published.length} published package(s): ${published.map((pkg) => pkg.name).join(", ")}\n`,
 	);
 
-	const testDir = await mkdtemp(join(tmpdir(), "cline-pkg-verify-"));
-	const packDir = await mkdtemp(join(tmpdir(), "cline-pkg-packs-"));
-	const bunCacheDir = await mkdtemp(join(tmpdir(), "cline-pkg-bun-cache-"));
+	const testDir = await mkdtemp(join(tmpdir(), "abCode-pkg-verify-"));
+	const packDir = await mkdtemp(join(tmpdir(), "abCode-pkg-packs-"));
+	const bunCacheDir = await mkdtemp(join(tmpdir(), "abCode-pkg-bun-cache-"));
 	const tarballs: { name: string; tarball: string }[] = [];
 	const packedManifests = new Map<string, PackedManifest>();
 
@@ -204,7 +204,7 @@ async function main(): Promise<number> {
 			tarballs.map((entry) => [entry.name, `file:${entry.tarball}`]),
 		);
 		const testPkg = {
-			name: "cline-pkg-verify",
+			name: "abCode-pkg-verify",
 			private: true,
 			type: "module",
 			dependencies: tarballDependencies,
@@ -286,8 +286,8 @@ async function main(): Promise<number> {
 					`import { join } from "node:path";`,
 					`try {`,
 					`  const root = await import("@ab-code/core");`,
-					`  if (typeof root.ClineCore?.create !== "function") {`,
-					`    console.error("  FAIL @ab-code/core: root export is missing ClineCore.create");`,
+					`  if (typeof root.AbCodeCore?.create !== "function") {`,
+					`    console.error("  FAIL @ab-code/core: root export is missing AbCodeCore.create");`,
 					`    process.exit(1);`,
 					`  }`,
 					`} catch (error) {`,

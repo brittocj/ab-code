@@ -1,16 +1,16 @@
 import {
-	buildClineClientHeaders,
-	GENERATED_CLINE_RECOMMENDED_MODELS,
+	buildAbCodeClientHeaders,
+	GENERATED_AB_CODE_RECOMMENDED_MODELS,
 	getGeneratedProviderModels,
 	VERCEL_OPENROUTER_MODEL_ID_ALIAS_RULES,
 } from "@ab-code/llms";
 import type {
-	ClineRecommendedModel,
-	ClineRecommendedModelsData,
+	AbCodeRecommendedModel,
+	AbCodeRecommendedModelsData,
 } from "@ab-code/shared";
 import {
-	CLINE_DEFAULT_MODEL_ID,
-	getClineEnvironmentConfig,
+	AB_CODE_DEFAULT_MODEL_ID,
+	getAbCodeEnvironmentConfig,
 	type ProviderModel,
 	type ProviderModelFeaturedTier,
 } from "@ab-code/shared";
@@ -19,13 +19,13 @@ import { getLiveModelsCatalog } from "./provider-defaults";
 import type { ModelInfo } from "./provider-settings";
 
 export type {
-	ClineRecommendedModel,
-	ClineRecommendedModelsData,
+	AbCodeRecommendedModel,
+	AbCodeRecommendedModelsData,
 } from "@ab-code/shared";
 
 type ModelsCatalog = Record<string, Record<string, ModelInfo>>;
 
-export interface FetchClineRecommendedModelsOptions {
+export interface FetchAbCodeRecommendedModelsOptions {
 	baseUrl?: string;
 	fetchImpl?: typeof fetch;
 	providerSettingsManager?: Pick<
@@ -42,37 +42,37 @@ export interface FetchClineRecommendedModelsOptions {
 
 const DEFAULT_REQUEST_TIMEOUT_MS = 5_000;
 
-export const FALLBACK_CLINE_RECOMMENDED_MODELS: ClineRecommendedModelsData =
+export const FALLBACK_AB_CODE_RECOMMENDED_MODELS: AbCodeRecommendedModelsData =
 	resolveCatalogDisplayNames(
-		normalizeResponse(GENERATED_CLINE_RECOMMENDED_MODELS) ?? {
+		normalizeResponse(GENERATED_AB_CODE_RECOMMENDED_MODELS) ?? {
 			recommended: [],
 			free: [],
-			clinePass: [],
+			abCodePass: [],
 		},
 		getGeneratedProviderModels(),
 	);
 
 function cloneRecommendedModels(
-	data: ClineRecommendedModelsData,
-): ClineRecommendedModelsData {
+	data: AbCodeRecommendedModelsData,
+): AbCodeRecommendedModelsData {
 	return {
 		recommended: data.recommended.map((model) => ({
 			...model,
 			tags: [...model.tags],
 		})),
 		free: data.free.map((model) => ({ ...model, tags: [...model.tags] })),
-		clinePass: data.clinePass.map((model) => ({
+		abCodePass: data.abCodePass.map((model) => ({
 			...model,
 			tags: [...model.tags],
 		})),
-		clineCloud: data.clineCloud?.map((model) => ({
+		abCodeCloud: data.abCodeCloud?.map((model) => ({
 			...model,
 			tags: [...model.tags],
 		})),
 	};
 }
 
-function normalizeModel(raw: unknown): ClineRecommendedModel | null {
+function normalizeModel(raw: unknown): AbCodeRecommendedModel | null {
 	if (!raw || typeof raw !== "object") return null;
 	const data = raw as Record<string, unknown>;
 	if (typeof data.id !== "string" || data.id.length === 0) return null;
@@ -89,44 +89,44 @@ function normalizeModel(raw: unknown): ClineRecommendedModel | null {
 	};
 }
 
-function normalizeResponse(raw: unknown): ClineRecommendedModelsData | null {
+function normalizeResponse(raw: unknown): AbCodeRecommendedModelsData | null {
 	if (!raw || typeof raw !== "object") return null;
 	const data = raw as Record<string, unknown>;
 	const recommendedRaw = Array.isArray(data.recommended)
 		? data.recommended
 		: [];
 	const freeRaw = Array.isArray(data.free) ? data.free : [];
-	const clinePassRaw = Array.isArray(data.clinePass) ? data.clinePass : [];
+	const abCodePassRaw = Array.isArray(data.abCodePass) ? data.abCodePass : [];
 	const recommended = recommendedRaw
 		.map(normalizeModel)
-		.filter((model): model is ClineRecommendedModel => model !== null);
+		.filter((model): model is AbCodeRecommendedModel => model !== null);
 	const free = freeRaw
 		.map(normalizeModel)
-		.filter((model): model is ClineRecommendedModel => model !== null);
-	const clinePass = clinePassRaw
+		.filter((model): model is AbCodeRecommendedModel => model !== null);
+	const abCodePass = abCodePassRaw
 		.map(normalizeModel)
-		.filter((model): model is ClineRecommendedModel => model !== null);
-	const clineCloud = (Array.isArray(data.clineCloud) ? data.clineCloud : [])
+		.filter((model): model is AbCodeRecommendedModel => model !== null);
+	const abCodeCloud = (Array.isArray(data.abCodeCloud) ? data.abCodeCloud : [])
 		.map(normalizeModel)
-		.filter((model): model is ClineRecommendedModel => model !== null);
-	if (recommended.length === 0 && free.length === 0 && clinePass.length === 0) {
+		.filter((model): model is AbCodeRecommendedModel => model !== null);
+	if (recommended.length === 0 && free.length === 0 && abCodePass.length === 0) {
 		return null;
 	}
 
-	return { recommended, free, clinePass, clineCloud };
+	return { recommended, free, abCodePass, abCodeCloud };
 }
 
 function getConfiguredApiBaseUrl(
-	options: FetchClineRecommendedModelsOptions,
+	options: FetchAbCodeRecommendedModelsOptions,
 ): string {
 	const explicitBaseUrl = options.baseUrl?.trim();
 	if (explicitBaseUrl) return explicitBaseUrl;
 
-	const fallbackBaseUrl = getClineEnvironmentConfig().apiBaseUrl;
+	const fallbackBaseUrl = getAbCodeEnvironmentConfig().apiBaseUrl;
 	try {
 		const manager =
 			options.providerSettingsManager ?? new ProviderSettingsManager();
-		const settings = manager.getProviderSettings("cline");
+		const settings = manager.getProviderSettings("abCode");
 		return settings?.baseUrl?.trim() || fallbackBaseUrl;
 	} catch {
 		return fallbackBaseUrl;
@@ -176,7 +176,7 @@ function catalogLookupIds(modelId: string): string[] {
 }
 
 function resolveEntryDisplayName(
-	entry: ClineRecommendedModel,
+	entry: AbCodeRecommendedModel,
 	catalogs: Array<Record<string, ModelInfo> | undefined>,
 ): string {
 	for (const catalog of catalogs) {
@@ -225,20 +225,20 @@ async function loadCatalogWithTimeout(
  * name, id slug.
  */
 async function resolveDisplayNames(
-	data: ClineRecommendedModelsData,
+	data: AbCodeRecommendedModelsData,
 	catalogLoader: () => Promise<ModelsCatalog>,
 	timeoutMs: number,
-): Promise<ClineRecommendedModelsData> {
+): Promise<AbCodeRecommendedModelsData> {
 	const catalog = await loadCatalogWithTimeout(catalogLoader, timeoutMs);
 	return resolveCatalogDisplayNames(data, catalog);
 }
 
 function resolveCatalogDisplayNames(
-	data: ClineRecommendedModelsData,
+	data: AbCodeRecommendedModelsData,
 	catalog: ModelsCatalog | undefined,
-): ClineRecommendedModelsData {
+): AbCodeRecommendedModelsData {
 	const withNames = (
-		models: ClineRecommendedModel[],
+		models: AbCodeRecommendedModel[],
 		catalogs: Array<Record<string, ModelInfo> | undefined>,
 	) =>
 		models.map((model) => ({
@@ -248,15 +248,15 @@ function resolveCatalogDisplayNames(
 
 	return {
 		recommended: withNames(data.recommended, [catalog?.openrouter]),
-		free: withNames(data.free, [catalog?.cline, catalog?.openrouter]),
-		clinePass: withNames(data.clinePass, [catalog?.["cline-pass"]]),
-		clineCloud: data.clineCloud && withNames(data.clineCloud, [catalog?.cline]),
+		free: withNames(data.free, [catalog?.abCode, catalog?.openrouter]),
+		abCodePass: withNames(data.abCodePass, [catalog?.["abCode-pass"]]),
+		abCodeCloud: data.abCodeCloud && withNames(data.abCodeCloud, [catalog?.abCode]),
 	};
 }
 
-export async function fetchClineRecommendedModels(
-	options: FetchClineRecommendedModelsOptions = {},
-): Promise<ClineRecommendedModelsData> {
+export async function fetchAbCodeRecommendedModels(
+	options: FetchAbCodeRecommendedModelsOptions = {},
+): Promise<AbCodeRecommendedModelsData> {
 	const timeoutMs = options.timeoutMs ?? DEFAULT_REQUEST_TIMEOUT_MS;
 	// The feed request and the catalog lookup share one deadline so a slow
 	// endpoint plus a cold catalog cannot stack two full timeout windows. An
@@ -268,9 +268,9 @@ export async function fetchClineRecommendedModels(
 		const fetchImpl = options.fetchImpl ?? fetch;
 		const resp = await fetchWithTimeout(
 			fetchImpl,
-			`${base}/api/v1/ai/cline/recommended-models`,
+			`${base}/api/v1/ai/abCode/recommended-models`,
 			timeoutMs,
-			buildClineClientHeaders(),
+			buildAbCodeClientHeaders(),
 		);
 		if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
 		const json: unknown = await resp.json();
@@ -288,31 +288,31 @@ export async function fetchClineRecommendedModels(
 
 	// The bundled fallback already carries display names; it is intentionally
 	// returned as-is so callers can detect it by equality with
-	// FALLBACK_CLINE_RECOMMENDED_MODELS (e.g. to avoid caching a transient
+	// FALLBACK_AB_CODE_RECOMMENDED_MODELS (e.g. to avoid caching a transient
 	// failure).
-	return cloneRecommendedModels(FALLBACK_CLINE_RECOMMENDED_MODELS);
+	return cloneRecommendedModels(FALLBACK_AB_CODE_RECOMMENDED_MODELS);
 }
 
 const FEED_CACHE_TTL_MS = 5 * 60_000;
 
 let feedCache: {
-	data: ClineRecommendedModelsData;
+	data: AbCodeRecommendedModelsData;
 	expiresAt: number;
 } | null = null;
-let feedInFlight: Promise<ClineRecommendedModelsData> | null = null;
+let feedInFlight: Promise<AbCodeRecommendedModelsData> | null = null;
 let feedGeneration = 0;
 
 /**
- * `fetchClineRecommendedModels` with a shared in-memory cache, for callers on
+ * `fetchAbCodeRecommendedModels` with a shared in-memory cache, for callers on
  * the model-list path (every picker open) where a per-call network round-trip
  * — or its 5s offline timeout — is unacceptable. The bundled offline fallback
  * is cached too: paying the timeout once per TTL beats paying it on every
  * model list while offline, and a recovered network is picked up within the
  * TTL.
  */
-export async function getCachedClineRecommendedModels(
-	options: FetchClineRecommendedModelsOptions = {},
-): Promise<ClineRecommendedModelsData> {
+export async function getCachedAbCodeRecommendedModels(
+	options: FetchAbCodeRecommendedModelsOptions = {},
+): Promise<AbCodeRecommendedModelsData> {
 	if (feedCache && feedCache.expiresAt > Date.now()) {
 		return cloneRecommendedModels(feedCache.data);
 	}
@@ -323,7 +323,7 @@ export async function getCachedClineRecommendedModels(
 	// generation check their completion would repopulate the cache the reset
 	// just cleared (test pollution; stale data after an intentional reset).
 	const generation = feedGeneration;
-	const request = fetchClineRecommendedModels(options)
+	const request = fetchAbCodeRecommendedModels(options)
 		.then((data) => {
 			if (generation === feedGeneration) {
 				feedCache = { data, expiresAt: Date.now() + FEED_CACHE_TTL_MS };
@@ -344,33 +344,33 @@ export async function getCachedClineRecommendedModels(
  * fresh, otherwise the bundled fallback. For callers that build model lists
  * eagerly and must not wait on the network (the provider catalog at startup),
  * so even a cold boot renders tiered sections instead of a flat list. The
- * async `getCachedClineRecommendedModels` path refreshes the cache, after
+ * async `getCachedAbCodeRecommendedModels` path refreshes the cache, after
  * which peeks serve live data for the TTL.
  */
-export function peekClineRecommendedModels(): ClineRecommendedModelsData {
+export function peekAbCodeRecommendedModels(): AbCodeRecommendedModelsData {
 	if (feedCache && feedCache.expiresAt > Date.now()) {
 		return cloneRecommendedModels(feedCache.data);
 	}
-	return cloneRecommendedModels(FALLBACK_CLINE_RECOMMENDED_MODELS);
+	return cloneRecommendedModels(FALLBACK_AB_CODE_RECOMMENDED_MODELS);
 }
 
 /**
- * Default model for a Cline user with no saved choice: the first free model
- * from the live feed, else the first bundled free model, else the Cline
+ * Default model for a AbCode user with no saved choice: the first free model
+ * from the live feed, else the first bundled free model, else the AbCode
  * default. The fetch already falls back to the bundled list when offline.
  */
-export async function resolveClineDefaultModelId(
-	options: FetchClineRecommendedModelsOptions = {},
+export async function resolveAbCodeDefaultModelId(
+	options: FetchAbCodeRecommendedModelsOptions = {},
 ): Promise<string> {
-	const live = await getCachedClineRecommendedModels(options);
+	const live = await getCachedAbCodeRecommendedModels(options);
 	return (
 		live.free[0]?.id ??
-		FALLBACK_CLINE_RECOMMENDED_MODELS.free[0]?.id ??
-		CLINE_DEFAULT_MODEL_ID
+		FALLBACK_AB_CODE_RECOMMENDED_MODELS.free[0]?.id ??
+		AB_CODE_DEFAULT_MODEL_ID
 	);
 }
 
-export function resetClineRecommendedModelsCacheForTests(): void {
+export function resetAbCodeRecommendedModelsCacheForTests(): void {
 	feedGeneration += 1;
 	feedCache = null;
 	feedInFlight = null;
@@ -380,17 +380,17 @@ const FEATURED_TIER_BUCKETS: Record<
 	string,
 	Array<{
 		tier: ProviderModelFeaturedTier;
-		select: (data: ClineRecommendedModelsData) => ClineRecommendedModel[];
+		select: (data: AbCodeRecommendedModelsData) => AbCodeRecommendedModel[];
 	}>
 > = {
-	cline: [
+	abCode: [
 		{ tier: "recommended", select: (data) => data.recommended },
 		{ tier: "free", select: (data) => data.free },
 	],
-	// ClinePass surfaces its subscription models plus the free models (both
-	// ride the same Cline API; free models bill $0 outside the quota).
-	"cline-pass": [
-		{ tier: "subscribed", select: (data) => data.clinePass },
+	// AbCodePass surfaces its subscription models plus the free models (both
+	// ride the same AbCode API; free models bill $0 outside the quota).
+	"abCode-pass": [
+		{ tier: "subscribed", select: (data) => data.abCodePass },
 		{ tier: "free", select: (data) => data.free },
 	],
 };
@@ -407,21 +407,21 @@ export function idSlug(modelId: string): string {
  * differently from the catalog), with a fallback on the id's slug after "/"
  * when that slug is unambiguous — the feed and the catalog can carry
  * different vendor prefixes for the same model (`kwaipilot/kat-coder-pro`
- * vs `cline-free/kat-coder-pro`), most visibly when the bundled fallback
+ * vs `abCode-free/kat-coder-pro`), most visibly when the bundled fallback
  * feed is stamped against a live-fetched catalog. Models the feed does not
  * mention are returned unchanged; unknown providers pass through untouched.
  */
-export function applyClineFeaturedModels(
+export function applyAbCodeFeaturedModels(
 	providerId: string,
 	models: ProviderModel[],
-	data: ClineRecommendedModelsData,
+	data: AbCodeRecommendedModelsData,
 ): ProviderModel[] {
 	const buckets = FEATURED_TIER_BUCKETS[providerId];
 	if (!buckets) {
 		return models;
 	}
 	type FeaturedMatch = {
-		entry: ClineRecommendedModel;
+		entry: AbCodeRecommendedModel;
 		tier: ProviderModelFeaturedTier;
 		rank: number;
 	};
@@ -453,7 +453,7 @@ export function applyClineFeaturedModels(
 	// that matched a catalog model exactly (or via alias) is consumed, and a
 	// remaining entry stamps at most one slug-matched model — otherwise a
 	// catalog carrying both spellings (`kwaipilot/x` from OpenRouter plus
-	// `cline-free/x` from the free overlay) would render the model twice
+	// `abCode-free/x` from the free overlay) would render the model twice
 	// inside its tier.
 	const matchedEntryIds = new Set<string>();
 	for (const model of models) {

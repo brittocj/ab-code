@@ -1,14 +1,14 @@
 import { describe, expect, it } from "vitest";
 import {
-	CLINE_PROVIDER_REMOVED_MESSAGE,
-	clineProviderRemovedMessage,
+	AB_CODE_PROVIDER_REMOVED_MESSAGE,
+	abCodeProviderRemovedMessage,
 } from "./ab-code-provider-stage";
 import {
-	CLINE_CREDIT_PURCHASES_ENDED_HINT,
-	CLINE_PASS_SUBSCRIBERS_ONLY_MESSAGE,
+	AB_CODE_CREDIT_PURCHASES_ENDED_HINT,
+	AB_CODE_PASS_SUBSCRIBERS_ONLY_MESSAGE,
 	formatRunError,
 	needsAnotherProvider,
-	withoutClinePassOffer,
+	withoutAbCodePassOffer,
 } from "./run-error";
 
 describe("formatRunError", () => {
@@ -50,51 +50,51 @@ it("uses neutral guidance when restored errors have no auth metadata", () => {
 	expect(formatRunError(text, "claude-code")).toBe(text);
 });
 
-describe("ClinePass offer once purchases stop", () => {
+describe("AbCodePass offer once purchases stop", () => {
 	const sdkError =
-		"No access to ClinePass subscription models yet. Subscribe to ClinePass, the low cost open weights model coding plan: https://app.ab-code.bot/dashboard/subscription?personal=true";
+		"No access to AbCodePass subscription models yet. Subscribe to AbCodePass, the low cost open weights model coding plan: https://app.ab-code.bot/dashboard/subscription?personal=true";
 	it("keeps the subscribe text while purchases are open", () => {
 		expect(formatRunError(sdkError, "ab-code-pass")).toContain("Subscribe");
 	});
 	it("replaces it with no link once purchases stop", () => {
 		const text = formatRunError(sdkError, "ab-code-pass", undefined, false);
 		expect(text).toBe(
-			"ClinePass is no longer accepting new subscribers. Choose another provider to continue.",
+			"AbCodePass is no longer accepting new subscribers. Choose another provider to continue.",
 		);
-		expect(text).toBe(CLINE_PASS_SUBSCRIBERS_ONLY_MESSAGE);
-		expect(withoutClinePassOffer(sdkError, false)).toBe(text);
+		expect(text).toBe(AB_CODE_PASS_SUBSCRIBERS_ONLY_MESSAGE);
+		expect(withoutAbCodePassOffer(sdkError, false)).toBe(text);
 		expect(needsAnotherProvider(text)).toBe(true);
 	});
 	it("leaves other errors unchanged", () => {
-		expect(withoutClinePassOffer("Unauthorized", false)).toBe("Unauthorized");
+		expect(withoutAbCodePassOffer("Unauthorized", false)).toBe("Unauthorized");
 	});
 });
 
 describe("AB Code provider stage errors", () => {
 	it("shows the removed block as guidance, without the failure prefix", () => {
-		expect(CLINE_PROVIDER_REMOVED_MESSAGE).toBe(
-			"AB Code credits and ClinePass ended on January 15, 2027. Choose another provider to continue. Your conversations and settings are not affected.",
+		expect(AB_CODE_PROVIDER_REMOVED_MESSAGE).toBe(
+			"AB Code credits and AbCodePass ended on January 15, 2027. Choose another provider to continue. Your conversations and settings are not affected.",
 		);
 		for (const detail of [
-			CLINE_PROVIDER_REMOVED_MESSAGE,
-			`The run failed: ${CLINE_PROVIDER_REMOVED_MESSAGE}`,
+			AB_CODE_PROVIDER_REMOVED_MESSAGE,
+			`The run failed: ${AB_CODE_PROVIDER_REMOVED_MESSAGE}`,
 		]) {
 			expect(formatRunError(detail, "ab-code")).toBe(
-				CLINE_PROVIDER_REMOVED_MESSAGE,
+				AB_CODE_PROVIDER_REMOVED_MESSAGE,
 			);
 		}
-		expect(needsAnotherProvider(CLINE_PROVIDER_REMOVED_MESSAGE)).toBe(true);
+		expect(needsAnotherProvider(AB_CODE_PROVIDER_REMOVED_MESSAGE)).toBe(true);
 	});
 
 	it("leads the removed block with the PostHog title", () => {
-		const message = clineProviderRemovedMessage({
+		const message = abCodeProviderRemovedMessage({
 			stage: "removed",
 			announcement: {
-				title: "AB Code credits and ClinePass ended on May 1, 2027",
+				title: "AB Code credits and AbCodePass ended on May 1, 2027",
 			},
 		});
 		expect(message).toBe(
-			"AB Code credits and ClinePass ended on May 1, 2027. Choose another provider to continue. Your conversations and settings are not affected.",
+			"AB Code credits and AbCodePass ended on May 1, 2027. Choose another provider to continue. Your conversations and settings are not affected.",
 		);
 		expect(formatRunError(`The run failed: ${message}`, "ab-code")).toBe(message);
 		expect(needsAnotherProvider(message)).toBe(true);
@@ -109,7 +109,7 @@ describe("AB Code provider stage errors", () => {
 		expect(text).toBe(
 			"The run failed: Not enough credits available. Credit purchases have ended. Choose another provider to continue.",
 		);
-		expect(text.endsWith(CLINE_CREDIT_PURCHASES_ENDED_HINT)).toBe(true);
+		expect(text.endsWith(AB_CODE_CREDIT_PURCHASES_ENDED_HINT)).toBe(true);
 		expect(formatRunError(text, "ab-code", undefined, false)).toBe(text);
 		expect(needsAnotherProvider(text)).toBe(true);
 		// Other providers' credit errors are theirs to fix.

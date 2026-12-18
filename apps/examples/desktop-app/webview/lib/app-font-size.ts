@@ -59,7 +59,7 @@ export const APP_FONT_SIZE_BOOTSTRAP_SCRIPT = `(() => {
 	} catch {}
 
 	root.style.fontSize = fontSize + "px";
-	root.dataset.clineFontSize = String(fontSize);
+	root.dataset.abCodeFontSize = String(fontSize);
 })();`;
 
 export function readStoredAppFontSize(): AppFontSize {
@@ -76,7 +76,7 @@ export function readStoredAppFontSize(): AppFontSize {
 
 export function applyAppFontSize(fontSize: AppFontSize): AppFontSize {
 	document.documentElement.style.fontSize = `${fontSize}px`;
-	document.documentElement.dataset.clineFontSize = String(fontSize);
+	document.documentElement.dataset.abCodeFontSize = String(fontSize);
 	window.dispatchEvent(
 		new CustomEvent<AppFontSize>(APP_FONT_SIZE_CHANGE_EVENT, {
 			detail: fontSize,

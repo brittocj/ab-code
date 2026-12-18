@@ -3,7 +3,7 @@ import { PlanActMode, type UpdateSettingsRequestCli } from "@shared/proto/ab-cod
 import { convertProtoToApiProvider } from "@shared/proto-conversions/models/api-configuration-conversion"
 import type { Settings } from "@shared/storage/state-keys"
 import type { TelemetrySetting } from "@shared/TelemetrySetting"
-import { ClineEnv } from "@/config"
+import { AbCodeEnv } from "@/config"
 import { Logger } from "@/shared/services/Logger"
 import type { Mode } from "@/shared/storage/types"
 import { telemetryService } from "../../../services/telemetry"
@@ -24,7 +24,7 @@ export async function updateSettingsCli(controller: Controller, request: UpdateS
 	}
 
 	if (request.environment !== undefined) {
-		ClineEnv.setEnvironment(request.environment)
+		AbCodeEnv.setEnvironment(request.environment)
 		await accountLogoutClicked(controller, Empty.create())
 	}
 

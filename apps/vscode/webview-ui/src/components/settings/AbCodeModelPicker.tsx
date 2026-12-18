@@ -1,9 +1,9 @@
-import { CLINE_RECOMMENDED_MODELS_FALLBACK } from "@shared/cline/recommended-models";
+import { AB_CODE_RECOMMENDED_MODELS_FALLBACK } from "@shared/abCode/recommended-models";
 import { openAiModelInfoSafeDefaults } from "@shared/api";
 import { EmptyRequest, StringRequest } from "@shared/proto/ab-code/common";
 import {
-	type ClineRecommendedModel,
-	ClineRecommendedModelsResponse,
+	type AbCodeRecommendedModel,
+	AbCodeRecommendedModelsResponse,
 } from "@shared/proto/ab-code/models";
 import { fromProtobufModelInfo } from "@shared/proto-conversions/models/typeConversion";
 import type { Mode } from "@shared/storage/types";
@@ -73,21 +73,21 @@ const StarIcon = ({
 	);
 };
 
-interface ClineModelPickerProps {
+interface AbCodeModelPickerProps {
 	isPopup?: boolean;
 	currentMode: Mode;
 	showProviderRouting?: boolean;
 	initialTab?: "recommended" | "free";
 	/**
 	 * Picks the model new cloud tasks run on instead of the Plan/Act model, from
-	 * the cloud catalogs: Usage-Billing, ClinePass (personal accounts only) and ClineFree.
+	 * the cloud catalogs: Usage-Billing, AbCodePass (personal accounts only) and AbCodeFree.
 	 */
 	cloudSelection?: {
 		modelId: string;
 		onChange: (modelId: string) => void;
-		includeClinePass: boolean;
-		/** Shown above the ClinePass models, e.g. a subscribe prompt. */
-		clinePassNotice?: React.ReactNode;
+		includeAbCodePass: boolean;
+		/** Shown above the AbCodePass models, e.g. a subscribe prompt. */
+		abCodePassNotice?: React.ReactNode;
 	};
 }
 
@@ -98,16 +98,16 @@ interface FeaturedModelCardEntry {
 	label: string;
 }
 
-type FeaturedTabId = "recommended" | "free" | "clinePass" | "clineCloud";
+type FeaturedTabId = "recommended" | "free" | "abCodePass" | "abCodeCloud";
 
-const CLINE_RECOMMENDED_MODELS_RETRY_DELAY_MS = 5000;
+const AB_CODE_RECOMMENDED_MODELS_RETRY_DELAY_MS = 5000;
 
 function normalizeModelId(modelId: string): string {
 	return modelId.trim().toLowerCase();
 }
 
 function toFeaturedModelCardEntry(
-	model: Pick<ClineRecommendedModel, "id" | "name" | "description" | "tags">,
+	model: Pick<AbCodeRecommendedModel, "id" | "name" | "description" | "tags">,
 	fallbackLabel: string,
 	fallbackDescription = fallbackLabel === "FREE"
 		? "Free model"

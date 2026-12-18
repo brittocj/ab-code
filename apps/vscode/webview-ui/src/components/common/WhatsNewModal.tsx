@@ -1,4 +1,4 @@
-import type { BannerAction, BannerCardData } from "@shared/cline/banner";
+import type { BannerAction, BannerCardData } from "@shared/abCode/banner";
 import type React from "react";
 import { useMount } from "react-use";
 import DiscordIcon from "@/assets/DiscordIcon";

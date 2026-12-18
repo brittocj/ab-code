@@ -12,7 +12,7 @@ import { join } from "node:path";
 import {
 	discoverPluginModulePaths,
 	resolvePluginConfigSearchPaths,
-	setClineDir,
+	setAbCodeDir,
 	setHomeDir,
 } from "@ab-code/shared/storage";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -31,8 +31,8 @@ describe("plugin install service", () => {
 	let home = "";
 	let workspace = "";
 	let originalHome: string | undefined;
-	let originalClineDir: string | undefined;
-	let originalClineDataDir: string | undefined;
+	let originalAbCodeDir: string | undefined;
+	let originalAbCodeDataDir: string | undefined;
 	let originalMcpSettingsPath: string | undefined;
 
 	beforeEach(() => {
@@ -40,19 +40,19 @@ describe("plugin install service", () => {
 		home = join(root, "home");
 		workspace = join(root, "workspace");
 		originalHome = process.env.HOME;
-		originalClineDir = process.env.CLINE_DIR;
-		originalClineDataDir = process.env.CLINE_DATA_DIR;
-		originalMcpSettingsPath = process.env.CLINE_MCP_SETTINGS_PATH;
+		originalAbCodeDir = process.env.AB_CODE_DIR;
+		originalAbCodeDataDir = process.env.AB_CODE_DATA_DIR;
+		originalMcpSettingsPath = process.env.AB_CODE_MCP_SETTINGS_PATH;
 		process.env.HOME = home;
-		process.env.CLINE_DIR = join(home, ".ab-code");
-		process.env.CLINE_DATA_DIR = join(home, ".ab-code", "data");
-		process.env.CLINE_MCP_SETTINGS_PATH = join(
+		process.env.AB_CODE_DIR = join(home, ".ab-code");
+		process.env.AB_CODE_DATA_DIR = join(home, ".ab-code", "data");
+		process.env.AB_CODE_MCP_SETTINGS_PATH = join(
 			home,
 			".ab-code",
-			"cline_mcp_settings.json",
+			"abCode_mcp_settings.json",
 		);
 		setHomeDir(home);
-		setClineDir(process.env.CLINE_DIR);
+		setAbCodeDir(process.env.AB_CODE_DIR);
 	});
 
 	afterEach(() => {
@@ -62,20 +62,20 @@ describe("plugin install service", () => {
 		} else {
 			process.env.HOME = originalHome;
 		}
-		if (originalClineDir === undefined) {
-			delete process.env.CLINE_DIR;
+		if (originalAbCodeDir === undefined) {
+			delete process.env.AB_CODE_DIR;
 		} else {
-			process.env.CLINE_DIR = originalClineDir;
+			process.env.AB_CODE_DIR = originalAbCodeDir;
 		}
-		if (originalClineDataDir === undefined) {
-			delete process.env.CLINE_DATA_DIR;
+		if (originalAbCodeDataDir === undefined) {
+			delete process.env.AB_CODE_DATA_DIR;
 		} else {
-			process.env.CLINE_DATA_DIR = originalClineDataDir;
+			process.env.AB_CODE_DATA_DIR = originalAbCodeDataDir;
 		}
 		if (originalMcpSettingsPath === undefined) {
-			delete process.env.CLINE_MCP_SETTINGS_PATH;
+			delete process.env.AB_CODE_MCP_SETTINGS_PATH;
 		} else {
-			process.env.CLINE_MCP_SETTINGS_PATH = originalMcpSettingsPath;
+			process.env.AB_CODE_MCP_SETTINGS_PATH = originalMcpSettingsPath;
 		}
 		rmSync(root, { recursive: true, force: true });
 	});
@@ -240,7 +240,7 @@ export default {
 			}),
 		]);
 		const settings = JSON.parse(
-			readFileSync(process.env.CLINE_MCP_SETTINGS_PATH ?? "", "utf8"),
+			readFileSync(process.env.AB_CODE_MCP_SETTINGS_PATH ?? "", "utf8"),
 		) as {
 			mcpServers?: Record<
 				string,

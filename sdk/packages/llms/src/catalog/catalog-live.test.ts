@@ -3,7 +3,7 @@ import {
 	getGeneratedModelsForProvider,
 	getGeneratedProviderModels,
 } from "./catalog.generated-access";
-import { normalizeClineRecommendedProviderModels } from "./catalog-ab-code-recommended";
+import { normalizeAbCodeRecommendedProviderModels } from "./catalog-ab-code-recommended";
 import {
 	fetchLiveProviderModels,
 	fetchModelsDevProviderModels,

@@ -12,7 +12,7 @@ import type {
 	PluginCommandsRuntimeService,
 } from "../services/plugin-command-api";
 import {
-	type ClineCoreSettingsApi,
+	type AbCodeCoreSettingsApi,
 	type CoreSettingsListInput,
 	type CoreSettingsMutationResult,
 	type CoreSettingsSnapshot,
@@ -38,9 +38,9 @@ export type RuntimeHostServiceExtensions = RuntimeHost &
 			McpAppsRuntimeService
 	>;
 
-export function createClineCoreSettingsApi(
+export function createAbCodeCoreSettingsApi(
 	host: RuntimeHost,
-): ClineCoreSettingsApi {
+): AbCodeCoreSettingsApi {
 	return {
 		async list(input) {
 			const settingsHost = host as RuntimeHostWithSettings;
@@ -59,7 +59,7 @@ export function createClineCoreSettingsApi(
 	};
 }
 
-export function createClineCorePendingPromptsApi(
+export function createAbCodeCorePendingPromptsApi(
 	host: RuntimeHost,
 ): PendingPromptsServiceApi {
 	function getService(): PendingPromptsServiceApi {
@@ -85,7 +85,7 @@ export function createClineCorePendingPromptsApi(
 	};
 }
 
-export function createClineCorePluginCommandsApi(
+export function createAbCodeCorePluginCommandsApi(
 	host: RuntimeHost,
 ): PluginCommandsApi {
 	const service = () => {

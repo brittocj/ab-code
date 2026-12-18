@@ -1,5 +1,5 @@
 export enum NEW_USER_TYPE {
-	CLINE_PASS = "ab-code-pass",
+	AB_CODE_PASS = "ab-code-pass",
 	FREE = "free",
 	POWER = "power",
 	LOCAL = "local",
@@ -22,8 +22,8 @@ export const STEP_CONFIG = {
 			{ text: "Login to AB Code", action: "signin", variant: "secondary" },
 		],
 	},
-	[NEW_USER_TYPE.CLINE_PASS]: {
-		title: "Select a ClinePass model",
+	[NEW_USER_TYPE.AB_CODE_PASS]: {
+		title: "Select a AbCodePass model",
 		buttons: [
 			{ text: "Create my Account", action: "signup", variant: "default" },
 			{ text: "Back", action: "back", variant: "secondary" },
@@ -64,11 +64,11 @@ export const STEP_CONFIG = {
 	},
 } as const
 
-const CLINE_PASS_USER_TYPE_SELECTION: UserTypeSelection = {
-	title: "ClinePass",
+const AB_CODE_PASS_USER_TYPE_SELECTION: UserTypeSelection = {
+	title: "AbCodePass",
 	description: "Low cost subscription plan for best open weights model.",
-	type: NEW_USER_TYPE.CLINE_PASS,
-	learnMoreUrl: "https://docs.ab-code.bot/getting-started/clinepass",
+	type: NEW_USER_TYPE.AB_CODE_PASS,
+	learnMoreUrl: "https://docs.ab-code.bot/getting-started/abCodepass",
 }
 
 const BASE_USER_TYPE_SELECTIONS: UserTypeSelection[] = [
@@ -78,11 +78,11 @@ const BASE_USER_TYPE_SELECTIONS: UserTypeSelection[] = [
 	{ title: "Bring my own API key", description: "Use AB Code with your provider of choice", type: NEW_USER_TYPE.BYOK },
 ]
 
-/** Free leads (and is the default); ClinePass is inserted second when its models are available. */
-export function getUserTypeSelections(hasClinePassModels: boolean): UserTypeSelection[] {
-	if (!hasClinePassModels) {
+/** Free leads (and is the default); AbCodePass is inserted second when its models are available. */
+export function getUserTypeSelections(hasAbCodePassModels: boolean): UserTypeSelection[] {
+	if (!hasAbCodePassModels) {
 		return BASE_USER_TYPE_SELECTIONS
 	}
 	const [free, ...rest] = BASE_USER_TYPE_SELECTIONS
-	return [free, CLINE_PASS_USER_TYPE_SELECTION, ...rest]
+	return [free, AB_CODE_PASS_USER_TYPE_SELECTION, ...rest]
 }

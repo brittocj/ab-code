@@ -41,8 +41,8 @@ describe("clearLegacyProviderCredentials", () => {
 		writeFileSync(
 			secretsPath,
 			JSON.stringify({
-				"ab-code:clineAccountId": JSON.stringify({ idToken: "t" }),
-				clineApiKey: "ab-code-key",
+				"ab-code:abCodeAccountId": JSON.stringify({ idToken: "t" }),
+				abCodeApiKey: "ab-code-key",
 				openRouterApiKey: "sk-or-keep",
 			}),
 		);

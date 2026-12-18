@@ -1,29 +1,29 @@
 import type { BasicLogger, ITelemetryService } from "@ab-code/shared";
 import {
-	ClineCoreAutomationController,
-	createClineCoreAutomationExtensionContext,
-	createClineCoreAutomationRuntimeHandlers,
+	AbCodeCoreAutomationController,
+	createAbCodeCoreAutomationExtensionContext,
+	createAbCodeCoreAutomationRuntimeHandlers,
 	normalizeAutomationCronScope,
 	normalizeAutomationOptions,
 } from "./ab-code-core/automation";
 import {
-	createClineCorePendingPromptsApi,
-	createClineCorePluginCommandsApi,
-	createClineCoreSettingsApi,
+	createAbCodeCorePendingPromptsApi,
+	createAbCodeCorePluginCommandsApi,
+	createAbCodeCoreSettingsApi,
 	type RuntimeHostServiceExtensions,
 } from "./ab-code-core/runtime-services";
 import {
-	normalizeClineCoreStartInput,
-	toClineCoreStartInput,
+	normalizeAbCodeCoreStartInput,
+	toAbCodeCoreStartInput,
 } from "./ab-code-core/start-input";
 import { emitSessionStartedTelemetry } from "./ab-code-core/telemetry";
 import type {
-	ClineCoreAutomationApi,
-	ClineCoreAutomationOptions,
-	ClineCoreListHistoryOptions,
-	ClineCoreOptions,
-	ClineCoreSettingsApi,
-	ClineCoreStartInput,
+	AbCodeCoreAutomationApi,
+	AbCodeCoreAutomationOptions,
+	AbCodeCoreListHistoryOptions,
+	AbCodeCoreOptions,
+	AbCodeCoreSettingsApi,
+	AbCodeCoreStartInput,
 	CompareCheckpointInput,
 	CompareCheckpointResult,
 	RestoreInput,
@@ -61,21 +61,21 @@ import type { CoreSessionEvent } from "./types/events";
 import type { SessionHistoryRecord } from "./types/sessions";
 
 export type {
-	ClineAutomationEventIngressResult,
-	ClineAutomationEventLog,
-	ClineAutomationEventSuppression,
-	ClineAutomationListEventsOptions,
-	ClineAutomationListRunsOptions,
-	ClineAutomationListSpecsOptions,
-	ClineAutomationRun,
-	ClineAutomationRunStatus,
-	ClineAutomationSpec,
-	ClineCoreAutomationApi,
-	ClineCoreAutomationOptions,
-	ClineCoreListHistoryOptions,
-	ClineCoreOptions,
-	ClineCoreSettingsApi,
-	ClineCoreStartInput,
+	AbCodeAutomationEventIngressResult,
+	AbCodeAutomationEventLog,
+	AbCodeAutomationEventSuppression,
+	AbCodeAutomationListEventsOptions,
+	AbCodeAutomationListRunsOptions,
+	AbCodeAutomationListSpecsOptions,
+	AbCodeAutomationRun,
+	AbCodeAutomationRunStatus,
+	AbCodeAutomationSpec,
+	AbCodeCoreAutomationApi,
+	AbCodeCoreAutomationOptions,
+	AbCodeCoreListHistoryOptions,
+	AbCodeCoreOptions,
+	AbCodeCoreSettingsApi,
+	AbCodeCoreStartInput,
 	CompareCheckpointInput,
 	CompareCheckpointResult,
 	HubOptions,
@@ -92,22 +92,22 @@ export type {
  *
  * @example
  * ```ts
- * import { ClineCore } from "@ab-code/core";
+ * import { AbCodeCore } from "@ab-code/core";
  *
- * const ab-code = await ClineCore.create({ clientName: "my-app" });
+ * const ab-code = await AbCodeCore.create({ clientName: "my-app" });
  * const session = await ab-code.start({ ... });
  * ```
  */
-export class ClineCore {
+export class AbCodeCore {
 	readonly clientName: string | undefined;
 	readonly runtimeAddress: string | undefined;
-	readonly automation: ClineCoreAutomationApi;
-	readonly settings: ClineCoreSettingsApi;
+	readonly automation: AbCodeCoreAutomationApi;
+	readonly settings: AbCodeCoreSettingsApi;
 	readonly pluginCommands: PluginCommandsApi;
 	readonly featureFlags: FeatureFlagsService;
 	readonly pendingPrompts: PendingPromptsServiceApi;
 	private readonly host: RuntimeHost;
-	private readonly prepare: ClineCoreOptions["prepare"] | undefined;
+	private readonly prepare: AbCodeCoreOptions["prepare"] | undefined;
 	private readonly capabilities: RuntimeCapabilities | undefined;
 	private readonly logger: BasicLogger | undefined;
 	private readonly telemetry: ITelemetryService | undefined;
@@ -123,14 +123,14 @@ export class ClineCore {
 		host: RuntimeHost,
 		clientName: string | undefined,
 		runtimeAddress: string | undefined,
-		prepare: ClineCoreOptions["prepare"],
+		prepare: AbCodeCoreOptions["prepare"],
 		capabilities: RuntimeCapabilities | undefined,
 		logger: BasicLogger | undefined,
 		telemetry: ITelemetryService | undefined,
 		distinctId: string | undefined,
 		featureFlags: FeatureFlagsService,
 		automationOptions:
-			| (ClineCoreAutomationOptions & { logger?: BasicLogger })
+			| (AbCodeCoreAutomationOptions & { logger?: BasicLogger })
 			| undefined,
 	) {
 		this.clientName = clientName;
@@ -142,13 +142,13 @@ export class ClineCore {
 		this.telemetry = telemetry;
 		this.distinctId = distinctId;
 		this.featureFlags = featureFlags;
-		this.settings = createClineCoreSettingsApi(host);
-		this.pluginCommands = createClineCorePluginCommandsApi(host);
-		this.pendingPrompts = createClineCorePendingPromptsApi(host);
-		this.automation = new ClineCoreAutomationController(() => {
+		this.settings = createAbCodeCoreSettingsApi(host);
+		this.pluginCommands = createAbCodeCorePluginCommandsApi(host);
+		this.pendingPrompts = createAbCodeCorePendingPromptsApi(host);
+		this.automation = new AbCodeCoreAutomationController(() => {
 			if (!this.automationService) {
 				throw new Error(
-					"ClineCore automation is not enabled. Pass `automation: true` or automation options to ClineCore.create().",
+					"AbCodeCore automation is not enabled. Pass `automation: true` or automation options to AbCodeCore.create().",
 				);
 			}
 			return this.automationService;
@@ -162,10 +162,10 @@ export class ClineCore {
 						scope: normalizeAutomationCronScope(automationOptions.cronScope),
 						workspaceRoot: automationOptions.workspaceRoot,
 					},
-					runtimeHandlers: createClineCoreAutomationRuntimeHandlers({
+					runtimeHandlers: createAbCodeCoreAutomationRuntimeHandlers({
 						host,
 						getExtensionContext: () =>
-							createClineCoreAutomationExtensionContext({
+							createAbCodeCoreAutomationExtensionContext({
 								automationService: this.automationService,
 								automation: this.automation,
 								clientName: this.clientName,
@@ -192,24 +192,24 @@ export class ClineCore {
 	}
 
 	/**
-	 * Creates a new ClineCore instance.
+	 * Creates a new AbCodeCore instance.
 	 *
 	 * This is the primary factory method for initializing the SDK. It sets up the runtime
 	 * host (local, hub, or remote) based on the provided options and prepares the SDK for
 	 * starting sessions.
 	 *
 	 * @param options Configuration options for the SDK instance
-	 * @returns A promise that resolves to a new ClineCore instance
+	 * @returns A promise that resolves to a new AbCodeCore instance
 	 *
 	 * @example
 	 * ```ts
-	 * const ab-code = await ClineCore.create({
+	 * const ab-code = await AbCodeCore.create({
 	 *   clientName: "my-app",
 	 *   backendMode: "local",
 	 * });
 	 * ```
 	 */
-	static async create(options: ClineCoreOptions = {}): Promise<ClineCore> {
+	static async create(options: AbCodeCoreOptions = {}): Promise<AbCodeCore> {
 		const distinctId = resolveCoreDistinctId(options.distinctId);
 		const capabilities = normalizeRuntimeCapabilities(options.capabilities);
 		const normalizedOptions = { ...options, capabilities, distinctId };
@@ -226,7 +226,7 @@ export class ClineCore {
 					clientName: options.clientName,
 				},
 			});
-		const core = new ClineCore(
+		const core = new AbCodeCore(
 			host,
 			options.clientName,
 			host.runtimeAddress,
@@ -285,21 +285,21 @@ export class ClineCore {
 	 * Starts a new AB Code session with extended core-specific configuration.
 	 * This overload allows specifying local runtime options and config overrides.
 	 */
-	start(input: ClineCoreStartInput): Promise<StartSessionResult>;
+	start(input: AbCodeCoreStartInput): Promise<StartSessionResult>;
 	async start(
-		input: StartSessionInput | ClineCoreStartInput,
+		input: StartSessionInput | AbCodeCoreStartInput,
 	): Promise<StartSessionResult> {
-		const clineCoreInput = toClineCoreStartInput(input);
-		const bootstrap = await this.prepare?.(clineCoreInput);
+		const abCodeCoreInput = toAbCodeCoreStartInput(input);
+		const bootstrap = await this.prepare?.(abCodeCoreInput);
 		try {
 			const preparedInput = bootstrap
-				? await bootstrap.applyToStartSessionInput(clineCoreInput)
-				: clineCoreInput;
+				? await bootstrap.applyToStartSessionInput(abCodeCoreInput)
+				: abCodeCoreInput;
 			const result = await this.host.startSession(
-				normalizeClineCoreStartInput(preparedInput, {
+				normalizeAbCodeCoreStartInput(preparedInput, {
 					defaultCapabilities: this.capabilities,
 					withExtensionContext: (context) =>
-						createClineCoreAutomationExtensionContext({
+						createAbCodeCoreAutomationExtensionContext({
 							automationService: this.automationService,
 							automation: this.automation,
 							context,
@@ -396,7 +396,7 @@ export class ClineCore {
 		await this.disposeSessionBootstrap(sessionId);
 	};
 	/**
-	 * Disposes the ClineCore instance and all associated resources.
+	 * Disposes the AbCodeCore instance and all associated resources.
 	 *
 	 * Shuts down the runtime host, closes connections, and cleans up all active sessions
 	 * and bootstraps. Call this when you're done using the SDK instance, typically at
@@ -437,7 +437,7 @@ export class ClineCore {
 	 * Lists recent sessions through the shared history-listing path.
 	 */
 	listHistory = async (
-		options: ClineCoreListHistoryOptions = {},
+		options: AbCodeCoreListHistoryOptions = {},
 	): Promise<SessionHistoryRecord[]> =>
 		await listSessionHistory(this.host, options);
 	/**
@@ -459,7 +459,7 @@ export class ClineCore {
 	 */
 	list = async (
 		limit = 200,
-		options: Omit<ClineCoreListHistoryOptions, "limit"> = {},
+		options: Omit<AbCodeCoreListHistoryOptions, "limit"> = {},
 	): Promise<SessionHistoryRecord[]> =>
 		await this.listHistory({ ...options, limit });
 	/**
@@ -564,10 +564,10 @@ export class ClineCore {
 
 	async restore(input: RestoreInput): Promise<RestoreResult> {
 		const normalizedStart = input.start
-			? normalizeClineCoreStartInput(input.start, {
+			? normalizeAbCodeCoreStartInput(input.start, {
 					defaultCapabilities: this.capabilities,
 					withExtensionContext: (context) =>
-						createClineCoreAutomationExtensionContext({
+						createAbCodeCoreAutomationExtensionContext({
 							automationService: this.automationService,
 							automation: this.automation,
 							context,
@@ -647,7 +647,7 @@ export class ClineCore {
 	/**
 	 * Whether this instance is subscribed to a session's live events.
 	 *
-	 * In hub mode ClineCore subscribes to a session when it starts, sends to,
+	 * In hub mode AbCodeCore subscribes to a session when it starts, sends to,
 	 * or lists pending prompts for it, and unsubscribes on stop. A client that
 	 * also observes the hub directly can use this to render one copy of the
 	 * session's events instead of both.

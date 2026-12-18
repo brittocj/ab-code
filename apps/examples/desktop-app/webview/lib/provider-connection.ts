@@ -10,7 +10,7 @@ import type { Provider } from "@/lib/provider-schema";
  */
 export const OAUTH_PROVIDER_IDS = new Set([
 	"ab-code",
-	// ClinePass shares the AB Code account OAuth credentials (its auth handler
+	// AbCodePass shares the AB Code account OAuth credentials (its auth handler
 	// stores under the "ab-code" provider), so it never has its own API key.
 	"ab-code-pass",
 	"oca",
@@ -31,25 +31,25 @@ export type ProviderAuthKind = "oauth" | "local" | "api-key";
 export const OAUTH_LOGIN_TIMEOUT_MS = 15 * 60_000;
 
 // Cancellation targets the provider, so it must finish before another screen signs in.
-let pendingClineCancellation: Promise<unknown> | null = null;
+let pendingAbCodeCancellation: Promise<unknown> | null = null;
 
-export function cancelClineOAuthLogin(): Promise<unknown> {
-	if (!pendingClineCancellation) {
-		pendingClineCancellation = desktopClient
+export function cancelAbCodeOAuthLogin(): Promise<unknown> {
+	if (!pendingAbCodeCancellation) {
+		pendingAbCodeCancellation = desktopClient
 			.invoke("cancel_provider_oauth_login", { provider: "ab-code" })
 			.finally(() => {
-				pendingClineCancellation = null;
+				pendingAbCodeCancellation = null;
 			});
 	}
-	return pendingClineCancellation;
+	return pendingAbCodeCancellation;
 }
 
 export async function runProviderOAuthLogin(
 	provider: string,
 	signal?: AbortSignal,
 ): Promise<{ provider: string; accessToken: string }> {
-	if (provider === "ab-code" && pendingClineCancellation) {
-		await pendingClineCancellation.catch(() => undefined);
+	if (provider === "ab-code" && pendingAbCodeCancellation) {
+		await pendingAbCodeCancellation.catch(() => undefined);
 	}
 	return desktopClient.invoke(
 		"run_provider_oauth_login",

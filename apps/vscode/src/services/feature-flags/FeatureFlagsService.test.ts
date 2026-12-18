@@ -39,13 +39,13 @@ describe("FeatureFlagsService", () => {
 		const service = new FeatureFlagsService(provider)
 		const poll = service.poll(null)
 		provider.pending[0].resolve({
-			featureFlags: { [FeatureFlag.CLINE_PROVIDER_STAGE]: "removed" },
+			featureFlags: { [FeatureFlag.AB_CODE_PROVIDER_STAGE]: "removed" },
 			featureFlagPayloads: {
-				[FeatureFlag.CLINE_PROVIDER_STAGE]: { title: "Retired", supportUrl: "https://example.com/support" },
+				[FeatureFlag.AB_CODE_PROVIDER_STAGE]: { title: "Retired", supportUrl: "https://example.com/support" },
 			},
 		})
 		await poll
-		expect(service.getClineProviderStage()).toMatchObject({ stage: "removed", announcement: { title: "Retired" } })
+		expect(service.getAbCodeProviderStage()).toMatchObject({ stage: "removed", announcement: { title: "Retired" } })
 	})
 
 	it("does not treat a payload as an enabled flag", async () => {
@@ -54,11 +54,11 @@ describe("FeatureFlagsService", () => {
 		const service = new FeatureFlagsService(provider)
 		const poll = service.poll(null)
 		provider.pending[0].resolve({
-			featureFlags: { [FeatureFlag.CLINE_PROVIDER_STAGE]: false },
-			featureFlagPayloads: { [FeatureFlag.CLINE_PROVIDER_STAGE]: { title: "Retired" } },
+			featureFlags: { [FeatureFlag.AB_CODE_PROVIDER_STAGE]: false },
+			featureFlagPayloads: { [FeatureFlag.AB_CODE_PROVIDER_STAGE]: { title: "Retired" } },
 		})
 		await poll
-		expect(service.getClineProviderStage()).toBeUndefined()
+		expect(service.getAbCodeProviderStage()).toBeUndefined()
 	})
 
 	it("keeps the last good stage when a later fetch fails", async () => {
@@ -66,13 +66,13 @@ describe("FeatureFlagsService", () => {
 		const provider = new DeferredFeatureFlagsProvider()
 		const service = new FeatureFlagsService(provider)
 		const first = service.poll(null)
-		provider.pending[0].resolve({ featureFlags: { [FeatureFlag.CLINE_PROVIDER_STAGE]: "removed" } })
+		provider.pending[0].resolve({ featureFlags: { [FeatureFlag.AB_CODE_PROVIDER_STAGE]: "removed" } })
 		await first
 
 		const second = service.poll("account-123")
 		provider.pending[1].reject(new Error("network down"))
 		await expect(second).rejects.toThrow("network down")
-		expect(service.getClineProviderStage()?.stage).toBe("removed")
+		expect(service.getAbCodeProviderStage()?.stage).toBe("removed")
 	})
 
 	it("keeps the authenticated result when an older anonymous poll resolves last", async () => {

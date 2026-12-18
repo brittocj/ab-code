@@ -49,7 +49,7 @@ vi.mock("@/services/grpc-client", () => ({
 	},
 }))
 
-vi.mock("../ab-code-rules/ClineRulesToggleModal", () => ({ default: () => <div data-testid="rules-toggle" /> }))
+vi.mock("../ab-code-rules/AbCodeRulesToggleModal", () => ({ default: () => <div data-testid="rules-toggle" /> }))
 vi.mock("./ServersToggleModal", () => ({ default: () => <div data-testid="mcp-toggle" /> }))
 
 const PNG_DATA_URL = "data:image/png;base64,iVBORw0KGgo="

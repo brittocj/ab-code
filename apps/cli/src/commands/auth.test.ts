@@ -20,7 +20,7 @@ vi.mock("@ab-code/core", async (importOriginal) => ({
 }));
 vi.mock("../utils/telemetry", () => ({ identifyTelemetryAccount: () => {} }));
 vi.mock("../utils/feature-flags", () => ({
-	CLINE_PROVIDER_STAGE_FLAG: "cli-ab-code-provider-stage",
+	AB_CODE_PROVIDER_STAGE_FLAG: "cli-ab-code-provider-stage",
 	getCliFeatureFlagsService: () => ({
 		getCacheSnapshot: () => ({
 			flagsPayload: {
@@ -49,7 +49,7 @@ describe("runAuthCommand with a removed AB Code provider", () => {
 		} finally {
 			mockStage.value = undefined;
 		}
-		expect(errors[0]).toContain("AB Code credits and ClinePass ended on");
+		expect(errors[0]).toContain("AB Code credits and AbCodePass ended on");
 	});
 
 	it.each([

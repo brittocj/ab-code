@@ -2,33 +2,33 @@
 // (which consumes it), like the desktop transport types.
 
 /**
- * Typed result the `cline_account` sidecar command returns when no AB Code
+ * Typed result the `abCode_account` sidecar command returns when no AB Code
  * account credentials exist. Being signed out is an expected state, so it
  * travels as a structured response instead of a thrown error: it must not be
  * reported to error telemetry or rendered as a raw error string.
  */
-export const CLINE_ACCOUNT_NOT_AUTHENTICATED_CODE =
+export const AB_CODE_ACCOUNT_NOT_AUTHENTICATED_CODE =
 	"ACCOUNT_NOT_AUTHENTICATED" as const;
 
-export type ClineAccountNotAuthenticatedResult = {
+export type AbCodeAccountNotAuthenticatedResult = {
 	signedIn: false;
-	code: typeof CLINE_ACCOUNT_NOT_AUTHENTICATED_CODE;
+	code: typeof AB_CODE_ACCOUNT_NOT_AUTHENTICATED_CODE;
 };
 
-export const CLINE_ACCOUNT_NOT_AUTHENTICATED_RESULT: ClineAccountNotAuthenticatedResult =
+export const AB_CODE_ACCOUNT_NOT_AUTHENTICATED_RESULT: AbCodeAccountNotAuthenticatedResult =
 	{
 		signedIn: false,
-		code: CLINE_ACCOUNT_NOT_AUTHENTICATED_CODE,
+		code: AB_CODE_ACCOUNT_NOT_AUTHENTICATED_CODE,
 	};
 
-export function isClineAccountNotAuthenticatedResult(
+export function isAbCodeAccountNotAuthenticatedResult(
 	value: unknown,
-): value is ClineAccountNotAuthenticatedResult {
+): value is AbCodeAccountNotAuthenticatedResult {
 	return (
 		typeof value === "object" &&
 		value !== null &&
-		(value as ClineAccountNotAuthenticatedResult).code ===
-			CLINE_ACCOUNT_NOT_AUTHENTICATED_CODE &&
-		(value as ClineAccountNotAuthenticatedResult).signedIn === false
+		(value as AbCodeAccountNotAuthenticatedResult).code ===
+			AB_CODE_ACCOUNT_NOT_AUTHENTICATED_CODE &&
+		(value as AbCodeAccountNotAuthenticatedResult).signedIn === false
 	);
 }

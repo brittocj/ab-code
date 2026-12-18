@@ -46,7 +46,7 @@ import {
 	useRef,
 	useState,
 } from "react";
-import { ClineLogo } from "@/components/ab-code-logo";
+import { AbCodeLogo } from "@/components/ab-code-logo";
 import { AppUpdateIndicator } from "@/components/app-update-indicator";
 import {
 	AlertDialog,
@@ -920,7 +920,7 @@ export function AgentSidebar({
 									title="Home"
 									type="button"
 								>
-									<ClineLogo className="size-5" />
+									<AbCodeLogo className="size-5" />
 								</button>
 							</HoverCardTrigger>
 							<HoverCardContent

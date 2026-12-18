@@ -4,7 +4,7 @@ import { PlanActMode, McpDisplayMode as ProtoMcpDisplayMode, type UpdateSettings
 import { convertProtoToApiProvider } from "@shared/proto-conversions/models/api-configuration-conversion"
 import type { OpenaiReasoningEffort } from "@shared/storage/types"
 import type { TelemetrySetting } from "@shared/TelemetrySetting"
-import { ClineEnv } from "@/config"
+import { AbCodeEnv } from "@/config"
 import type { McpDisplayMode } from "@/shared/McpDisplayMode"
 import { Logger } from "@/shared/services/Logger"
 import { telemetryService } from "../../../services/telemetry"
@@ -22,8 +22,8 @@ import { createTaskApiModelShim, resolveActiveModelIdFromApiConfiguration } from
  */
 export async function updateSettings(controller: Controller, request: UpdateSettingsRequest): Promise<Empty> {
 	try {
-		if (request.clineEnv !== undefined && request.clineEnv !== "") {
-			ClineEnv.setEnvironment(request.clineEnv)
+		if (request.abCodeEnv !== undefined && request.abCodeEnv !== "") {
+			AbCodeEnv.setEnvironment(request.abCodeEnv)
 			await accountLogoutClicked(controller, Empty.create())
 		}
 

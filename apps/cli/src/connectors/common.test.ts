@@ -14,13 +14,13 @@ describe("spawnDetachedConnector", () => {
 		expect(
 			__test__.buildDetachedConnectorArgs(
 				["connect", "telegram"],
-				["-m", "ClineAdapterBot", "-k", "token-123"],
+				["-m", "AbCodeAdapterBot", "-k", "token-123"],
 			),
 		).toEqual([
 			"connect",
 			"telegram",
 			"-m",
-			"ClineAdapterBot",
+			"AbCodeAdapterBot",
 			"-k",
 			"token-123",
 			"-i",
@@ -33,7 +33,7 @@ describe("spawnDetachedConnector", () => {
 		expect(
 			__test__.buildDetachedConnectorCommand(
 				["connect", "telegram"],
-				["-m", "ClineAdapterBot", "-k", "token-123"],
+				["-m", "AbCodeAdapterBot", "-k", "token-123"],
 				"/Users/test/.bun/bin/bun",
 				"./apps/cli/src/index.ts",
 				["--conditions=development"],
@@ -50,7 +50,7 @@ describe("spawnDetachedConnector", () => {
 				"connect",
 				"telegram",
 				"-m",
-				"ClineAdapterBot",
+				"AbCodeAdapterBot",
 				"-k",
 				"token-123",
 				"-i",
@@ -64,12 +64,12 @@ describe("spawnDetachedConnector", () => {
 		expect(
 			__test__.buildDetachedConnectorCommand(
 				["connect", "telegram"],
-				["-m", "ClineAdapterBot"],
+				["-m", "AbCodeAdapterBot"],
 				"/usr/local/bin/node",
 				"./apps/cli/src/index.ts",
 				[],
 				repoRoot,
-				{ CLINE_BUILD_ENV: "development" },
+				{ AB_CODE_BUILD_ENV: "development" },
 			),
 		).toEqual({
 			launcher: "/usr/local/bin/node",
@@ -80,7 +80,7 @@ describe("spawnDetachedConnector", () => {
 				"connect",
 				"telegram",
 				"-m",
-				"ClineAdapterBot",
+				"AbCodeAdapterBot",
 				"-i",
 			],
 		});
@@ -88,20 +88,20 @@ describe("spawnDetachedConnector", () => {
 
 	it("marks detached children and removes the hub-daemon-only environment flag", () => {
 		const env = {
-			CLINE_BUILD_ENV: "production",
-			CLINE_RUN_AS_HUB_DAEMON: "1",
+			AB_CODE_BUILD_ENV: "production",
+			AB_CODE_RUN_AS_HUB_DAEMON: "1",
 			UNCHANGED: "value",
 		};
 
 		expect(
-			__test__.buildDetachedConnectorEnv("CLINE_TELEGRAM_CONNECT_CHILD", env),
+			__test__.buildDetachedConnectorEnv("AB_CODE_TELEGRAM_CONNECT_CHILD", env),
 		).toEqual({
-			CLINE_BUILD_ENV: "production",
-			CLINE_CONNECTOR_DETACHED_CHILD: "1",
-			CLINE_TELEGRAM_CONNECT_CHILD: "1",
+			AB_CODE_BUILD_ENV: "production",
+			AB_CODE_CONNECTOR_DETACHED_CHILD: "1",
+			AB_CODE_TELEGRAM_CONNECT_CHILD: "1",
 			UNCHANGED: "value",
 		});
-		expect(env.CLINE_RUN_AS_HUB_DAEMON).toBe("1");
+		expect(env.AB_CODE_RUN_AS_HUB_DAEMON).toBe("1");
 	});
 });
 

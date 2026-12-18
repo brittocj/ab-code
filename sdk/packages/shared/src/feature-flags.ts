@@ -1,16 +1,16 @@
 export const FeatureFlag = {
-	/** Enables ClinePass provider/model list exposure in supported clients. */
-	CLINE_PASS: "ext-ab-code-pass",
+	/** Enables AbCodePass provider/model list exposure in supported clients. */
+	AB_CODE_PASS: "ext-ab-code-pass",
 	/** Enables Cloud sessions in the AB Code Code desktop app. */
 	CODE_CLOUD_AGENTS: "code-cloud-agents",
 	/** Shows the GitHub integration step in the desktop app */
 	CODE_ONBOARDING_GITHUB: "code-onboarding-github",
 	/** Enables Composio connectors for the signed-in AB Code account. */
-	CLINE_COMPOSIO_BETA: "CLINE_COMPOSIO_BETA",
+	AB_CODE_COMPOSIO_BETA: "AB_CODE_COMPOSIO_BETA",
 	/** Tells new cloud session agents to verify visual changes with computer use. */
 	CLOUD_COMPUTER_USE: "cloud-computer-use",
 	/** AB Code provider stage in the AB Code Code desktop app; "removed" turns off connectors. */
-	CODE_CLINE_PROVIDER_STAGE: "code-ab-code-provider-stage",
+	CODE_AB_CODE_PROVIDER_STAGE: "code-ab-code-provider-stage",
 } as const;
 
 export type KnownFeatureFlag = (typeof FeatureFlag)[keyof typeof FeatureFlag];
@@ -75,10 +75,10 @@ export interface IFeatureFlagsProvider {
 export const FeatureFlagDefaultValue: Partial<
 	Record<FeatureFlag, FeatureFlagPayload | undefined>
 > = {
-	[FeatureFlag.CLINE_PASS]: false,
+	[FeatureFlag.AB_CODE_PASS]: false,
 	[FeatureFlag.CODE_CLOUD_AGENTS]: false,
 	[FeatureFlag.CODE_ONBOARDING_GITHUB]: false,
-	[FeatureFlag.CLINE_COMPOSIO_BETA]: false,
+	[FeatureFlag.AB_CODE_COMPOSIO_BETA]: false,
 	[FeatureFlag.CLOUD_COMPUTER_USE]: false,
 };
 

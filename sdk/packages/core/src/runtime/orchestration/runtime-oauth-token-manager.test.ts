@@ -10,11 +10,11 @@ import {
 
 const {
 	getValidOpenAICodexCredentials,
-	getValidClineCredentials,
+	getValidAbCodeCredentials,
 	getValidOcaCredentials,
 } = vi.hoisted(() => ({
 	getValidOpenAICodexCredentials: vi.fn(),
-	getValidClineCredentials: vi.fn(),
+	getValidAbCodeCredentials: vi.fn(),
 	getValidOcaCredentials: vi.fn(),
 }));
 
@@ -23,7 +23,7 @@ vi.mock("../../auth/codex", () => ({
 }));
 
 vi.mock("../../auth/ab-code", () => ({
-	getValidClineCredentials,
+	getValidAbCodeCredentials,
 }));
 
 vi.mock("../../auth/oca", () => ({
@@ -87,7 +87,7 @@ describe("RuntimeOAuthTokenManager", () => {
 		);
 	});
 
-	it("resolves ClinePass OAuth using AB Code storage and WorkOS formatting", async () => {
+	it("resolves AbCodePass OAuth using AB Code storage and WorkOS formatting", async () => {
 		const getProviderSettings = vi.fn().mockReturnValue({
 			provider: "ab-code",
 			baseUrl: "https://api.ab-code.test",
@@ -100,7 +100,7 @@ describe("RuntimeOAuthTokenManager", () => {
 		});
 		const saveProviderSettings = vi.fn();
 
-		getValidClineCredentials.mockResolvedValueOnce({
+		getValidAbCodeCredentials.mockResolvedValueOnce({
 			access: "access-new",
 			refresh: "refresh-new",
 			expires: 4_000_000_000_000,
@@ -120,7 +120,7 @@ describe("RuntimeOAuthTokenManager", () => {
 		});
 
 		expect(getProviderSettings).toHaveBeenCalledWith("ab-code");
-		expect(getValidClineCredentials).toHaveBeenCalledWith(
+		expect(getValidAbCodeCredentials).toHaveBeenCalledWith(
 			expect.objectContaining({
 				access: "access-old",
 				refresh: "refresh-old",
@@ -218,7 +218,7 @@ describe("RuntimeOAuthTokenManager", () => {
 			},
 		});
 		let finish!: () => void;
-		getValidClineCredentials.mockImplementation(
+		getValidAbCodeCredentials.mockImplementation(
 			async (credentials, _options, { forceRefresh }) => {
 				if (!forceRefresh && credentials.access === "new") return credentials;
 				await new Promise<void>((resolve) => {
@@ -251,7 +251,7 @@ describe("RuntimeOAuthTokenManager", () => {
 		expect((await Promise.all([a, b])).map((result) => result?.apiKey)).toEqual(
 			["workos:new", "workos:new"],
 		);
-		expect(getValidClineCredentials.mock.calls[1][2]).toEqual({
+		expect(getValidAbCodeCredentials.mock.calls[1][2]).toEqual({
 			forceRefresh: false,
 		});
 	});
@@ -270,7 +270,7 @@ describe("RuntimeOAuthTokenManager", () => {
 			},
 		});
 		let finish!: () => void;
-		getValidClineCredentials.mockImplementation(async () => {
+		getValidAbCodeCredentials.mockImplementation(async () => {
 			await new Promise<void>((resolve) => {
 				finish = resolve;
 			});

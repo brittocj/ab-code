@@ -457,7 +457,7 @@ describe("ProviderDetailContent audio capabilities", () => {
 	});
 
 	it("scopes the fetched featured list to its provider and list revision", async () => {
-		const clineProvider: Provider = {
+		const abCodeProvider: Provider = {
 			id: "ab-code",
 			name: "AB Code",
 			models: 1,
@@ -466,9 +466,9 @@ describe("ProviderDetailContent audio capabilities", () => {
 			enabled: true,
 			modelList: [{ id: "ab-code/snapshot-model", name: "AB Code Snapshot" }],
 		};
-		const clinePassProvider: Provider = {
+		const abCodePassProvider: Provider = {
 			id: "ab-code-pass",
-			name: "ClinePass",
+			name: "AbCodePass",
 			models: 1,
 			color: "#000",
 			letter: "CP",
@@ -498,13 +498,13 @@ describe("ProviderDetailContent audio capabilities", () => {
 					}),
 		);
 
-		await render(clineProvider);
+		await render(abCodeProvider);
 		expect(container.textContent).toContain("Claude Opus 5");
 
 		// Switching directly to the other featured provider must not keep
 		// showing the previous provider's fetched models while its own
 		// request is still pending — the same component instance is reused.
-		await render(clinePassProvider);
+		await render(abCodePassProvider);
 		expect(container.textContent).not.toContain("Claude Opus 5");
 		expect(container.textContent).toContain("Pass Snapshot");
 
@@ -517,7 +517,7 @@ describe("ProviderDetailContent audio capabilities", () => {
 	});
 
 	it("keeps the catalog snapshot when the refresh after a switch fails or is empty", async () => {
-		const clineProvider: Provider = {
+		const abCodeProvider: Provider = {
 			id: "ab-code",
 			name: "AB Code",
 			models: 1,
@@ -526,9 +526,9 @@ describe("ProviderDetailContent audio capabilities", () => {
 			enabled: true,
 			modelList: [{ id: "ab-code/snapshot-model", name: "AB Code Snapshot" }],
 		};
-		const clinePassProvider: Provider = {
+		const abCodePassProvider: Provider = {
 			id: "ab-code-pass",
-			name: "ClinePass",
+			name: "AbCodePass",
 			models: 1,
 			color: "#000",
 			letter: "CP",
@@ -556,12 +556,12 @@ describe("ProviderDetailContent audio capabilities", () => {
 						])
 					: Promise.reject(new Error("offline")),
 			);
-		await render(clineProvider);
+		await render(abCodeProvider);
 		expect(container.textContent).toContain("Claude Opus 5");
 
 		// A failed refresh after switching falls back to the new provider's
 		// snapshot; the previous provider's fetched list must not survive.
-		await render(clinePassProvider);
+		await render(abCodePassProvider);
 		expect(container.textContent).not.toContain("Claude Opus 5");
 		expect(container.textContent).toContain("Pass Snapshot");
 
@@ -569,7 +569,7 @@ describe("ProviderDetailContent audio capabilities", () => {
 		// earlier successful ab-code fetch no longer applies).
 		loadProviderModelsMock.mockReset().mockResolvedValue([]);
 		await render({
-			...clineProvider,
+			...abCodeProvider,
 			modelList: [{ id: "ab-code/snapshot-model", name: "AB Code Snapshot" }],
 		});
 		expect(container.textContent).not.toContain("GPT-5");
@@ -723,7 +723,7 @@ describe("ProviderDetailContent audio capabilities", () => {
 			},
 			{ id: "vendor/plain-model", name: "Plain Model" },
 		]);
-		const clineProvider: Provider = {
+		const abCodeProvider: Provider = {
 			id: "ab-code",
 			name: "AB Code",
 			models: 1,
@@ -739,7 +739,7 @@ describe("ProviderDetailContent audio capabilities", () => {
 				<ProviderDetailContent
 					onBack={vi.fn()}
 					onUpdate={vi.fn()}
-					provider={clineProvider}
+					provider={abCodeProvider}
 				/>,
 			);
 		});

@@ -4,7 +4,7 @@ import type { BrowserSettings } from "@shared/BrowserSettings";
 import { ShowMessageType } from "@shared/proto/host/window";
 import type { TaskFeedbackType } from "@shared/WebviewMessage";
 import * as os from "os";
-import type { ClineAccountUserInfo } from "@/services/auth/AuthService";
+import type { AbCodeAccountUserInfo } from "@/services/auth/AuthService";
 import { Setting } from "@/shared/proto/index.host";
 import { Logger } from "@/shared/services/Logger";
 import type { Mode } from "@/shared/storage/types";
@@ -125,7 +125,7 @@ export type PanelOpenedSource =
 export type TelemetryMetadata = {
 	/**
 	 * The extension or ab-code-core version. JetBrains and CLI have different
-	 * versioning than the VSCode Extension, but on those platforms this will be the _cline-core version_
+	 * versioning than the VSCode Extension, but on those platforms this will be the _abCode-core version_
 	 * which uses the same as the versioning as the VSCode extension.
 	 */
 	extension_version: string;
@@ -134,7 +134,7 @@ export type TelemetryMetadata = {
 	 * is different than the `platform` because there are many variants of VSCode and JetBrains but they
 	 * all use the same extension or plugin.
 	 */
-	cline_type: string;
+	abCode_type: string;
 	/**
 	 * The version of the host-side AB Code distribution package: the JetBrains plugin version
 	 * (e.g. 1.1.61) on JetBrains, the extension version on VSCode (where it matches
@@ -379,12 +379,12 @@ export class TelemetryService {
 		const hostVersion = await HostProvider.env.getHostVersion({});
 		const metadata: TelemetryMetadata = {
 			extension_version: extensionVersion,
-			...(hostVersion.clineVersion
-				? { host_plugin_version: hostVersion.clineVersion }
+			...(hostVersion.abCodeVersion
+				? { host_plugin_version: hostVersion.abCodeVersion }
 				: {}),
 			platform: hostVersion.platform || "unknown",
 			platform_version: hostVersion.version || "unknown",
-			cline_type: hostVersion.clineType || "unknown",
+			abCode_type: hostVersion.abCodeType || "unknown",
 			os_type: os.platform(),
 			os_version: os.version(),
 			// `remoteName` is normalized by the host bridge to `undefined` for local workspaces.
@@ -766,7 +766,7 @@ export class TelemetryService {
 	 * Identifies the accounts user
 	 * @param userInfo The user's information
 	 */
-	public identifyAccount(userInfo: ClineAccountUserInfo) {
+	public identifyAccount(userInfo: AbCodeAccountUserInfo) {
 		const propertiesWithMetadata: TelemetryProperties = {
 			...this.telemetryMetadata,
 		};
@@ -1170,7 +1170,7 @@ export class TelemetryService {
 	 * @param enabled Whether the rule is being enabled (true) or disabled (false)
 	 * @param isGlobal Whether this is a global rule or workspace-specific rule
 	 */
-	public captureClineRuleToggled(
+	public captureAbCodeRuleToggled(
 		ulid: string,
 		ruleFileName: string,
 		enabled: boolean,

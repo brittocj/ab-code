@@ -1,5 +1,5 @@
 /**
- * ClineTempManager - Manages temporary files for AB Code with automatic cleanup.
+ * AbCodeTempManager - Manages temporary files for AB Code with automatic cleanup.
  *
  * Simple approach:
  * - Uses a "ab-code" subdirectory inside the system temp dir (falls back to system temp if creation fails)
@@ -27,7 +27,7 @@ interface TempFileInfo {
 /**
  * Singleton manager for AB Code's temporary files.
  */
-class ClineTempManagerImpl {
+class AbCodeTempManagerImpl {
 	private readonly tempDir: string
 	private cleanupIntervalId: NodeJS.Timeout | null = null
 
@@ -37,11 +37,11 @@ class ClineTempManagerImpl {
 		// Windows: C:\Users\{user}\AppData\Local\Temp\ab-code
 		// Linux: /tmp/ab-code
 		const baseTempDir = os.tmpdir()
-		const clineTempDir = path.join(baseTempDir, "ab-code")
+		const abCodeTempDir = path.join(baseTempDir, "ab-code")
 
 		try {
-			fs.mkdirSync(clineTempDir, { recursive: true })
-			this.tempDir = clineTempDir
+			fs.mkdirSync(abCodeTempDir, { recursive: true })
+			this.tempDir = abCodeTempDir
 		} catch {
 			this.tempDir = baseTempDir
 		}
@@ -215,4 +215,4 @@ class ClineTempManagerImpl {
 }
 
 // Export singleton instance
-export const ClineTempManager = new ClineTempManagerImpl()
+export const AbCodeTempManager = new AbCodeTempManagerImpl()

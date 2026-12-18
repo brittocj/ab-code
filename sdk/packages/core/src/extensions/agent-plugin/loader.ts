@@ -14,7 +14,7 @@ import {
 import {
 	AGENT_PLUGIN_MANIFEST_FILE_NAME,
 	resolveAgentPluginSearchPaths,
-	resolveClineDataDir,
+	resolveAbCodeDataDir,
 	SKILLS_CONFIG_DIRECTORY_NAME,
 } from "@ab-code/shared/storage";
 import type { McpServerRegistration, McpServerTransportConfig } from "../mcp";
@@ -1064,7 +1064,7 @@ export async function loadAgentPluginPackages(
 	const diagnostics: AgentPluginPackageDiagnostic[] = [];
 	const candidateRoots = await resolveCandidateRoots(options, diagnostics);
 	const pluginDataRoot = resolve(
-		options.pluginDataRoot ?? join(resolveClineDataDir(), "agent-plugins"),
+		options.pluginDataRoot ?? join(resolveAbCodeDataDir(), "agent-plugins"),
 	);
 	const disabledPluginNames = new Set(
 		(options.disabledPluginNames ?? [])

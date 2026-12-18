@@ -1,23 +1,23 @@
 import { Logger } from "../services/Logger"
 import { getStorageAdapter, type StorageAdapter } from "./adapters"
-import { ClineStorage } from "./AbCodeStorage"
+import { AbCodeStorage } from "./AbCodeStorage"
 import type { BlobStoreSettings } from "./types"
 
 export type { BlobStoreSettings } from "./types"
 
 /**
- * S3/R2/Azure blob storage implementation of ClineStorage.
+ * S3/R2/Azure blob storage implementation of AbCodeStorage.
  * Uses AWS S3, Cloudflare R2, or Azure Blob Storage as the backend storage.
  */
-class ClineBlobStorage extends ClineStorage {
-	override name = "ClineBlobStorage"
+class AbCodeBlobStorage extends AbCodeStorage {
+	override name = "AbCodeBlobStorage"
 
-	private static store: ClineBlobStorage | null = null
-	static get instance(): ClineBlobStorage {
-		if (!ClineBlobStorage.store) {
-			ClineBlobStorage.store = new ClineBlobStorage()
+	private static store: AbCodeBlobStorage | null = null
+	static get instance(): AbCodeBlobStorage {
+		if (!AbCodeBlobStorage.store) {
+			AbCodeBlobStorage.store = new AbCodeBlobStorage()
 		}
-		return ClineBlobStorage.store
+		return AbCodeBlobStorage.store
 	}
 
 	private adapter: StorageAdapter | undefined
@@ -48,7 +48,7 @@ class ClineBlobStorage extends ClineStorage {
 		}
 
 		try {
-			if (!ClineBlobStorage.isConfigured(settings)) {
+			if (!AbCodeBlobStorage.isConfigured(settings)) {
 				// Not configured - this is expected and not an error
 				return
 			}
@@ -58,11 +58,11 @@ class ClineBlobStorage extends ClineStorage {
 				this.adapter = adapter
 				this.settings = settings
 				this.initialized = true
-				Logger.log(`[ClineBlobStorage] Adapter created for ${settings.adapterType}`)
+				Logger.log(`[AbCodeBlobStorage] Adapter created for ${settings.adapterType}`)
 			}
 		} catch (error) {
 			// Log but don't throw - allow startup to continue
-			Logger.error("[ClineBlobStorage] initialization failed:", error)
+			Logger.error("[AbCodeBlobStorage] initialization failed:", error)
 		}
 	}
 
@@ -129,4 +129,4 @@ class ClineBlobStorage extends ClineStorage {
  * Get the blob storage instance if S3/R2/Azure storage is configured.
  * Returns null if not configured.
  */
-export const blobStorage = ClineBlobStorage.instance
+export const blobStorage = AbCodeBlobStorage.instance

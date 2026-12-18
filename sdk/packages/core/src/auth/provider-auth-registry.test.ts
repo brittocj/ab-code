@@ -10,13 +10,13 @@ import {
 	resolveProviderApiKeyFromSettings,
 } from "./provider-auth-registry";
 
-const { loginClineOAuth } = vi.hoisted(() => ({
-	loginClineOAuth: vi.fn(),
+const { loginAbCodeOAuth } = vi.hoisted(() => ({
+	loginAbCodeOAuth: vi.fn(),
 }));
 
 vi.mock("./ab-code", () => ({
-	getValidClineCredentials: vi.fn(),
-	loginClineOAuth,
+	getValidAbCodeCredentials: vi.fn(),
+	loginAbCodeOAuth,
 }));
 
 vi.mock("./oca", () => ({
@@ -71,8 +71,8 @@ describe("provider auth registry", () => {
 		).toBe("workos:abc");
 	});
 
-	it("login/save for ClinePass stores credentials under AB Code storage", async () => {
-		loginClineOAuth.mockResolvedValueOnce({
+	it("login/save for AbCodePass stores credentials under AB Code storage", async () => {
+		loginAbCodeOAuth.mockResolvedValueOnce({
 			access: "new-access",
 			refresh: "new-refresh",
 			expires: 4_000_000_000_000,
@@ -118,7 +118,7 @@ describe("provider auth registry", () => {
 		);
 	});
 
-	it("ClinePass resolves API keys from AB Code storage", () => {
+	it("AbCodePass resolves API keys from AB Code storage", () => {
 		const getProviderSettings = vi.fn().mockReturnValue({
 			provider: "ab-code",
 			auth: { accessToken: "abc" },
@@ -132,7 +132,7 @@ describe("provider auth registry", () => {
 	});
 
 	it("login/save stores credentials under handler storageProviderId", async () => {
-		loginClineOAuth.mockResolvedValueOnce({
+		loginAbCodeOAuth.mockResolvedValueOnce({
 			access: "new-access",
 			refresh: "new-refresh",
 			expires: 4_000_000_000_000,
@@ -175,7 +175,7 @@ describe("provider auth registry", () => {
 	});
 
 	it("login/save preserves existing auth metadata when incoming metadata is missing", async () => {
-		loginClineOAuth.mockResolvedValueOnce({
+		loginAbCodeOAuth.mockResolvedValueOnce({
 			access: "new-access",
 			refresh: "new-refresh",
 			expires: 4_000_000_000_000,
@@ -218,7 +218,7 @@ describe("provider auth registry", () => {
 	});
 
 	it("login/save does not let undefined incoming metadata erase existing metadata", async () => {
-		loginClineOAuth.mockResolvedValueOnce({
+		loginAbCodeOAuth.mockResolvedValueOnce({
 			access: "new-access",
 			refresh: "new-refresh",
 			expires: 4_000_000_000_000,

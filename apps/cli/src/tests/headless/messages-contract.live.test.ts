@@ -13,11 +13,11 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "@microsoft/tui-test";
 import {
-	CLINE_BIN,
+	AB_CODE_BIN,
 	EXIT_CODE_SUCCESS,
 	TERMINAL_WIDE,
 } from "../helpers/constants.js";
-import { clineEnv } from "../helpers/env.js";
+import { abCodeEnv } from "../helpers/env.js";
 import { expectExitCode, expectVisible } from "../helpers/terminal.js";
 
 function findMessagesArtifacts(root: string): string[] {
@@ -48,11 +48,11 @@ test.describe("ab-code --json persisted messages contract - authenticated @live"
 		join(tmpdir(), "ab-code-headless-messages-contract-"),
 	);
 	test.use({
-		program: { file: CLINE_BIN, args: ["--act", "--json", "tell me a joke"] },
+		program: { file: AB_CODE_BIN, args: ["--act", "--json", "tell me a joke"] },
 		...TERMINAL_WIDE,
-		env: clineEnv("default", {
-			CLINE_VCR_CASSETTE: "./fixtures/headless-json.json",
-			CLINE_SESSION_DATA_DIR: sessionDataDir,
+		env: abCodeEnv("default", {
+			AB_CODE_VCR_CASSETTE: "./fixtures/headless-json.json",
+			AB_CODE_SESSION_DATA_DIR: sessionDataDir,
 		}),
 	});
 

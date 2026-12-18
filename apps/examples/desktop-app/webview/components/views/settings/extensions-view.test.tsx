@@ -193,12 +193,12 @@ describe("rule scope grouping", () => {
 	])("classifies only exact workspace rule roots as Project for %s", async (workspaceRoot) => {
 		const prefix = workspaceRoot.replaceAll("\\", "/").replace(/\/+$/, "");
 		const ruleCases = [
-			["legacy-rule", `${prefix}/.clinerules/legacy-rule.md`, "Project"],
+			["legacy-rule", `${prefix}/.abCoderules/legacy-rule.md`, "Project"],
 			["new-rule", `${prefix}/.ab-code/rules/new-rule.md`, "Project"],
 			["nested-rule", `${prefix}/.ab-code/rules/team/nested.md`, "Project"],
-			["single-file", `${prefix}/.clinerules`, "Project"],
+			["single-file", `${prefix}/.abCoderules`, "Project"],
 			["nested-global", `${prefix}/other/.ab-code/rules/global.md`, "Global"],
-			["nested-legacy", `${prefix}/other/.clinerules/global.md`, "Global"],
+			["nested-legacy", `${prefix}/other/.abCoderules/global.md`, "Global"],
 			["prefix-sibling", `${prefix}/.ab-code/rules-other/rule.md`, "Global"],
 			["outside-rule", "/elsewhere/.ab-code/rules/global.md", "Global"],
 		];

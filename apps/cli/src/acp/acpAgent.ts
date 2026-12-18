@@ -1,6 +1,6 @@
 import {
 	type AgentEvent,
-	type ClineCore,
+	type AbCodeCore,
 	Llms,
 	ProviderSettingsManager,
 	SessionSource,
@@ -36,8 +36,8 @@ import { getPersistedProviderApiKey } from "../commands/auth";
 import { resolveSystemPrompt } from "../runtime/prompt";
 import { subscribeToAgentEvents } from "../runtime/session-events";
 import { createCliCore } from "../session/session";
-import { isClineOrgIndividualInferenceSubscriptionErrorMessage } from "../utils/ab-code-pass-errors";
-import { assertClineProviderAvailable } from "../utils/ab-code-provider-stage";
+import { isAbCodeOrgIndividualInferenceSubscriptionErrorMessage } from "../utils/ab-code-pass-errors";
+import { assertAbCodeProviderAvailable } from "../utils/ab-code-provider-stage";
 import { getCliBuildInfo } from "../utils/common";
 import { randomSessionId, resolveWorkspaceRoot } from "../utils/helpers";
 import type { ResolvedCliReasoning } from "../utils/reasoning";
@@ -54,12 +54,12 @@ import { AUTO_APPROVE_CONFIG_ID, parseAutoApproveValue } from "./auto-approve";
 import { buildConfigOptions } from "./config-options";
 import {
 	buildOrganizationConfigOption,
-	fetchClineOrganizations,
+	fetchAbCodeOrganizations,
 	getAcpOrgSubscriptionMessage,
 	ORGANIZATION_CONFIG_ID,
 	PERSONAL_ACCOUNT_VALUE,
-	switchClineOrganization,
-	usesClineAccount,
+	switchAbCodeOrganization,
+	usesAbCodeAccount,
 } from "./organizations";
 import { requestAcpToolApproval } from "./permissions";
 import { replaySessionHistory } from "./session-load";
@@ -88,7 +88,7 @@ interface SessionState {
 	/** When true, all tool calls are approved without asking the client. */
 	autoApproveTools: boolean;
 	/** Active session manager for the running agent, if any. */
-	sessionManager?: ClineCore;
+	sessionManager?: AbCodeCore;
 	/** Internal session id within the session manager. */
 	activeSessionId?: string;
 	/** Abort controller for the current prompt, if running. */
@@ -153,7 +153,7 @@ export class AcpAgent implements Agent {
 
 	isSessionReady() {
 		// Require authentication unless an API key is provided via env var.
-		if (!this.authResult && !process.env.CLINE_API_KEY) {
+		if (!this.authResult && !process.env.AB_CODE_API_KEY) {
 			// Check for valid persisted credentials from a previous session
 			// before forcing the client to re-authenticate.
 			this.authResult = this.tryRestoreAuth();
@@ -190,7 +190,7 @@ export class AcpAgent implements Agent {
 
 		const defaultMode = "act";
 		const providerId =
-			process.env.CLINE_PROVIDER ?? this.authResult?.providerId ?? "ab-code";
+			process.env.AB_CODE_PROVIDER ?? this.authResult?.providerId ?? "ab-code";
 
 		const providerModels = await Llms.getModelsForProvider(
 			providerId,
@@ -201,7 +201,7 @@ export class AcpAgent implements Agent {
 		// nothing to `ab-code`, and vice versa.
 		const defaultModelId = await resolveDefaultModelId(
 			providerId,
-			process.env.CLINE_MODEL,
+			process.env.AB_CODE_MODEL,
 			providerModels,
 		);
 
@@ -267,7 +267,7 @@ export class AcpAgent implements Agent {
 				// as a new session, with the model resolved against the
 				// provider's own catalog just like newSession.
 				const providerId =
-					process.env.CLINE_PROVIDER ??
+					process.env.AB_CODE_PROVIDER ??
 					this.authResult?.providerId ??
 					"ab-code";
 				const providerModels = await Llms.getModelsForProvider(
@@ -282,7 +282,7 @@ export class AcpAgent implements Agent {
 					currentProviderId: providerId,
 					currentModelId: await resolveDefaultModelId(
 						providerId,
-						process.env.CLINE_MODEL,
+						process.env.AB_CODE_MODEL,
 						providerModels,
 					),
 					autoApproveTools: this.defaultAutoApproveTools,
@@ -468,10 +468,10 @@ export class AcpAgent implements Agent {
 
 		switch (params.configId) {
 			case "provider": {
-				if (process.env.CLINE_PROVIDER) {
+				if (process.env.AB_CODE_PROVIDER) {
 					throw RequestError.invalidParams(
 						undefined,
-						"Cannot change provider: CLINE_PROVIDER environment variable is set",
+						"Cannot change provider: AB_CODE_PROVIDER environment variable is set",
 					);
 				}
 				if (!isAcpAuthMethodId(value)) {
@@ -505,7 +505,7 @@ export class AcpAgent implements Agent {
 
 			case ORGANIZATION_CONFIG_ID: {
 				try {
-					await switchClineOrganization({
+					await switchAbCodeOrganization({
 						apiKey: this.accountApiKey,
 						providerSettingsManager: this.providerSettingsManager,
 						organizationId: value === PERSONAL_ACCOUNT_VALUE ? null : value,
@@ -614,16 +614,16 @@ export class AcpAgent implements Agent {
 	}
 
 	private get accountApiKey(): string {
-		return process.env.CLINE_API_KEY ?? this.authResult?.apiKey ?? "";
+		return process.env.AB_CODE_API_KEY ?? this.authResult?.apiKey ?? "";
 	}
 
 	private async getOrganizationConfigOption(
 		providerId: string,
 	): Promise<SessionConfigOption | undefined> {
-		if (!usesClineAccount(providerId)) {
+		if (!usesAbCodeAccount(providerId)) {
 			return undefined;
 		}
-		const organizations = await fetchClineOrganizations({
+		const organizations = await fetchAbCodeOrganizations({
 			apiKey: this.accountApiKey,
 			providerSettingsManager: this.providerSettingsManager,
 		});
@@ -769,9 +769,9 @@ export class AcpAgent implements Agent {
 		const cwd = session.cwd || process.cwd();
 		const workspaceRoot = resolveWorkspaceRoot(cwd);
 		// Resolve credentials: env vars take precedence, then session provider.
-		const providerId = process.env.CLINE_PROVIDER ?? session.currentProviderId;
-		assertClineProviderAvailable(providerId);
-		const apiKey = process.env.CLINE_API_KEY ?? this.authResult?.apiKey ?? "";
+		const providerId = process.env.AB_CODE_PROVIDER ?? session.currentProviderId;
+		assertAbCodeProviderAvailable(providerId);
+		const apiKey = process.env.AB_CODE_API_KEY ?? this.authResult?.apiKey ?? "";
 		const systemPrompt = await resolveSystemPrompt({
 			cwd,
 			providerId,
@@ -850,7 +850,7 @@ async function resolveDefaultModelId(
  * the object ACP actually receives.
  */
 function toAcpPromptError(error: Error): RequestError {
-	if (isClineOrgIndividualInferenceSubscriptionErrorMessage(error)) {
+	if (isAbCodeOrgIndividualInferenceSubscriptionErrorMessage(error)) {
 		const message = getAcpOrgSubscriptionMessage();
 		return RequestError.internalError({ message }, message);
 	}

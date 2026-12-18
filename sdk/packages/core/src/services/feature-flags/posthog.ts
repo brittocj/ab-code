@@ -16,7 +16,7 @@ export interface PostHogFeatureFlagsProviderOptions {
 	client: PostHog;
 }
 
-export function buildClinePostHogClient(
+export function buildAbCodePostHogClient(
 	apiKey: string,
 	options?: PostHogOptions | undefined,
 ): PostHog {

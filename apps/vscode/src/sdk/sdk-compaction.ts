@@ -51,7 +51,7 @@ export interface CompactSessionMessagesResult {
  * Run a manual context compaction over the supplied messages.
  *
  * Returns `{ compacted: false }` (with the original messages) when there is
- * nothing to compact or the configured strategy declines to compact.
+ * nothing to compact or the configured strategy deabCodes to compact.
  */
 export async function compactSessionMessages(input: CompactSessionMessagesInput): Promise<CompactSessionMessagesResult> {
 	if (input.messages.length === 0) {

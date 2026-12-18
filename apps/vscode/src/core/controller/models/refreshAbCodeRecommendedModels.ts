@@ -1,27 +1,27 @@
-import { FALLBACK_CLINE_RECOMMENDED_MODELS, fetchClineRecommendedModels } from "@ab-code/core"
-import { ClineEnv } from "@/config"
+import { FALLBACK_AB_CODE_RECOMMENDED_MODELS, fetchAbCodeRecommendedModels } from "@ab-code/core"
+import { AbCodeEnv } from "@/config"
 import { fetch } from "@/shared/net"
 
-interface ClineRecommendedModelData {
+interface AbCodeRecommendedModelData {
 	id: string
 	name: string
 	description: string
 	tags: string[]
 }
 
-export interface ClineRecommendedModelsData {
-	recommended: ClineRecommendedModelData[]
-	free: ClineRecommendedModelData[]
-	clinePass?: ClineRecommendedModelData[]
-	clineCloud?: ClineRecommendedModelData[]
+export interface AbCodeRecommendedModelsData {
+	recommended: AbCodeRecommendedModelData[]
+	free: AbCodeRecommendedModelData[]
+	abCodePass?: AbCodeRecommendedModelData[]
+	abCodeCloud?: AbCodeRecommendedModelData[]
 }
 
 const RECOMMENDED_MODELS_CACHE_TTL_MS = 60 * 60 * 1000
 
-let pendingRefresh: Promise<ClineRecommendedModelsData> | null = null
-let inMemoryCache: { data: ClineRecommendedModelsData; timestamp: number } | null = null
+let pendingRefresh: Promise<AbCodeRecommendedModelsData> | null = null
+let inMemoryCache: { data: AbCodeRecommendedModelsData; timestamp: number } | null = null
 
-export async function refreshClineRecommendedModels(): Promise<ClineRecommendedModelsData> {
+export async function refreshAbCodeRecommendedModels(): Promise<AbCodeRecommendedModelsData> {
 	if (inMemoryCache && Date.now() - inMemoryCache.timestamp <= RECOMMENDED_MODELS_CACHE_TTL_MS) {
 		return inMemoryCache.data
 	}
@@ -32,7 +32,7 @@ export async function refreshClineRecommendedModels(): Promise<ClineRecommendedM
 
 	pendingRefresh = (async () => {
 		try {
-			return await fetchAndCacheClineRecommendedModels()
+			return await fetchAndCacheAbCodeRecommendedModels()
 		} finally {
 			pendingRefresh = null
 		}
@@ -42,27 +42,27 @@ export async function refreshClineRecommendedModels(): Promise<ClineRecommendedM
 }
 
 /** The last successfully fetched list, without fetching; undefined before the first success. */
-export function getCachedClineRecommendedModels(): ClineRecommendedModelsData | undefined {
+export function getCachedAbCodeRecommendedModels(): AbCodeRecommendedModelsData | undefined {
 	return inMemoryCache?.data
 }
 
-export function resetClineRecommendedModelsCacheForTests(): void {
+export function resetAbCodeRecommendedModelsCacheForTests(): void {
 	pendingRefresh = null
 	inMemoryCache = null
 }
 
-function isFallbackRecommendedModels(data: ClineRecommendedModelsData): boolean {
-	return JSON.stringify(data) === JSON.stringify(FALLBACK_CLINE_RECOMMENDED_MODELS)
+function isFallbackRecommendedModels(data: AbCodeRecommendedModelsData): boolean {
+	return JSON.stringify(data) === JSON.stringify(FALLBACK_AB_CODE_RECOMMENDED_MODELS)
 }
 
-async function fetchAndCacheClineRecommendedModels(): Promise<ClineRecommendedModelsData> {
+async function fetchAndCacheAbCodeRecommendedModels(): Promise<AbCodeRecommendedModelsData> {
 	// Delegate the actual HTTP fetch + response normalization + offline fallback
 	// to the SDK so the CLI/JetBrains and the extension share one implementation.
-	// We pass the proxy-aware fetch (per .clinerules/network.md) and the
+	// We pass the proxy-aware fetch (per .abCoderules/network.md) and the
 	// extension's configured API base URL. On failure the SDK returns its own
 	// fallback list.
-	const result = await fetchClineRecommendedModels({
-		baseUrl: ClineEnv.config().apiBaseUrl,
+	const result = await fetchAbCodeRecommendedModels({
+		baseUrl: AbCodeEnv.config().apiBaseUrl,
 		fetchImpl: fetch,
 	})
 

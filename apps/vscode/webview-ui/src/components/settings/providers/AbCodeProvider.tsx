@@ -1,11 +1,11 @@
 import type { Mode } from "@shared/storage/types";
-import { ClineAccountInfoCard } from "../AbCodeAccountInfoCard";
-import ClineModelPicker from "../AbCodeModelPicker";
+import { AbCodeAccountInfoCard } from "../AbCodeAccountInfoCard";
+import AbCodeModelPicker from "../AbCodeModelPicker";
 
 /**
- * Props for the ClineProvider component
+ * Props for the AbCodeProvider component
  */
-interface ClineProviderProps {
+interface AbCodeProviderProps {
 	showModelOptions: boolean;
 	isPopup?: boolean;
 	currentMode: Mode;

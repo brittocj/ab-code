@@ -3468,7 +3468,7 @@ describe("AgentRuntime", () => {
 			sessionId: "session-1",
 			messageModelInfo: {
 				id: "deepseek/deepseek-v4-flash",
-				provider: "cline",
+				provider: "abCode",
 			},
 			telemetry,
 		});
@@ -3488,7 +3488,7 @@ describe("AgentRuntime", () => {
 				error_message: "No scripted model step available",
 				error_type: "Error",
 				phase: "provider_request_started",
-				provider: "cline",
+				provider: "abCode",
 				model: "deepseek/deepseek-v4-flash",
 			}),
 		);
@@ -3518,7 +3518,7 @@ describe("AgentRuntime", () => {
 			sessionId: "session-1",
 			messageModelInfo: {
 				id: "deepseek/deepseek-v4-pro",
-				provider: "cline",
+				provider: "abCode",
 			},
 			telemetry,
 		});
@@ -3568,7 +3568,7 @@ describe("AgentRuntime", () => {
 			sessionId: "session-1",
 			messageModelInfo: {
 				id: "deepseek/deepseek-v4-pro",
-				provider: "cline",
+				provider: "abCode",
 			},
 			telemetry,
 		});

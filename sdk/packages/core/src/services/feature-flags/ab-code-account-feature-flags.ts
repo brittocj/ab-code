@@ -1,8 +1,8 @@
 import {
-	clineProviderCapabilities,
+	abCodeProviderCapabilities,
 	type FeatureFlag,
 	type FeatureFlagsContext,
-	resolveClineProviderStage,
+	resolveAbCodeProviderStage,
 	FeatureFlag as SharedFeatureFlag,
 } from "@ab-code/shared";
 import { ProviderSettingsManager } from "../storage/provider-settings-manager";
@@ -31,25 +31,25 @@ function getAccountId(): string | undefined {
 /** Evaluate a boolean rollout flag for the persisted AB Code account in any host.
  * Grants are cached for one minute; only an explicit boolean flag enables access.
  */
-export async function isClineAccountFeatureEnabled(
+export async function isAbCodeAccountFeatureEnabled(
 	flag: FeatureFlag,
 ): Promise<boolean> {
-	return (await readClineAccountFlags())?.[flag] === true;
+	return (await readAbCodeAccountFlags())?.[flag] === true;
 }
 
 /** Connectors need the beta grant and end in the desktop "removed" provider stage. */
-export async function isClineConnectorsEnabled(): Promise<boolean> {
-	const flags = await readClineAccountFlags();
+export async function isAbCodeConnectorsEnabled(): Promise<boolean> {
+	const flags = await readAbCodeAccountFlags();
 	return (
-		flags?.[SharedFeatureFlag.CLINE_COMPOSIO_BETA] === true &&
+		flags?.[SharedFeatureFlag.AB_CODE_COMPOSIO_BETA] === true &&
 		stageAllowsConnectors(flags)
 	);
 }
 
 function stageAllowsConnectors(flags: Record<string, unknown>): boolean {
-	return clineProviderCapabilities(
-		resolveClineProviderStage(
-			flags[SharedFeatureFlag.CODE_CLINE_PROVIDER_STAGE],
+	return abCodeProviderCapabilities(
+		resolveAbCodeProviderStage(
+			flags[SharedFeatureFlag.CODE_AB_CODE_PROVIDER_STAGE],
 		),
 	).canUseConnectors;
 }
@@ -57,13 +57,13 @@ function stageAllowsConnectors(flags: Record<string, unknown>): boolean {
 /** True only when the flags were read and the stage is exactly "removed".
  * Unavailable flags are false, so destructive cleanup never runs on a failed fetch.
  */
-export async function isClineConnectorsRemoved(): Promise<boolean> {
-	const flags = await readClineAccountFlags();
+export async function isAbCodeConnectorsRemoved(): Promise<boolean> {
+	const flags = await readAbCodeAccountFlags();
 	return !!flags && !stageAllowsConnectors(flags);
 }
 
 /** The persisted AB Code account's flags, or undefined when unavailable. */
-async function readClineAccountFlags(): Promise<
+async function readAbCodeAccountFlags(): Promise<
 	Record<string, unknown> | undefined
 > {
 	const accountId = getAccountId();
@@ -90,10 +90,10 @@ async function readClineAccountFlags(): Promise<
 						// Scope the network client to the poll so account changes and
 						// idle runtimes do not leave background client handles behind.
 						// Keep the optional PostHog peer out of the SDK import path.
-						const { buildClinePostHogClient, PostHogFeatureFlagsProvider } =
+						const { buildAbCodePostHogClient, PostHogFeatureFlagsProvider } =
 							await import("@ab-code/core/services/feature-flags/posthog");
 						const provider = new PostHogFeatureFlagsProvider({
-							client: buildClinePostHogClient(apiKey),
+							client: buildAbCodePostHogClient(apiKey),
 							config: {},
 						});
 						try {

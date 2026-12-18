@@ -1,4 +1,4 @@
-import { isClineProvider } from "@ab-code/shared";
+import { isAbCodeProvider } from "@ab-code/shared";
 import { inferProviderOptionsTarget } from "./provider-options-types";
 
 export type ProviderOptionsPatch = Record<string, Record<string, unknown>>;
@@ -54,7 +54,7 @@ export function toProviderOptionsBucket(providerId: string): string {
  * `providerOptions[<name>]` (and its camelCase alias). For almost every
  * provider the name is the gateway provider id, but both AB Code gateway ids
  * (`ab-code` and `ab-code-pass`) are served by the shared "ab-code" AI SDK provider
- * (see `createClineProviderModule`) and hit the same AB Code API, so their
+ * (see `createAbCodeProviderModule`) and hit the same AB Code API, so their
  * options key to the shared `ab-code` bucket.
  */
 export function buildProviderAndAliasPatch(options: {
@@ -63,10 +63,10 @@ export function buildProviderAndAliasPatch(options: {
 	bucketOptions: Record<string, unknown>;
 }): ProviderOptionsPatch {
 	const { bucketOptions } = options;
-	const providerBucket = isClineProvider(options.providerId)
+	const providerBucket = isAbCodeProvider(options.providerId)
 		? "ab-code"
 		: toProviderOptionsBucket(options.providerId);
-	const aliasBucket = isClineProvider(options.providerId)
+	const aliasBucket = isAbCodeProvider(options.providerId)
 		? "ab-code"
 		: options.providerOptionsKey;
 	const needsAlias =

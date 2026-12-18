@@ -5,7 +5,7 @@
 // stdout, stderr, and exit codes.
 //
 // Tests tagged @live require a configured provider and are skipped by default.
-// Run them with:  CLINE_BIN=... npm test -- headless @live
+// Run them with:  AB_CODE_BIN=... npm test -- headless @live
 //
 // Cassette-backed runs pass --act. The cassettes were recorded in act mode,
 // where a text-only reply ends the run. The default yolo mode ends only on a
@@ -14,12 +14,12 @@
 
 import { test } from "@microsoft/tui-test";
 import {
-	CLINE_BIN,
+	AB_CODE_BIN,
 	EXIT_CODE_FAIL,
 	EXIT_CODE_SUCCESS,
 	TERMINAL_WIDE,
 } from "../helpers/constants.js";
-import { clineEnv } from "../helpers/env.js";
+import { abCodeEnv } from "../helpers/env.js";
 import { expectExitCode, expectVisible } from "../helpers/terminal.js";
 
 // ---------------------------------------------------------------------------
@@ -29,9 +29,9 @@ import { expectExitCode, expectVisible } from "../helpers/terminal.js";
 // ---------------------------------------------------------------------------
 test.describe("ab-code -y (headless auth failure mode) - unauthenticated", () => {
 	test.use({
-		program: { file: CLINE_BIN, args: ["-y", "tell me a joke"] },
+		program: { file: AB_CODE_BIN, args: ["-y", "tell me a joke"] },
 		...TERMINAL_WIDE,
-		env: clineEnv("unauthenticated"),
+		env: abCodeEnv("unauthenticated"),
 	});
 
 	test("prints Not authenticated and exits 1", async ({ terminal }) => {
@@ -50,11 +50,11 @@ test.describe("piped stdin | ab-code - unauthenticated", () => {
 			file: "sh",
 			args: [
 				"-c",
-				`echo "max paulus" | ${CLINE_BIN} "print only the second word I gave you"`,
+				`echo "max paulus" | ${AB_CODE_BIN} "print only the second word I gave you"`,
 			],
 		},
 		...TERMINAL_WIDE,
-		env: clineEnv("unauthenticated"),
+		env: abCodeEnv("unauthenticated"),
 	});
 
 	test("prints Not Authenticated for piped stdin", async ({ terminal }) => {
@@ -71,10 +71,10 @@ test.describe("ab-code -y --verbose - unauthenticated", () => {
 	test.use({
 		program: {
 			file: "sh",
-			args: ["-c", `${CLINE_BIN} -y --verbose "tell me a joke" 2>&1`],
+			args: ["-c", `${AB_CODE_BIN} -y --verbose "tell me a joke" 2>&1`],
 		},
 		...TERMINAL_WIDE,
-		env: clineEnv("unauthenticated"),
+		env: abCodeEnv("unauthenticated"),
 	});
 
 	test("shows verbose output or not-authenticated", async ({ terminal }) => {
@@ -89,9 +89,9 @@ test.describe("ab-code -y --verbose - unauthenticated", () => {
 // ---------------------------------------------------------------------------
 test.describe("ab-code -y --json - unauthenticated", () => {
 	test.use({
-		program: { file: CLINE_BIN, args: ["-y", "--json", "tell me a joke"] },
+		program: { file: AB_CODE_BIN, args: ["-y", "--json", "tell me a joke"] },
 		...TERMINAL_WIDE,
-		env: clineEnv("unauthenticated"),
+		env: abCodeEnv("unauthenticated"),
 	});
 
 	test("outputs JSON error for unauthenticated", async ({ terminal }) => {
@@ -103,10 +103,10 @@ test.describe("ab-code -y --json - unauthenticated", () => {
 
 test.describe("ab-code (headless prompt mode) - authenticated @live", () => {
 	test.use({
-		program: { file: CLINE_BIN, args: ["--act", "tell me a joke"] },
+		program: { file: AB_CODE_BIN, args: ["--act", "tell me a joke"] },
 		...TERMINAL_WIDE,
-		env: clineEnv("default", {
-			CLINE_VCR_CASSETTE: "./fixtures/headless-yolo-basic.json",
+		env: abCodeEnv("default", {
+			AB_CODE_VCR_CASSETTE: "./fixtures/headless-yolo-basic.json",
 		}),
 	});
 
@@ -127,12 +127,12 @@ test.describe("piped stdin | ab-code - authenticated", () => {
 			file: "sh",
 			args: [
 				"-c",
-				`echo "butterfly horse country" | ${CLINE_BIN} --act "print only the second word I gave you"`,
+				`echo "butterfly horse country" | ${AB_CODE_BIN} --act "print only the second word I gave you"`,
 			],
 		},
 		...TERMINAL_WIDE,
-		env: clineEnv("default", {
-			CLINE_VCR_CASSETTE: "./fixtures/headless-piped-stdin.json",
+		env: abCodeEnv("default", {
+			AB_CODE_VCR_CASSETTE: "./fixtures/headless-piped-stdin.json",
 		}),
 	});
 
@@ -151,11 +151,11 @@ test.describe("ab-code --verbose - authenticated @live", () => {
 	test.use({
 		program: {
 			file: "sh",
-			args: ["-c", `${CLINE_BIN} --act --verbose "tell me a joke" 2>&1`],
+			args: ["-c", `${AB_CODE_BIN} --act --verbose "tell me a joke" 2>&1`],
 		},
 		...TERMINAL_WIDE,
-		env: clineEnv("default", {
-			CLINE_VCR_CASSETTE: "./fixtures/headless-verbose.json",
+		env: abCodeEnv("default", {
+			AB_CODE_VCR_CASSETTE: "./fixtures/headless-verbose.json",
 		}),
 	});
 
@@ -174,10 +174,10 @@ test.describe("ab-code --verbose - authenticated @live", () => {
 // ---------------------------------------------------------------------------
 test.describe("ab-code --json - authenticated @live", () => {
 	test.use({
-		program: { file: CLINE_BIN, args: ["--act", "--json", "tell me a joke"] },
+		program: { file: AB_CODE_BIN, args: ["--act", "--json", "tell me a joke"] },
 		...TERMINAL_WIDE,
-		env: clineEnv("default", {
-			CLINE_VCR_CASSETTE: "./fixtures/headless-json.json",
+		env: abCodeEnv("default", {
+			AB_CODE_VCR_CASSETTE: "./fixtures/headless-json.json",
 		}),
 	});
 
@@ -194,12 +194,12 @@ test.describe("ab-code --json - authenticated @live", () => {
 test.describe("ab-code -t (timeout) - headless yolo", () => {
 	test.use({
 		program: {
-			file: CLINE_BIN,
+			file: AB_CODE_BIN,
 			args: ["-t", "2", "-y", "tell me a long detailed joke"],
 		},
 		...TERMINAL_WIDE,
-		env: clineEnv("default", {
-			CLINE_VCR_CASSETTE: "./fixtures/headless-timeout.json",
+		env: abCodeEnv("default", {
+			AB_CODE_VCR_CASSETTE: "./fixtures/headless-timeout.json",
 		}),
 	});
 
@@ -214,12 +214,12 @@ test.describe("ab-code -t (timeout) - headless yolo", () => {
 test.describe("ab-code --json -t (timeout) - JSON mode", () => {
 	test.use({
 		program: {
-			file: CLINE_BIN,
+			file: AB_CODE_BIN,
 			args: ["--json", "-t", "2", "tell me a long detailed joke"],
 		},
 		...TERMINAL_WIDE,
-		env: clineEnv("default", {
-			CLINE_VCR_CASSETTE: "./fixtures/headless-json-timeout.json",
+		env: abCodeEnv("default", {
+			AB_CODE_VCR_CASSETTE: "./fixtures/headless-json-timeout.json",
 		}),
 	});
 
@@ -236,12 +236,12 @@ test.describe("ab-code --json -t (timeout) - JSON mode", () => {
 test.describe("ab-code -m (model flag in headless) @live", () => {
 	test.use({
 		program: {
-			file: CLINE_BIN,
+			file: AB_CODE_BIN,
 			args: ["--act", "-m", "anthropic/claude-sonnet-4", "what model are you"],
 		},
 		...TERMINAL_WIDE,
-		env: clineEnv("default", {
-			CLINE_VCR_CASSETTE: "./fixtures/headless-model-flag.json",
+		env: abCodeEnv("default", {
+			AB_CODE_VCR_CASSETTE: "./fixtures/headless-model-flag.json",
 		}),
 	});
 

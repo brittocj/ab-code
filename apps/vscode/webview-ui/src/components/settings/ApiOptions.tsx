@@ -1,6 +1,6 @@
-import { clineProviderStageTitle } from "@shared/cline-provider-stage"
+import { abCodeProviderStageTitle } from "@shared/abCode-provider-stage"
 import type { Mode } from "@shared/storage/types"
-import { isClineManagedProvider } from "@shared/utils/cline"
+import { isAbCodeManagedProvider } from "@shared/utils/abCode"
 import { VSCodeTextField } from "@vscode/webview-ui-toolkit/react"
 import Fuse from "fuse.js"
 import { type KeyboardEvent, useEffect, useMemo, useRef, useState } from "react"
@@ -9,9 +9,9 @@ import styled from "styled-components"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { PLATFORM_CONFIG, PlatformType } from "@/config/platform.config"
 import { useExtensionState } from "@/context/ExtensionStateContext"
-import { useClineProviderCapabilities } from "@/hooks/useClineProviderCapabilities"
+import { useAbCodeProviderCapabilities } from "@/hooks/useAbCodeProviderCapabilities"
 import { useProviderListings } from "@/hooks/useProviderListings"
-import { ClinePassHint } from "./AbCodePassHint"
+import { AbCodePassHint } from "./AbCodePassHint"
 import { OPENROUTER_MODEL_PICKER_Z_INDEX } from "./OpenRouterModelPicker"
 import { AIhubmixProvider } from "./providers/AihubmixProvider"
 import { AnthropicProvider } from "./providers/AnthropicProvider"
@@ -19,8 +19,8 @@ import { AskSageProvider } from "./providers/AskSageProvider"
 import { BasetenProvider } from "./providers/BasetenProvider"
 import { BedrockProvider } from "./providers/BedrockProvider"
 import { ClaudeCodeProvider } from "./providers/ClaudeCodeProvider"
-import { ClinePassProvider } from "./providers/AbCodePassProvider"
-import { ClineProvider } from "./providers/AbCodeProvider"
+import { AbCodePassProvider } from "./providers/AbCodePassProvider"
+import { AbCodeProvider } from "./providers/AbCodeProvider"
 import { DifyProvider } from "./providers/DifyProvider"
 import { GenericProviderSettings } from "./providers/GenericProviderSettings"
 import { GroqProvider } from "./providers/GroqProvider"
@@ -95,13 +95,13 @@ const ApiOptions = ({
 	initialModelTab,
 }: ApiOptionsProps) => {
 	// Use full context state for immediate save payload
-	const { apiConfiguration, remoteConfigSettings, clineProviderStage } = useExtensionState()
-	const clineProviderRemoved = !useClineProviderCapabilities().canUseClineProvider
+	const { apiConfiguration, remoteConfigSettings, abCodeProviderStage } = useExtensionState()
+	const abCodeProviderRemoved = !useAbCodeProviderCapabilities().canUseAbCodeProvider
 
 	const configuredProvider =
 		currentMode === "plan" ? apiConfiguration?.planModeApiProvider : apiConfiguration?.actModeApiProvider
 	const selectedProvider =
-		isOnboarding && (!configuredProvider || isClineManagedProvider(configuredProvider))
+		isOnboarding && (!configuredProvider || isAbCodeManagedProvider(configuredProvider))
 			? ""
 			: configuredProvider || "anthropic"
 	const { providers: catalogProviderListings } = useProviderListings()
@@ -137,7 +137,7 @@ const ApiOptions = ({
 		// instead of a static hand-maintained list.
 		let providers = catalogProviderListings
 			// Selectable in Settings until removal; never offered in onboarding once the flag is on.
-			.filter((provider) => !isClineManagedProvider(provider.id) || (!isOnboarding && !clineProviderRemoved))
+			.filter((provider) => !isAbCodeManagedProvider(provider.id) || (!isOnboarding && !abCodeProviderRemoved))
 			.map((provider) => ({
 				value: provider.id,
 				label: provider.name,
@@ -155,7 +155,7 @@ const ApiOptions = ({
 		}
 
 		return providers
-	}, [catalogProviderListings, clineProviderRemoved, isOnboarding, remoteConfigSettings])
+	}, [catalogProviderListings, abCodeProviderRemoved, isOnboarding, remoteConfigSettings])
 
 	const currentProviderLabel = useMemo(() => {
 		return (
@@ -366,16 +366,16 @@ const ApiOptions = ({
 				</ProviderDropdownWrapper>
 			</DropdownContainer>
 
-			{!isPopup && !isOnboarding && !clineProviderRemoved && (
-				<ClinePassHint currentMode={currentMode} selectedProvider={selectedProvider} />
+			{!isPopup && !isOnboarding && !abCodeProviderRemoved && (
+				<AbCodePassHint currentMode={currentMode} selectedProvider={selectedProvider} />
 			)}
 
 			{apiConfiguration && selectedProvider === "hicap" && (
 				<HicapProvider currentMode={currentMode} isPopup={isPopup} showModelOptions={showModelOptions} />
 			)}
 
-			{apiConfiguration && selectedProvider === "ab-code" && !clineProviderRemoved && (
-				<ClineProvider
+			{apiConfiguration && selectedProvider === "ab-code" && !abCodeProviderRemoved && (
+				<AbCodeProvider
 					currentMode={currentMode}
 					initialModelTab={initialModelTab}
 					isPopup={isPopup}
@@ -383,13 +383,13 @@ const ApiOptions = ({
 				/>
 			)}
 
-			{apiConfiguration && selectedProvider === "ab-code-pass" && !clineProviderRemoved && (
-				<ClinePassProvider currentMode={currentMode} isPopup={isPopup} showModelOptions={showModelOptions} />
+			{apiConfiguration && selectedProvider === "ab-code-pass" && !abCodeProviderRemoved && (
+				<AbCodePassProvider currentMode={currentMode} isPopup={isPopup} showModelOptions={showModelOptions} />
 			)}
 
-			{clineProviderRemoved && isClineManagedProvider(selectedProvider) && (
+			{abCodeProviderRemoved && isAbCodeManagedProvider(selectedProvider) && (
 				<p className="text-sm text-description" role="note">
-					{clineProviderStageTitle("removed", clineProviderStage)}. Choose another provider to continue.
+					{abCodeProviderStageTitle("removed", abCodeProviderStage)}. Choose another provider to continue.
 				</p>
 			)}
 

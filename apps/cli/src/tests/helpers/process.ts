@@ -11,8 +11,8 @@
 // ---------------------------------------------------------------------------
 
 import { type SpawnSyncOptions, spawnSync } from "node:child_process";
-import { CLINE_BIN } from "./constants.js";
-import { clineEnv } from "./env.js";
+import { AB_CODE_BIN } from "./constants.js";
+import { abCodeEnv } from "./env.js";
 
 export interface RunResult {
 	stdout: string;
@@ -40,7 +40,7 @@ export interface RunOptions {
  * Suitable for deterministic, fast-exiting commands like:
  *   ab-code --help, ab-code --version, ab-code auth -p ... -k ..., etc.
  */
-export function runCline(args: string[], opts: RunOptions = {}): RunResult {
+export function runAbCode(args: string[], opts: RunOptions = {}): RunResult {
 	const {
 		config = "default",
 		env: extraEnv = {},
@@ -53,11 +53,11 @@ export function runCline(args: string[], opts: RunOptions = {}): RunResult {
 		encoding: "utf8",
 		timeout,
 		cwd,
-		env: { ...clineEnv(config), ...extraEnv },
+		env: { ...abCodeEnv(config), ...extraEnv },
 		input: stdin,
 	};
 
-	const result = spawnSync(CLINE_BIN, args, spawnOpts);
+	const result = spawnSync(AB_CODE_BIN, args, spawnOpts);
 
 	const stdout = (result.stdout as string) ?? "";
 	const stderr = (result.stderr as string) ?? "";
@@ -71,7 +71,7 @@ export function runCline(args: string[], opts: RunOptions = {}): RunResult {
 }
 
 /**
- * Assert that a runCline result exited with the expected code.
+ * Assert that a runAbCode result exited with the expected code.
  * Throws a descriptive error if the code doesn't match.
  */
 export function assertExitCode(

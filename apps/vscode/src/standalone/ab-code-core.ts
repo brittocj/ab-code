@@ -40,9 +40,9 @@ async function main() {
 	// environment is logged below. Descendants must never inherit the credential;
 	// it is retained in process memory for the bridge clients and the hello.
 	const coreConnectionToken = captureHostBridgeTokenFromEnvironment()
-	const coreInstanceId = process.env.CLINE_CORE_INSTANCE_ID
+	const coreInstanceId = process.env.AB_CODE_CORE_INSTANCE_ID
 
-	log("\n\n\nStarting cline-core service...\n\n\n")
+	log("\n\n\nStarting abCode-core service...\n\n\n")
 	log(`Environment variables: ${JSON.stringify(process.env)}`)
 
 	// Parse command line arguments
@@ -97,7 +97,7 @@ async function main() {
 		let instanceOwner: string
 		if (coreConnectionToken) {
 			if (!coreInstanceId) {
-				throw new Error("CLINE_CORE_INSTANCE_ID is required with CLINE_CORE_CONNECTION_TOKEN")
+				throw new Error("AB_CODE_CORE_INSTANCE_ID is required with AB_CODE_CORE_CONNECTION_TOKEN")
 			}
 			instanceOwner = coreInstanceId
 		} else {
@@ -158,7 +158,7 @@ function setupHostProvider(extensionContext: any, extensionDir: string, dataDir:
 	const getCallbackUrl = (path: string, preferredPort?: number): Promise<string> => {
 		return AuthHandler.getInstance().getCallbackUrl(path, preferredPort)
 	}
-	// cline-core expects the binaries to be unpacked in the directory where it is running.
+	// abCode-core expects the binaries to be unpacked in the directory where it is running.
 	const getBinaryLocation = async (name: string): Promise<string> => path.join(process.cwd(), name)
 
 	HostProvider.initialize(
@@ -261,7 +261,7 @@ async function requestHostBridgeShutdown(): Promise<void> {
 }
 
 /**
- * Gracefully shutdown the cline-core process by:
+ * Gracefully shutdown the abCode-core process by:
  * 1. Calling shutdown RPC on the paired host bridge
  * 2. Cleaning up the lock manager entry
  * 3. Tearing down services
@@ -357,14 +357,14 @@ function parseArgs(): CliArgs {
 
 function showHelp() {
 	Logger.log(`
-Cline Core - Standalone Server
+AbCode Core - Standalone Server
 
-Usage: node cline-core.js [options]
+Usage: node abCode-core.js [options]
 
 Options:
   -p, --port <port>              Port for the main gRPC service (default: ${PROTOBUS_PORT})
   --host-bridge-port <port>      Port for the host bridge service (default: ${HOSTBRIDGE_PORT})
-  -c, --config <path>            Directory for Cline data storage (default: ~/.cline)
+  -c, --config <path>            Directory for AbCode data storage (default: ~/.abCode)
   -h, --help                     Show this help message
 
 Environment Variables:

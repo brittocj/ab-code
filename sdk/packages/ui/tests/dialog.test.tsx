@@ -55,9 +55,9 @@ function Example({
 
 describe("Dialog", () => {
 	it("keeps its content and overlay inside an explicitly scoped theme", async () => {
-		dom.container.className = "cline-ui-theme dark";
+		dom.container.className = "abCode-ui-theme dark";
 		await render(<Example portalContainer={dom.container} />);
-		expect(dialog()?.closest(".cline-ui-theme")).toBe(dom.container);
+		expect(dialog()?.closest(".abCode-ui-theme")).toBe(dom.container);
 		expect(dialog()?.closest(".dark")).toBe(dom.container);
 		expect(
 			dom.container.querySelector('[data-slot="dialog-overlay"]'),

@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { ClineOAuthCredentials } from "./ab-code";
+import type { AbCodeOAuthCredentials } from "./ab-code";
 import {
-	completeClineDeviceAuth,
-	getValidClineCredentials,
-	loginClineOAuth,
+	completeAbCodeDeviceAuth,
+	getValidAbCodeCredentials,
+	loginAbCodeOAuth,
 } from "./ab-code";
 
 const PROVIDER_OPTIONS = {
@@ -23,8 +23,8 @@ function createJwt(payload: Record<string, unknown>): string {
 }
 
 function createCredentials(
-	overrides: Partial<ClineOAuthCredentials> = {},
-): ClineOAuthCredentials {
+	overrides: Partial<AbCodeOAuthCredentials> = {},
+): AbCodeOAuthCredentials {
 	return {
 		access: "access-old",
 		refresh: "refresh-old",
@@ -36,7 +36,7 @@ function createCredentials(
 	};
 }
 
-describe("auth/cline getValidClineCredentials", () => {
+describe("auth/abCode getValidAbCodeCredentials", () => {
 	afterEach(() => {
 		vi.restoreAllMocks();
 		globalThis.fetch = ORIGINAL_FETCH;
@@ -48,7 +48,7 @@ describe("auth/cline getValidClineCredentials", () => {
 		const fetchMock = vi.fn();
 		globalThis.fetch = fetchMock as unknown as typeof fetch;
 
-		const result = await getValidClineCredentials(current, PROVIDER_OPTIONS);
+		const result = await getValidAbCodeCredentials(current, PROVIDER_OPTIONS);
 		expect(result).toBe(current);
 		expect(fetchMock).not.toHaveBeenCalled();
 		nowSpy.mockRestore();
@@ -74,7 +74,7 @@ describe("auth/cline getValidClineCredentials", () => {
 								subject: "sub-1",
 								email: "new@example.com",
 								name: "New User",
-								clineUserId: "acct-2",
+								abCodeUserId: "acct-2",
 								accounts: [],
 							},
 						},
@@ -84,7 +84,7 @@ describe("auth/cline getValidClineCredentials", () => {
 		);
 		globalThis.fetch = fetchMock as unknown as typeof fetch;
 
-		const result = await getValidClineCredentials(current, PROVIDER_OPTIONS);
+		const result = await getValidAbCodeCredentials(current, PROVIDER_OPTIONS);
 		expect(result).toMatchObject({
 			access: "access-new",
 			refresh: "refresh-new",
@@ -119,7 +119,7 @@ describe("auth/cline getValidClineCredentials", () => {
 								subject: "sub-1",
 								email: "new@example.com",
 								name: "New User",
-								clineUserId: "acct-2",
+								abCodeUserId: "acct-2",
 								accounts: [],
 							},
 						},
@@ -129,7 +129,7 @@ describe("auth/cline getValidClineCredentials", () => {
 		);
 		globalThis.fetch = fetchMock as unknown as typeof fetch;
 
-		const result = await getValidClineCredentials(current, PROVIDER_OPTIONS);
+		const result = await getValidAbCodeCredentials(current, PROVIDER_OPTIONS);
 		expect(result?.metadata).toMatchObject({
 			provider: "google",
 			tokenType: "Bearer",
@@ -143,7 +143,7 @@ describe("auth/cline getValidClineCredentials", () => {
 		const current = createCredentials({
 			access: createJwt({ sid: "sid-1", sub: "user-1" }),
 			expires: 101_000,
-			accountId: "cline-user-1",
+			accountId: "abCode-user-1",
 			metadata: { provider: "google", sessionStartedAtMs: 12_345 },
 		});
 		globalThis.fetch = vi.fn(
@@ -164,7 +164,7 @@ describe("auth/cline getValidClineCredentials", () => {
 		) as unknown as typeof fetch;
 
 		const capture = vi.fn();
-		const result = await getValidClineCredentials(current, {
+		const result = await getValidAbCodeCredentials(current, {
 			...PROVIDER_OPTIONS,
 			telemetry: { capture } as never,
 		});
@@ -196,7 +196,7 @@ describe("auth/cline getValidClineCredentials", () => {
 		) as unknown as typeof fetch;
 
 		const capture = vi.fn();
-		await getValidClineCredentials(current, {
+		await getValidAbCodeCredentials(current, {
 			...PROVIDER_OPTIONS,
 			telemetry: { capture } as never,
 		});
@@ -220,7 +220,7 @@ describe("auth/cline getValidClineCredentials", () => {
 					subject: "subject-2",
 					email: "user@example.com",
 					name: "User",
-					clineUserId: "cline-user-2",
+					abCodeUserId: "abCode-user-2",
 					accounts: [],
 				},
 			},
@@ -243,7 +243,7 @@ describe("auth/cline getValidClineCredentials", () => {
 		) as unknown as typeof fetch;
 
 		const capture = vi.fn();
-		const result = await getValidClineCredentials(
+		const result = await getValidAbCodeCredentials(
 			current,
 			{ ...PROVIDER_OPTIONS, telemetry: { capture } as never },
 			{
@@ -291,7 +291,7 @@ describe("auth/cline getValidClineCredentials", () => {
 
 		const capture = vi.fn();
 		await expect(
-			getValidClineCredentials(current, {
+			getValidAbCodeCredentials(current, {
 				...PROVIDER_OPTIONS,
 				telemetry: { capture } as never,
 			}),
@@ -315,7 +315,7 @@ describe("auth/cline getValidClineCredentials", () => {
 	});
 });
 
-describe("auth/cline loginClineOAuth", () => {
+describe("auth/abCode loginAbCodeOAuth", () => {
 	afterEach(() => {
 		vi.restoreAllMocks();
 		globalThis.fetch = ORIGINAL_FETCH;
@@ -357,14 +357,14 @@ describe("auth/cline loginClineOAuth", () => {
 						success: true,
 						data: {
 							accessToken: loginAccessToken,
-							refreshToken: "cline-refresh",
+							refreshToken: "abCode-refresh",
 							tokenType: "Bearer",
 							expiresAt: "2030-01-01T00:00:00.000Z",
 							userInfo: {
 								subject: "sub-1",
 								email: "user@example.com",
 								name: "User",
-								clineUserId: "acct-1",
+								abCodeUserId: "acct-1",
 								accounts: ["acct-1"],
 							},
 						},
@@ -376,8 +376,8 @@ describe("auth/cline loginClineOAuth", () => {
 
 		const onAuth = vi.fn();
 		const capture = vi.fn();
-		const credentials = await loginClineOAuth({
-			apiBaseUrl: "https://api.cline.bot",
+		const credentials = await loginAbCodeOAuth({
+			apiBaseUrl: "https://api.abCode.bot",
 			useWorkOSDeviceAuth: true,
 			telemetry: {
 				capture,
@@ -396,7 +396,7 @@ describe("auth/cline loginClineOAuth", () => {
 		});
 		expect(credentials).toMatchObject({
 			access: loginAccessToken,
-			refresh: "cline-refresh",
+			refresh: "abCode-refresh",
 			accountId: "acct-1",
 			email: "user@example.com",
 			metadata: {
@@ -419,7 +419,7 @@ describe("auth/cline loginClineOAuth", () => {
 			expect.objectContaining({
 				event: "user.auth_succeeded",
 				properties: expect.objectContaining({
-					provider: "cline",
+					provider: "abCode",
 					sessionId: "sid-login",
 					sessionDurationMs: Date.now() - 200_000,
 				}),
@@ -448,8 +448,8 @@ describe("auth/cline loginClineOAuth", () => {
 		const capture = vi.fn();
 
 		await expect(
-			loginClineOAuth({
-				apiBaseUrl: "https://api.cline.bot",
+			loginAbCodeOAuth({
+				apiBaseUrl: "https://api.abCode.bot",
 				useWorkOSDeviceAuth: true,
 				telemetry: { capture } as never,
 				callbacks: {
@@ -469,7 +469,7 @@ describe("auth/cline loginClineOAuth", () => {
 	});
 });
 
-describe("auth/cline completeClineDeviceAuth", () => {
+describe("auth/abCode completeAbCodeDeviceAuth", () => {
 	it.each([
 		"authorization_pending",
 		"slow_down",
@@ -479,7 +479,7 @@ describe("auth/cline completeClineDeviceAuth", () => {
 			async () => new Response(JSON.stringify({ error }), { status: 400 }),
 		);
 		globalThis.fetch = fetch as unknown as typeof globalThis.fetch;
-		const login = completeClineDeviceAuth({
+		const login = completeAbCodeDeviceAuth({
 			deviceCode: "device-code",
 			expiresInSeconds: 300,
 			pollIntervalSeconds: 60,
@@ -509,7 +509,7 @@ describe("auth/cline completeClineDeviceAuth", () => {
 				),
 			);
 		});
-		const login = completeClineDeviceAuth({
+		const login = completeAbCodeDeviceAuth({
 			deviceCode: "device-code",
 			expiresInSeconds: 300,
 			pollIntervalSeconds: 1,
@@ -549,11 +549,11 @@ describe("auth/cline completeClineDeviceAuth", () => {
 		const capture = vi.fn();
 
 		await expect(
-			completeClineDeviceAuth({
+			completeAbCodeDeviceAuth({
 				deviceCode: "device-code",
 				expiresInSeconds: 300,
 				pollIntervalSeconds: 1,
-				apiBaseUrl: "https://api.cline.bot",
+				apiBaseUrl: "https://api.abCode.bot",
 				telemetry: { capture } as never,
 			}),
 		).rejects.toThrow("authorization denied");

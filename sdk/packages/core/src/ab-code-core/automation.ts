@@ -20,33 +20,33 @@ import {
 } from "../session/history-origin";
 import { SessionSource } from "../types/common";
 import type {
-	ClineAutomationEventIngressResult,
-	ClineAutomationEventLog,
-	ClineAutomationListEventsOptions,
-	ClineAutomationListRunsOptions,
-	ClineAutomationListSpecsOptions,
-	ClineAutomationRun,
-	ClineAutomationSpec,
-	ClineCoreAutomationApi,
-	ClineCoreAutomationOptions,
+	AbCodeAutomationEventIngressResult,
+	AbCodeAutomationEventLog,
+	AbCodeAutomationListEventsOptions,
+	AbCodeAutomationListRunsOptions,
+	AbCodeAutomationListSpecsOptions,
+	AbCodeAutomationRun,
+	AbCodeAutomationSpec,
+	AbCodeCoreAutomationApi,
+	AbCodeCoreAutomationOptions,
 } from "./types";
 
 export function normalizeAutomationOptions(
-	options: ClineCoreAutomationOptions | boolean | undefined,
-): ClineCoreAutomationOptions | undefined {
+	options: AbCodeCoreAutomationOptions | boolean | undefined,
+): AbCodeCoreAutomationOptions | undefined {
 	if (options === true) return {};
 	if (!options) return undefined;
 	return options;
 }
 
 export function normalizeAutomationCronScope(
-	scope: ClineCoreAutomationOptions["cronScope"],
+	scope: AbCodeCoreAutomationOptions["cronScope"],
 ): "global" | "workspace" | undefined {
 	if (scope === "user") return "global";
 	return scope;
 }
 
-export class ClineCoreAutomationController implements ClineCoreAutomationApi {
+export class AbCodeCoreAutomationController implements AbCodeCoreAutomationApi {
 	constructor(private readonly getService: () => CronService) {}
 
 	async start(): Promise<void> {
@@ -63,7 +63,7 @@ export class ClineCoreAutomationController implements ClineCoreAutomationApi {
 
 	ingestEvent(
 		event: AutomationEventEnvelope,
-	): ClineAutomationEventIngressResult {
+	): AbCodeAutomationEventIngressResult {
 		const result: CronEventIngressResult = this.getService().ingestEvent(event);
 		return {
 			event: result.event,
@@ -75,31 +75,31 @@ export class ClineCoreAutomationController implements ClineCoreAutomationApi {
 	}
 
 	listEvents(
-		options?: ClineAutomationListEventsOptions,
-	): ClineAutomationEventLog[] {
+		options?: AbCodeAutomationListEventsOptions,
+	): AbCodeAutomationEventLog[] {
 		return this.getService().listEventLogs(options);
 	}
 
-	getEvent(eventId: string): ClineAutomationEventLog | undefined {
+	getEvent(eventId: string): AbCodeAutomationEventLog | undefined {
 		return this.getService().getEventLog(eventId);
 	}
 
-	listSpecs(options?: ClineAutomationListSpecsOptions): ClineAutomationSpec[] {
+	listSpecs(options?: AbCodeAutomationListSpecsOptions): AbCodeAutomationSpec[] {
 		return this.getService().listSpecs(options);
 	}
 
-	listRuns(options?: ClineAutomationListRunsOptions): ClineAutomationRun[] {
+	listRuns(options?: AbCodeAutomationListRunsOptions): AbCodeAutomationRun[] {
 		return this.getService().listRuns(options);
 	}
 }
 
-export interface ClineCoreAutomationRuntimeHandlersInput {
+export interface AbCodeCoreAutomationRuntimeHandlersInput {
 	host: RuntimeHost;
 	getExtensionContext(): ExtensionContext | undefined;
 }
 
-export function createClineCoreAutomationRuntimeHandlers(
-	input: ClineCoreAutomationRuntimeHandlersInput,
+export function createAbCodeCoreAutomationRuntimeHandlers(
+	input: AbCodeCoreAutomationRuntimeHandlersInput,
 ): HubScheduleRuntimeHandlers {
 	const { host } = input;
 	return {
@@ -167,12 +167,12 @@ export function createClineCoreAutomationRuntimeHandlers(
 				delivery: request.delivery,
 			});
 			if (!result) {
-				throw new Error("ClineCore automation runtime returned no result");
+				throw new Error("AbCodeCore automation runtime returned no result");
 			}
 			return { result: toChatTurnResult(result) };
 		},
 		async abortSession(sessionId) {
-			await host.abort(sessionId, new Error("ClineCore automation abort"));
+			await host.abort(sessionId, new Error("AbCodeCore automation abort"));
 			return { applied: true };
 		},
 		async stopSession(sessionId) {
@@ -182,9 +182,9 @@ export function createClineCoreAutomationRuntimeHandlers(
 	};
 }
 
-export interface ClineCoreAutomationExtensionContextInput {
+export interface AbCodeCoreAutomationExtensionContextInput {
 	automationService?: CronService;
-	automation: ClineCoreAutomationApi;
+	automation: AbCodeCoreAutomationApi;
 	context?: ExtensionContext;
 	clientName?: string;
 	distinctId?: string;
@@ -192,8 +192,8 @@ export interface ClineCoreAutomationExtensionContextInput {
 	telemetry?: ITelemetryService;
 }
 
-export function createClineCoreAutomationExtensionContext(
-	input: ClineCoreAutomationExtensionContextInput,
+export function createAbCodeCoreAutomationExtensionContext(
+	input: AbCodeCoreAutomationExtensionContextInput,
 ): ExtensionContext | undefined {
 	const automation = createAutomationPluginContext(
 		input.automationService,
@@ -222,7 +222,7 @@ export function createClineCoreAutomationExtensionContext(
 
 function createAutomationPluginContext(
 	automationService: CronService | undefined,
-	automation: ClineCoreAutomationApi,
+	automation: AbCodeCoreAutomationApi,
 ): AgentExtensionAutomationContext | undefined {
 	if (!automationService) {
 		return undefined;

@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import type { StateManager } from "@/core/storage/StateManager"
-import { CLINE_PROVIDER_REMOVED_MESSAGE } from "@/shared/cline-provider-stage"
-import { ClineProviderRemovedError } from "@/sdk/cline-provider-gate"
+import { AB_CODE_PROVIDER_REMOVED_MESSAGE } from "@/shared/abCode-provider-stage"
+import { AbCodeProviderRemovedError } from "@/sdk/abCode-provider-gate"
 import { SdkFollowupCoordinator, type SdkFollowupCoordinatorOptions } from "./sdk-followup-coordinator"
 
 vi.mock("@/shared/services/Logger", () => ({
@@ -573,11 +573,11 @@ describe("SdkFollowupCoordinator", () => {
 		const task = makeTask("task-1")
 		const { coordinator, options } = makeCoordinator({ task })
 		options.sessionConfigBuilder.build.mockRejectedValue(new Error("missing api key"))
-		options.isClineManagedProviderActive.mockReturnValue(true)
+		options.isAbCodeManagedProviderActive.mockReturnValue(true)
 
 		await coordinator.askResponse("continue")
 
-		expect(options.emitClineAuthError).toHaveBeenCalledOnce()
+		expect(options.emitAbCodeAuthError).toHaveBeenCalledOnce()
 		expect(options.onResumeFailed).toHaveBeenCalledOnce()
 		expect(options.postStateToWebview).toHaveBeenCalledOnce()
 	})
@@ -585,15 +585,15 @@ describe("SdkFollowupCoordinator", () => {
 	it("shows retirement guidance instead of AB Code sign-in when resume is blocked", async () => {
 		const task = makeTask("task-1")
 		const { coordinator, options } = makeCoordinator({ task })
-		options.isClineManagedProviderActive.mockReturnValue(true)
-		options.sessions.startNewSession.mockRejectedValue(new ClineProviderRemovedError())
+		options.isAbCodeManagedProviderActive.mockReturnValue(true)
+		options.sessions.startNewSession.mockRejectedValue(new AbCodeProviderRemovedError())
 
 		await coordinator.askResponse("continue")
 
-		expect(options.emitClineAuthError).not.toHaveBeenCalled()
+		expect(options.emitAbCodeAuthError).not.toHaveBeenCalled()
 		// Appended to the transcript, so the state post that follows keeps the row on screen.
 		expect(options.messages.appendAndEmit).toHaveBeenCalledWith(
-			[expect.objectContaining({ say: "error", text: CLINE_PROVIDER_REMOVED_MESSAGE })],
+			[expect.objectContaining({ say: "error", text: AB_CODE_PROVIDER_REMOVED_MESSAGE })],
 			{ type: "status", payload: { sessionId: "task-1", status: "error" } },
 		)
 		expect(options.messages.emitSessionEvents).not.toHaveBeenCalled()
@@ -667,8 +667,8 @@ function makeCoordinator(input: Partial<MakeCoordinatorInput> = {}) {
 		loadInitialMessages: vi.fn().mockResolvedValue([{ role: "user", content: "hello" }]),
 		buildStartSessionInput: vi.fn(() => ({ prompt: "start" })),
 		resolveContextMentions: vi.fn(async (text: string) => `resolved: ${text}`),
-		isClineManagedProviderActive: vi.fn(() => false),
-		emitClineAuthError: vi.fn(),
+		isAbCodeManagedProviderActive: vi.fn(() => false),
+		emitAbCodeAuthError: vi.fn(),
 		resetMessageTranslator: vi.fn(),
 		postStateToWebview: vi.fn().mockResolvedValue(undefined),
 		runExclusive: input.runExclusive ?? vi.fn(async (operation: () => Promise<unknown>) => operation()),
@@ -703,8 +703,8 @@ function makeCoordinator(input: Partial<MakeCoordinatorInput> = {}) {
 		getWorkspaceRoot: ReturnType<typeof vi.fn>
 		loadInitialMessages: ReturnType<typeof vi.fn>
 		resolveContextMentions: ReturnType<typeof vi.fn>
-		isClineManagedProviderActive: ReturnType<typeof vi.fn>
-		emitClineAuthError: ReturnType<typeof vi.fn>
+		isAbCodeManagedProviderActive: ReturnType<typeof vi.fn>
+		emitAbCodeAuthError: ReturnType<typeof vi.fn>
 		resetMessageTranslator: ReturnType<typeof vi.fn>
 		postStateToWebview: ReturnType<typeof vi.fn>
 		runExclusive: ReturnType<typeof vi.fn>

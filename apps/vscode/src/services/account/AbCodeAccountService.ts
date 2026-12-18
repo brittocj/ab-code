@@ -7,17 +7,17 @@ import type {
 	UsageTransaction,
 	UserRemoteConfigDiscoveryResponse,
 	UserResponse,
-} from "@shared/ClineAccount";
+} from "@shared/AbCodeAccount";
 import axios, { type AxiosRequestConfig, type AxiosResponse } from "axios";
-import { ClineEnv } from "@/config";
-import { CLINE_API_ENDPOINT } from "@/shared/cline/api";
+import { AbCodeEnv } from "@/config";
+import { AB_CODE_API_ENDPOINT } from "@/shared/abCode/api";
 import { getAxiosSettings } from "@/shared/net";
 import { Logger } from "@/shared/services/Logger";
 import { AuthService } from "../auth/AuthService";
-import { buildBasicClineHeaders } from "../EnvUtils";
+import { buildBasicAbCodeHeaders } from "../EnvUtils";
 
-export class ClineAccountService {
-	private static instance: ClineAccountService;
+export class AbCodeAccountService {
+	private static instance: AbCodeAccountService;
 	private _authService: AuthService;
 
 	constructor() {
@@ -25,14 +25,14 @@ export class ClineAccountService {
 	}
 
 	/**
-	 * Returns the singleton instance of ClineAccountService
-	 * @returns Singleton instance of ClineAccountService
+	 * Returns the singleton instance of AbCodeAccountService
+	 * @returns Singleton instance of AbCodeAccountService
 	 */
-	public static getInstance(): ClineAccountService {
-		if (!ClineAccountService.instance) {
-			ClineAccountService.instance = new ClineAccountService();
+	public static getInstance(): AbCodeAccountService {
+		if (!AbCodeAccountService.instance) {
+			AbCodeAccountService.instance = new AbCodeAccountService();
 		}
-		return ClineAccountService.instance;
+		return AbCodeAccountService.instance;
 	}
 
 	/**
@@ -40,7 +40,7 @@ export class ClineAccountService {
 	 * @returns The base URL as a string
 	 */
 	get baseUrl(): string {
-		return ClineEnv.config().apiBaseUrl;
+		return AbCodeEnv.config().apiBaseUrl;
 	}
 
 	/**
@@ -60,17 +60,17 @@ export class ClineAccountService {
 	): Promise<T> {
 		const url = new URL(endpoint, this.baseUrl).toString(); // Validate URL
 		// IMPORTANT: Prefixed with 'workos:' so backend can route verification to WorkOS provider
-		const clineAccountAuthToken =
+		const abCodeAccountAuthToken =
 			options?.authToken ?? (await this._authService.getAuthToken());
-		if (!clineAccountAuthToken) {
+		if (!abCodeAccountAuthToken) {
 			throw new Error("No AB Code account auth token found");
 		}
 		const requestConfig: AxiosRequestConfig = {
 			...config,
 			headers: {
-				Authorization: `Bearer ${clineAccountAuthToken}`,
+				Authorization: `Bearer ${abCodeAccountAuthToken}`,
 				"Content-Type": "application/json",
-				...(await buildBasicClineHeaders()),
+				...(await buildBasicAbCodeHeaders()),
 				...config.headers,
 			},
 			...getAxiosSettings(),
@@ -178,7 +178,7 @@ export class ClineAccountService {
 	async fetchMe(): Promise<UserResponse | undefined> {
 		try {
 			const data = await this.authenticatedRequest<UserResponse>(
-				CLINE_API_ENDPOINT.USER_INFO,
+				AB_CODE_API_ENDPOINT.USER_INFO,
 			);
 			return data;
 		} catch (error) {
@@ -194,7 +194,7 @@ export class ClineAccountService {
 	async fetchFeaturebaseToken(): Promise<FeaturebaseTokenResponse | undefined> {
 		try {
 			const data = await this.authenticatedRequest<FeaturebaseTokenResponse>(
-				CLINE_API_ENDPOINT.FEATUREBASE_TOKEN,
+				AB_CODE_API_ENDPOINT.FEATUREBASE_TOKEN,
 			);
 			return data;
 		} catch (error) {
@@ -286,7 +286,7 @@ export class ClineAccountService {
 
 		const data =
 			await this.authenticatedRequest<UserRemoteConfigDiscoveryResponse | null>(
-				CLINE_API_ENDPOINT.USER_REMOTE_CONFIG,
+				AB_CODE_API_ENDPOINT.USER_REMOTE_CONFIG,
 				{},
 				{ allowNullData: true, authToken: token },
 			);
@@ -321,7 +321,7 @@ export class ClineAccountService {
 		try {
 			// make XHR request to switch account
 			const _response = await this.authenticatedRequest<string>(
-				CLINE_API_ENDPOINT.ACTIVE_ACCOUNT,
+				AB_CODE_API_ENDPOINT.ACTIVE_ACCOUNT,
 				{
 					method: "PUT",
 					headers: {

@@ -8,7 +8,7 @@ import {
 	isProviderConfigured,
 } from "../../../utils/provider-auth";
 import {
-	buildClinePassSubscriptionPageUrl,
+	buildAbCodePassSubscriptionPageUrl,
 	resolveOAuthWaitKeyAction,
 	saveManualProviderApiKey,
 } from "./provider-picker-helpers";
@@ -47,10 +47,10 @@ describe("resolveOAuthWaitKeyAction", () => {
 	});
 });
 
-describe("buildClinePassSubscriptionPageUrl", () => {
+describe("buildAbCodePassSubscriptionPageUrl", () => {
 	it("opens the personal subscription page on production by default", () => {
 		expect(
-			buildClinePassSubscriptionPageUrl(undefined).startsWith(
+			buildAbCodePassSubscriptionPageUrl(undefined).startsWith(
 				"https://app.ab-code.bot/dashboard/subscription?personal=true",
 			),
 		).toBe(true);
@@ -58,7 +58,7 @@ describe("buildClinePassSubscriptionPageUrl", () => {
 
 	it("keeps the configured app base URL", () => {
 		expect(
-			buildClinePassSubscriptionPageUrl(
+			buildAbCodePassSubscriptionPageUrl(
 				"https://staging-app.ab-code.bot",
 			).startsWith(
 				"https://staging-app.ab-code.bot/dashboard/subscription?personal=true",
@@ -122,15 +122,15 @@ describe("saveManualProviderApiKey", () => {
 
 		// ab-code-pass inherits auth storage from the "ab-code" entry, so the key
 		// must land there and the stale tokens must be gone for both providers.
-		const clineSettings = manager.getProviderSettings("ab-code");
-		expect(clineSettings?.apiKey).toBe("manual-api-key");
-		expect(clineSettings?.auth?.accessToken).toBeUndefined();
+		const abCodeSettings = manager.getProviderSettings("ab-code");
+		expect(abCodeSettings?.apiKey).toBe("manual-api-key");
+		expect(abCodeSettings?.auth?.accessToken).toBeUndefined();
 
-		const clinePassSettings = manager.getProviderSettings("ab-code-pass");
-		expect(getPersistedProviderApiKey("ab-code-pass", clinePassSettings)).toBe(
+		const abCodePassSettings = manager.getProviderSettings("ab-code-pass");
+		expect(getPersistedProviderApiKey("ab-code-pass", abCodePassSettings)).toBe(
 			"manual-api-key",
 		);
-		expect(isProviderConfigured("ab-code-pass", clinePassSettings)).toBe(true);
+		expect(isProviderConfigured("ab-code-pass", abCodePassSettings)).toBe(true);
 	});
 
 	it("clears stale credentials copied into a direct ab-code-pass entry", async () => {
@@ -155,9 +155,9 @@ describe("saveManualProviderApiKey", () => {
 
 		await saveManualProviderApiKey(manager, "ab-code-pass", "manual-api-key");
 
-		const clinePassSettings = manager.getProviderSettings("ab-code-pass");
-		expect(clinePassSettings?.auth?.accessToken).toBeUndefined();
-		expect(getPersistedProviderApiKey("ab-code-pass", clinePassSettings)).toBe(
+		const abCodePassSettings = manager.getProviderSettings("ab-code-pass");
+		expect(abCodePassSettings?.auth?.accessToken).toBeUndefined();
+		expect(getPersistedProviderApiKey("ab-code-pass", abCodePassSettings)).toBe(
 			"manual-api-key",
 		);
 	});

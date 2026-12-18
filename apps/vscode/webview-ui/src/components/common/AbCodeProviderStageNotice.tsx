@@ -1,5 +1,5 @@
-import { clineProviderStageNotice } from "@shared/cline-provider-stage"
-import { isClineManagedProvider } from "@shared/utils/cline"
+import { abCodeProviderStageNotice } from "@shared/abCode-provider-stage"
+import { isAbCodeManagedProvider } from "@shared/utils/abCode"
 import { ArrowRightIcon, InfoIcon, TriangleAlertIcon } from "lucide-react"
 import { useState } from "react"
 import { Button } from "@/components/ui/button"
@@ -10,17 +10,17 @@ import { StateServiceClient } from "@/services/grpc-client"
 import { isBannerDismissedForSession, markBannerDismissedForSession } from "@/utils/sessionBannerDismissals"
 
 /**
- * The AB Code credits and ClinePass notice for users on a AB Code provider: a popup
+ * The AB Code credits and AbCodePass notice for users on a AB Code provider: a popup
  * once per stage, then a one-line banner. Closing the popup is saved with the
  * other dismissed banners, so it survives restarts.
  */
-const ClineProviderStageNotice = () => {
-	const { apiConfiguration, clineProviderStage, dismissedBanners, navigateToSettings } = useExtensionState()
+const AbCodeProviderStageNotice = () => {
+	const { apiConfiguration, abCodeProviderStage, dismissedBanners, navigateToSettings } = useExtensionState()
 	const [, setDismissedVersion] = useState(0)
-	const usesCline =
-		isClineManagedProvider(apiConfiguration?.planModeApiProvider) ||
-		isClineManagedProvider(apiConfiguration?.actModeApiProvider)
-	const notice = usesCline ? clineProviderStageNotice(clineProviderStage, "tasks") : undefined
+	const usesAbCode =
+		isAbCodeManagedProvider(apiConfiguration?.planModeApiProvider) ||
+		isAbCodeManagedProvider(apiConfiguration?.actModeApiProvider)
+	const notice = usesAbCode ? abCodeProviderStageNotice(abCodeProviderStage, "tasks") : undefined
 	if (!notice) {
 		return null
 	}
@@ -45,8 +45,8 @@ const ClineProviderStageNotice = () => {
 				target="_blank"
 				title={notice.title}>
 				<Icon className="size-3 shrink-0" />
-				{/* Shorter than the title so a narrow sidebar does not truncate it; same day as CLINE_PROVIDER_END_DATE. */}
-				<span className="min-w-0 flex-1 truncate">ClinePass {warning ? "ends" : "ended"} on Jan 15, 2027</span>
+				{/* Shorter than the title so a narrow sidebar does not truncate it; same day as AB_CODE_PROVIDER_END_DATE. */}
+				<span className="min-w-0 flex-1 truncate">AbCodePass {warning ? "ends" : "ended"} on Jan 15, 2027</span>
 				<ArrowRightIcon className="size-3 shrink-0" />
 			</a>
 		)
@@ -85,7 +85,7 @@ const ClineProviderStageNotice = () => {
 							{notice.message.slice(linkAt + notice.announcementUrl.length)}
 						</>
 					)}
-					{"\n\n"}See our ClinePass refund policy here:{" "}
+					{"\n\n"}See our AbCodePass refund policy here:{" "}
 					<a href={notice.refundsUrl} rel="noreferrer" target="_blank">
 						{notice.refundsUrl}
 					</a>
@@ -104,4 +104,4 @@ const ClineProviderStageNotice = () => {
 	)
 }
 
-export default ClineProviderStageNotice
+export default AbCodeProviderStageNotice

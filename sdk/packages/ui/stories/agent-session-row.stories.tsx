@@ -68,7 +68,7 @@ export const HostSlots: Story = {
 			<AgentSessionOverview
 				title="Session overview"
 				items={[
-					["Workspace", "cline", "/projects/cline"],
+					["Workspace", "abCode", "/projects/abCode"],
 					["Model", "Host-provided model"],
 					["Cost", "$0.12"],
 				]}

@@ -7,8 +7,8 @@ import {
 	resolveSharedHubOwnerContext,
 } from "@ab-code/core/hub";
 import {
-	createClineTelemetryServiceConfig,
-	createClineTelemetryServiceMetadata,
+	createAbCodeTelemetryServiceConfig,
+	createAbCodeTelemetryServiceMetadata,
 	type TelemetryMetadata,
 } from "@ab-code/shared";
 
@@ -53,10 +53,10 @@ function createDaemonTelemetry(
 	if (!metadata || Object.keys(metadata).length === 0) {
 		return undefined;
 	}
-	const config = createClineTelemetryServiceConfig({
-		metadata: createClineTelemetryServiceMetadata({
+	const config = createAbCodeTelemetryServiceConfig({
+		metadata: createAbCodeTelemetryServiceMetadata({
 			extension_version: metadata.extension_version,
-			cline_type: metadata.cline_type,
+			abCode_type: metadata.abCode_type,
 			platform: metadata.platform,
 			platform_version: metadata.platform_version,
 			os_type: metadata.os_type ?? os.platform(),

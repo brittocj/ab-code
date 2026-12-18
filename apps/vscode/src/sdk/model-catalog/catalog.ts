@@ -2,7 +2,7 @@ import {
 	isPrivateModelCatalogProvider,
 	listLocalProviders,
 	type ModelCatalogConfig,
-	resolveClineDefaultModelId,
+	resolveAbCodeDefaultModelId,
 	resolveProviderConfig,
 } from "@ab-code/core";
 import {
@@ -245,7 +245,7 @@ async function listSdkProviderListings(): Promise<
 > {
 	const manager = getProviderSettingsManager();
 	const { providers } = await listLocalProviders(manager, {
-		isClinePassEnabled: true,
+		isAbCodePassEnabled: true,
 	});
 	return providers.map(toProviderListing);
 }
@@ -290,7 +290,7 @@ async function resolveSdkModels(
 		// never use the default, so they skip the feed wait.
 		defaultModelId: chooseDefaultModelId(
 			sdkProviderId === "ab-code" && !selection?.modelId
-				? await resolveClineDefaultModelId().catch(() => resolved?.modelId)
+				? await resolveAbCodeDefaultModelId().catch(() => resolved?.modelId)
 				: resolved?.modelId,
 			models,
 		),

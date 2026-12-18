@@ -12,7 +12,7 @@ import { StateManager } from "@/core/storage/StateManager"
 import type { VscodeTerminalManager } from "@/hosts/vscode/terminal/VscodeTerminalManager"
 import { McpHub } from "@/services/mcp/McpHub"
 import { Logger } from "@/shared/services/Logger"
-import { assertClineProviderAvailable } from "./ab-code-provider-gate"
+import { assertAbCodeProviderAvailable } from "./ab-code-provider-gate"
 import type { ActiveSession } from "./ab-code-session-factory"
 import type { SdkForegroundCommandCoordinator } from "./sdk-foreground-command-coordinator"
 import { buildToolPolicies } from "./sdk-tool-policies"
@@ -232,7 +232,7 @@ export class SdkSessionLifecycle {
 		}
 		// Cloud hosts use their own managed model; local starts cover new, resumed, edited, and restored tasks.
 		if (!hostOverride) {
-			assertClineProviderAvailable(startInput.config?.providerId)
+			assertAbCodeProviderAvailable(startInput.config?.providerId)
 		}
 		if (this.activeSession) {
 			await this.endActiveSession("startNewSession")
@@ -348,7 +348,7 @@ export class SdkSessionLifecycle {
 
 		const { sessionId: oldSessionId } = oldSession
 		// Check before teardown, so a blocked rebuild keeps the live session.
-		assertClineProviderAvailable(options.startInput.config?.providerId)
+		assertAbCodeProviderAvailable(options.startInput.config?.providerId)
 
 		// No need to await the stop here: callers reuse oldSessionId in the
 		// startInput, and startNewSession waits on the pending stop for it.

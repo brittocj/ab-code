@@ -15,7 +15,7 @@ import {
 import {
 	type ActiveConnectorRecord,
 	formatUptime,
-	resolveClineBuildEnv,
+	resolveAbCodeBuildEnv,
 	type SupervisedConnectorRecord,
 } from "@ab-code/shared";
 import { Command } from "commander";
@@ -411,7 +411,7 @@ function formatHubUptimeFromStartedAt(
 }
 
 function resolveCliHubOwnerContext() {
-	return resolveClineBuildEnv() === "production"
+	return resolveAbCodeBuildEnv() === "production"
 		? resolveProductionHubOwnerContext()
 		: resolveSharedHubOwnerContext();
 }

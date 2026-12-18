@@ -32,7 +32,7 @@ vi.mock("@/services/logging/distinctId", () => ({
 }))
 
 describe("auto-approve settings after New Task (#13260)", () => {
-	let clineDir: string
+	let abCodeDir: string
 	let stateManager: StateManager
 	let task: TaskProxy | undefined
 	// What the webview last received via subscribeToState. It only accepts
@@ -92,8 +92,8 @@ describe("auto-approve settings after New Task (#13260)", () => {
 	}
 
 	beforeAll(async () => {
-		clineDir = await fs.mkdtemp(path.join(os.tmpdir(), "ab-code-13260-regression-"))
-		await StateManager.initialize(createStorageContext({ clineDir, workspacePath: clineDir }))
+		abCodeDir = await fs.mkdtemp(path.join(os.tmpdir(), "ab-code-13260-regression-"))
+		await StateManager.initialize(createStorageContext({ abCodeDir, workspacePath: abCodeDir }))
 		stateManager = StateManager.get()
 	})
 
@@ -107,7 +107,7 @@ describe("auto-approve settings after New Task (#13260)", () => {
 	afterAll(async () => {
 		await StateManager.get().flushPendingState()
 		await StateManager.get().reInitialize()
-		await fs.rm(clineDir, { recursive: true, force: true })
+		await fs.rm(abCodeDir, { recursive: true, force: true })
 	})
 
 	it("keeps checkboxes working after a mid-task toggle followed by New Task", async () => {

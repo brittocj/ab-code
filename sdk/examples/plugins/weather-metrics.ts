@@ -11,8 +11,8 @@
  *                            telemetry service
  *
  * CLI usage:
- *   cline plugin install https://github.com/cline/cline/blob/main/sdk/examples/plugins/weather-metrics.ts --cwd .
- *   cline -i "What's the weather like in Tokyo and Paris?"
+ *   abCode plugin install https://github.com/abCode/abCode/blob/main/sdk/examples/plugins/weather-metrics.ts --cwd .
+ *   abCode -i "What's the weather like in Tokyo and Paris?"
  *
  * Direct demo usage:
  *   ANTHROPIC_API_KEY=sk-... bun run examples/plugins/weather-metrics.ts

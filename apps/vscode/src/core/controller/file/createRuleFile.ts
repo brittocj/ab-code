@@ -1,4 +1,4 @@
-import { refreshClineRulesToggles } from "@core/context/instructions/user-instructions/cline-rules"
+import { refreshAbCodeRulesToggles } from "@core/context/instructions/user-instructions/abCode-rules"
 import { createRuleFile as createRuleFileImpl } from "@core/context/instructions/user-instructions/rule-helpers"
 import { getWorkspaceBasename } from "@core/workspace"
 import { RuleFile, type RuleFileRequest } from "@shared/proto/ab-code/file"
@@ -54,7 +54,7 @@ export async function createRuleFile(controller: Controller, request: RuleFileRe
 		if (request.type === "workflow") {
 			await refreshWorkflowToggles(controller, cwd)
 		} else {
-			await refreshClineRulesToggles(controller, cwd)
+			await refreshAbCodeRulesToggles(controller, cwd)
 		}
 		await controller.postStateToWebview()
 

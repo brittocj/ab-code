@@ -2,7 +2,7 @@ import { describe, it } from "bun:test"
 import { expect } from "chai"
 import {
 	AwsBedrockSettingsSchema,
-	ClineSettingsSchema,
+	AbCodeSettingsSchema,
 	EnterpriseTelemetrySchema,
 	OpenAiCompatibleSchema,
 	PromptUploadingSchema,

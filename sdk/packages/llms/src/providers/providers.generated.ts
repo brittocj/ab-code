@@ -769,14 +769,14 @@ export const GENERATED_PROVIDER_SPECS: readonly BuiltinSpec[] = [
 	},
 	{
 		id: "ab-code-pass",
-		name: "ClinePass",
-		description: "ClinePass model provider from models.dev",
+		name: "AbCodePass",
+		description: "AbCodePass model provider from models.dev",
 		family: "openai-compatible",
 		capabilities: ["tools", "reasoning", "prompt-cache"],
 		modelsProviderId: "ab-code-pass",
 		defaultModelId: "ab-code-pass/kimi-k3.1-pro",
-		apiKeyEnv: ["CLINE_API_KEY"],
-		docsUrl: "https://docs.ab-code.bot/getting-started/clinepass",
+		apiKeyEnv: ["AB_CODE_API_KEY"],
+		docsUrl: "https://docs.ab-code.bot/getting-started/abCodepass",
 		defaults: {
 			baseUrl: "https://api.ab-code.bot/api/v1",
 		},

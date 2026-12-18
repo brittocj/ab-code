@@ -7,7 +7,7 @@ import {
 	type HubReplyEnvelope,
 	type HubTransportFrame,
 	isHubProtocolCompatible,
-	resolveClineBuildEnv,
+	resolveAbCodeBuildEnv,
 	resolveHubCommandTimeoutMs,
 } from "@ab-code/shared";
 import { HttpProxyAgent } from "http-proxy-agent";
@@ -62,7 +62,7 @@ type SubscriptionEntry = {
 };
 
 function resolveDefaultHubOwnerContext(): HubOwnerContext {
-	return resolveClineBuildEnv() === "production"
+	return resolveAbCodeBuildEnv() === "production"
 		? resolveProductionHubOwnerContext()
 		: resolveSharedHubOwnerContext();
 }

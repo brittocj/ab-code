@@ -6,7 +6,7 @@ import * as gitPreparation from "@ab-code/core/cloud";
 import { DEFAULT_MAX_IMAGE_DECODED_BYTES } from "@ab-code/shared";
 import { trustWorkspace } from "@ab-code/shared/storage";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { ClineProviderRemovedError } from "../webview/lib/ab-code-provider-stage";
+import { AbCodeProviderRemovedError } from "../webview/lib/ab-code-provider-stage";
 import { handleChatSessionCommand } from "./chat-session";
 import {
 	beginActiveSessionSend,
@@ -46,7 +46,7 @@ const stageFlags = vi.hoisted(() => ({
 	refresh: vi.fn(
 		async (): Promise<{
 			flags: Record<string, never>;
-			clineProviderStage?: { stage: "removed" };
+			abCodeProviderStage?: { stage: "removed" };
 		}> => ({ flags: {} }),
 	),
 }));
@@ -263,11 +263,11 @@ describe("summary cloud handoff", () => {
 		const f = await fixture();
 		stageFlags.refresh.mockResolvedValue({
 			flags: {},
-			clineProviderStage: { stage: "removed" },
+			abCodeProviderStage: { stage: "removed" },
 		});
 		await expect(
 			handleChatSessionCommand(f.ctx, { ...f.request, operation: "prepare" }),
-		).rejects.toBeInstanceOf(ClineProviderRemovedError);
+		).rejects.toBeInstanceOf(AbCodeProviderRemovedError);
 		expect(summarizeConversation).not.toHaveBeenCalled();
 	});
 	it("discards only the canceled preview, not a newer preview", async () => {

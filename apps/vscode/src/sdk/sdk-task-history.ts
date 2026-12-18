@@ -1,10 +1,10 @@
 import { existsSync } from "node:fs"
 import path from "node:path"
-import type { ClineCoreListHistoryOptions, SessionHistoryRecord } from "@ab-code/core"
+import type { AbCodeCoreListHistoryOptions, SessionHistoryRecord } from "@ab-code/core"
 import type { MessageWithMetadata as SdkMessage } from "@ab-code/llms"
 import { formatDisplayUserInput, parseUserInputMode } from "@ab-code/shared"
 import { resolveSessionDataDir } from "@ab-code/shared/storage"
-import type { ClineMessage } from "@shared/ExtensionMessage"
+import type { AbCodeMessage } from "@shared/ExtensionMessage"
 import type { HistoryItem } from "@shared/HistoryItem"
 import getFolderSize from "get-folder-size"
 import type { McpHub } from "@/services/mcp/McpHub"
@@ -17,7 +17,7 @@ import {
 	mergeLegacyUiMessagesWithResumedSdkMessages,
 } from "./legacy-task-handling"
 import type { MessageIdMinter } from "./message-id-minter"
-import { sdkMessagesToClineMessages } from "./message-translator"
+import { sdkMessagesToAbCodeMessages } from "./message-translator"
 import type { SdkSessionLifecycle } from "./sdk-session-lifecycle"
 import type { VscodeSessionHost } from "./vscode-session-host"
 
@@ -58,7 +58,7 @@ export interface CloudHistorySource {
 	delete: (id: string) => Promise<void>
 }
 
-type SdkTaskHistoryListOptions = ClineCoreListHistoryOptions & {
+type SdkTaskHistoryListOptions = AbCodeCoreListHistoryOptions & {
 	offset?: number
 }
 
@@ -163,12 +163,12 @@ function parseUserMessageMode(content: SdkMessage["content"]): "plan" | "act" | 
 }
 
 /** Renders a persisted SDK transcript as chat rows, the same way History does for local tasks. */
-export function sdkMessagesToDisplayClineMessages(
+export function sdkMessagesToDisplayAbCodeMessages(
 	messages: SdkMessage[],
 	minter: MessageIdMinter | undefined,
 	options: { finalTurnCompleted: boolean; cwd?: string },
-): ClineMessage[] {
-	return sdkMessagesToClineMessages(sanitizeSdkUserMessagesForDisplay(messages), minter, options)
+): AbCodeMessage[] {
+	return sdkMessagesToAbCodeMessages(sanitizeSdkUserMessagesForDisplay(messages), minter, options)
 }
 
 function sanitizeSdkUserMessagesForDisplay(messages: SdkMessage[]): SdkDisplayMessage[] {
@@ -439,7 +439,7 @@ export class SdkTaskHistory {
 			return result
 		}
 
-		const hostOptions: ClineCoreListHistoryOptions = { ...options }
+		const hostOptions: AbCodeCoreListHistoryOptions = { ...options }
 		delete (hostOptions as { offset?: number }).offset
 
 		const sdkHistory = await this.withHistoryHost((host) =>
@@ -499,7 +499,7 @@ export class SdkTaskHistory {
 		return this.withHistoryHost((host) => host.get(taskId) as Promise<SessionHistoryRecord | undefined>)
 	}
 
-	async getClineMessages(taskId: string): Promise<ClineMessage[]> {
+	async getAbCodeMessages(taskId: string): Promise<AbCodeMessage[]> {
 		if (this.isCloudTask(taskId)) {
 			// Cloud transcripts are read through the sandbox connection (see SdkCloudSessionCoordinator).
 			return []
@@ -511,7 +511,7 @@ export class SdkTaskHistory {
 		}
 
 		const sdkMessages = await this.withHistoryHost((host) => host.readMessages(taskId) as Promise<SdkMessage[]>)
-		const clineMessages = sdkMessagesToClineMessages(
+		const abCodeMessages = sdkMessagesToAbCodeMessages(
 			sanitizeSdkUserMessagesForDisplay(sdkMessages),
 			this.options.getMinter?.(),
 			{
@@ -531,9 +531,9 @@ export class SdkTaskHistory {
 			},
 		)
 		if (sdkRecord && legacyTask) {
-			return mergeLegacyUiMessagesWithResumedSdkMessages(readUiMessages(taskId, legacyTask.dataDir), clineMessages)
+			return mergeLegacyUiMessagesWithResumedSdkMessages(readUiMessages(taskId, legacyTask.dataDir), abCodeMessages)
 		}
-		return clineMessages
+		return abCodeMessages
 	}
 
 	/**

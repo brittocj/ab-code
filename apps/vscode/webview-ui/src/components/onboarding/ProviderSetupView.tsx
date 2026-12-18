@@ -1,12 +1,12 @@
 import type { Mode } from "@shared/storage/types"
-import { isClineManagedProvider } from "@shared/utils/cline"
+import { isAbCodeManagedProvider } from "@shared/utils/abCode"
 import { useEffect, useState } from "react"
 import AbCodeLogoWhite from "@/assets/AbCodeLogoWhite"
-import { ClineAuthStatus } from "@/components/account/ClineAuthStatus"
+import { AbCodeAuthStatus } from "@/components/account/AbCodeAuthStatus"
 import { Button } from "@/components/ui/button"
-import { useClineSignIn } from "@/context/ClineAuthContext"
+import { useAbCodeSignIn } from "@/context/AbCodeAuthContext"
 import { useExtensionState } from "@/context/ExtensionStateContext"
-import { useClineProviderCapabilities } from "@/hooks/useClineProviderCapabilities"
+import { useAbCodeProviderCapabilities } from "@/hooks/useAbCodeProviderCapabilities"
 import { StateServiceClient } from "@/services/grpc-client"
 import { validateApiConfiguration } from "@/utils/validate"
 import { TabButton } from "../mcp/configuration/McpConfigurationView"
@@ -15,8 +15,8 @@ import ApiOptions from "../settings/ApiOptions"
 const ProviderSetupView = () => {
 	const { apiConfiguration, mode, planActSeparateModelsSetting, setShowWelcome, hideAccount, hideSettings } =
 		useExtensionState()
-	const { canUseClineProvider } = useClineProviderCapabilities()
-	const { isLoginLoading, authStatusMessage, handleSignIn } = useClineSignIn()
+	const { canUseAbCodeProvider } = useAbCodeProviderCapabilities()
+	const { isLoginLoading, authStatusMessage, handleSignIn } = useAbCodeSignIn()
 	const [currentMode, setCurrentMode] = useState<Mode>(mode)
 	const [isSubmitting, setIsSubmitting] = useState(false)
 	const [submitError, setSubmitError] = useState<string>()
@@ -27,7 +27,7 @@ const ProviderSetupView = () => {
 		.map((checkedMode) => {
 			const provider = checkedMode === "plan" ? apiConfiguration?.planModeApiProvider : apiConfiguration?.actModeApiProvider
 			const error =
-				!provider || isClineManagedProvider(provider)
+				!provider || isAbCodeManagedProvider(provider)
 					? "Choose a provider."
 					: validateApiConfiguration(checkedMode, apiConfiguration)
 			return error && planActSeparateModelsSetting ? `${checkedMode === "plan" ? "Plan" : "Act"}: ${error}` : error
@@ -98,7 +98,7 @@ const ProviderSetupView = () => {
 					{isSubmitting ? "Saving..." : "Continue"}
 				</Button>
 				{/* Existing accounts still work until removal; the host closes onboarding on sign-in. */}
-				{canUseClineProvider && (
+				{canUseAbCodeProvider && (
 					<>
 						<p className="m-0 text-center text-sm text-description">
 							Already have a AB Code account?{" "}
@@ -110,7 +110,7 @@ const ProviderSetupView = () => {
 								Sign in
 							</button>
 						</p>
-						<ClineAuthStatus message={authStatusMessage} />
+						<AbCodeAuthStatus message={authStatusMessage} />
 					</>
 				)}
 			</div>

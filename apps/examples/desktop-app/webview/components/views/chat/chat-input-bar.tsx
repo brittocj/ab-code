@@ -4,7 +4,7 @@ import type { PluginCommandCatalog } from "@ab-code/core";
 
 import {
 	ANTHROPIC_DEFAULT_MODEL_ID,
-	CLINE_DEFAULT_MODEL_ID,
+	AB_CODE_DEFAULT_MODEL_ID,
 	formatDisplayUserInput,
 	isLocalRuntime,
 } from "@ab-code/shared/browser";
@@ -47,7 +47,7 @@ import { useWorkspace } from "@/contexts/workspace-context";
 import type { PromptInQueue } from "@/hooks/chat-session/types";
 import { useFeatureFlags } from "@/hooks/use-feature-flags";
 import { toast } from "@/hooks/use-toast";
-import { isClineManagedProvider } from "@/lib/ab-code-provider-stage";
+import { isAbCodeManagedProvider } from "@/lib/ab-code-provider-stage";
 import type { ChatSessionConfig, ChatSessionStatus } from "@/lib/chat-schema";
 import { imageFilesFromClipboard } from "@/lib/clipboard-images";
 import { cloudRepositoryLabel } from "@/lib/cloud-repositories";
@@ -183,20 +183,20 @@ export function buildUserInstructionSlashCommands(
 }
 
 const FALLBACK_PROVIDER_MODELS: Record<string, string[]> = {
-	ab-code: [CLINE_DEFAULT_MODEL_ID],
+	ab-code: [AB_CODE_DEFAULT_MODEL_ID],
 	// Anthropic's own API expects bare ids, so use the Anthropic-format
-	// equivalent of CLINE_DEFAULT_MODEL_ID rather than the prefixed id.
+	// equivalent of AB_CODE_DEFAULT_MODEL_ID rather than the prefixed id.
 	anthropic: [ANTHROPIC_DEFAULT_MODEL_ID],
 	"openai-native": ["gpt-5.5"],
-	openrouter: [CLINE_DEFAULT_MODEL_ID],
+	openrouter: [AB_CODE_DEFAULT_MODEL_ID],
 	gemini: ["gemini-3-pro-latest"],
 };
 
 const FALLBACK_PROVIDER_REASONING_MODELS: Record<string, string[]> = {
-	ab-code: [CLINE_DEFAULT_MODEL_ID],
+	ab-code: [AB_CODE_DEFAULT_MODEL_ID],
 	anthropic: [ANTHROPIC_DEFAULT_MODEL_ID],
 	"openai-native": ["gpt-5.5"],
-	openrouter: [CLINE_DEFAULT_MODEL_ID],
+	openrouter: [AB_CODE_DEFAULT_MODEL_ID],
 	gemini: ["gemini-3-pro-latest"],
 };
 
@@ -1870,7 +1870,7 @@ const ModelSelector = memo(function ModelSelector({
 	);
 	const [catalogRevision, setCatalogRevision] = useState(0);
 	// Remounted per execution target, so this reads the local provider as of entering Cloud.
-	const [localClinePass] = useState(
+	const [localAbCodePass] = useState(
 		() =>
 			includeCloudModels &&
 			normalizeProviderId(
@@ -1945,7 +1945,7 @@ const ModelSelector = memo(function ModelSelector({
 				// Keep the current list when the refresh fails.
 			});
 	}, [applyProviderModels, includeCloudModels, normalizedProvider]);
-	const clineRemoved = !useFeatureFlags().capabilities.canUseClineProvider;
+	const abCodeRemoved = !useFeatureFlags().capabilities.canUseAbCodeProvider;
 	const visibleProviderModels = useMemo(() => {
 		const next: Record<string, string[]> = {};
 		for (const providerId of enabledProviderIds) {
@@ -1953,9 +1953,9 @@ const ModelSelector = memo(function ModelSelector({
 				continue;
 			}
 			if (
-				clineRemoved &&
+				abCodeRemoved &&
 				!includeCloudModels &&
-				isClineManagedProvider(providerId) &&
+				isAbCodeManagedProvider(providerId) &&
 				// Keep a saved AB Code choice so its send fails visibly instead of switching.
 				providerId !== normalizedProvider
 			) {
@@ -1966,7 +1966,7 @@ const ModelSelector = memo(function ModelSelector({
 		return next;
 	}, [
 		allowedProviderIds,
-		clineRemoved,
+		abCodeRemoved,
 		enabledProviderIds,
 		includeCloudModels,
 		normalizedProvider,
@@ -2055,7 +2055,7 @@ const ModelSelector = memo(function ModelSelector({
 				? lastSelection.lastModelByProvider[rememberedLastProvider]
 				: undefined);
 		// Catalogs are discovery data, not validation: the bundled catalog can
-		// omit live ClinePass models, and refreshes can return partial lists.
+		// omit live AbCodePass models, and refreshes can return partial lists.
 		// Keep the configured model for the current provider even if absent;
 		// otherwise loading the catalog silently changes the session's model.
 		if (
@@ -2079,13 +2079,13 @@ const ModelSelector = memo(function ModelSelector({
 		}
 		if (includeCloudModels) {
 			const fallback =
-				(localClinePass
+				(localAbCodePass
 					? visibleProviderModels["ab-code-pass"]?.[0]
 					: undefined) ??
 				(Object.values(visibleProviderModels).some((ids) =>
-					ids.includes(CLINE_DEFAULT_MODEL_ID),
+					ids.includes(AB_CODE_DEFAULT_MODEL_ID),
 				)
-					? CLINE_DEFAULT_MODEL_ID
+					? AB_CODE_DEFAULT_MODEL_ID
 					: undefined);
 			if (fallback) return fallback;
 		}
@@ -2095,7 +2095,7 @@ const ModelSelector = memo(function ModelSelector({
 			""
 		);
 	}, [
-		localClinePass,
+		localAbCodePass,
 		includeCloudModels,
 		autoCorrectModel,
 		lastSelection.lastModelByProvider,
@@ -2107,7 +2107,7 @@ const ModelSelector = memo(function ModelSelector({
 		resolvedProvider,
 		visibleProviderModels,
 	]);
-	// The picker can intentionally hide catalog models (the ClinePass offer
+	// The picker can intentionally hide catalog models (the AbCodePass offer
 	// is exactly its subscribed/free tiers), but the active model must stay
 	// visible and selectable — e.g. a hydrated session configured with a
 	// model outside the current offer or missing from the catalog. Surface it
@@ -2230,7 +2230,7 @@ const ModelSelector = memo(function ModelSelector({
 	// opening an existing session, whose config drives these props — silently
 	// replacing the user's chosen default with whatever model that session
 	// happened to use. It also skips automatic Cloud fallbacks, so the Cloud
-	// default keeps following the local model and ClinePass subscription.
+	// default keeps following the local model and AbCodePass subscription.
 	const rememberSelection = useCallback(
 		(providerId: string, modelId: string | undefined) => {
 			if (includeCloudModels) {

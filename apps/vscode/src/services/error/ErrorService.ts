@@ -1,5 +1,5 @@
 import { Logger } from "@/shared/services/Logger";
-import { ClineError } from "./AbCodeError";
+import { AbCodeError } from "./AbCodeError";
 import { ErrorProviderFactory } from "./ErrorProviderFactory";
 import type { IErrorProvider } from "./providers/IErrorProvider";
 
@@ -45,14 +45,14 @@ export class ErrorService {
 	}
 
 	captureException(
-		error: Error | ClineError,
+		error: Error | AbCodeError,
 		properties?: Record<string, unknown>,
 	) {
 		return this.provider.captureException(error, properties);
 	}
 
 	public logException(
-		error: Error | ClineError,
+		error: Error | AbCodeError,
 		properties?: Record<string, unknown>,
 	): void {
 		this.provider.logException(error, properties);
@@ -67,12 +67,12 @@ export class ErrorService {
 		this.provider.logMessage(message, level, properties);
 	}
 
-	public toClineError(
+	public toAbCodeError(
 		rawError: unknown,
 		modelId?: string,
 		providerId?: string,
-	): ClineError {
-		const transformed = ClineError.transform(rawError, modelId, providerId);
+	): AbCodeError {
+		const transformed = AbCodeError.transform(rawError, modelId, providerId);
 		this.logException(transformed, { modelId, providerId });
 		return transformed;
 	}

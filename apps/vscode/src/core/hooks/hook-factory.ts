@@ -1,7 +1,7 @@
 import fs from "fs/promises";
 import path from "path";
 import { Logger } from "@/shared/services/Logger";
-import { version as clineVersion } from "../../../package.json";
+import { version as abCodeVersion } from "../../../package.json";
 import { getDistinctId } from "../../services/logging/distinctId";
 import { telemetryService } from "../../services/telemetry";
 import {
@@ -152,7 +152,7 @@ type HookName = keyof Hooks;
 
 /**
  * The hook input parameters for a named hook. These are the parameters the caller must
- * provide--the other common parameters like clineVersion and userId are handled by the
+ * provide--the other common parameters like abCodeVersion and userId are handled by the
  * hook system.
  */
 export type NamedHookInput<Name extends HookName> = {
@@ -212,7 +212,7 @@ export abstract class HookRunner<Name extends HookName> {
 	 *
 	 * This method enriches the hook-specific input (like preToolUse or postToolUse data)
 	 * with standard information that all hooks receive:
-	 * - clineVersion: Current AB Code extension version
+	 * - abCodeVersion: Current AB Code extension version
 	 * - hookName: The type of hook being executed (e.g., "PreToolUse")
 	 * - timestamp: Execution time in milliseconds since epoch
 	 * - workspaceRoots: Array of workspace folder paths
@@ -236,7 +236,7 @@ export abstract class HookRunner<Name extends HookName> {
 		};
 
 		return {
-			clineVersion,
+			abCodeVersion,
 			hookName: this.hookName,
 			timestamp: Date.now().toString(),
 			workspaceRoots,
@@ -767,7 +767,7 @@ class StdioHookRunner<Name extends HookName> extends HookRunner<Name> {
  * Combines multiple hook runners and executes them in parallel.
  *
  * Used in multi-root workspaces where both global hooks (from ~/Documents/AB Code/Hooks/)
- * and workspace-specific hooks (from each workspace's .clinerules/hooks/) exist for the
+ * and workspace-specific hooks (from each workspace's .abCoderules/hooks/) exist for the
  * same hook type.
  *
  * Behavior:
@@ -839,7 +839,7 @@ function isExpectedHookError(error: unknown): boolean {
 	}
 
 	// Expected: Permission denied (file not executable or not readable)
-	// Note: This is expected because users may have hooks in .clinerules that they don't want to execute
+	// Note: This is expected because users may have hooks in .abCoderules that they don't want to execute
 	if (nodeError.code === "EACCES") {
 		return true;
 	}
@@ -869,7 +869,7 @@ export function isPathWithin(parent: string, child: string): boolean {
 export class HookFactory {
 	/**
 	 * @param options.sessionWorkspaceRoot The workspace root of the session the
-	 * hooks run for. Discovery additionally scans this root's .clinerules/hooks
+	 * hooks run for. Discovery additionally scans this root's .abCoderules/hooks
 	 * and hooks discovered there execute from it: the session's root is not
 	 * always among the window's workspace folders (e.g. the chat-workspace
 	 * fallback when no folder is open).
@@ -878,7 +878,7 @@ export class HookFactory {
 
 	private sessionHooksDir(): string | undefined {
 		const root = this.options?.sessionWorkspaceRoot;
-		return root ? path.join(root, ".clinerules", "hooks") : undefined;
+		return root ? path.join(root, ".abCoderules", "hooks") : undefined;
 	}
 
 	private async findSessionScripts(hookName: HookName): Promise<string[]> {
@@ -1042,7 +1042,7 @@ export class HookFactory {
 	 * Determines the working directory for a hook script based on its location.
 	 *
 	 * - Global hooks (from ~/Documents/AB Code/Hooks/): run from the primary workspace root
-	 * - Workspace hooks (from workspaceRoot/.clinerules/hooks/): run from that specific workspace root
+	 * - Workspace hooks (from workspaceRoot/.abCoderules/hooks/): run from that specific workspace root
 	 *
 	 * This ensures workspace-specific hooks can use relative paths that are meaningful
 	 * within their own workspace context.
@@ -1063,7 +1063,7 @@ export class HookFactory {
 		);
 
 		// If workspace hook, find which workspace root it belongs to.
-		// Workspace hooks are at: workspaceRoot/.clinerules/hooks/. Prefer the
+		// Workspace hooks are at: workspaceRoot/.abCoderules/hooks/. Prefer the
 		// longest matching root so nested workspace roots resolve to the
 		// innermost one.
 		if (containingDir && !HookFactory.isGlobalHooksDir(containingDir)) {
@@ -1083,7 +1083,7 @@ export class HookFactory {
 	/**
 	 * Categorizes hook scripts by their location (global vs workspace).
 	 * Global hooks are located in ~/Documents/AB Code/Hooks/
-	 * Workspace hooks are located in workspace .clinerules/hooks/ directories
+	 * Workspace hooks are located in workspace .abCoderules/hooks/ directories
 	 *
 	 * @param scripts Array of hook script paths
 	 * @param hooksDirs Array of hooks directories (passed to avoid redundant fetches)
@@ -1113,10 +1113,10 @@ export class HookFactory {
 	}
 
 	/**
-	 * Finds the path to a hook in a .clinerules hooks directory.
+	 * Finds the path to a hook in a .abCoderules hooks directory.
 	 *
 	 * @param hookName the name of the hook to search for, for example 'PreToolUse'
-	 * @param hooksDir the .clinerules directory path to search
+	 * @param hooksDir the .abCoderules directory path to search
 	 * @returns the path to the hook to execute, or undefined if none found
 	 * @throws Error if an unexpected file system error occurs
 	 */
@@ -1178,7 +1178,7 @@ export class HookFactory {
 	 * with canonical extensionless hook names.
 	 *
 	 * @param hookName the name of the hook to search for
-	 * @param hooksDir the .clinerules directory path to search
+	 * @param hooksDir the .abCoderules directory path to search
 	 * @returns the path to the hook to execute, or undefined if none found
 	 * @throws Error if an unexpected file system error occurs
 	 */

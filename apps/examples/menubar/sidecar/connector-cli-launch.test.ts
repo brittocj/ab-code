@@ -1,5 +1,5 @@
 import {
-	CLINE_CONNECTOR_CLI_LAUNCH_ENV,
+	AB_CODE_CONNECTOR_CLI_LAUNCH_ENV,
 	readConnectorCliLaunchSpec,
 } from "@ab-code/shared";
 import { describe, expect, it } from "vitest";
@@ -30,7 +30,7 @@ describe("menubar connector CLI launch", () => {
 	it("honors an explicit installed CLI path", () => {
 		expect(
 			resolveMenubarConnectorCliLaunchSpec("/workspace", {
-				env: { CLINE_CLI_PATH: "/Applications/AB Code/bin/ab-code" },
+				env: { AB_CODE_CLI_PATH: "/Applications/AB Code/bin/ab-code" },
 				exists: () => false,
 			}),
 		).toEqual({
@@ -48,7 +48,7 @@ describe("menubar connector CLI launch", () => {
 			env,
 		);
 
-		expect(env[CLINE_CONNECTOR_CLI_LAUNCH_ENV]).toBeDefined();
+		expect(env[AB_CODE_CONNECTOR_CLI_LAUNCH_ENV]).toBeDefined();
 		expect(readConnectorCliLaunchSpec(env)).toEqual({
 			launcher: "ab-code",
 			connectArgsPrefix: ["connect"],

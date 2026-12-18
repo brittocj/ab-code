@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import { featureFlagsService } from "@/services/feature-flags"
-import { CLINE_PROVIDER_REMOVED_MESSAGE } from "@/shared/cline-provider-stage"
-import { ClineProviderRemovedError } from "@/sdk/cline-provider-gate"
+import { AB_CODE_PROVIDER_REMOVED_MESSAGE } from "@/shared/abCode-provider-stage"
+import { AbCodeProviderRemovedError } from "@/sdk/abCode-provider-gate"
 import { isAbortError, SdkSessionLifecycle } from "./sdk-session-lifecycle"
 
 type StartInput = Parameters<SdkSessionLifecycle["startNewSession"]>[0]
@@ -18,7 +18,7 @@ vi.mock("@/core/storage/StateManager", () => ({
 }))
 
 vi.mock("@/services/feature-flags", () => ({
-	featureFlagsService: { getClineProviderStage: vi.fn() },
+	featureFlagsService: { getAbCodeProviderStage: vi.fn() },
 }))
 
 vi.mock("./vscode-session-host", () => ({
@@ -31,15 +31,15 @@ describe("SdkSessionLifecycle", () => {
 	beforeEach(() => {
 		mockCreateSessionHost.mockReset()
 		// The real stage is hardcoded to "removed"; default to an open one so unrelated tests keep their AB Code fixtures.
-		vi.mocked(featureFlagsService.getClineProviderStage).mockReturnValue({ stage: "paused" })
+		vi.mocked(featureFlagsService.getAbCodeProviderStage).mockReturnValue({ stage: "paused" })
 	})
 
 	it.each(["ab-code", "ab-code-pass"])("blocks every local %s session start after removal", async (providerId) => {
-		vi.mocked(featureFlagsService.getClineProviderStage).mockReturnValue({ stage: "removed" })
+		vi.mocked(featureFlagsService.getAbCodeProviderStage).mockReturnValue({ stage: "removed" })
 		const lifecycle = makeLifecycle()
 
 		await expect(lifecycle.startNewSession({ config: { providerId, modelId: "model" } } as StartInput)).rejects.toThrow(
-			CLINE_PROVIDER_REMOVED_MESSAGE,
+			AB_CODE_PROVIDER_REMOVED_MESSAGE,
 		)
 		expect(mockCreateSessionHost).not.toHaveBeenCalled()
 	})
@@ -51,7 +51,7 @@ describe("SdkSessionLifecycle", () => {
 		await lifecycle.startNewSession({ config: { providerId: "anthropic", modelId: "model" } } as StartInput)
 		lifecycle.setRunning(false)
 		const expectedSession = lifecycle.getActiveSession()!
-		vi.mocked(featureFlagsService.getClineProviderStage).mockReturnValue({ stage: "removed" })
+		vi.mocked(featureFlagsService.getAbCodeProviderStage).mockReturnValue({ stage: "removed" })
 
 		await expect(
 			lifecycle.replaceActiveSession({
@@ -59,13 +59,13 @@ describe("SdkSessionLifecycle", () => {
 				startInput: { config: { providerId: "ab-code", modelId: "model" } } as StartInput,
 				disposeReason: "modeChange",
 			}),
-		).rejects.toBeInstanceOf(ClineProviderRemovedError)
+		).rejects.toBeInstanceOf(AbCodeProviderRemovedError)
 		expect(lifecycle.getActiveSession()).toBe(expectedSession)
 		expect(sdkHost.stop).not.toHaveBeenCalled()
 	})
 
 	it("leaves cloud-host starts to the cloud session flow", async () => {
-		vi.mocked(featureFlagsService.getClineProviderStage).mockReturnValue({ stage: "removed" })
+		vi.mocked(featureFlagsService.getAbCodeProviderStage).mockReturnValue({ stage: "removed" })
 		const sdkHost = makeSdkHost({ startResult: { sessionId: "cloud-session" } })
 		const lifecycle = makeLifecycle()
 

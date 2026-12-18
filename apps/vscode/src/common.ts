@@ -10,13 +10,13 @@ import { HookProcessRegistry } from "./core/hooks/HookProcessRegistry"
 import { StateManager } from "./core/storage/StateManager"
 import { ExtensionRegistryInfo } from "./registry"
 import { registerVsCodeLmHandler } from "./sdk/vscode-lm/register-vscode-lm"
-import { registerClineClientIdentity } from "./services/AbCodeClientIdentity"
+import { registerAbCodeClientIdentity } from "./services/AbCodeClientIdentity"
 import { ErrorService } from "./services/error"
 import { featureFlagsService } from "./services/feature-flags"
 import { getDistinctId } from "./services/logging/distinctId"
 import { telemetryService } from "./services/telemetry"
 import { PostHogClientProvider } from "./services/telemetry/providers/posthog/PostHogClientProvider"
-import { ClineTempManager } from "./services/temp"
+import { AbCodeTempManager } from "./services/temp"
 import { ShowMessageType } from "./shared/proto/host/window"
 import { syncWorker } from "./shared/services/worker/sync"
 import { getBlobStoreSettingsFromEnv } from "./shared/services/worker/worker"
@@ -28,7 +28,7 @@ import { arePathsEqual } from "./utils/path"
  *
  * @param context
  * @returns The webview provider
- * @throws ClineConfigurationError if endpoints.json exists but is invalid
+ * @throws AbCodeConfigurationError if endpoints.json exists but is invalid
  */
 export async function initialize(storageContext: StorageContext): Promise<WebviewProvider> {
 	// Configure the shared Logging class to use HostProvider's output channels and debug logger
@@ -38,7 +38,7 @@ export async function initialize(storageContext: StorageContext): Promise<Webvie
 	// Register the SDK early logger so diagnostic events from
 	// ProviderSettingsManager, RuntimeOAuthTokenManager, and AB Code auth
 	// flow through Logger.debug → AB Code output channel.
-	// These components operate before/outside of ClineCore sessions, so the
+	// These components operate before/outside of AbCodeCore sessions, so the
 	// session-scoped logger can't reach them.
 	setSdkLogger({
 		debug: (message) => Logger.debug(message),
@@ -46,11 +46,11 @@ export async function initialize(storageContext: StorageContext): Promise<Webvie
 		error: (message) => Logger.error(message),
 	})
 
-	// Initialize ClineEndpoint configuration (reads bundled and ~/.ab-code/endpoints.json if present)
-	// This must be done before any other code that calls ClineEnv.config()
-	// Throws ClineConfigurationError if config file exists but is invalid
-	const { ClineEndpoint } = await import("./config")
-	await ClineEndpoint.initialize(HostProvider.get().extensionFsPath)
+	// Initialize AbCodeEndpoint configuration (reads bundled and ~/.ab-code/endpoints.json if present)
+	// This must be done before any other code that calls AbCodeEnv.config()
+	// Throws AbCodeConfigurationError if config file exists but is invalid
+	const { AbCodeEndpoint } = await import("./config")
+	await AbCodeEndpoint.initialize(HostProvider.get().extensionFsPath)
 
 	try {
 		await StateManager.initialize(storageContext)
@@ -62,7 +62,7 @@ export async function initialize(storageContext: StorageContext): Promise<Webvie
 		})
 	}
 
-	void registerClineClientIdentity()
+	void registerAbCodeClientIdentity()
 
 	// Register host-only SDK provider handlers (e.g. VS Code Language Model API),
 	// which depend on the `vscode` module and cannot live in the SDK package.
@@ -72,7 +72,7 @@ export async function initialize(storageContext: StorageContext): Promise<Webvie
 	// =============== External services ===============
 	await ErrorService.initialize()
 	// Initialize PostHog client provider (skip in self-hosted mode)
-	if (!ClineEndpoint.isSelfHosted()) {
+	if (!AbCodeEndpoint.isSelfHosted()) {
 		PostHogClientProvider.getInstance()
 	}
 
@@ -90,7 +90,7 @@ export async function initialize(storageContext: StorageContext): Promise<Webvie
 	const blobStoreSettings = stateManager.getRemoteConfigSettings()?.blobStoreConfig ?? getBlobStoreSettingsFromEnv()
 	syncWorker().init({ ...blobStoreSettings, userDistinctId: getDistinctId() })
 	// Clean up old temp files in background (non-blocking) and start periodic cleanup every 24 hours
-	ClineTempManager.startPeriodicCleanup()
+	AbCodeTempManager.startPeriodicCleanup()
 
 	telemetryService.captureExtensionActivated()
 
@@ -100,7 +100,7 @@ export async function initialize(storageContext: StorageContext): Promise<Webvie
 async function showVersionUpdateAnnouncement(stateManager: StateManager) {
 	// Version checking for autoupdate notification
 	const currentVersion = ExtensionRegistryInfo.version
-	const previousVersion = stateManager.getGlobalStateKey("clineVersion")
+	const previousVersion = stateManager.getGlobalStateKey("abCodeVersion")
 	// Perform post-update actions if necessary
 	try {
 		if (!previousVersion || currentVersion !== previousVersion) {
@@ -121,7 +121,7 @@ async function showVersionUpdateAnnouncement(stateManager: StateManager) {
 				})
 			}
 			// Always update the main version tracker for the next launch.
-			stateManager.setGlobalState("clineVersion", currentVersion)
+			stateManager.setGlobalState("abCodeVersion", currentVersion)
 		}
 	} catch (error) {
 		const errorMessage = error instanceof Error ? error.message : String(error)
@@ -155,7 +155,7 @@ async function checkWorktreeAutoOpen(stateManager: StateManager): Promise<void> 
 			// Clear the state first to prevent re-triggering
 			stateManager.setGlobalState("worktreeAutoOpenPath", undefined)
 			// Open the AB Code sidebar
-			await HostProvider.workspace.openClineSidebarPanel({})
+			await HostProvider.workspace.openAbCodeSidebarPanel({})
 		}
 	} catch (error) {
 		Logger.error("Error checking worktree auto-open", error)
@@ -180,7 +180,7 @@ export async function tearDown(): Promise<void> {
 		// Clean up hook discovery cache
 		HookDiscoveryCache.getInstance().dispose()
 		// Stop periodic temp file cleanup
-		ClineTempManager.stopPeriodicCleanup()
+		AbCodeTempManager.stopPeriodicCleanup()
 	} finally {
 		try {
 			await StateManager.get().flushPendingState()

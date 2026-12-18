@@ -14,7 +14,7 @@ import {
 import {
 	formatUptime,
 	type PluginStatusRecord,
-	resolveClineBuildEnv,
+	resolveAbCodeBuildEnv,
 } from "@ab-code/shared";
 import { Command, InvalidArgumentError } from "commander";
 import { version as cliVersion } from "../../package.json";
@@ -40,7 +40,7 @@ interface HubEnsureCommandOptions extends Partial<HubOptions> {
 	loginShellPath?: boolean;
 }
 
-const HUB_DISCOVERY_PATH_ENV = "CLINE_HUB_DISCOVERY_PATH";
+const HUB_DISCOVERY_PATH_ENV = "AB_CODE_HUB_DISCOVERY_PATH";
 // A frozen Hub accepts the connection but never answers its health check.
 const HUB_PROBE_TIMEOUT_MS = 3_000;
 
@@ -94,7 +94,7 @@ function formatHubUptimeFromStartedAt(
 }
 
 function resolveCliHubOwnerContext() {
-	return resolveClineBuildEnv() === "production"
+	return resolveAbCodeBuildEnv() === "production"
 		? resolveProductionHubOwnerContext()
 		: resolveSharedHubOwnerContext();
 }

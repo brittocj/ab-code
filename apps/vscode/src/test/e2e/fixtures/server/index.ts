@@ -4,27 +4,27 @@ import { v4 as uuidv4 } from "uuid"
 import type { BalanceResponse, OrganizationBalanceResponse, UserResponse } from "../../../../shared/AbCodeAccount"
 import {
 	E2E_MOCK_API_RESPONSES,
-	E2E_MOCK_CLINE_MODELS,
-	E2E_MOCK_CLINE_RECOMMENDED_MODELS,
+	E2E_MOCK_AB_CODE_MODELS,
+	E2E_MOCK_AB_CODE_RECOMMENDED_MODELS,
 	E2E_MOCK_EDITOR_TOOL_CALL,
 	E2E_MOCK_POWERSHELL_TOOL_CALL,
 	E2E_REGISTERED_MOCK_ENDPOINTS,
 } from "./api"
-import { ClineDataMock } from "./data"
+import { AbCodeDataMock } from "./data"
 
 const E2E_API_SERVER_PORT = 7777
 
-export const MOCK_CLINE_API_SERVER_URL = `http://localhost:${E2E_API_SERVER_PORT}`
+export const MOCK_AB_CODE_API_SERVER_URL = `http://localhost:${E2E_API_SERVER_PORT}`
 
-const useVerboseLogging = process.env.CLINE_E2E_TESTS_VERBOSE === "true"
+const useVerboseLogging = process.env.AB_CODE_E2E_TESTS_VERBOSE === "true"
 function log(...args: unknown[]) {
 	if (useVerboseLogging) {
-		console.log("[ClineApiServerMock]", ...args)
+		console.log("[AbCodeApiServerMock]", ...args)
 	}
 }
 
-export class ClineApiServerMock {
-	static globalSharedServer: ClineApiServerMock | null = null
+export class AbCodeApiServerMock {
+	static globalSharedServer: AbCodeApiServerMock | null = null
 	static globalSockets: Set<Socket> = new Set()
 
 	private currentUser: UserResponse | null = null
@@ -36,7 +36,7 @@ export class ClineApiServerMock {
 	private releaseCheckpointProbeGate: (() => void) | undefined
 	public generationCounter = 0
 
-	public readonly API_USER = new ClineDataMock("personal")
+	public readonly API_USER = new AbCodeDataMock("personal")
 
 	constructor(public readonly server: Server) {}
 
@@ -144,17 +144,17 @@ export class ClineApiServerMock {
 	}
 
 	// Starts the global shared server
-	public static async startGlobalServer(): Promise<ClineApiServerMock> {
+	public static async startGlobalServer(): Promise<AbCodeApiServerMock> {
 		log("=== SERVER FIXTURE CALLED ===")
-		if (ClineApiServerMock.globalSharedServer) {
+		if (AbCodeApiServerMock.globalSharedServer) {
 			log("Using existing global server")
-			return ClineApiServerMock.globalSharedServer
+			return AbCodeApiServerMock.globalSharedServer
 		}
 
 		log("Starting global server...")
 		const server = createServer((req: IncomingMessage, res: ServerResponse) => {
 			// Parse URL and method
-			const parsedUrl = new URL(req.url || "/", MOCK_CLINE_API_SERVER_URL)
+			const parsedUrl = new URL(req.url || "/", MOCK_AB_CODE_API_SERVER_URL)
 			const path = parsedUrl.pathname
 			const query = Object.fromEntries(parsedUrl.searchParams.entries())
 			const method = req.method || "GET"
@@ -204,11 +204,11 @@ export class ClineApiServerMock {
 			if (isAuthRequired && authToken) {
 				log(`Authenticating token: ${authToken}`)
 				const normalizedAuthToken = authToken.replace(/^workos:/i, "")
-				const user = ClineApiServerMock.globalSharedServer!.API_USER.getUserByToken(normalizedAuthToken)
+				const user = AbCodeApiServerMock.globalSharedServer!.API_USER.getUserByToken(normalizedAuthToken)
 				if (!user) {
 					return sendApiError("Invalid token", 401)
 				}
-				ClineApiServerMock.globalSharedServer!.setCurrentUser(user)
+				AbCodeApiServerMock.globalSharedServer!.setCurrentUser(user)
 			}
 
 			log("=== MOCK SERVER REQUEST ===")
@@ -221,14 +221,14 @@ export class ClineApiServerMock {
 			// Route handling
 			const handleRequest = async () => {
 				// Try to match the route using registered endpoints
-				const routeMatch = ClineApiServerMock.matchRoute(path, method)
+				const routeMatch = AbCodeApiServerMock.matchRoute(path, method)
 
 				if (!routeMatch.matched) {
 					return sendJson({ error: "Not found" }, 404)
 				}
 
 				const { baseRoute, endpoint, params = {} } = routeMatch
-				const controller = ClineApiServerMock.globalSharedServer!
+				const controller = AbCodeApiServerMock.globalSharedServer!
 
 				// Health check endpoints
 				if (baseRoute === "/health") {
@@ -243,11 +243,11 @@ export class ClineApiServerMock {
 				// API v1 endpoints
 				if (baseRoute === "/api/v1") {
 					if (endpoint === "/ai/ab-code/recommended-models" && method === "GET") {
-						return sendJson(E2E_MOCK_CLINE_RECOMMENDED_MODELS)
+						return sendJson(E2E_MOCK_AB_CODE_RECOMMENDED_MODELS)
 					}
 
 					if (endpoint === "/ai/ab-code/models" && method === "GET") {
-						return sendJson({ data: E2E_MOCK_CLINE_MODELS })
+						return sendJson({ data: E2E_MOCK_AB_CODE_MODELS })
 					}
 
 					// User endpoints
@@ -374,7 +374,7 @@ export class ClineApiServerMock {
 								subject: user.id,
 								email: user.email,
 								name: user.displayName,
-								clineUserId: user.id,
+								abCodeUserId: user.id,
 								accounts: null,
 								organizations: user.organizations,
 							},
@@ -397,7 +397,7 @@ export class ClineApiServerMock {
 							return sendApiError("Invalid or expired authorization code", 400)
 						}
 
-						// Return format matching ClineAuthProvider expectations
+						// Return format matching AbCodeAuthProvider expectations
 						return sendApiResponse({
 							accessToken: code + "_access",
 							refreshToken: code + "_refresh",
@@ -407,7 +407,7 @@ export class ClineApiServerMock {
 								subject: user.id,
 								email: user.email,
 								name: user.displayName,
-								clineUserId: user.id,
+								abCodeUserId: user.id,
 								accounts: null,
 								organizations: user.organizations,
 							},
@@ -431,7 +431,7 @@ export class ClineApiServerMock {
 							return sendApiError("Invalid or expired refresh token", 400)
 						}
 
-						// Return format matching ClineAuthProvider expectations
+						// Return format matching AbCodeAuthProvider expectations
 						return sendApiResponse({
 							accessToken: originalToken + "_access_refreshed",
 							refreshToken: refreshToken, // Keep same refresh token
@@ -441,7 +441,7 @@ export class ClineApiServerMock {
 								subject: user.id,
 								email: user.email,
 								name: user.displayName,
-								clineUserId: user.id,
+								abCodeUserId: user.id,
 								accounts: null,
 							},
 						})
@@ -787,14 +787,14 @@ export class ClineApiServerMock {
 		})
 
 		// Initialize the controller after the server is created
-		const controller = new ClineApiServerMock(server)
-		ClineApiServerMock.globalSharedServer = controller
+		const controller = new AbCodeApiServerMock(server)
+		AbCodeApiServerMock.globalSharedServer = controller
 
 		// Track connections for proper cleanup
 		server.on("connection", (socket) => {
-			ClineApiServerMock.globalSockets.add(socket)
+			AbCodeApiServerMock.globalSockets.add(socket)
 			socket.on("close", () => {
-				ClineApiServerMock.globalSockets.delete(socket)
+				AbCodeApiServerMock.globalSockets.delete(socket)
 			})
 		})
 
@@ -804,7 +804,7 @@ export class ClineApiServerMock {
 					console.error(`Failed to start server on port ${E2E_API_SERVER_PORT}:`, error)
 					reject(error)
 				} else {
-					log(`ClineApiServerMock listening on port ${E2E_API_SERVER_PORT}`)
+					log(`AbCodeApiServerMock listening on port ${E2E_API_SERVER_PORT}`)
 					resolve()
 				}
 			})
@@ -815,15 +815,15 @@ export class ClineApiServerMock {
 
 	// Stops the global shared server
 	public static async stopGlobalServer(): Promise<void> {
-		if (!ClineApiServerMock.globalSharedServer) {
+		if (!AbCodeApiServerMock.globalSharedServer) {
 			return
 		}
 
-		const server = ClineApiServerMock.globalSharedServer.server
+		const server = AbCodeApiServerMock.globalSharedServer.server
 
 		// Clean shutdown - destroy all socket connections first
-		ClineApiServerMock.globalSockets.forEach((socket) => socket.destroy())
-		ClineApiServerMock.globalSockets.clear()
+		AbCodeApiServerMock.globalSockets.forEach((socket) => socket.destroy())
+		AbCodeApiServerMock.globalSockets.clear()
 
 		await new Promise<void>((resolve, reject) => {
 			server.close((err) => {
@@ -836,6 +836,6 @@ export class ClineApiServerMock {
 			})
 		})
 
-		ClineApiServerMock.globalSharedServer = null
+		AbCodeApiServerMock.globalSharedServer = null
 	}
 }

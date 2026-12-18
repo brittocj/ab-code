@@ -31,7 +31,7 @@ vi.mock("@ab-code/core", async () => {
 		await vi.importActual<typeof import("@ab-code/core")>("@ab-code/core");
 	return {
 		...actual,
-		ClineCore: {
+		AbCodeCore: {
 			create: coreCreateMock,
 		},
 		SqliteSessionStore: class {

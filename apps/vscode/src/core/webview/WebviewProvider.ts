@@ -3,7 +3,7 @@ import { Controller } from "@core/controller/index";
 import axios from "axios";
 import { readFile } from "fs/promises";
 import { HostProvider } from "@/hosts/host-provider";
-import type { ClineExtensionContext } from "@/shared/cline/context";
+import type { AbCodeExtensionContext } from "@/shared/abCode/context";
 import { ShowMessageType } from "@/shared/proto/host/window";
 import { Logger } from "@/shared/services/Logger";
 import { getNonce } from "./getNonce";
@@ -12,7 +12,7 @@ export abstract class WebviewProvider {
 	private static instance: WebviewProvider | null = null;
 	controller: Controller;
 
-	constructor(readonly context: ClineExtensionContext) {
+	constructor(readonly context: AbCodeExtensionContext) {
 		WebviewProvider.instance = this;
 
 		// Create controller with cache service

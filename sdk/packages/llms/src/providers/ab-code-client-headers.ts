@@ -1,23 +1,23 @@
 import {
-	type ClineClientIdentity,
-	getClineClientIdentity,
+	type AbCodeClientIdentity,
+	getAbCodeClientIdentity,
 } from "@ab-code/shared";
-import { DEFAULT_CLINE_REQUEST_HEADERS } from "./request-headers";
+import { DEFAULT_AB_CODE_REQUEST_HEADERS } from "./request-headers";
 
 function trimNonEmpty(value: string | undefined): string | undefined {
 	const trimmed = value?.trim();
 	return trimmed && trimmed.length > 0 ? trimmed : undefined;
 }
 
-export function buildClineClientHeaders(
-	identity: ClineClientIdentity | undefined = getClineClientIdentity(),
+export function buildAbCodeClientHeaders(
+	identity: AbCodeClientIdentity | undefined = getAbCodeClientIdentity(),
 ): Record<string, string> {
 	const clientType =
 		trimNonEmpty(identity?.name) ??
-		DEFAULT_CLINE_REQUEST_HEADERS["X-CLIENT-TYPE"];
+		DEFAULT_AB_CODE_REQUEST_HEADERS["X-CLIENT-TYPE"];
 	const clientVersion = trimNonEmpty(identity?.version) ?? "unknown";
 	return {
-		...DEFAULT_CLINE_REQUEST_HEADERS,
+		...DEFAULT_AB_CODE_REQUEST_HEADERS,
 		"User-Agent": `AB Code/${clientVersion}`,
 		"X-CLIENT-TYPE": clientType,
 		"X-CLIENT-VERSION": clientVersion,

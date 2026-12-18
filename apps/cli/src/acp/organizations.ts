@@ -1,28 +1,28 @@
 import {
-	type ClineAccountOrganization,
-	ClineAccountService,
+	type AbCodeAccountOrganization,
+	AbCodeAccountService,
 	getPersistedProviderApiKey,
 	type ProviderSettingsManager,
 	RuntimeOAuthTokenManager,
 } from "@ab-code/core";
-import { getClineEnvironmentConfig } from "@ab-code/shared";
+import { getAbCodeEnvironmentConfig } from "@ab-code/shared";
 import type { SessionConfigOption } from "@agentclientprotocol/sdk";
 
 export const PERSONAL_ACCOUNT_VALUE = "personal";
 
 export const ORGANIZATION_CONFIG_ID = "organization";
 
-export function usesClineAccount(providerId: string): boolean {
+export function usesAbCodeAccount(providerId: string): boolean {
 	return providerId === "ab-code" || providerId === "ab-code-pass";
 }
 
 export interface AcpOrganizationState {
-	organizations: ClineAccountOrganization[];
+	organizations: AbCodeAccountOrganization[];
 	/** Active organization id, or null when the personal account is active. */
 	activeOrganizationId: string | null;
 }
 
-interface ClineAccountInput {
+interface AbCodeAccountInput {
 	apiKey: string;
 	providerSettingsManager: ProviderSettingsManager;
 }
@@ -33,12 +33,12 @@ interface ClineAccountInput {
 // refreshes would invalidate each other.
 let oauthTokenManager: RuntimeOAuthTokenManager | undefined;
 
-function createAccountService(input: ClineAccountInput): ClineAccountService {
+function createAccountService(input: AbCodeAccountInput): AbCodeAccountService {
 	const { providerSettingsManager } = input;
 	const settings = providerSettingsManager.getProviderSettings("ab-code");
-	return new ClineAccountService({
+	return new AbCodeAccountService({
 		apiBaseUrl:
-			settings?.baseUrl?.trim() || getClineEnvironmentConfig().apiBaseUrl,
+			settings?.baseUrl?.trim() || getAbCodeEnvironmentConfig().apiBaseUrl,
 		getAuthToken: async () => {
 			try {
 				oauthTokenManager ??= new RuntimeOAuthTokenManager({
@@ -66,8 +66,8 @@ function createAccountService(input: ClineAccountInput): ClineAccountService {
 	});
 }
 
-export async function fetchClineOrganizations(
-	input: ClineAccountInput,
+export async function fetchAbCodeOrganizations(
+	input: AbCodeAccountInput,
 ): Promise<AcpOrganizationState | undefined> {
 	try {
 		const service = createAccountService(input);
@@ -106,8 +106,8 @@ export function buildOrganizationConfigOption(
 	};
 }
 
-export async function switchClineOrganization(
-	input: ClineAccountInput & { organizationId: string | null },
+export async function switchAbCodeOrganization(
+	input: AbCodeAccountInput & { organizationId: string | null },
 ): Promise<void> {
 	const service = createAccountService(input);
 	await service.switchAccount(input.organizationId);
@@ -119,7 +119,7 @@ export async function switchClineOrganization(
 // already succeeded server-side.
 async function persistActiveOrganization(
 	manager: ProviderSettingsManager,
-	service: ClineAccountService,
+	service: AbCodeAccountService,
 ): Promise<void> {
 	try {
 		const organizations = await service.fetchUserOrganizations();
@@ -147,8 +147,8 @@ async function persistActiveOrganization(
 
 export function getAcpOrgSubscriptionMessage(): string {
 	return [
-		"Organization accounts cannot use ClinePass subscriptions.",
-		'Switch the "Account" session option to Personal to keep using ClinePass,',
+		"Organization accounts cannot use AbCodePass subscriptions.",
+		'Switch the "Account" session option to Personal to keep using AbCodePass,',
 		'or switch the "Provider" option to AB Code to bill your organization.',
 	].join(" ");
 }

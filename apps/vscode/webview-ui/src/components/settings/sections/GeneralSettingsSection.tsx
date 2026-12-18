@@ -43,7 +43,7 @@ const GeneralSettingsSection = ({ renderSectionHeader }: GeneralSettingsSectionP
 
 					<p className="text-sm mt-[5px] text-description">
 						Help improve AB Code by sending usage data and error reports. Reports don't include your code or prompts,
-						except for requests to the AB Code and ClinePass providers. See our{" "}
+						except for requests to the AB Code and AbCodePass providers. See our{" "}
 						<VSCodeLink
 							className="text-inherit"
 							href="https://docs.ab-code.bot/more-info/telemetry"

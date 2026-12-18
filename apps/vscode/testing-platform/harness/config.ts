@@ -6,7 +6,7 @@ export const NON_DETERMINISTIC_FIELDS = [
 	"stateJson.distinctId",
 	"stateJson.shouldShowAnnouncement",
 	"stateJson.platform",
-	"stateJson.clineMessages.ts",
+	"stateJson.abCodeMessages.ts",
 	"paymentTransactions.paidAt",
 	"usageTransactions.createdAt",
 
@@ -38,7 +38,7 @@ export const NON_DETERMINISTIC_FIELDS = [
 	"tasks.tokensOut",
 	"tasks.totalCost",
 
-	"stateJson.clineMessages",
+	"stateJson.abCodeMessages",
 	"stateJson.autoApprovalSettings.version",
 	"stateJson.browserSettings.chromeExecutablePath",
 ]

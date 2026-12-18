@@ -13,23 +13,23 @@ vi.mock("@/hosts/host-provider", () => ({
 	},
 }))
 
-import { resolveClineRequestClientContext } from "@/sdk/cline-session-factory"
+import { resolveAbCodeRequestClientContext } from "@/sdk/abCode-session-factory"
 
-describe("resolveClineRequestClientContext", () => {
+describe("resolveAbCodeRequestClientContext", () => {
 	beforeEach(() => {
 		vi.clearAllMocks()
 	})
 
 	it("reports the host's identity", async () => {
 		mocks.getHostVersion.mockResolvedValue({
-			clineType: "AB Code for JetBrains",
-			clineVersion: "4.2.0",
+			abCodeType: "AB Code for JetBrains",
+			abCodeVersion: "4.2.0",
 			platform: "IntelliJ IDEA",
 			version: "2025.3",
 		})
 		mocks.getWorkspacePaths.mockResolvedValue({ paths: ["/a", "/b"] })
 
-		await expect(resolveClineRequestClientContext()).resolves.toEqual({
+		await expect(resolveAbCodeRequestClientContext()).resolves.toEqual({
 			name: "AB Code for JetBrains",
 			version: "4.2.0",
 			platform: "IntelliJ IDEA",
@@ -42,7 +42,7 @@ describe("resolveClineRequestClientContext", () => {
 		mocks.getHostVersion.mockRejectedValue(new Error("bridge down"))
 		mocks.getWorkspacePaths.mockRejectedValue(new Error("bridge down"))
 
-		await expect(resolveClineRequestClientContext()).resolves.toEqual({
+		await expect(resolveAbCodeRequestClientContext()).resolves.toEqual({
 			name: "VSCode Extension",
 			version: extensionVersion,
 			platform: undefined,

@@ -48,18 +48,18 @@ type JobRecord = {
 	metaPath: string;
 };
 
-interface ClinePluginHost {
+interface AbCodePluginHost {
 	emitEvent?: (name: string, payload?: unknown) => void;
 }
 
 declare global {
-	var __clinePluginHost: ClinePluginHost | undefined;
+	var __abCodePluginHost: AbCodePluginHost | undefined;
 }
 
 const DEFAULT_SHELL = process.env.SHELL || "/bin/zsh";
-const CLINE_DATA_DIR =
-	process.env.CLINE_DATA_DIR || join(homedir(), ".ab-code", "data");
-const JOBS_DIR = join(CLINE_DATA_DIR, "plugins", "background-shell", "jobs");
+const AB_CODE_DATA_DIR =
+	process.env.AB_CODE_DATA_DIR || join(homedir(), ".ab-code", "data");
+const JOBS_DIR = join(AB_CODE_DATA_DIR, "plugins", "background-shell", "jobs");
 let sessionDefaultCwd = process.cwd();
 let setupSessionId: string | undefined;
 
@@ -168,7 +168,7 @@ function emitSteer(sessionId: string | undefined, prompt: string) {
 	if (!sessionId || !prompt.trim()) {
 		return;
 	}
-	globalThis.__clinePluginHost?.emitEvent?.("steer_message", {
+	globalThis.__abCodePluginHost?.emitEvent?.("steer_message", {
 		sessionId,
 		prompt,
 	});

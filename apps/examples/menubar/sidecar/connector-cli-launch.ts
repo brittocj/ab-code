@@ -6,7 +6,7 @@ import {
 	setConnectorCliLaunchSpec,
 } from "@ab-code/shared";
 
-const CLINE_CLI_PATH_ENV = "CLINE_CLI_PATH";
+const AB_CODE_CLI_PATH_ENV = "AB_CODE_CLI_PATH";
 
 type MenubarConnectorCliLaunchOptions = {
 	env?: NodeJS.ProcessEnv;
@@ -19,7 +19,7 @@ export function resolveMenubarConnectorCliLaunchSpec(
 	options: MenubarConnectorCliLaunchOptions = {},
 ): ConnectorCliLaunchSpec {
 	const env = options.env ?? process.env;
-	const explicitCliPath = env[CLINE_CLI_PATH_ENV]?.trim();
+	const explicitCliPath = env[AB_CODE_CLI_PATH_ENV]?.trim();
 	if (explicitCliPath) {
 		return {
 			launcher: explicitCliPath,

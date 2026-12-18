@@ -48,7 +48,7 @@ import { HubContext } from "./server/state";
 import { broadcastHubState, hubStatusPayload } from "./server/state-payloads";
 import type { BrowserFrame, BrowserPeer } from "./server/types";
 
-export interface ClineHubDashboardServer {
+export interface AbCodeHubDashboardServer {
 	listenUrl: string;
 	publicUrl: string;
 	inviteUrl: string;
@@ -79,7 +79,7 @@ function isPublicBrowserRoute(_req: Request, url: URL): boolean {
 	return isWebviewRoute(url.pathname) || isPublicStaticAssetPath(url.pathname);
 }
 
-export async function startClineHubDashboardServer(): Promise<ClineHubDashboardServer> {
+export async function startAbCodeHubDashboardServer(): Promise<AbCodeHubDashboardServer> {
 	const ctx = new HubContext();
 	const assets = new WebviewAssets(webviewDistDir);
 	const syncClientsAndSessions = () => syncHubClientsAndSessions(ctx);
@@ -281,8 +281,8 @@ export async function startClineHubDashboardServer(): Promise<ClineHubDashboardS
 	};
 }
 
-export function printClineHubDashboardServerInfo(
-	server: ClineHubDashboardServer,
+export function printAbCodeHubDashboardServerInfo(
+	server: AbCodeHubDashboardServer,
 ): void {
 	console.log(`AB Code Hub dashboard listening: ${server.listenUrl}`);
 	console.log(`AB Code Hub public URL: ${server.publicUrl}`);
@@ -299,6 +299,6 @@ export function printClineHubDashboardServerInfo(
 }
 
 if (import.meta.main) {
-	const server = await startClineHubDashboardServer();
-	printClineHubDashboardServerInfo(server);
+	const server = await startAbCodeHubDashboardServer();
+	printAbCodeHubDashboardServerInfo(server);
 }

@@ -1,22 +1,22 @@
 import * as readline from "node:readline";
 import {
 	type AgentEvent,
-	ClineCore,
+	AbCodeCore,
 	Llms,
 	type ToolApprovalRequest,
 } from "@ab-code/sdk";
 
-// ClineCore does not choose a model automatically; each session config must provide one.
+// AbCodeCore does not choose a model automatically; each session config must provide one.
 // These example defaults use the AB Code gateway with Claude Sonnet, and can be overridden with env vars.
-const providerId = process.env.CLINE_PROVIDER_ID ?? "ab-code";
-const modelId = process.env.CLINE_MODEL_ID ?? Llms.CLINE_DEFAULT_MODEL_ID;
-const apiKey = process.env.CLINE_API_KEY;
+const providerId = process.env.AB_CODE_PROVIDER_ID ?? "ab-code";
+const modelId = process.env.AB_CODE_MODEL_ID ?? Llms.AB_CODE_DEFAULT_MODEL_ID;
+const apiKey = process.env.AB_CODE_API_KEY;
 const cwd = process.cwd();
 
 const systemPrompt = `You are a helpful assistant in an interactive terminal chat.
 Be concise. You can use built-in tools to inspect files, search the workspace, and run shell commands when helpful.`;
 
-let ab-code: ClineCore | undefined;
+let ab-code: AbCodeCore | undefined;
 let unsubscribe: (() => void) | undefined;
 let activeSessionId: string | undefined;
 let hasPrintedAssistantPrefix = false;
@@ -72,12 +72,12 @@ function handleAgentEvent(event: AgentEvent): void {
 	}
 }
 
-async function ensureCline(): Promise<ClineCore> {
+async function ensureAbCode(): Promise<AbCodeCore> {
 	if (ab-code) {
 		return ab-code;
 	}
 
-	ab-code = await ClineCore.create({
+	ab-code = await AbCodeCore.create({
 		clientName: "ab-code-core-cli-agent",
 		backendMode: "local",
 		capabilities: {
@@ -119,7 +119,7 @@ function prompt(): Promise<string> {
 }
 
 async function startSession(): Promise<string> {
-	const runtime = await ensureCline();
+	const runtime = await ensureAbCode();
 	const result = await runtime.start({
 		source: "cli",
 		interactive: true,
@@ -149,7 +149,7 @@ async function startSession(): Promise<string> {
 async function runTurn(input: string): Promise<void> {
 	activeSessionId ??= await startSession();
 	hasPrintedAssistantPrefix = false;
-	const runtime = await ensureCline();
+	const runtime = await ensureAbCode();
 	await runtime.send({
 		sessionId: activeSessionId,
 		prompt: input,
@@ -157,7 +157,7 @@ async function runTurn(input: string): Promise<void> {
 	console.log();
 }
 
-console.log("ClineCore CLI Agent (type 'exit' to quit)\n");
+console.log("AbCodeCore CLI Agent (type 'exit' to quit)\n");
 console.log(`Provider: ${providerId}`);
 console.log(`Model:    ${modelId}`);
 console.log(`CWD:      ${cwd}`);

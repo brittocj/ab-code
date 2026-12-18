@@ -2,7 +2,7 @@ import type { ChoiceContext } from "@opentui-ui/dialog";
 import type { DialogActions } from "@opentui-ui/dialog/react";
 import { useCallback } from "react";
 import open from "../../utils/open";
-import type { ClineAccountSnapshot } from "../ab-code-account";
+import type { AbCodeAccountSnapshot } from "../ab-code-account";
 import {
 	type AccountDialogAction,
 	AccountDialogContent,
@@ -16,7 +16,7 @@ import type { OpenModelSelectorOptions } from "./use-model-selector";
 export function useAccountDialog(opts: {
 	dialog: DialogActions;
 	termHeight: number;
-	loadAccount: () => Promise<ClineAccountSnapshot>;
+	loadAccount: () => Promise<AbCodeAccountSnapshot>;
 	switchAccount: (organizationId?: string | null) => Promise<void>;
 	onAccountChange?: () => Promise<void>;
 	openModelSelector: (options?: OpenModelSelectorOptions) => Promise<void>;

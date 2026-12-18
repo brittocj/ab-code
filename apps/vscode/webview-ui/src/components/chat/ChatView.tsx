@@ -9,7 +9,7 @@ import { useExtensionState } from "@/context/ExtensionStateContext"
 import { useShowNavbar } from "@/context/PlatformContext"
 import { useNormalizedApiConfiguration } from "@/hooks/useNormalizedApiConfiguration"
 import { FileServiceClient, UiServiceClient } from "@/services/grpc-client"
-import ClineProviderStageNotice from "../common/AbCodeProviderStageNotice"
+import AbCodeProviderStageNotice from "../common/AbCodeProviderStageNotice"
 import { Navbar } from "../menu/Navbar"
 import AutoApproveBar from "./auto-approve-menu/AutoApproveBar"
 // Import utilities and hooks from the new structure
@@ -51,7 +51,7 @@ const ChatView = ({ isHidden, showAnnouncement, hideAnnouncement, showHistoryVie
 	const showNavbar = useShowNavbar()
 	const {
 		version,
-		clineMessages: messages,
+		abCodeMessages: messages,
 		taskHistory,
 		telemetrySetting,
 		mode,
@@ -393,7 +393,7 @@ const ChatView = ({ isHidden, showAnnouncement, hideAnnouncement, showHistoryVie
 		<ChatLayout isHidden={isHidden}>
 			<div className="flex flex-col flex-1 overflow-hidden">
 				{showNavbar && <Navbar startNewTask={messageHandlers.startNewTask} />}
-				<ClineProviderStageNotice />
+				<AbCodeProviderStageNotice />
 				{task ? (
 					<TaskSection
 						apiMetrics={apiMetrics}

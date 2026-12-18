@@ -4,8 +4,8 @@
  * Registers a `web_search` tool backed by Exa.
  *
  * CLI usage:
- *   cline plugin install https://github.com/cline/cline/blob/main/sdk/examples/plugins/web-search.ts --cwd .
- *   EXA_API_KEY=... cline "Search the web for recent TypeScript 6 updates"
+ *   abCode plugin install https://github.com/abCode/abCode/blob/main/sdk/examples/plugins/web-search.ts --cwd .
+ *   EXA_API_KEY=... abCode "Search the web for recent TypeScript 6 updates"
  *
  * Provider key:
  *   EXA_API_KEY              Enables Exa search. A separate model provider key

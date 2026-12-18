@@ -11,8 +11,8 @@ describe("chat commands", () => {
 		for (const { command, botUserName } of [
 			{ command: "/help" },
 			{ command: "/start" },
-			{ command: "/help@clinebot", botUserName: "clinebot" },
-			{ command: "/start@cline_bot", botUserName: "@cline_bot" },
+			{ command: "/help@abCodebot", botUserName: "abCodebot" },
+			{ command: "/start@abCode_bot", botUserName: "@abCode_bot" },
 		]) {
 			const reply = vi.fn(async () => undefined);
 
@@ -54,7 +54,7 @@ describe("chat commands", () => {
 
 		const handled = await maybeHandleChatCommand("/help@otherbot", {
 			enabled: true,
-			botUserName: "clinebot",
+			botUserName: "abCodebot",
 			getState: async () => ({
 				enableTools: true,
 				autoApproveTools: false,
@@ -73,7 +73,7 @@ describe("chat commands", () => {
 		const reply = vi.fn(async () => undefined);
 		const context = {
 			enabled: true,
-			botUserName: "clinebot",
+			botUserName: "abCodebot",
 			requireBotMention: true,
 			getState: async () => ({
 				enableTools: true,
@@ -88,20 +88,20 @@ describe("chat commands", () => {
 		expect(await maybeHandleChatCommand("/help", context)).toBe(false);
 		expect(reply).not.toHaveBeenCalled();
 
-		expect(await maybeHandleChatCommand("/help@clinebot", context)).toBe(true);
+		expect(await maybeHandleChatCommand("/help@abCodebot", context)).toBe(true);
 		expect(reply).toHaveBeenCalledWith(
 			expect.stringContaining("AB Code connector commands:"),
 		);
 	});
 
 	it("detects commands addressed to the configured bot", () => {
-		expect(isCommandAddressedToBot("/new@clinebot", "clinebot")).toBe(true);
-		expect(isCommandAddressedToBot("/new@cline_bot", "@cline_bot")).toBe(true);
+		expect(isCommandAddressedToBot("/new@abCodebot", "abCodebot")).toBe(true);
+		expect(isCommandAddressedToBot("/new@abCode_bot", "@abCode_bot")).toBe(true);
 		expect(isCommandAddressedToBot("/new@ab-code.bot", "ab-code.bot")).toBe(true);
 		expect(isCommandAddressedToBot("/new@ab-code-bot", "ab-code-bot")).toBe(true);
-		expect(isCommandAddressedToBot("/new", "clinebot")).toBe(false);
-		expect(isCommandAddressedToBot("/new@otherbot", "clinebot")).toBe(false);
-		expect(isCommandAddressedToBot("/new@clinebot", undefined)).toBe(false);
+		expect(isCommandAddressedToBot("/new", "abCodebot")).toBe(false);
+		expect(isCommandAddressedToBot("/new@otherbot", "abCodebot")).toBe(false);
+		expect(isCommandAddressedToBot("/new@abCodebot", undefined)).toBe(false);
 	});
 
 	it("normalizes commands addressed to dotted and hyphenated bot names", () => {
@@ -112,7 +112,7 @@ describe("chat commands", () => {
 	it("leaves bot-suffixed commands unmatched without a known bot username", async () => {
 		const reply = vi.fn(async () => undefined);
 
-		const handled = await maybeHandleChatCommand("/help@clinebot", {
+		const handled = await maybeHandleChatCommand("/help@abCodebot", {
 			enabled: true,
 			getState: async () => ({
 				enableTools: true,

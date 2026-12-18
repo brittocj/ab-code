@@ -1,12 +1,12 @@
 import { GeneratedMediaContent } from "@ab-code/ui";
 import { COMMAND_OUTPUT_STRING } from "@shared/combineCommandSequences";
 import {
-	type ClineApiReqInfo,
-	type ClineAskQuestion,
-	type ClineAskUseMcpServer,
-	type ClineMessage,
-	type ClinePlanModeResponse,
-	type ClineSayTool,
+	type AbCodeApiReqInfo,
+	type AbCodeAskQuestion,
+	type AbCodeAskUseMcpServer,
+	type AbCodeMessage,
+	type AbCodePlanModeResponse,
+	type AbCodeSayTool,
 	COMPLETION_RESULT_CHANGES_FLAG,
 } from "@shared/ExtensionMessage";
 import { BooleanRequest, StringRequest } from "@shared/proto/ab-code/common";
@@ -77,13 +77,13 @@ import UserMessage from "./UserMessage";
 const HEADER_CLASSNAMES = "flex items-center gap-2.5 mb-3";
 
 interface ChatRowProps {
-	message: ClineMessage;
+	message: AbCodeMessage;
 	isExpanded: boolean;
 	onToggleExpand: (
 		ts: number,
 		options?: { preserveAutoScroll?: boolean },
 	) => void;
-	lastModifiedMessage?: ClineMessage;
+	lastModifiedMessage?: AbCodeMessage;
 	isLast: boolean;
 	onHeightChange: (isTaller: boolean) => void;
 	onLastRowContentChange: () => void;

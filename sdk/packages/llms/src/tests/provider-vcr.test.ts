@@ -156,7 +156,7 @@ function readEnvironmentApiKey(providerId: string): string | undefined {
 		case "anthropic":
 			return readString(process.env.ANTHROPIC_API_KEY);
 		case "ab-code":
-			return readString(process.env.CLINE_API_KEY);
+			return readString(process.env.AB_CODE_API_KEY);
 		default:
 			return undefined;
 	}
@@ -241,11 +241,11 @@ function configureVcr(cassettePath: string): void {
 			: undefined;
 	activeCassetteSucceeded = false;
 	assertPlaybackCassetteHasRequestContracts(cassettePath);
-	process.env.CLINE_VCR = RECORD_MODE ? "record" : "playback";
-	process.env.CLINE_VCR_CASSETTE = cassettePath;
-	process.env.CLINE_VCR_INCLUDE_REQUEST_BODY = "1";
-	process.env.CLINE_VCR_FILTER = "";
-	initVcr(process.env.CLINE_VCR);
+	process.env.AB_CODE_VCR = RECORD_MODE ? "record" : "playback";
+	process.env.AB_CODE_VCR_CASSETTE = cassettePath;
+	process.env.AB_CODE_VCR_INCLUDE_REQUEST_BODY = "1";
+	process.env.AB_CODE_VCR_FILTER = "";
+	initVcr(process.env.AB_CODE_VCR);
 }
 
 function keepRecordedCassette(): void {

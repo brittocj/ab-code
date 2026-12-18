@@ -24,22 +24,22 @@ import {
 } from "./openai-compatible";
 import type { ProviderFactoryResult } from "./types";
 
-export interface ClineWebSearchInput {
+export interface AbCodeWebSearchInput {
 	query: string;
 	allowed_domains?: string[];
 	blocked_domains?: string[];
 }
 
-export interface ClineWebSearchResult {
+export interface AbCodeWebSearchResult {
 	results: Array<{ title?: string; url?: string }>;
 }
 
-export interface ClineWebSearchOptions {
+export interface AbCodeWebSearchOptions {
 	allowedDomains?: string[];
 	blockedDomains?: string[];
 }
 
-export interface ClineProviderOptions {
+export interface AbCodeProviderOptions {
 	apiKey?: string;
 	baseURL: string;
 	headers?: Record<string, string>;
@@ -47,7 +47,7 @@ export interface ClineProviderOptions {
 	onResponseError?: (response: Response) => Promise<void> | void;
 }
 
-const CLINE_WEB_SEARCH_INPUT_SCHEMA: LanguageModelV4FunctionTool["inputSchema"] =
+const AB_CODE_WEB_SEARCH_INPUT_SCHEMA: LanguageModelV4FunctionTool["inputSchema"] =
 	{
 		type: "object",
 		properties: {
@@ -70,18 +70,18 @@ const CLINE_WEB_SEARCH_INPUT_SCHEMA: LanguageModelV4FunctionTool["inputSchema"] 
 		additionalProperties: false,
 	};
 
-const ClineWebSearchInputSchema = z.object({
+const AbCodeWebSearchInputSchema = z.object({
 	query: z.string().min(1),
 	allowed_domains: z.array(z.string()).optional(),
 	blocked_domains: z.array(z.string()).optional(),
 });
 
 const webSearchFactory = createProviderDefinedToolFactory<
-	ClineWebSearchInput,
-	ClineWebSearchOptions
+	AbCodeWebSearchInput,
+	AbCodeWebSearchOptions
 >({
-	id: "cline.web_search",
-	inputSchema: ClineWebSearchInputSchema,
+	id: "abCode.web_search",
+	inputSchema: AbCodeWebSearchInputSchema,
 });
 
 function withoutTrailingSlash(value: string): string {
@@ -93,7 +93,7 @@ function normalizeDomains(value: string[] | undefined): string[] | undefined {
 	return domains?.length ? domains : undefined;
 }
 
-function createClineFetch(options: ClineProviderOptions): typeof fetch {
+function createAbCodeFetch(options: AbCodeProviderOptions): typeof fetch {
 	const baseFetch = ensureFetch(options.fetch);
 	return (async (input, init) => {
 		const response = await baseFetch(input, init);
@@ -103,11 +103,11 @@ function createClineFetch(options: ClineProviderOptions): typeof fetch {
 }
 
 async function executeWebSearch(
-	input: ClineWebSearchInput,
-	options: ClineWebSearchOptions,
-	provider: ClineProviderOptions,
+	input: AbCodeWebSearchInput,
+	options: AbCodeWebSearchOptions,
+	provider: AbCodeProviderOptions,
 	abortSignal?: AbortSignal,
-): Promise<ClineWebSearchResult> {
+): Promise<AbCodeWebSearchResult> {
 	const allowedDomains = normalizeDomains(
 		input.allowed_domains ?? options.allowedDomains,
 	);
@@ -120,7 +120,7 @@ async function executeWebSearch(
 		);
 	}
 
-	const response = await createClineFetch(provider)(
+	const response = await createAbCodeFetch(provider)(
 		`${withoutTrailingSlash(provider.baseURL)}/search/websearch`,
 		{
 			method: "POST",
@@ -142,7 +142,7 @@ async function executeWebSearch(
 	const body = await response.text();
 	if (!response.ok) {
 		throw new Error(
-			`Cline web search failed (HTTP ${response.status}): ${body || response.statusText}`,
+			`AbCode web search failed (HTTP ${response.status}): ${body || response.statusText}`,
 		);
 	}
 
@@ -155,13 +155,13 @@ async function executeWebSearch(
 	};
 }
 
-function createClineProviderToolMiddleware(): LanguageModelV4Middleware {
+function createAbCodeProviderToolMiddleware(): LanguageModelV4Middleware {
 	return {
 		specificationVersion: "v4",
 		transformParams: async ({ params }) => ({
 			...params,
 			tools: params.tools?.map((tool) => {
-				if (tool.type !== "provider" || tool.id !== "cline.web_search") {
+				if (tool.type !== "provider" || tool.id !== "abCode.web_search") {
 					return tool;
 				}
 				return {
@@ -169,30 +169,30 @@ function createClineProviderToolMiddleware(): LanguageModelV4Middleware {
 					name: tool.name,
 					description:
 						"Search the public web for current information and return matching pages.",
-					inputSchema: CLINE_WEB_SEARCH_INPUT_SCHEMA,
+					inputSchema: AB_CODE_WEB_SEARCH_INPUT_SCHEMA,
 				} satisfies LanguageModelV4FunctionTool;
 			}),
 		}),
 	};
 }
 
-export interface ClineProvider {
+export interface AbCodeProvider {
 	(modelId: string): LanguageModelV4;
 	tools: {
 		webSearch(
-			options?: ClineWebSearchOptions,
-		): ReturnType<typeof webSearchFactory<ClineWebSearchResult>>;
+			options?: AbCodeWebSearchOptions,
+		): ReturnType<typeof webSearchFactory<AbCodeWebSearchResult>>;
 	};
 }
 
-/** Create the Cline AI SDK provider, including Cline-native client tools. */
-export function createCline(options: ClineProviderOptions): ClineProvider {
-	const providerFetch = createClineFetch(options);
+/** Create the AbCode AI SDK provider, including AbCode-native client tools. */
+export function createAbCode(options: AbCodeProviderOptions): AbCodeProvider {
+	const providerFetch = createAbCodeFetch(options);
 	const compatible = createOpenAICompatible({
-		// Both Cline gateway providers ("cline" and "cline-pass") share this AI
-		// SDK provider and the same Cline API; option routing keys their
-		// providerOptions to the "cline" bucket (see buildProviderAndAliasPatch).
-		name: "cline",
+		// Both AbCode gateway providers ("abCode" and "abCode-pass") share this AI
+		// SDK provider and the same AbCode API; option routing keys their
+		// providerOptions to the "abCode" bucket (see buildProviderAndAliasPatch).
+		name: "abCode",
 		baseURL: withoutTrailingSlash(options.baseURL),
 		apiKey: options.apiKey,
 		headers: options.headers,
@@ -204,43 +204,43 @@ export function createCline(options: ClineProviderOptions): ClineProvider {
 		wrapLanguageModel({
 			model: wrapLanguageModel({
 				model: compatible(modelId),
-				middleware: createClineProviderToolMiddleware(),
+				middleware: createAbCodeProviderToolMiddleware(),
 			}),
 			middleware: splitToolImagesMiddleware,
 		});
-	const cline = ((modelId: string) => createModel(modelId)) as ClineProvider;
-	cline.tools = {
+	const abCode = ((modelId: string) => createModel(modelId)) as AbCodeProvider;
+	abCode.tools = {
 		webSearch: (toolOptions = {}) =>
-			webSearchFactory<ClineWebSearchResult>({
+			webSearchFactory<AbCodeWebSearchResult>({
 				...toolOptions,
 				execute: (input, execution) =>
 					executeWebSearch(input, toolOptions, options, execution.abortSignal),
 			}),
 	};
-	return cline;
+	return abCode;
 }
 
 function readResponseErrorHandler(
 	config: GatewayResolvedProviderConfig,
-): ClineProviderOptions["onResponseError"] {
+): AbCodeProviderOptions["onResponseError"] {
 	const candidate = config.options?.onResponseError;
 	return typeof candidate === "function"
-		? (candidate as ClineProviderOptions["onResponseError"])
+		? (candidate as AbCodeProviderOptions["onResponseError"])
 		: undefined;
 }
 
-export async function createClineProviderModule(
+export async function createAbCodeProviderModule(
 	config: GatewayResolvedProviderConfig,
 	context: GatewayProviderContext,
 ): Promise<ProviderFactoryResult> {
-	const providerOptions: ClineProviderOptions = {
+	const providerOptions: AbCodeProviderOptions = {
 		apiKey: await resolveApiKey(config),
-		baseURL: config.baseUrl ?? "https://api.cline.bot/api/v1",
+		baseURL: config.baseUrl ?? "https://api.abCode.bot/api/v1",
 		headers: config.headers,
 		fetch: config.fetch,
 		onResponseError: readResponseErrorHandler(config),
 	};
-	const cline = createCline(providerOptions);
+	const abCode = createAbCode(providerOptions);
 	const openRouter =
 		context.provider.metadata?.imageTransport === "openrouter"
 			? createOpenRouter({
@@ -248,7 +248,7 @@ export async function createClineProviderModule(
 					baseURL: providerOptions.baseURL,
 					headers: providerOptions.headers,
 					fetch: createSuccessDataResponseFetch(
-						createClineFetch(providerOptions),
+						createAbCodeFetch(providerOptions),
 					),
 					compatibility: "compatible",
 				})
@@ -260,7 +260,7 @@ export async function createClineProviderModule(
 				modelProducesImages(context.model) &&
 				!usesImageGenerationOperation(context.model)
 					? openRouter.chat(modelId)
-					: cline(modelId),
+					: abCode(modelId),
 			...(openRouter
 				? {
 						imageGeneration: (modelId: string) =>
@@ -275,7 +275,7 @@ export async function createClineProviderModule(
 			for (const tool of tools) {
 				if (tool.name === "web_search") {
 					result.web_search = {
-						tool: cline.tools.webSearch({
+						tool: abCode.tools.webSearch({
 							allowedDomains: tool.allowedDomains,
 							blockedDomains: tool.blockedDomains,
 						}),

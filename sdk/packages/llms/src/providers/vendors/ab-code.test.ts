@@ -5,9 +5,9 @@ import type {
 } from "@ab-code/shared";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { composeAiSdkProviderOptions } from "../routing/provider-options";
-import { createCline, createClineProviderModule } from "./ab-code";
+import { createAbCode, createAbCodeProviderModule } from "./ab-code";
 
-describe("createCline", () => {
+describe("createAbCode", () => {
 	const fetchMock = vi.fn<typeof fetch>();
 
 	beforeEach(() => {
@@ -15,41 +15,41 @@ describe("createCline", () => {
 	});
 
 	it("exposes web search as a provider-defined client tool", () => {
-		const cline = createCline({
+		const abCode = createAbCode({
 			apiKey: "test-key",
-			baseURL: "https://api.cline.bot/api/v1",
+			baseURL: "https://api.abCode.bot/api/v1",
 			fetch: fetchMock,
 		});
 
-		const tool = cline.tools.webSearch();
+		const tool = abCode.tools.webSearch();
 
 		expect(tool.type).toBe("provider");
-		expect(tool.id).toBe("cline.web_search");
+		expect(tool.id).toBe("abCode.web_search");
 		expect(tool.execute).toBeTypeOf("function");
 	});
 
-	it("executes web search through the Cline search endpoint", async () => {
+	it("executes web search through the AbCode search endpoint", async () => {
 		fetchMock.mockResolvedValue(
 			new Response(
 				JSON.stringify({
 					data: {
-						results: [{ title: "Cline", url: "https://cline.bot" }],
+						results: [{ title: "AbCode", url: "https://abCode.bot" }],
 					},
 				}),
 				{ status: 200 },
 			),
 		);
-		const cline = createCline({
+		const abCode = createAbCode({
 			apiKey: "test-key",
-			baseURL: "https://api.cline.bot/api/v1/",
+			baseURL: "https://api.abCode.bot/api/v1/",
 			fetch: fetchMock,
 		});
-		const tool = cline.tools.webSearch({
-			allowedDomains: [" cline.bot ", ""],
+		const tool = abCode.tools.webSearch({
+			allowedDomains: [" abCode.bot ", ""],
 		});
 
 		const result = await tool.execute?.(
-			{ query: "latest Cline release" },
+			{ query: "latest AbCode release" },
 			{
 				toolCallId: "call-1",
 				messages: [],
@@ -57,7 +57,7 @@ describe("createCline", () => {
 		);
 
 		expect(fetchMock).toHaveBeenCalledWith(
-			"https://api.cline.bot/api/v1/search/websearch",
+			"https://api.abCode.bot/api/v1/search/websearch",
 			expect.objectContaining({
 				method: "POST",
 				headers: expect.objectContaining({
@@ -65,29 +65,29 @@ describe("createCline", () => {
 					"Content-Type": "application/json",
 				}),
 				body: JSON.stringify({
-					query: "latest Cline release",
-					allowed_domains: ["cline.bot"],
+					query: "latest AbCode release",
+					allowed_domains: ["abCode.bot"],
 				}),
 			}),
 		);
 		expect(result).toEqual({
-			results: [{ title: "Cline", url: "https://cline.bot" }],
+			results: [{ title: "AbCode", url: "https://abCode.bot" }],
 		});
 	});
 
 	it("rejects mutually exclusive domain filters before making a request", async () => {
-		const cline = createCline({
-			baseURL: "https://api.cline.bot/api/v1",
+		const abCode = createAbCode({
+			baseURL: "https://api.abCode.bot/api/v1",
 			fetch: fetchMock,
 		});
-		const tool = cline.tools.webSearch({
-			allowedDomains: ["cline.bot"],
+		const tool = abCode.tools.webSearch({
+			allowedDomains: ["abCode.bot"],
 			blockedDomains: ["example.com"],
 		});
 
 		await expect(
 			tool.execute?.(
-				{ query: "Cline" },
+				{ query: "AbCode" },
 				{ toolCallId: "call-1", messages: [] },
 			),
 		).rejects.toThrow("allowed domains or blocked domains");
@@ -99,13 +99,13 @@ describe("createCline", () => {
 		"openai/o3-mini",
 	])("sends max_completion_tokens for reasoning model %s", async (modelId) => {
 		fetchMock.mockResolvedValue(jsonCompletionResponse(modelId));
-		const cline = createCline({
+		const abCode = createAbCode({
 			apiKey: "test-key",
-			baseURL: "https://api.cline.bot/api/v1",
+			baseURL: "https://api.abCode.bot/api/v1",
 			fetch: fetchMock,
 		});
 
-		await cline(modelId).doGenerate({
+		await abCode(modelId).doGenerate({
 			prompt: [{ role: "user", content: [{ type: "text", text: "hi" }] }],
 			maxOutputTokens: 8_192,
 		});
@@ -119,16 +119,16 @@ describe("createCline", () => {
 	});
 
 	it.each([
-		"cline",
-		"cline-pass",
+		"abCode",
+		"abCode-pass",
 	])("routes composed %s gateway reasoning onto the request body", async (providerId) => {
 		const modelId = "anthropic/claude-sonnet-4-5";
 		fetchMock.mockResolvedValue(jsonCompletionResponse(modelId));
-		const module = await createClineProviderModule(
+		const module = await createAbCodeProviderModule(
 			{
 				providerId,
 				apiKey: "test-key",
-				baseUrl: "https://api.cline.bot/api/v1",
+				baseUrl: "https://api.abCode.bot/api/v1",
 				fetch: fetchMock,
 			} as unknown as GatewayResolvedProviderConfig,
 			{ provider: { id: providerId } } as never,
@@ -138,9 +138,9 @@ describe("createCline", () => {
 		};
 
 		// Cross-layer contract: option routing must emit gateway reasoning into
-		// the providerOptions bucket the shared "cline" AI SDK provider reads.
-		// Both gateway ids ("cline" and "cline-pass") hit the same Cline API
-		// through this provider, so their options key to the "cline" bucket.
+		// the providerOptions bucket the shared "abCode" AI SDK provider reads.
+		// Both gateway ids ("abCode" and "abCode-pass") hit the same AbCode API
+		// through this provider, so their options key to the "abCode" bucket.
 		// Uses an explicit budget because effort-based reasoning is portable
 		// and travels via the AI SDK top-level option, not provider options.
 		const request: GatewayStreamRequest = {
@@ -192,10 +192,10 @@ describe("createCline", () => {
 	// Commit-message generation streams (`createMessage`) while other callers
 	// may generate, and the gateway gates free models on both requests.
 	it.each([
-		["cline", "doGenerate"],
-		["cline", "doStream"],
-		["cline-pass", "doGenerate"],
-		["cline-pass", "doStream"],
+		["abCode", "doGenerate"],
+		["abCode", "doStream"],
+		["abCode-pass", "doGenerate"],
+		["abCode-pass", "doStream"],
 	] as const)("sends the resolved %s surface headers on the wire (%s)", async (providerId, operation) => {
 		const modelId = "deepseek/deepseek-v4-flash";
 		fetchMock.mockResolvedValue(
@@ -203,22 +203,22 @@ describe("createCline", () => {
 				? sseCompletionResponse(modelId)
 				: jsonCompletionResponse(modelId),
 		);
-		// The headers a caller puts on the ProviderConfig — for Cline billing
+		// The headers a caller puts on the ProviderConfig — for AbCode billing
 		// providers these are the surface identity headers produced by
 		// `resolveProviderRequestHeaders`, and the gateway rejects free models
 		// without them.
-		const module = await createClineProviderModule(
+		const module = await createAbCodeProviderModule(
 			{
 				providerId,
 				apiKey: "test-key",
-				baseUrl: "https://api.cline.bot/api/v1",
+				baseUrl: "https://api.abCode.bot/api/v1",
 				fetch: fetchMock,
 				headers: {
-					"HTTP-Referer": "https://cline.bot",
-					"X-Title": "Cline",
+					"HTTP-Referer": "https://abCode.bot",
+					"X-Title": "AbCode",
 					"X-CLIENT-TYPE": "VSCode Extension",
 					"X-CLIENT-VERSION": "4.1.16",
-					"User-Agent": "Cline/4.1.16",
+					"User-Agent": "AbCode/4.1.16",
 				},
 			} as unknown as GatewayResolvedProviderConfig,
 			{ provider: { id: providerId } } as never,
@@ -249,26 +249,26 @@ describe("createCline", () => {
 		);
 		const headers = capturedRequestHeaders(fetchMock);
 		expect(headers).toMatchObject({
-			"http-referer": "https://cline.bot",
-			"x-title": "Cline",
+			"http-referer": "https://abCode.bot",
+			"x-title": "AbCode",
 			"x-client-type": "VSCode Extension",
 			"x-client-version": "4.1.16",
 		});
 		// The AI SDK appends its own runtime tokens to User-Agent, so the
 		// caller's value leads rather than being the whole header.
-		expect(headers["user-agent"]).toMatch(/^Cline\/4\.1\.16\b/);
+		expect(headers["user-agent"]).toMatch(/^AbCode\/4\.1\.16\b/);
 	});
 
 	it("keeps max_tokens for non-reasoning models", async () => {
 		const modelId = "anthropic/claude-sonnet-4.6";
 		fetchMock.mockResolvedValue(jsonCompletionResponse(modelId));
-		const cline = createCline({
+		const abCode = createAbCode({
 			apiKey: "test-key",
-			baseURL: "https://api.cline.bot/api/v1",
+			baseURL: "https://api.abCode.bot/api/v1",
 			fetch: fetchMock,
 		});
 
-		await cline(modelId).doGenerate({
+		await abCode(modelId).doGenerate({
 			prompt: [{ role: "user", content: [{ type: "text", text: "hi" }] }],
 			maxOutputTokens: 8_192,
 		});

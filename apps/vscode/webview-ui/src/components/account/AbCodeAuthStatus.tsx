@@ -1,11 +1,11 @@
 import { useState } from "react"
 import { Button } from "@/components/ui/button"
 
-interface ClineAuthStatusProps {
+interface AbCodeAuthStatusProps {
 	message: string | null
 }
 
-export const ClineAuthStatus = ({ message }: ClineAuthStatusProps) => {
+export const AbCodeAuthStatus = ({ message }: AbCodeAuthStatusProps) => {
 	const [didCopy, setDidCopy] = useState(false)
 
 	if (!message) {

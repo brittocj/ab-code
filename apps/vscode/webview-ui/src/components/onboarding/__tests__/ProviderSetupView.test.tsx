@@ -8,8 +8,8 @@ import ProviderSetupView from "../ProviderSetupView"
 
 vi.mock("@/context/ExtensionStateContext", () => ({ useExtensionState: vi.fn() }))
 const handleSignIn = vi.fn()
-vi.mock("@/context/ClineAuthContext", () => ({
-	useClineSignIn: () => ({ isLoginLoading: false, authStatusMessage: null, handleSignIn }),
+vi.mock("@/context/AbCodeAuthContext", () => ({
+	useAbCodeSignIn: () => ({ isLoginLoading: false, authStatusMessage: null, handleSignIn }),
 }))
 vi.mock("@/components/settings/ApiOptions", () => ({
 	default: vi.fn(() => <div>Provider configuration</div>),
@@ -35,7 +35,7 @@ const configure = (
 ) => {
 	vi.mocked(useExtensionState).mockReturnValue({
 		apiConfiguration,
-		clineProviderStage: { stage },
+		abCodeProviderStage: { stage },
 		mode: "act",
 		planActSeparateModelsSetting: separate,
 		setShowWelcome,
@@ -77,7 +77,7 @@ describe("ProviderSetupView", () => {
 			expect.objectContaining({ isOnboarding: true, showModelOptions: true }),
 			expect.anything(),
 		)
-		expect(screen.queryByText(/ClinePass|Login to AB Code|Get Started for Free/)).not.toBeInTheDocument()
+		expect(screen.queryByText(/AbCodePass|Login to AB Code|Get Started for Free/)).not.toBeInTheDocument()
 		fireEvent.click(screen.getByRole("button", { name: "Continue" }))
 		expect(StateServiceClient.setWelcomeViewCompleted).not.toHaveBeenCalled()
 	})

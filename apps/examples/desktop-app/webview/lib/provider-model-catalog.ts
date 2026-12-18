@@ -340,8 +340,8 @@ export async function loadProviderModelCatalog(options?: {
 		return buildProviderModelCatalog(
 			Object.entries({
 				ab-code: "AB Code Usage-Billing",
-				"ab-code-pass": "ClinePass",
-				"ab-code-cloud": "ClineFree",
+				"ab-code-pass": "AbCodePass",
+				"ab-code-cloud": "AbCodeFree",
 			}).map(([id, name]) => ({
 				id,
 				name,

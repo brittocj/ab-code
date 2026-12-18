@@ -49,7 +49,7 @@ const mockStage = vi.hoisted(() => ({
 	value: undefined as string | undefined,
 }));
 vi.mock("../utils/feature-flags", () => ({
-	CLINE_PROVIDER_STAGE_FLAG: "cli-ab-code-provider-stage",
+	AB_CODE_PROVIDER_STAGE_FLAG: "cli-ab-code-provider-stage",
 	getCliFeatureFlagsService: () => ({
 		getBooleanFlagEnabled: mockGetBooleanFlagEnabled,
 		getCacheSnapshot: () => ({
@@ -113,7 +113,7 @@ describe("buildConnectorStartRequest", () => {
 		expect(request.apiKey).toBe("env-openrouter-key");
 		expect(request.model).toBe("anthropic/claude-sonnet-4.6");
 		expect(mockGetLastUsedProviderSettings).toHaveBeenCalledWith({
-			isClinePassEnabled: true,
+			isAbCodePassEnabled: true,
 		});
 	});
 
@@ -124,7 +124,7 @@ describe("buildConnectorStartRequest", () => {
 			auth: { accessToken: "workos:resolved-token" },
 		});
 		mockGetProviderCollection.mockReturnValue({
-			provider: { env: ["CLINE_API_KEY"] },
+			provider: { env: ["AB_CODE_API_KEY"] },
 		});
 		mockResolveSystemPrompt.mockResolvedValue("system");
 
@@ -160,7 +160,7 @@ describe("buildConnectorStartRequest", () => {
 					},
 					systemRules: "Rules",
 				}),
-			).rejects.toThrow("AB Code credits and ClinePass ended on");
+			).rejects.toThrow("AB Code credits and AbCodePass ended on");
 		} finally {
 			mockStage.value = undefined;
 		}
@@ -200,7 +200,7 @@ describe("buildConnectorStartRequest", () => {
 			auth: { accessToken: "workos:resolved-token" },
 		});
 		mockGetProviderCollection.mockReturnValue({
-			provider: { env: ["CLINE_API_KEY"] },
+			provider: { env: ["AB_CODE_API_KEY"] },
 		});
 		mockResolveSystemPrompt.mockResolvedValue("system");
 

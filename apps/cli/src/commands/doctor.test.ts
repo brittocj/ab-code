@@ -19,7 +19,7 @@ import { getCliBuildInfo } from "../utils/common";
 
 const {
 	mockSpawnSync,
-	mockResolveClineDataDir,
+	mockResolveAbCodeDataDir,
 	mockResolveProductionHubOwnerContext,
 	mockResolveSharedHubOwnerContext,
 	mockReadHubDiscovery,
@@ -33,7 +33,7 @@ const {
 	mockListSupervisedConnectors,
 } = vi.hoisted(() => ({
 	mockSpawnSync: vi.fn(),
-	mockResolveClineDataDir: vi.fn(() => "/tmp/ab-code-data"),
+	mockResolveAbCodeDataDir: vi.fn(() => "/tmp/ab-code-data"),
 	mockResolveProductionHubOwnerContext: vi.fn(() => ({
 		ownerId: "hub-production",
 		discoveryPath: path.join(
@@ -74,7 +74,7 @@ vi.mock("node:child_process", () => ({
 }));
 
 vi.mock("@ab-code/core", () => ({
-	resolveClineDataDir: mockResolveClineDataDir,
+	resolveAbCodeDataDir: mockResolveAbCodeDataDir,
 	resolveProductionHubOwnerContext: mockResolveProductionHubOwnerContext,
 	resolveSharedHubOwnerContext: mockResolveSharedHubOwnerContext,
 	clearHubDiscovery: mockClearHubDiscovery,
@@ -105,7 +105,7 @@ describe("runDoctorCommand", () => {
 
 	afterEach(() => {
 		vi.clearAllMocks();
-		mockResolveClineDataDir.mockReturnValue("/tmp/ab-code-data");
+		mockResolveAbCodeDataDir.mockReturnValue("/tmp/ab-code-data");
 		mockResolveProductionHubOwnerContext.mockReturnValue({
 			ownerId: "hub-production",
 			discoveryPath: path.join(
@@ -493,8 +493,8 @@ describe("createDoctorCommand log subcommand", () => {
 			path.join(os.tmpdir(), `${commandName}-doctor-log-test-`),
 		);
 		tempDirs.push(dataDir);
-		mockResolveClineDataDir.mockReturnValue(dataDir);
-		vi.stubEnv("CLINE_LOG_PATH", undefined);
+		mockResolveAbCodeDataDir.mockReturnValue(dataDir);
+		vi.stubEnv("AB_CODE_LOG_PATH", undefined);
 
 		const { exitCode, opened, output, errors } = await runDoctorLog();
 
@@ -506,13 +506,13 @@ describe("createDoctorCommand log subcommand", () => {
 		expect(existsSync(expectedPath)).toBe(true);
 	});
 
-	it("opens the CLINE_LOG_PATH file the CLI writes to", async () => {
+	it("opens the AB_CODE_LOG_PATH file the CLI writes to", async () => {
 		const logDir = mkdtempSync(
 			path.join(os.tmpdir(), `${commandName}-doctor-log-path-test-`),
 		);
 		tempDirs.push(logDir);
 		const logPath = path.join(logDir, "custom", "cli.log");
-		vi.stubEnv("CLINE_LOG_PATH", logPath);
+		vi.stubEnv("AB_CODE_LOG_PATH", logPath);
 
 		const { exitCode, opened, output } = await runDoctorLog();
 
@@ -527,8 +527,8 @@ describe("createDoctorCommand log subcommand", () => {
 			path.join(os.tmpdir(), `${commandName}-doctor-log-test-`),
 		);
 		tempDirs.push(dataDir);
-		mockResolveClineDataDir.mockReturnValue(dataDir);
-		vi.stubEnv("CLINE_LOG_PATH", undefined);
+		mockResolveAbCodeDataDir.mockReturnValue(dataDir);
+		vi.stubEnv("AB_CODE_LOG_PATH", undefined);
 
 		const errors: string[] = [];
 		let exitCode = 0;
@@ -569,14 +569,14 @@ describe("doctor recent spawned processes", () => {
 		}
 	});
 
-	it("reads them from the CLINE_LOG_PATH file the CLI logged them to", async () => {
+	it("reads them from the AB_CODE_LOG_PATH file the CLI logged them to", async () => {
 		const logDir = mkdtempSync(
 			path.join(os.tmpdir(), "ab-code-doctor-spawned-test-"),
 		);
 		tempDirs.push(logDir);
-		vi.stubEnv("CLINE_LOG_PATH", path.join(logDir, "cli.log"));
-		vi.stubEnv("CLINE_LOG_ENABLED", undefined);
-		vi.stubEnv("CLINE_LOG_LEVEL", undefined);
+		vi.stubEnv("AB_CODE_LOG_PATH", path.join(logDir, "cli.log"));
+		vi.stubEnv("AB_CODE_LOG_ENABLED", undefined);
+		vi.stubEnv("AB_CODE_LOG_LEVEL", undefined);
 
 		logSpawnedProcess({
 			component: "connector",
@@ -764,14 +764,14 @@ describe("doctor supervision reporting", () => {
 		expect(
 			formatSupervisedConnector({
 				channel: "telegram",
-				instanceId: "cline_bot",
+				instanceId: "abCode_bot",
 				state: "running",
 				origin: "spawned",
 				pid: 7,
 				restarts: 0,
 			}),
 		).toBe(
-			"telegram | instance=cline_bot | state=running | origin=spawned | pid=7",
+			"telegram | instance=abCode_bot | state=running | origin=spawned | pid=7",
 		);
 	});
 });

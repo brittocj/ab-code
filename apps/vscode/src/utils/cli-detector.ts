@@ -7,7 +7,7 @@ const execAsync = promisify(exec)
  * Check if the AB Code CLI tool is installed on the system
  * @returns true if CLI is installed, false otherwise
  */
-export async function isClineCliInstalled(): Promise<boolean> {
+export async function isAbCodeCliInstalled(): Promise<boolean> {
 	try {
 		// Try to get the version of the ab-code CLI tool
 		// This will fail if the tool is not installed

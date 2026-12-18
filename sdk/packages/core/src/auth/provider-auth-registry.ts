@@ -1,14 +1,14 @@
 import {
 	decodeJwtPayload,
-	getClineEnvironmentConfig,
+	getAbCodeEnvironmentConfig,
 	type ITelemetryService,
 } from "@ab-code/shared";
 import type { ProviderSettingsManager } from "../services/storage/provider-settings-manager";
 import type { ProviderSettings } from "../types/provider-settings";
 import {
-	type ClineOAuthCredentials,
-	getValidClineCredentials,
-	loginClineOAuth,
+	type AbCodeOAuthCredentials,
+	getValidAbCodeCredentials,
+	loginAbCodeOAuth,
 } from "./ab-code";
 import { getValidOpenAICodexCredentials, loginOpenAICodex } from "./codex";
 import { getValidOcaCredentials, loginOcaOAuth } from "./oca";
@@ -52,14 +52,14 @@ export interface ProviderAuthHandler {
 	normalizeStoredAccessToken?(accessToken: string): string;
 }
 
-function formatClineApiKey(accessToken: string): string {
+function formatAbCodeApiKey(accessToken: string): string {
 	const token = accessToken.trim();
 	return token.toLowerCase().startsWith(WORKOS_TOKEN_PREFIX)
 		? token
 		: `${WORKOS_TOKEN_PREFIX}${token}`;
 }
 
-function stripClineApiKeyPrefix(accessToken: string): string {
+function stripAbCodeApiKeyPrefix(accessToken: string): string {
 	const token = accessToken.trim();
 	return token.toLowerCase().startsWith(WORKOS_TOKEN_PREFIX)
 		? token.slice(WORKOS_TOKEN_PREFIX.length)
@@ -210,29 +210,29 @@ function createOAuthHandler(input: {
 	};
 }
 
-function createClineAuthHandler(input: {
+function createAbCodeAuthHandler(input: {
 	providerId: string;
 	storageProviderId?: string;
 }): ProviderAuthHandler {
 	return createOAuthHandler({
 		providerId: input.providerId,
 		storageProviderId: input.storageProviderId,
-		formatAccessToken: formatClineApiKey,
-		normalizeStoredAccessToken: stripClineApiKeyPrefix,
+		formatAccessToken: formatAbCodeApiKey,
+		normalizeStoredAccessToken: stripAbCodeApiKeyPrefix,
 		login: ({ settings, callbacks, telemetry }) =>
-			loginClineOAuth({
+			loginAbCodeOAuth({
 				apiBaseUrl:
-					settings?.baseUrl?.trim() || getClineEnvironmentConfig().apiBaseUrl,
+					settings?.baseUrl?.trim() || getAbCodeEnvironmentConfig().apiBaseUrl,
 				useWorkOSDeviceAuth: true,
 				callbacks,
 				telemetry,
 			}),
 		refresh: ({ settings, credentials, forceRefresh, telemetry }) =>
-			getValidClineCredentials(
-				credentials as ClineOAuthCredentials,
+			getValidAbCodeCredentials(
+				credentials as AbCodeOAuthCredentials,
 				{
 					apiBaseUrl:
-						settings.baseUrl?.trim() || getClineEnvironmentConfig().apiBaseUrl,
+						settings.baseUrl?.trim() || getAbCodeEnvironmentConfig().apiBaseUrl,
 					telemetry,
 				},
 				{ forceRefresh },
@@ -241,10 +241,10 @@ function createClineAuthHandler(input: {
 }
 
 const providerAuthHandlers = [
-	createClineAuthHandler({ providerId: "cline" }),
-	createClineAuthHandler({
-		providerId: "cline-pass",
-		storageProviderId: "cline",
+	createAbCodeAuthHandler({ providerId: "abCode" }),
+	createAbCodeAuthHandler({
+		providerId: "abCode-pass",
+		storageProviderId: "abCode",
 	}),
 	createOAuthHandler({
 		providerId: "oca",

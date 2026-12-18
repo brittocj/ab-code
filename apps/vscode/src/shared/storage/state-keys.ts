@@ -2,7 +2,7 @@ import {
 	type AutoApprovalSettings,
 	DEFAULT_AUTO_APPROVAL_SETTINGS,
 } from "@shared/AutoApprovalSettings";
-import type { ClineRulesToggles } from "@shared/cline-rules";
+import type { AbCodeRulesToggles } from "@shared/abCode-rules";
 import {
 	type ApiProvider,
 	DEFAULT_API_PROVIDER,
@@ -93,7 +93,7 @@ const REMOTE_CONFIG_EXTRA_FIELDS = {
 } satisfies FieldDefinitions;
 
 const GLOBAL_STATE_FIELDS = {
-	clineVersion: { default: undefined as string | undefined },
+	abCodeVersion: { default: undefined as string | undefined },
 	"ab-code.generatedMachineId": { default: undefined as string | undefined }, // Note, distinctId reads/writes this directly from/to StorageContext before StateManager is initialized.
 	lastShownAnnouncementId: { default: undefined as string | undefined },
 	taskHistory: { default: [] as HistoryItem[], isAsync: true },
@@ -119,9 +119,9 @@ const GLOBAL_STATE_FIELDS = {
 	// to fail closed when the user's identity cannot be resolved (API unreachable)
 	// instead of starting an unpoliced session. Cleared on explicit no-config.
 	lastManagedOrganizationId: { default: undefined as string | undefined },
-	remoteRulesToggles: { default: {} as ClineRulesToggles },
-	remoteWorkflowToggles: { default: {} as ClineRulesToggles },
-	remoteSkillsToggles: { default: {} as ClineRulesToggles },
+	remoteRulesToggles: { default: {} as AbCodeRulesToggles },
+	remoteWorkflowToggles: { default: {} as AbCodeRulesToggles },
+	remoteSkillsToggles: { default: {} as AbCodeRulesToggles },
 	dismissedBanners: {
 		default: [] as Array<{ bannerId: string; dismissedAt: number }>,
 	},
@@ -203,10 +203,10 @@ const API_HANDLER_SETTINGS_FIELDS = {
 	},
 	planModeOpenRouterModelId: { default: undefined as string | undefined },
 	planModeOpenRouterModelInfo: { default: undefined as ModelInfo | undefined },
-	planModeClineModelId: { default: undefined as string | undefined },
-	planModeClineModelInfo: { default: undefined as ModelInfo | undefined },
-	planModeClinePassModelId: { default: undefined as string | undefined },
-	planModeClinePassModelInfo: { default: undefined as ModelInfo | undefined },
+	planModeAbCodeModelId: { default: undefined as string | undefined },
+	planModeAbCodeModelInfo: { default: undefined as ModelInfo | undefined },
+	planModeAbCodePassModelId: { default: undefined as string | undefined },
+	planModeAbCodePassModelInfo: { default: undefined as ModelInfo | undefined },
 	planModeOpenAiModelId: { default: undefined as string | undefined },
 	planModeOpenAiModelInfo: {
 		default: undefined as OpenAiCompatibleModelInfo | undefined,
@@ -265,10 +265,10 @@ const API_HANDLER_SETTINGS_FIELDS = {
 	},
 	actModeOpenRouterModelId: { default: undefined as string | undefined },
 	actModeOpenRouterModelInfo: { default: undefined as ModelInfo | undefined },
-	actModeClineModelId: { default: undefined as string | undefined },
-	actModeClineModelInfo: { default: undefined as ModelInfo | undefined },
-	actModeClinePassModelId: { default: undefined as string | undefined },
-	actModeClinePassModelInfo: { default: undefined as ModelInfo | undefined },
+	actModeAbCodeModelId: { default: undefined as string | undefined },
+	actModeAbCodeModelInfo: { default: undefined as ModelInfo | undefined },
+	actModeAbCodePassModelId: { default: undefined as string | undefined },
+	actModeAbCodePassModelInfo: { default: undefined as ModelInfo | undefined },
 	actModeOpenAiModelId: { default: undefined as string | undefined },
 	actModeOpenAiModelInfo: {
 		default: undefined as OpenAiCompatibleModelInfo | undefined,
@@ -333,8 +333,8 @@ const USER_SETTINGS_FIELDS = {
 	autoApprovalSettings: {
 		default: DEFAULT_AUTO_APPROVAL_SETTINGS as AutoApprovalSettings,
 	},
-	globalClineRulesToggles: { default: {} as ClineRulesToggles },
-	globalWorkflowToggles: { default: {} as ClineRulesToggles },
+	globalAbCodeRulesToggles: { default: {} as AbCodeRulesToggles },
+	globalWorkflowToggles: { default: {} as AbCodeRulesToggles },
 	globalSkillsToggles: { default: {} as Record<string, boolean> },
 	browserSettings: {
 		default: DEFAULT_BROWSER_SETTINGS as BrowserSettings,
@@ -396,9 +396,9 @@ const GLOBAL_STATE_AND_SETTINGS_FIELDS = {
 // Secret keys used in Api Configuration
 const SECRETS_KEYS = [
 	"apiKey",
-	"clineApiKey",
-	"clineAccountId", // AB Code Account ID for Firebase
-	"ab-code:clineAccountId",
+	"abCodeApiKey",
+	"abCodeAccountId", // AB Code Account ID for Firebase
+	"ab-code:abCodeAccountId",
 	"openRouterApiKey",
 	"awsAccessKey",
 	"awsSecretKey",
@@ -447,7 +447,7 @@ const SECRETS_KEYS = [
 // WARNING, these are not ALL of the local state keys in practice. For example, FileContextTracker
 // uses dynamic keys like pendingFileContextWarning_${taskId}.
 export const LocalStateKeys = [
-	"localClineRulesToggles",
+	"localAbCodeRulesToggles",
 	"localCursorRulesToggles",
 	"localWindsurfRulesToggles",
 	"localAgentsRulesToggles",
@@ -482,7 +482,7 @@ export type Secrets = {
 	[K in (typeof SecretKeys)[number]]: string | undefined;
 };
 export type LocalState = {
-	[K in (typeof LocalStateKeys)[number]]: ClineRulesToggles;
+	[K in (typeof LocalStateKeys)[number]]: AbCodeRulesToggles;
 };
 export type SecretKey = (typeof SecretKeys)[number];
 export type GlobalStateKey = keyof GlobalState;

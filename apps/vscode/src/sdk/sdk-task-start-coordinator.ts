@@ -1,14 +1,14 @@
 import { getProviderAuthStorageId } from "@ab-code/core"
 import { createSessionId } from "@ab-code/shared"
-import { CLINE_ACCOUNT_AUTH_ERROR_MESSAGE } from "@shared/ClineAccount"
-import type { ClineMessage } from "@shared/ExtensionMessage"
+import { AB_CODE_ACCOUNT_AUTH_ERROR_MESSAGE } from "@shared/AbCodeAccount"
+import type { AbCodeMessage } from "@shared/ExtensionMessage"
 import type { HistoryItem } from "@shared/HistoryItem"
 import type { Settings } from "@shared/storage/state-keys"
 import type { Mode } from "@shared/storage/types"
 import type { StateManager } from "@/core/storage/StateManager"
 import { Logger } from "@/shared/services/Logger"
 import { isDirectory } from "@/utils/fs"
-import { ClineProviderRemovedError, isClineProviderRemoved, taskErrorText } from "@/sdk/cline-provider-gate"
+import { AbCodeProviderRemovedError, isAbCodeProviderRemoved, taskErrorText } from "@/sdk/abCode-provider-gate"
 import { PROVIDER_FAILURE_ERROR_TYPE, PROVIDER_FAILURE_PHASE, type ProviderFailureTelemetry } from "./provider-failure-telemetry"
 import type { SdkMessageCoordinator } from "./sdk-message-coordinator"
 import type { SdkSessionConfigBuilder } from "./sdk-session-config-builder"
@@ -22,7 +22,7 @@ type StartInput = Parameters<VscodeSessionHost["start"]>[0]
 type InitialMessages = StartInput["initialMessages"]
 type SessionConfig = Awaited<ReturnType<SdkSessionConfigBuilder["build"]>>
 
-function usesClineAccountAuth(providerId: string): boolean {
+function usesAbCodeAccountAuth(providerId: string): boolean {
 	return getProviderAuthStorageId(providerId) === "ab-code"
 }
 
@@ -53,8 +53,8 @@ export interface SdkTaskStartCoordinatorOptions {
 	createTempSessionHost: () => Promise<SdkSessionHost>
 	loadInitialMessages: (reader: SdkSessionHost, taskId: string) => Promise<unknown[] | undefined>
 	resolveContextMentions: (text: string) => Promise<string>
-	isClineManagedProviderActive: () => boolean
-	emitClineAuthError: (task?: string) => void
+	isAbCodeManagedProviderActive: () => boolean
+	emitAbCodeAuthError: (task?: string) => void
 	/** A start was refused before any session existed (retired AB Code provider). */
 	onStartBlocked: (task: TaskProxy, input: { prompt: string; images?: string[]; files?: string[] }) => void
 	captureProviderApiError?: (event: ProviderFailureTelemetry) => void
@@ -101,13 +101,13 @@ export class SdkTaskStartCoordinator {
 				)
 
 				// Runs before the AB Code auth check, so a retired provider never prompts for sign-in.
-				if (isClineProviderRemoved(config.providerId)) {
+				if (isAbCodeProviderRemoved(config.providerId)) {
 					// Show the prompt as the task so the error renders as a chat row, not as the task text.
 					const blockedId = createSessionId()
 					const blockedTask = this.createAndSetTask(blockedId)
 					const taskTs = this.emitInitialTaskMessage(blockedId, prompt ?? "", images, files)
 					// The webview keys messages by ts, so the error needs a later one.
-					this.handleInitError(new ClineProviderRemovedError(), blockedId, taskTs + 1)
+					this.handleInitError(new AbCodeProviderRemovedError(), blockedId, taskTs + 1)
 					// Nothing is running: settle the streaming phase set for this start, so the
 					// chat offers Retry / Start New Task instead of an endless Thinking + Cancel.
 					this.options.onStartBlocked(blockedTask, { prompt: prompt ?? "", images, files })
@@ -115,13 +115,13 @@ export class SdkTaskStartCoordinator {
 					return undefined
 				}
 
-				if (usesClineAccountAuth(config.providerId) && !config.apiKey) {
+				if (usesAbCodeAccountAuth(config.providerId) && !config.apiKey) {
 					Logger.warn(
 						`[SdkController] ${config.providerId} provider selected but no AB Code auth token — emitting auth error`,
 					)
 					// No task/session id exists yet, so this preflight auth UI path is
 					// intentionally not recorded as task-joinable provider error telemetry.
-					this.options.emitClineAuthError(prompt)
+					this.options.emitAbCodeAuthError(prompt)
 					return undefined
 				}
 
@@ -258,7 +258,7 @@ export class SdkTaskStartCoordinator {
 		// AND images/files) arrives from the extension. Omitting them left the
 		// optimistic message unconfirmed forever, so it was re-injected into the
 		// transcript even after "New Task" cleared it (#12924).
-		const taskMessage: ClineMessage = {
+		const taskMessage: AbCodeMessage = {
 			ts: Date.now(),
 			type: "say",
 			say: "task",
@@ -278,8 +278,8 @@ export class SdkTaskStartCoordinator {
 		const errorDetails =
 			error instanceof Error ? `${error.name}: ${error.message}\n${error.stack?.substring(0, 500)}` : String(error)
 		Logger.error(`[SdkController] Failed to init task: ${errorDetails}`)
-		;(globalThis as Record<string, unknown>).__cline_last_init_error = errorDetails
-		;(globalThis as Record<string, unknown>).__cline_last_init_error_raw = error
+		;(globalThis as Record<string, unknown>).__abCode_last_init_error = errorDetails
+		;(globalThis as Record<string, unknown>).__abCode_last_init_error_raw = error
 		this.options.messages.appendAndEmit(
 			[
 				{
@@ -298,14 +298,14 @@ export class SdkTaskStartCoordinator {
 		Logger.error("[SdkController] Failed to reinit task:", error)
 
 		const reinitErrorMsg = error instanceof Error ? error.message : String(error)
-		const isClineAuthReinit =
-			this.options.isClineManagedProviderActive() &&
-			(reinitErrorMsg.includes(CLINE_ACCOUNT_AUTH_ERROR_MESSAGE) ||
+		const isAbCodeAuthReinit =
+			this.options.isAbCodeManagedProviderActive() &&
+			(reinitErrorMsg.includes(AB_CODE_ACCOUNT_AUTH_ERROR_MESSAGE) ||
 				reinitErrorMsg.toLowerCase().includes("missing api key") ||
 				reinitErrorMsg.toLowerCase().includes("unauthorized"))
 
-		if (isClineAuthReinit) {
-			this.options.emitClineAuthError()
+		if (isAbCodeAuthReinit) {
+			this.options.emitAbCodeAuthError()
 			return
 		}
 

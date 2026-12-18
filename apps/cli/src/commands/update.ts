@@ -8,7 +8,7 @@ import {
 	resolveSharedHubOwnerContext,
 } from "@ab-code/core";
 import { hasActiveHubSessions } from "@ab-code/core/hub";
-import { resolveClineBuildEnv } from "@ab-code/shared";
+import { resolveAbCodeBuildEnv } from "@ab-code/shared";
 import { version } from "../../package.json";
 import { c, writeErr, writeln } from "../utils/output";
 import {
@@ -90,7 +90,7 @@ export function getInstallationInfo(currentVersion: string): InstallationInfo {
 	const tag = getNpmTag(currentVersion);
 	try {
 		const scriptPath = realpathSync(
-			process.env.CLINE_WRAPPER_PATH || process.argv[1] || "",
+			process.env.AB_CODE_WRAPPER_PATH || process.argv[1] || "",
 		).replace(/\\/g, "/");
 
 		if (scriptPath.includes("/.npm/_npx") || scriptPath.includes("/npm/_npx")) {
@@ -273,7 +273,7 @@ export function getPreferredKanbanInstaller(
 }
 
 export function resolveCliHubOwnerContext() {
-	return resolveClineBuildEnv() === "production"
+	return resolveAbCodeBuildEnv() === "production"
 		? resolveProductionHubOwnerContext()
 		: resolveSharedHubOwnerContext();
 }
@@ -306,11 +306,11 @@ const CLIENT_COUNT_EXIT_TIMEOUT_MS = 3_000;
  * to the hub — at that point nothing is running that the swap could hurt.
  * The next launch picks up the new binary and a fresh hub.
  *
- * Skipped for npx, dev, unknown installs. Disable with CLINE_NO_AUTO_UPDATE=1.
+ * Skipped for npx, dev, unknown installs. Disable with AB_CODE_NO_AUTO_UPDATE=1.
  */
 export function autoUpdateOnStartup(): void {
 	if (process.env.IS_DEV === "true") return;
-	if (process.env.CLINE_NO_AUTO_UPDATE === "1") return;
+	if (process.env.AB_CODE_NO_AUTO_UPDATE === "1") return;
 	if (!isAutoUpdateEnabledGlobally()) return;
 
 	const { packageName, packageManager, updateCommand } =

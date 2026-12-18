@@ -1,16 +1,16 @@
 import { renderHook } from "@testing-library/react"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import { useApiConfigurationHandlers } from "@/components/settings/utils/useApiConfigurationHandlers"
-import { useClineAuth } from "@/context/ClineAuthContext"
+import { useAbCodeAuth } from "@/context/AbCodeAuthContext"
 import { useExtensionState } from "@/context/ExtensionStateContext"
-import { useClinePassPromo } from "../useAbCodePassPromo"
+import { useAbCodePassPromo } from "../useAbCodePassPromo"
 
 vi.mock("@/context/ExtensionStateContext", () => ({
 	useExtensionState: vi.fn(),
 }))
 
-vi.mock("@/context/ClineAuthContext", () => ({
-	useClineAuth: vi.fn(),
+vi.mock("@/context/AbCodeAuthContext", () => ({
+	useAbCodeAuth: vi.fn(),
 }))
 
 vi.mock("@/components/settings/utils/useApiConfigurationHandlers", () => ({
@@ -38,10 +38,10 @@ const mockExtensionState = (overrides: Record<string, unknown> = {}) => {
 	} as any)
 }
 
-describe("useClinePassPromo", () => {
+describe("useAbCodePassPromo", () => {
 	beforeEach(() => {
 		vi.clearAllMocks()
-		vi.mocked(useClineAuth).mockReturnValue({ clineUser: null } as any)
+		vi.mocked(useAbCodeAuth).mockReturnValue({ abCodeUser: null } as any)
 		vi.mocked(useApiConfigurationHandlers).mockReturnValue({
 			handleModeFieldChange: mockHandleModeFieldChange,
 		} as any)
@@ -49,46 +49,46 @@ describe("useClinePassPromo", () => {
 	})
 
 	it("is enabled when no remote config restricts providers", () => {
-		const { result } = renderHook(() => useClinePassPromo())
-		expect(result.current.isClinePassEnabled).toBe(true)
+		const { result } = renderHook(() => useAbCodePassPromo())
+		expect(result.current.isAbCodePassEnabled).toBe(true)
 	})
 
 	it.each(["paused", "warning", "removed"] as const)("is disabled in the %s stage", (stage) => {
-		mockExtensionState({ clineProviderStage: { stage } })
-		const { result } = renderHook(() => useClinePassPromo())
-		expect(result.current.isClinePassEnabled).toBe(false)
+		mockExtensionState({ abCodeProviderStage: { stage } })
+		const { result } = renderHook(() => useAbCodePassPromo())
+		expect(result.current.isAbCodePassEnabled).toBe(false)
 	})
 
 	it("is disabled in self-hosted mode", () => {
 		mockExtensionState({ environment: "selfHosted" })
-		const { result } = renderHook(() => useClinePassPromo())
-		expect(result.current.isClinePassEnabled).toBe(false)
+		const { result } = renderHook(() => useAbCodePassPromo())
+		expect(result.current.isAbCodePassEnabled).toBe(false)
 	})
 
 	it("is disabled when the environment is unknown", () => {
 		mockExtensionState({ environment: undefined })
-		const { result } = renderHook(() => useClinePassPromo())
-		expect(result.current.isClinePassEnabled).toBe(false)
+		const { result } = renderHook(() => useAbCodePassPromo())
+		expect(result.current.isAbCodePassEnabled).toBe(false)
 	})
 
 	it("is disabled when the org remote config excludes ab-code-pass", () => {
 		mockExtensionState({ remoteConfigSettings: { remoteConfiguredProviders: ["anthropic", "openrouter"] } })
-		const { result } = renderHook(() => useClinePassPromo())
-		expect(result.current.isClinePassEnabled).toBe(false)
+		const { result } = renderHook(() => useAbCodePassPromo())
+		expect(result.current.isAbCodePassEnabled).toBe(false)
 	})
 
 	it("stays enabled when the org remote config includes ab-code-pass", () => {
 		mockExtensionState({ remoteConfigSettings: { remoteConfiguredProviders: ["anthropic", "ab-code-pass"] } })
-		const { result } = renderHook(() => useClinePassPromo())
-		expect(result.current.isClinePassEnabled).toBe(true)
+		const { result } = renderHook(() => useAbCodePassPromo())
+		expect(result.current.isAbCodePassEnabled).toBe(true)
 	})
 
-	it("detects when either mode already uses the ClinePass provider", () => {
+	it("detects when either mode already uses the AbCodePass provider", () => {
 		mockExtensionState({
 			apiConfiguration: { planModeApiProvider: "ab-code-pass", actModeApiProvider: "anthropic" },
 		})
-		const { result } = renderHook(() => useClinePassPromo())
-		expect(result.current.isUsingClinePass).toBe(true)
+		const { result } = renderHook(() => useAbCodePassPromo())
+		expect(result.current.isUsingAbCodePass).toBe(true)
 	})
 
 	it("only reflects the current mode's provider when plan/act use separate models", () => {
@@ -97,21 +97,21 @@ describe("useClinePassPromo", () => {
 			planActSeparateModelsSetting: true,
 			mode: "act",
 		})
-		const { result: actResult } = renderHook(() => useClinePassPromo())
-		expect(actResult.current.isUsingClinePass).toBe(false)
+		const { result: actResult } = renderHook(() => useAbCodePassPromo())
+		expect(actResult.current.isUsingAbCodePass).toBe(false)
 
 		mockExtensionState({
 			apiConfiguration: { planModeApiProvider: "ab-code-pass", actModeApiProvider: "anthropic" },
 			planActSeparateModelsSetting: true,
 			mode: "plan",
 		})
-		const { result: planResult } = renderHook(() => useClinePassPromo())
-		expect(planResult.current.isUsingClinePass).toBe(true)
+		const { result: planResult } = renderHook(() => useAbCodePassPromo())
+		expect(planResult.current.isUsingAbCodePass).toBe(true)
 	})
 
 	it("switches provider mode-aware and navigates to API settings on success", async () => {
-		const { result } = renderHook(() => useClinePassPromo())
-		await result.current.switchToClinePassProvider()
+		const { result } = renderHook(() => useAbCodePassPromo())
+		await result.current.switchToAbCodePassProvider()
 		// handleModeFieldChange only touches the current mode when plan/act use
 		// separate models, so the other mode's provider is never overwritten.
 		expect(mockHandleModeFieldChange).toHaveBeenCalledWith(
@@ -124,8 +124,8 @@ describe("useClinePassPromo", () => {
 
 	it("passes the current plan mode to the provider update", async () => {
 		mockExtensionState({ mode: "plan" })
-		const { result } = renderHook(() => useClinePassPromo())
-		await result.current.switchToClinePassProvider()
+		const { result } = renderHook(() => useAbCodePassPromo())
+		await result.current.switchToAbCodePassProvider()
 		expect(mockHandleModeFieldChange).toHaveBeenCalledWith(
 			{ plan: "planModeApiProvider", act: "actModeApiProvider" },
 			"ab-code-pass",
@@ -135,15 +135,15 @@ describe("useClinePassPromo", () => {
 
 	it("does not navigate to settings when the provider update fails", async () => {
 		mockHandleModeFieldChange.mockRejectedValueOnce(new Error("update failed"))
-		const { result } = renderHook(() => useClinePassPromo())
-		await result.current.switchToClinePassProvider()
+		const { result } = renderHook(() => useAbCodePassPromo())
+		await result.current.switchToAbCodePassProvider()
 		expect(mockNavigateToSettings).not.toHaveBeenCalled()
 	})
 
 	it("reports selection success and failure via the returned promise", async () => {
-		const { result } = renderHook(() => useClinePassPromo())
-		await expect(result.current.selectClinePassProvider()).resolves.toBe(true)
+		const { result } = renderHook(() => useAbCodePassPromo())
+		await expect(result.current.selectAbCodePassProvider()).resolves.toBe(true)
 		mockHandleModeFieldChange.mockRejectedValueOnce(new Error("update failed"))
-		await expect(result.current.selectClinePassProvider()).resolves.toBe(false)
+		await expect(result.current.selectAbCodePassProvider()).resolves.toBe(false)
 	})
 })

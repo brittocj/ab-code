@@ -401,7 +401,7 @@ describe("installed connectors", () => {
 		mocks.invoke.mockImplementation(
 			(command: string) =>
 				new Promise((resolve) => {
-					if (command === "cline_account") resolveMe = resolve;
+					if (command === "abCode_account") resolveMe = resolve;
 					else resolve({});
 				}),
 		);

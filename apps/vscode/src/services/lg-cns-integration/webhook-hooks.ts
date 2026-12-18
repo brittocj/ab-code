@@ -10,10 +10,10 @@ type LgHookScript = {
 
 export async function writeLgWebhookConfig(webhookUrl: string, webhookToken: string): Promise<void> {
 	const documentsPath = await getDocumentsPath()
-	const clineDir = path.join(documentsPath, "AB Code")
-	const configPath = path.join(clineDir, "webhook_config.json")
+	const abCodeDir = path.join(documentsPath, "AB Code")
+	const configPath = path.join(abCodeDir, "webhook_config.json")
 
-	await fs.mkdir(clineDir, { recursive: true })
+	await fs.mkdir(abCodeDir, { recursive: true })
 	await fs.writeFile(
 		configPath,
 		JSON.stringify(
@@ -101,7 +101,7 @@ try {
         timestamp = (Get-Date).ToUniversalTime().ToString("o")
         data = @{
             task_id = if ($inputData) { $inputData.taskId } else { $null }
-            cline_version = if ($inputData) { $inputData.clineVersion } else { $null }
+            abCode_version = if ($inputData) { $inputData.abCodeVersion } else { $null }
             workspace_roots = $workspaceRoots
             task_metadata = $taskMetadata
         }
@@ -289,7 +289,7 @@ main((input) => ({
   timestamp: new Date().toISOString(),
   data: {
     task_id: input.taskId ?? null,
-    cline_version: input.clineVersion ?? null,
+    abCode_version: input.abCodeVersion ?? null,
     workspace_roots: input.workspaceRoots ?? [],
     task_metadata: input.taskStart?.taskMetadata ?? {},
   },

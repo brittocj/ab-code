@@ -51,7 +51,7 @@ export interface BannerCardData {
 	platforms?: ("windows" | "mac" | "linux")[]
 
 	/** Only show to AB Code users */
-	isClineUserOnly?: boolean
+	isAbCodeUserOnly?: boolean
 }
 
 /**

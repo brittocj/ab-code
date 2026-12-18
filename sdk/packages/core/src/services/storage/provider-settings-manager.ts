@@ -46,11 +46,11 @@ export interface SaveProviderSettingsOptions {
 }
 
 export interface ResolveLastUsedProviderSettingsOptions {
-	isClinePassEnabled?: boolean;
+	isAbCodePassEnabled?: boolean;
 }
 
-const CLINE_PROVIDER_ID = "ab-code";
-const CLINE_PASS_PROVIDER_ID = "ab-code-pass";
+const AB_CODE_PROVIDER_ID = "ab-code";
+const AB_CODE_PASS_PROVIDER_ID = "ab-code-pass";
 
 /**
  * A pasted credential can carry invisible control or format characters (BOM,
@@ -170,9 +170,9 @@ export class ProviderSettingsManager {
 			const result = StoredProviderSettingsSchema.safeParse(parsed);
 			if (result.success) {
 				registerConfiguredProvidersFromSettings(result.data);
-				const clineAuth = result.data.providers["ab-code"]?.settings?.auth;
+				const abCodeAuth = result.data.providers["ab-code"]?.settings?.auth;
 				sdkDebug(
-					`providers.read providers=[${Object.keys(result.data.providers).join(",")}] lastUsed=${result.data.lastUsedProvider ?? "none"} clineAuthPresent=${!!clineAuth?.accessToken} clineAccessTokenHash=${hashSecret(clineAuth?.accessToken)} clineRefreshTokenHash=${hashSecret(clineAuth?.refreshToken)}`,
+					`providers.read providers=[${Object.keys(result.data.providers).join(",")}] lastUsed=${result.data.lastUsedProvider ?? "none"} abCodeAuthPresent=${!!abCodeAuth?.accessToken} abCodeAccessTokenHash=${hashSecret(abCodeAuth?.accessToken)} abCodeRefreshTokenHash=${hashSecret(abCodeAuth?.refreshToken)}`,
 				);
 				return result.data;
 			}
@@ -241,15 +241,15 @@ export class ProviderSettingsManager {
 				: previous.lastUsedProvider,
 		};
 		this.write(next);
-		const prevClineAuth = previous.providers["ab-code"]?.settings?.auth;
-		const nextClineAuth =
+		const prevAbCodeAuth = previous.providers["ab-code"]?.settings?.auth;
+		const nextAbCodeAuth =
 			validatedSettings.provider === "ab-code"
 				? validatedSettings.auth
 				: next.providers["ab-code"]?.settings?.auth;
 		const authDropped =
-			!!prevClineAuth?.accessToken && !nextClineAuth?.accessToken;
+			!!prevAbCodeAuth?.accessToken && !nextAbCodeAuth?.accessToken;
 		sdkDebug(
-			`providers.save providerId=${providerId} tokenSource=${tokenSource} clineAuthWasPresent=${!!prevClineAuth?.accessToken} clineAuthIsPresent=${!!nextClineAuth?.accessToken} authDropped=${authDropped}`,
+			`providers.save providerId=${providerId} tokenSource=${tokenSource} abCodeAuthWasPresent=${!!prevAbCodeAuth?.accessToken} abCodeAuthIsPresent=${!!nextAbCodeAuth?.accessToken} authDropped=${authDropped}`,
 		);
 		return next;
 	}
@@ -307,10 +307,10 @@ export class ProviderSettingsManager {
 	): string | undefined {
 		const providerId = state.lastUsedProvider;
 		if (
-			providerId === CLINE_PASS_PROVIDER_ID &&
-			options.isClinePassEnabled === false
+			providerId === AB_CODE_PASS_PROVIDER_ID &&
+			options.isAbCodePassEnabled === false
 		) {
-			return CLINE_PROVIDER_ID;
+			return AB_CODE_PROVIDER_ID;
 		}
 
 		return providerId;

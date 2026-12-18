@@ -3,11 +3,11 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { HubCloudSessionClient } from "@ab-code/core/cloud";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { isClineAccountNotAuthenticatedResult } from "../webview/lib/ab-code-account-state";
+import { isAbCodeAccountNotAuthenticatedResult } from "../webview/lib/ab-code-account-state";
 import type { SidecarContext } from "./types";
 
-const clineAccountServiceCtorMock = vi.hoisted(() => vi.fn());
-const executeClineAccountActionMock = vi.hoisted(() => vi.fn());
+const abCodeAccountServiceCtorMock = vi.hoisted(() => vi.fn());
+const executeAbCodeAccountActionMock = vi.hoisted(() => vi.fn());
 const getProviderSettingsMock = vi.hoisted(() => vi.fn());
 const saveProviderSettingsMock = vi.hoisted(() => vi.fn());
 const persistProviderSettingsMock = vi.hoisted(() => vi.fn());
@@ -30,12 +30,12 @@ vi.mock("@ab-code/core", async () => {
 		await vi.importActual<typeof import("@ab-code/core")>("@ab-code/core");
 	return {
 		...actual,
-		ClineAccountService: class {
+		AbCodeAccountService: class {
 			constructor(options: unknown) {
-				clineAccountServiceCtorMock(options);
+				abCodeAccountServiceCtorMock(options);
 			}
 		},
-		executeClineAccountAction: executeClineAccountActionMock,
+		executeAbCodeAccountAction: executeAbCodeAccountActionMock,
 		ProviderSettingsManager: class {
 			getProviderSettings = getProviderSettingsMock;
 			saveProviderSettings = persistProviderSettingsMock;
@@ -61,13 +61,13 @@ function createContext() {
 }
 
 const FETCH_ME_ARGS = {
-	action: "clineAccount",
+	action: "abCodeAccount",
 	operation: "fetchMe",
 } as const;
 
-async function runClineAccountCommand(ctx: SidecarContext) {
+async function runAbCodeAccountCommand(ctx: SidecarContext) {
 	const { handleCommand } = await import("./commands");
-	return handleCommand(ctx, "cline_account", { ...FETCH_ME_ARGS });
+	return handleCommand(ctx, "abCode_account", { ...FETCH_ME_ARGS });
 }
 
 beforeEach(() => {
@@ -78,10 +78,10 @@ beforeEach(() => {
 	// Account context is persisted across launches; never hydrate the developer's
 	// signed-in identity when a test expects an anonymous device identity.
 	testDataDir = mkdtempSync(join(tmpdir(), "commands-account-test-"));
-	vi.stubEnv("CLINE_DATA_DIR", testDataDir);
-	vi.stubEnv("CLINE_DIR", testDataDir);
-	clineAccountServiceCtorMock.mockReset();
-	executeClineAccountActionMock.mockReset();
+	vi.stubEnv("AB_CODE_DATA_DIR", testDataDir);
+	vi.stubEnv("AB_CODE_DIR", testDataDir);
+	abCodeAccountServiceCtorMock.mockReset();
+	executeAbCodeAccountActionMock.mockReset();
 	getProviderSettingsMock.mockReset();
 	saveProviderSettingsMock.mockReset();
 	persistProviderSettingsMock.mockReset();
@@ -150,7 +150,7 @@ describe("provider settings cloud session lifecycle", () => {
 			return {
 				providerId: "ab-code",
 				enabled: true,
-				clineCredentialsChanged: false,
+				abCodeCredentialsChanged: false,
 			};
 		});
 		const { handleCommand } = await import("./commands");
@@ -194,7 +194,7 @@ describe("provider settings cloud session lifecycle", () => {
 			return {
 				providerId: "ab-code",
 				enabled: update.enabled !== false,
-				clineCredentialsChanged: true,
+				abCodeCredentialsChanged: true,
 			};
 		});
 		const { handleCommand } = await import("./commands");
@@ -216,22 +216,22 @@ afterEach(() => {
 	rmSync(testDataDir, { recursive: true, force: true });
 });
 
-describe("cline_account command auth states", () => {
+describe("abCode_account command auth states", () => {
 	it("returns a typed not-authenticated result and restores anonymous telemetry when signed out", async () => {
 		const { ctx, capture, setDistinctId, updateCommonProperties } =
 			createContext();
 		resolveProviderApiKeyMock.mockResolvedValue(null);
 		getProviderSettingsMock.mockReturnValue(undefined);
 
-		const result = await runClineAccountCommand(ctx);
+		const result = await runAbCodeAccountCommand(ctx);
 
 		expect(result).toEqual({
 			signedIn: false,
 			code: "ACCOUNT_NOT_AUTHENTICATED",
 		});
-		expect(isClineAccountNotAuthenticatedResult(result)).toBe(true);
-		expect(executeClineAccountActionMock).not.toHaveBeenCalled();
-		expect(clineAccountServiceCtorMock).not.toHaveBeenCalled();
+		expect(isAbCodeAccountNotAuthenticatedResult(result)).toBe(true);
+		expect(executeAbCodeAccountActionMock).not.toHaveBeenCalled();
+		expect(abCodeAccountServiceCtorMock).not.toHaveBeenCalled();
 		expect(capture).not.toHaveBeenCalled();
 		expect(setDistinctId).toHaveBeenCalledWith(expect.any(String));
 		expect(updateCommonProperties).toHaveBeenCalledWith(
@@ -251,16 +251,16 @@ describe("cline_account command auth states", () => {
 		});
 		getProviderSettingsMock.mockReturnValue(undefined);
 		const user = { id: "user-1", email: "beatrix@ab-code.bot" };
-		executeClineAccountActionMock.mockResolvedValue(user);
+		executeAbCodeAccountActionMock.mockResolvedValue(user);
 
-		const result = await runClineAccountCommand(ctx);
+		const result = await runAbCodeAccountCommand(ctx);
 
 		expect(result).toBe(user);
-		expect(executeClineAccountActionMock).toHaveBeenCalledWith(
+		expect(executeAbCodeAccountActionMock).toHaveBeenCalledWith(
 			expect.objectContaining(FETCH_ME_ARGS),
 			expect.anything(),
 		);
-		const serviceOptions = clineAccountServiceCtorMock.mock.calls[0][0] as {
+		const serviceOptions = abCodeAccountServiceCtorMock.mock.calls[0][0] as {
 			getAuthToken: () => Promise<string | undefined>;
 		};
 		await expect(serviceOptions.getAuthToken()).resolves.toBe("fresh-token");
@@ -275,11 +275,11 @@ describe("cline_account command auth states", () => {
 		getProviderSettingsMock.mockReturnValue({
 			auth: { accessToken: "persisted-token" },
 		});
-		executeClineAccountActionMock.mockResolvedValue({ id: "user-1" });
+		executeAbCodeAccountActionMock.mockResolvedValue({ id: "user-1" });
 
-		await runClineAccountCommand(ctx);
+		await runAbCodeAccountCommand(ctx);
 
-		const serviceOptions = clineAccountServiceCtorMock.mock.calls[0][0] as {
+		const serviceOptions = abCodeAccountServiceCtorMock.mock.calls[0][0] as {
 			getAuthToken: () => Promise<string | undefined>;
 		};
 		// Persisted OAuth tokens gain the `workos:` prefix required by
@@ -303,10 +303,10 @@ describe("cline_account command auth states", () => {
 			auth: { accessToken: "persisted-token" },
 		});
 
-		const result = await runClineAccountCommand(ctx);
+		const result = await runAbCodeAccountCommand(ctx);
 
-		expect(isClineAccountNotAuthenticatedResult(result)).toBe(true);
-		expect(executeClineAccountActionMock).not.toHaveBeenCalled();
+		expect(isAbCodeAccountNotAuthenticatedResult(result)).toBe(true);
+		expect(executeAbCodeAccountActionMock).not.toHaveBeenCalled();
 	});
 
 	it("reports one auth refresh soft-failure event when the refresh fails and no fallback token exists", async () => {
@@ -318,10 +318,10 @@ describe("cline_account command auth states", () => {
 		resolveProviderApiKeyMock.mockRejectedValue(refreshError);
 		getProviderSettingsMock.mockReturnValue(undefined);
 
-		const result = await runClineAccountCommand(ctx);
+		const result = await runAbCodeAccountCommand(ctx);
 
-		expect(isClineAccountNotAuthenticatedResult(result)).toBe(true);
-		expect(executeClineAccountActionMock).not.toHaveBeenCalled();
+		expect(isAbCodeAccountNotAuthenticatedResult(result)).toBe(true);
+		expect(executeAbCodeAccountActionMock).not.toHaveBeenCalled();
 		expect(capture).toHaveBeenCalledTimes(1);
 		expect(capture).toHaveBeenCalledWith({
 			event: "user.auth_refresh_soft_failure",
@@ -339,14 +339,14 @@ describe("cline_account command auth states", () => {
  * cover the mid-session transitions that would otherwise keep evaluating flags
  * against a stale account (or the device).
  */
-describe("cline_account keeps feature-flag identity in sync", () => {
+describe("abCode_account keeps feature-flag identity in sync", () => {
 	it.each([
 		"Hub unavailable",
 		"organization request failed",
 		"cloud disabled",
 	])("keeps a successful account switch and desktop cleanup when %s", async (failure) => {
 		vi.stubEnv(
-			"CLINE_CODE_CLOUD_AGENTS",
+			"AB_CODE_CODE_CLOUD_AGENTS",
 			failure === "cloud disabled" ? "0" : "1",
 		);
 		const { getCloudSessionManager } = await import("./cloud-sessions");
@@ -358,7 +358,7 @@ describe("cline_account keeps feature-flag identity in sync", () => {
 		resolveProviderApiKeyMock.mockResolvedValue({ apiKey: "token" });
 		getProviderSettingsMock.mockReturnValue({});
 		const result = { switched: true };
-		executeClineAccountActionMock.mockResolvedValue(result);
+		executeAbCodeAccountActionMock.mockResolvedValue(result);
 		vi.mocked(
 			HubCloudSessionClient.prototype.refreshOrganization,
 		).mockRejectedValue(new Error(failure));
@@ -389,8 +389,8 @@ describe("cline_account keeps feature-flag identity in sync", () => {
 
 	async function runOperation(ctx: SidecarContext, operation: string) {
 		const { handleCommand } = await import("./commands");
-		return handleCommand(ctx, "cline_account", {
-			action: "clineAccount",
+		return handleCommand(ctx, "abCode_account", {
+			action: "abCodeAccount",
 			operation,
 		});
 	}
@@ -406,7 +406,7 @@ describe("cline_account keeps feature-flag identity in sync", () => {
 		const { ctx, setDistinctId, updateCommonProperties } = createContext();
 		resolveProviderApiKeyMock.mockResolvedValue({ apiKey: "token" });
 		getProviderSettingsMock.mockReturnValue({});
-		executeClineAccountActionMock.mockResolvedValue({
+		executeAbCodeAccountActionMock.mockResolvedValue({
 			id: "acct-1",
 			email: "dev@example.com",
 		});
@@ -433,7 +433,7 @@ describe("cline_account keeps feature-flag identity in sync", () => {
 			provider: "ab-code",
 			auth: { accountId: "acct-1", accessToken: "token" },
 		});
-		executeClineAccountActionMock.mockResolvedValue({
+		executeAbCodeAccountActionMock.mockResolvedValue({
 			id: "acct-1",
 			email: "dev@example.com",
 			organizations: [
@@ -473,15 +473,15 @@ describe("cline_account keeps feature-flag identity in sync", () => {
 	});
 
 	it("leaves the signed-in identity intact across an organization switch", async () => {
-		vi.stubEnv("CLINE_CODE_CLOUD_AGENTS", "1");
+		vi.stubEnv("AB_CODE_CODE_CLOUD_AGENTS", "1");
 		const { ctx } = createContext();
 		resolveProviderApiKeyMock.mockResolvedValue({ apiKey: "token" });
 		getProviderSettingsMock.mockReturnValue({});
-		executeClineAccountActionMock.mockResolvedValue({ id: "acct-1" });
+		executeAbCodeAccountActionMock.mockResolvedValue({ id: "acct-1" });
 		await runOperation(ctx, "fetchMe");
 		expect(await currentFlagsUserId()).toBe("acct-1");
 
-		executeClineAccountActionMock.mockResolvedValue(undefined);
+		executeAbCodeAccountActionMock.mockResolvedValue(undefined);
 		getProviderSettingsMock.mockReturnValue({
 			auth: { accountId: "stale-acct" },
 		});
@@ -498,13 +498,13 @@ describe("cline_account keeps feature-flag identity in sync", () => {
 		const { ctx } = createContext();
 		resolveProviderApiKeyMock.mockResolvedValue({ apiKey: "token" });
 		getProviderSettingsMock.mockReturnValue({});
-		executeClineAccountActionMock.mockResolvedValue({ id: "acct-1" });
+		executeAbCodeAccountActionMock.mockResolvedValue({ id: "acct-1" });
 		await runOperation(ctx, "fetchMe");
 
-		executeClineAccountActionMock.mockResolvedValue(undefined);
+		executeAbCodeAccountActionMock.mockResolvedValue(undefined);
 		await runOperation(ctx, "switchAccount");
 
-		executeClineAccountActionMock.mockResolvedValue({ id: "acct-2" });
+		executeAbCodeAccountActionMock.mockResolvedValue({ id: "acct-2" });
 		await runOperation(ctx, "fetchMe");
 
 		expect(await currentFlagsUserId()).toBe("acct-2");
@@ -514,7 +514,7 @@ describe("cline_account keeps feature-flag identity in sync", () => {
 		const { ctx, setDistinctId, updateCommonProperties } = createContext();
 		resolveProviderApiKeyMock.mockResolvedValue({ apiKey: "token" });
 		getProviderSettingsMock.mockReturnValue({});
-		executeClineAccountActionMock.mockResolvedValue({ id: "acct-1" });
+		executeAbCodeAccountActionMock.mockResolvedValue({ id: "acct-1" });
 		await runOperation(ctx, "fetchMe");
 		expect(await currentFlagsUserId()).toBe("acct-1");
 
@@ -549,7 +549,7 @@ describe("cline_account keeps feature-flag identity in sync", () => {
 		const { ctx, setDistinctId, updateCommonProperties } = createContext();
 		resolveProviderApiKeyMock.mockResolvedValue({ apiKey: "token" });
 		getProviderSettingsMock.mockReturnValue({});
-		executeClineAccountActionMock.mockResolvedValue({ id: "acct-1" });
+		executeAbCodeAccountActionMock.mockResolvedValue({ id: "acct-1" });
 		await runOperation(ctx, "fetchMe");
 		expect(await currentFlagsUserId()).toBe("acct-1");
 
@@ -598,7 +598,7 @@ describe("cline_account keeps feature-flag identity in sync", () => {
 			providerId: "ab-code-pass",
 			enabled: false,
 			settingsPath: "/tmp/settings.json",
-			clineCredentialsChanged: true,
+			abCodeCredentialsChanged: true,
 		});
 		const { handleCommand } = await import("./commands");
 		await handleCommand(ctx, "save_provider_settings", {
@@ -617,7 +617,7 @@ describe("cline_account keeps feature-flag identity in sync", () => {
 		const { ctx } = createContext();
 		resolveProviderApiKeyMock.mockResolvedValue({ apiKey: "token" });
 		getProviderSettingsMock.mockReturnValue({});
-		executeClineAccountActionMock.mockResolvedValue({ id: "acct-1" });
+		executeAbCodeAccountActionMock.mockResolvedValue({ id: "acct-1" });
 		await runOperation(ctx, "fetchMe");
 
 		saveProviderSettingsMock.mockReturnValue({
@@ -642,7 +642,7 @@ describe("cline_account keeps feature-flag identity in sync", () => {
 
 		resolveProviderApiKeyMock.mockResolvedValue({ apiKey: "token" });
 		getProviderSettingsMock.mockReturnValue({});
-		executeClineAccountActionMock.mockResolvedValue({ id: "acct-1" });
+		executeAbCodeAccountActionMock.mockResolvedValue({ id: "acct-1" });
 		await runOperation(ctx, "fetchMe");
 		expect(getDesktopFeatureFlagsContext().distinctId).toBe("acct-1");
 

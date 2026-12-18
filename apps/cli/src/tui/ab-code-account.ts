@@ -1,50 +1,50 @@
 import {
-	type ClineAccountBalance,
-	type ClineAccountOrganization,
-	type ClineAccountOrganizationBalance,
-	ClineAccountService,
-	type ClineAccountUser,
-	type ClineSubscriptionPlan,
+	type AbCodeAccountBalance,
+	type AbCodeAccountOrganization,
+	type AbCodeAccountOrganizationBalance,
+	AbCodeAccountService,
+	type AbCodeAccountUser,
+	type AbCodeSubscriptionPlan,
 	formatProviderOAuthApiKey,
 	getPersistedProviderApiKey,
 	getProviderOAuthCredentialsFromSettings,
-	getValidClineCredentials,
+	getValidAbCodeCredentials,
 	type ProviderSettings,
 	ProviderSettingsManager,
-	persistClineAccountTelemetryIdentity,
-	resolveClineAccountTelemetryIdentity,
+	persistAbCodeAccountTelemetryIdentity,
+	resolveAbCodeAccountTelemetryIdentity,
 	saveLocalProviderOAuthCredentials,
 	type UserCurrentPlan,
 } from "@ab-code/core";
-import { getClineEnvironmentConfig, resolveClineAppUrl } from "@ab-code/shared";
+import { getAbCodeEnvironmentConfig, resolveAbCodeAppUrl } from "@ab-code/shared";
 import { formatCreditBalance, normalizeCreditBalance } from "../utils/output";
 import { identifyTelemetryAccount } from "../utils/telemetry";
 import type { Config } from "../utils/types";
 
-export const CLINE_CREDITS_DASHBOARD_URL =
+export const AB_CODE_CREDITS_DASHBOARD_URL =
 	"https://app.ab-code.bot/dashboard/account?tab=credits";
 
-type ClineAccountConfig = Pick<Config, "apiKey" | "logger" | "providerId">;
+type AbCodeAccountConfig = Pick<Config, "apiKey" | "logger" | "providerId">;
 
-const CLINE_PASS_PROVIDER_ID = "ab-code-pass";
+const AB_CODE_PASS_PROVIDER_ID = "ab-code-pass";
 
-export interface ClineAccountSnapshot {
-	user: ClineAccountUser;
-	balance: ClineAccountBalance;
-	organizationBalance: ClineAccountOrganizationBalance | null;
-	organizations: ClineAccountOrganization[];
-	activeOrganization: ClineAccountOrganization | null;
+export interface AbCodeAccountSnapshot {
+	user: AbCodeAccountUser;
+	balance: AbCodeAccountBalance;
+	organizationBalance: AbCodeAccountOrganizationBalance | null;
+	organizations: AbCodeAccountOrganization[];
+	activeOrganization: AbCodeAccountOrganization | null;
 	displayedBalance: number;
 	privacySettingsUrl?: string;
 }
 
-export function formatClineCredits(value: number): string {
+export function formatAbCodeCredits(value: number): string {
 	return formatCreditBalance(normalizeCreditBalance(value));
 }
 
 // FIXME: These message checks are temporary until structured error types are
 // passed through to the CLI instead of plain error strings.
-export function isClineAccountAuthErrorMessage(message: string): boolean {
+export function isAbCodeAccountAuthErrorMessage(message: string): boolean {
 	const normalized = message.trim().toLowerCase();
 	return (
 		normalized === "no ab-code account auth token found" ||
@@ -52,7 +52,7 @@ export function isClineAccountAuthErrorMessage(message: string): boolean {
 	);
 }
 
-export function isClineAccountCreditsErrorMessage(message: string): boolean {
+export function isAbCodeAccountCreditsErrorMessage(message: string): boolean {
 	const normalized = message.trim().toLowerCase();
 	// The AB Code API's 402 response carries `code: "insufficient_credits"` and
 	// the message "Not enough credits available". Depending on how much of the
@@ -68,45 +68,45 @@ export function isClineAccountCreditsErrorMessage(message: string): boolean {
 }
 
 function resolveAccountApiBaseUrl(input: {
-	clineApiBaseUrl?: string;
-	clineProviderSettings?: ProviderSettings;
+	abCodeApiBaseUrl?: string;
+	abCodeProviderSettings?: ProviderSettings;
 }): string {
-	const settingsBaseUrl = input.clineProviderSettings?.baseUrl?.trim();
+	const settingsBaseUrl = input.abCodeProviderSettings?.baseUrl?.trim();
 	if (settingsBaseUrl) {
 		return settingsBaseUrl;
 	}
-	const configuredBaseUrl = input.clineApiBaseUrl?.trim();
+	const configuredBaseUrl = input.abCodeApiBaseUrl?.trim();
 	if (configuredBaseUrl) {
 		return configuredBaseUrl;
 	}
-	return getClineEnvironmentConfig().apiBaseUrl;
+	return getAbCodeEnvironmentConfig().apiBaseUrl;
 }
 
-function resolveClineAccountAuthToken(input: {
-	config: ClineAccountConfig;
-	clineProviderSettings?: ProviderSettings;
+function resolveAbCodeAccountAuthToken(input: {
+	config: AbCodeAccountConfig;
+	abCodeProviderSettings?: ProviderSettings;
 }): string | undefined {
 	const configApiKey =
 		input.config.providerId === "ab-code" ? input.config.apiKey.trim() : "";
 	return (
-		getPersistedProviderApiKey("ab-code", input.clineProviderSettings) ||
+		getPersistedProviderApiKey("ab-code", input.abCodeProviderSettings) ||
 		configApiKey ||
 		undefined
 	);
 }
 
-async function resolveValidClineAccountAuthToken(input: {
-	config: ClineAccountConfig;
-	clineProviderSettings?: ProviderSettings;
+async function resolveValidAbCodeAccountAuthToken(input: {
+	config: AbCodeAccountConfig;
+	abCodeProviderSettings?: ProviderSettings;
 	manager: ProviderSettingsManager;
 	apiBaseUrl: string;
 }): Promise<string | undefined> {
-	const settings = input.clineProviderSettings;
+	const settings = input.abCodeProviderSettings;
 	const credentials = settings
 		? getProviderOAuthCredentialsFromSettings("ab-code", settings)
 		: null;
 	if (settings && credentials) {
-		const nextCredentials = await getValidClineCredentials(credentials, {
+		const nextCredentials = await getValidAbCodeCredentials(credentials, {
 			apiBaseUrl: input.apiBaseUrl,
 		});
 		if (!nextCredentials) {
@@ -126,47 +126,47 @@ async function resolveValidClineAccountAuthToken(input: {
 		}
 		return nextAccessToken;
 	}
-	return resolveClineAccountAuthToken({
+	return resolveAbCodeAccountAuthToken({
 		config: input.config,
-		clineProviderSettings: settings,
+		abCodeProviderSettings: settings,
 	});
 }
 
-export async function createClineAccountService(input: {
-	config: ClineAccountConfig;
-	clineApiBaseUrl?: string;
-	clineProviderSettings?: ProviderSettings;
+export async function createAbCodeAccountService(input: {
+	config: AbCodeAccountConfig;
+	abCodeApiBaseUrl?: string;
+	abCodeProviderSettings?: ProviderSettings;
 	providerSettingsManager?: ProviderSettingsManager;
-}): Promise<ClineAccountService | undefined> {
+}): Promise<AbCodeAccountService | undefined> {
 	const manager =
 		input.providerSettingsManager ?? new ProviderSettingsManager();
 	const settings =
-		manager.getProviderSettings("ab-code") ?? input.clineProviderSettings;
+		manager.getProviderSettings("ab-code") ?? input.abCodeProviderSettings;
 	const apiBaseUrl = resolveAccountApiBaseUrl({
-		clineApiBaseUrl: input.clineApiBaseUrl,
-		clineProviderSettings: settings,
+		abCodeApiBaseUrl: input.abCodeApiBaseUrl,
+		abCodeProviderSettings: settings,
 	});
-	const authToken = await resolveValidClineAccountAuthToken({
+	const authToken = await resolveValidAbCodeAccountAuthToken({
 		config: input.config,
-		clineProviderSettings: settings,
+		abCodeProviderSettings: settings,
 		manager,
 		apiBaseUrl,
 	});
 	if (!authToken) {
 		return undefined;
 	}
-	return new ClineAccountService({
+	return new AbCodeAccountService({
 		apiBaseUrl,
 		getAuthToken: async () => authToken,
 	});
 }
 
-export async function loadClineAccountSnapshot(input: {
-	config: ClineAccountConfig;
-	clineApiBaseUrl?: string;
-	clineProviderSettings?: ProviderSettings;
-}): Promise<ClineAccountSnapshot> {
-	const service = await createClineAccountService(input);
+export async function loadAbCodeAccountSnapshot(input: {
+	config: AbCodeAccountConfig;
+	abCodeApiBaseUrl?: string;
+	abCodeProviderSettings?: ProviderSettings;
+}): Promise<AbCodeAccountSnapshot> {
+	const service = await createAbCodeAccountService(input);
 	if (!service) {
 		throw new Error("No AB Code account auth token found");
 	}
@@ -184,9 +184,9 @@ export async function loadClineAccountSnapshot(input: {
 	const displayedBalance = activeOrganization
 		? (organizationBalance?.balance ?? balance.balance)
 		: balance.balance;
-	const accountContext = resolveClineAccountTelemetryIdentity(user);
+	const accountContext = resolveAbCodeAccountTelemetryIdentity(user);
 	identifyTelemetryAccount(accountContext, input.config.logger);
-	persistClineAccountTelemetryIdentity(
+	persistAbCodeAccountTelemetryIdentity(
 		new ProviderSettingsManager(),
 		accountContext,
 	);
@@ -198,20 +198,20 @@ export async function loadClineAccountSnapshot(input: {
 		organizations,
 		activeOrganization,
 		displayedBalance,
-		privacySettingsUrl: resolveClineAppUrl(
+		privacySettingsUrl: resolveAbCodeAppUrl(
 			user.dataPrivacyPath,
-			getClineEnvironmentConfig().appBaseUrl,
+			getAbCodeEnvironmentConfig().appBaseUrl,
 		),
 	};
 }
 
-export async function switchClineAccount(input: {
-	config: ClineAccountConfig;
+export async function switchAbCodeAccount(input: {
+	config: AbCodeAccountConfig;
 	organizationId?: string | null;
-	clineApiBaseUrl?: string;
-	clineProviderSettings?: ProviderSettings;
+	abCodeApiBaseUrl?: string;
+	abCodeProviderSettings?: ProviderSettings;
 }): Promise<void> {
-	const service = await createClineAccountService(input);
+	const service = await createAbCodeAccountService(input);
 	if (!service) {
 		throw new Error("No AB Code account auth token found");
 	}
@@ -219,11 +219,11 @@ export async function switchClineAccount(input: {
 }
 
 export async function loadIndividualSubscriptionPlans(input: {
-	config: ClineAccountConfig;
-	clineApiBaseUrl?: string;
-	clineProviderSettings?: ProviderSettings;
-}): Promise<ClineSubscriptionPlan[]> {
-	const service = await createClineAccountService(input);
+	config: AbCodeAccountConfig;
+	abCodeApiBaseUrl?: string;
+	abCodeProviderSettings?: ProviderSettings;
+}): Promise<AbCodeSubscriptionPlan[]> {
+	const service = await createAbCodeAccountService(input);
 	if (!service) {
 		throw new Error("No AB Code account auth token found");
 	}
@@ -231,11 +231,11 @@ export async function loadIndividualSubscriptionPlans(input: {
 }
 
 export async function loadCurrentUserPlan(input: {
-	config: ClineAccountConfig;
-	clineApiBaseUrl?: string;
-	clineProviderSettings?: ProviderSettings;
+	config: AbCodeAccountConfig;
+	abCodeApiBaseUrl?: string;
+	abCodeProviderSettings?: ProviderSettings;
 }): Promise<UserCurrentPlan | undefined> {
-	const service = await createClineAccountService(input);
+	const service = await createAbCodeAccountService(input);
 	if (!service) {
 		throw new Error("No AB Code account auth token found");
 	}
@@ -244,11 +244,11 @@ export async function loadCurrentUserPlan(input: {
 
 export async function loadCurrentUserPlanFromProviderSettings(input: {
 	providerSettingsManager: ProviderSettingsManager;
-	clineApiBaseUrl?: string;
+	abCodeApiBaseUrl?: string;
 }): Promise<UserCurrentPlan | undefined> {
-	const service = await createClineAccountService({
+	const service = await createAbCodeAccountService({
 		config: { apiKey: "", logger: undefined, providerId: "ab-code" },
-		clineApiBaseUrl: input.clineApiBaseUrl,
+		abCodeApiBaseUrl: input.abCodeApiBaseUrl,
 		providerSettingsManager: input.providerSettingsManager,
 	});
 	if (!service) {
@@ -259,11 +259,11 @@ export async function loadCurrentUserPlanFromProviderSettings(input: {
 
 export async function loadIndividualSubscriptionPlansFromProviderSettings(input: {
 	providerSettingsManager: ProviderSettingsManager;
-	clineApiBaseUrl?: string;
-}): Promise<ClineSubscriptionPlan[]> {
-	const service = await createClineAccountService({
+	abCodeApiBaseUrl?: string;
+}): Promise<AbCodeSubscriptionPlan[]> {
+	const service = await createAbCodeAccountService({
 		config: { apiKey: "", logger: undefined, providerId: "ab-code" },
-		clineApiBaseUrl: input.clineApiBaseUrl,
+		abCodeApiBaseUrl: input.abCodeApiBaseUrl,
 		providerSettingsManager: input.providerSettingsManager,
 	});
 	if (!service) {
@@ -272,25 +272,25 @@ export async function loadIndividualSubscriptionPlansFromProviderSettings(input:
 	return service.fetchAvailableSubscriptionPlans({ type: "individual" });
 }
 
-async function onChangeToClinePass(config: ClineAccountConfig) {
+async function onChangeToAbCodePass(config: AbCodeAccountConfig) {
 	try {
-		await switchClineAccount({
+		await switchAbCodeAccount({
 			config: config,
 			organizationId: null,
 		});
 	} catch (error) {
-		config.logger?.debug("Failed to switch ClinePass to personal account", {
+		config.logger?.debug("Failed to switch AbCodePass to personal account", {
 			error,
 		});
 	}
 }
 
 export async function onProviderChange(input: {
-	config: ClineAccountConfig;
+	config: AbCodeAccountConfig;
 	providerId: string;
 }): Promise<void> {
-	if (input.providerId === CLINE_PASS_PROVIDER_ID) {
-		return onChangeToClinePass(input.config);
+	if (input.providerId === AB_CODE_PASS_PROVIDER_ID) {
+		return onChangeToAbCodePass(input.config);
 	}
 
 	return;

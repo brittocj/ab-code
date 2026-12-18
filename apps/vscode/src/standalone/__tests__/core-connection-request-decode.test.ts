@@ -28,7 +28,7 @@ describe("core connection request decoding", () => {
 		expect(getTiers(wireJson)).toBeUndefined()
 
 		const decoded = decodeCoreConnectionRequestMessage(
-			"cline.ModelsService",
+			"abCode.ModelsService",
 			"updateApiConfigurationProto",
 			wireJson,
 		) as UpdateApiConfigurationRequest
@@ -50,7 +50,7 @@ describe("core connection request decoding", () => {
 		expect(wireJson.mode).toBe("ACT")
 
 		const decoded = decodeCoreConnectionRequestMessage(
-			"cline.StateService",
+			"abCode.StateService",
 			"togglePlanActModeProto",
 			wireJson,
 		) as TogglePlanActModeRequest
@@ -64,7 +64,7 @@ describe("core connection request decoding", () => {
 		expect(wireJson.mode).toBeUndefined()
 
 		const decoded = decodeCoreConnectionRequestMessage(
-			"cline.StateService",
+			"abCode.StateService",
 			"togglePlanActModeProto",
 			wireJson,
 		) as TogglePlanActModeRequest
@@ -73,8 +73,8 @@ describe("core connection request decoding", () => {
 
 	it("passes unknown services and methods through untouched", () => {
 		const message = { anything: "goes" }
-		expect(decodeCoreConnectionRequestMessage("cline.NoSuchService", "noSuchMethod", message)).toBe(message)
-		expect(decodeCoreConnectionRequestMessage("cline.ModelsService", "noSuchMethod", message)).toBe(message)
+		expect(decodeCoreConnectionRequestMessage("abCode.NoSuchService", "noSuchMethod", message)).toBe(message)
+		expect(decodeCoreConnectionRequestMessage("abCode.ModelsService", "noSuchMethod", message)).toBe(message)
 	})
 
 	it("has a decoder for every registered protobus handler", () => {

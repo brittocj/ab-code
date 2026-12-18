@@ -259,8 +259,8 @@ export const openRouterDefaultModelInfo: ModelInfo = {
 		"Claude Sonnet 5.5 is an Anthropic model for coding, agentic search, and AI agent workflows. It supports planning and implementation tasks across the software development lifecycle.\n\nRead more in the [blog post here](https://www.anthropic.com/claude/sonnet)",
 };
 
-export const clinePassDefaultModelId = "ab-code-pass/glm-5.2";
-export const clinePassModelInfoSaneDefaults: ModelInfo = {
+export const abCodePassDefaultModelId = "ab-code-pass/glm-5.2";
+export const abCodePassModelInfoSaneDefaults: ModelInfo = {
 	maxTokens: 8_192,
 	contextWindow: 128_000,
 	supportsImages: false,
@@ -289,12 +289,12 @@ export function buildModelInfoNameMap(
 	return nameMap;
 }
 
-export function resolveClinePassModelInfo(
+export function resolveAbCodePassModelInfo(
 	modelId: string,
 	modelInfoByName?: Record<string, ModelInfo>,
 ): ModelInfo {
 	return (
-		modelInfoByName?.[getModelSlug(modelId)] ?? clinePassModelInfoSaneDefaults
+		modelInfoByName?.[getModelSlug(modelId)] ?? abCodePassModelInfoSaneDefaults
 	);
 }
 

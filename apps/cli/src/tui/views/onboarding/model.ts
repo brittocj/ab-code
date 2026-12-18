@@ -4,8 +4,8 @@ import type {
 	ModelOperation,
 } from "@ab-code/shared";
 import {
-	type ClineProviderStage,
-	clineProviderCapabilities,
+	type AbCodeProviderStage,
+	abCodeProviderCapabilities,
 } from "../../../utils/ab-code-provider-stage";
 import { isChatProviderModel } from "../../../utils/chat-models";
 import type {
@@ -25,8 +25,8 @@ export type OnboardingStep =
 	| "byo_apikey"
 	| "local_cli_setup"
 	| "local_models"
-	| "cline_pass_subscription"
-	| "cline_model"
+	| "abCode_pass_subscription"
+	| "abCode_model"
 	| "model_picker"
 	| "custom_model_id"
 	| "thinking_level"
@@ -58,14 +58,14 @@ export interface MenuOption {
 	icon: string;
 }
 
-export type ClinePassSubscriptionAction =
+export type AbCodePassSubscriptionAction =
 	| "subscribe"
 	| "refresh"
 	| "skip"
 	| "back";
 
-export interface ClinePassSubscriptionOption {
-	value: ClinePassSubscriptionAction;
+export interface AbCodePassSubscriptionOption {
+	value: AbCodePassSubscriptionAction;
 	label: string;
 }
 
@@ -77,7 +77,7 @@ export const MAIN_MENU: MenuOption[] = [
 		icon: "\u263a",
 	},
 	{
-		label: "Sign in with ClinePass",
+		label: "Sign in with AbCodePass",
 		value: "ab-code-pass",
 		detail: "Low cost subscription for everyone",
 		icon: "\u2726",
@@ -132,10 +132,10 @@ export function canContinueLocalCliSetup(
 }
 
 export function getMainMenuOptions(options?: {
-	isClinePassEnabled?: boolean;
-	clineProviderStage?: ClineProviderStage;
+	isAbCodePassEnabled?: boolean;
+	abCodeProviderStage?: AbCodeProviderStage;
 }): MenuOption[] {
-	if (!clineProviderCapabilities(options?.clineProviderStage).canSignUp) {
+	if (!abCodeProviderCapabilities(options?.abCodeProviderStage).canSignUp) {
 		// Provider setup first; existing AB Code accounts can still sign in.
 		const [ab-code, ...rest] = MAIN_MENU.filter(
 			(option) => option.value !== "ab-code-pass",
@@ -150,14 +150,14 @@ export function getMainMenuOptions(options?: {
 		];
 	}
 	return MAIN_MENU.filter(
-		(option) => option.value !== "ab-code-pass" || options?.isClinePassEnabled,
+		(option) => option.value !== "ab-code-pass" || options?.isAbCodePassEnabled,
 	);
 }
 
-export const CLINE_PASS_SUBSCRIPTION_OPTIONS: ClinePassSubscriptionOption[] = [
+export const AB_CODE_PASS_SUBSCRIPTION_OPTIONS: AbCodePassSubscriptionOption[] = [
 	{
 		value: "subscribe",
-		label: "Subscribe to ClinePass",
+		label: "Subscribe to AbCodePass",
 	},
 	{
 		value: "refresh",
@@ -198,7 +198,7 @@ export interface ModelEntry {
 	supportsReasoning: boolean;
 }
 
-export type ClinePassSubscriptionStatus =
+export type AbCodePassSubscriptionStatus =
 	| "loading"
 	| "subscribed"
 	| "unsubscribed"
@@ -274,7 +274,7 @@ export function toModelEntriesFromKnownModels(
 
 export function getOAuthProviderLabel(providerId: string): string {
 	if (providerId === "ab-code-pass") {
-		return "ClinePass";
+		return "AbCodePass";
 	}
 	if (providerId === "ab-code") {
 		return "AB Code";
@@ -285,7 +285,7 @@ export function getOAuthProviderLabel(providerId: string): string {
 	return providerId;
 }
 
-export function shouldUseFeaturedClineModelPicker(providerId: string): boolean {
-	// ClinePass uses the featured picker too, with Subscribed/Free sections
+export function shouldUseFeaturedAbCodeModelPicker(providerId: string): boolean {
+	// AbCodePass uses the featured picker too, with Subscribed/Free sections
 	return providerId === "ab-code" || providerId === "ab-code-pass";
 }

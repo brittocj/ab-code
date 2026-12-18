@@ -17,7 +17,7 @@
 	"contributes": {
 		"commands": [
 			{
-				"command": "clineVscode.openChat",
+				"command": "ab-codeVscode.openChat",
 				"title": "AB Code: Open Chat in Editor"
 			}
 		],
@@ -34,7 +34,7 @@
 			"ab-code": [
 				{
 					"type": "webview",
-					"id": "clineVscode.chatView",
+					"id": "ab-codeVscode.chatView",
 					"name": "Chat",
 					"icon": "src/webview/public/icon.svg"
 				}

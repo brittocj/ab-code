@@ -35,7 +35,7 @@ export const HUB_THEME_BOOTSTRAP_SCRIPT = `(() => {
 		theme = ${JSON.stringify(DEFAULT_HUB_THEME)};
 	}
 	root.classList.toggle("dark", theme === "dark");
-	root.dataset.clineHubTheme = theme;
+	root.dataset.abCodeHubTheme = theme;
 })();`;
 
 export function readStoredHubTheme(): HubTheme | null {
@@ -70,7 +70,7 @@ export function readSystemHubTheme(): HubTheme {
 
 export function applyHubTheme(theme: HubTheme): HubTheme {
 	document.documentElement.classList.toggle("dark", theme === "dark");
-	document.documentElement.dataset.clineHubTheme = theme;
+	document.documentElement.dataset.abCodeHubTheme = theme;
 	return theme;
 }
 
@@ -125,9 +125,9 @@ export function readStoredHubAccent(): HubAccent {
 
 export function applyHubAccent(accent: HubAccent): HubAccent {
 	if (accent === DEFAULT_HUB_ACCENT) {
-		delete document.documentElement.dataset.clineAccent;
+		delete document.documentElement.dataset.abCodeAccent;
 	} else {
-		document.documentElement.dataset.clineAccent = accent;
+		document.documentElement.dataset.abCodeAccent = accent;
 	}
 	return accent;
 }

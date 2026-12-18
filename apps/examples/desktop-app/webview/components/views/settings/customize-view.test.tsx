@@ -2,14 +2,14 @@
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { clineProviderCapabilities as realCapabilities } from "@/lib/ab-code-provider-stage";
+import { abCodeProviderCapabilities as realCapabilities } from "@/lib/ab-code-provider-stage";
 
 const mocks = vi.hoisted(() => ({
 	stage: undefined as { stage: string } | undefined,
 }));
 vi.mock("@/hooks/use-feature-flags", () => ({
 	useFeatureFlags: () => ({
-		clineProviderStage: mocks.stage,
+		abCodeProviderStage: mocks.stage,
 		capabilities: realCapabilities(mocks.stage),
 	}),
 }));

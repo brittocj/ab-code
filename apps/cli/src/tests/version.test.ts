@@ -1,6 +1,6 @@
 import { test } from "@microsoft/tui-test";
-import { CLINE_BIN } from "./helpers/constants.js";
-import { clineEnv } from "./helpers/env.js";
+import { AB_CODE_BIN } from "./helpers/constants.js";
+import { abCodeEnv } from "./helpers/env.js";
 import { expectVisible } from "./helpers/terminal.js";
 
 // ---------------------------------------------------------------------------
@@ -8,8 +8,8 @@ import { expectVisible } from "./helpers/terminal.js";
 // ---------------------------------------------------------------------------
 test.describe("ab-code --version", () => {
 	test.use({
-		program: { file: CLINE_BIN, args: ["--version"] },
-		env: clineEnv("claude-sonnet-4.6"),
+		program: { file: AB_CODE_BIN, args: ["--version"] },
+		env: abCodeEnv("claude-sonnet-4.6"),
 	});
 
 	test("prints the version string", async ({ terminal }) => {
@@ -22,8 +22,8 @@ test.describe("ab-code --version", () => {
 // ---------------------------------------------------------------------------
 test.describe("ab-code -V", () => {
 	test.use({
-		program: { file: CLINE_BIN, args: ["-V"] },
-		env: clineEnv("claude-sonnet-4.6"),
+		program: { file: AB_CODE_BIN, args: ["-V"] },
+		env: abCodeEnv("claude-sonnet-4.6"),
 	});
 
 	test("prints the version string with short flag", async ({ terminal }) => {
@@ -36,8 +36,8 @@ test.describe("ab-code -V", () => {
 // ---------------------------------------------------------------------------
 test.describe("ab-code version subcommand", () => {
 	test.use({
-		program: { file: CLINE_BIN, args: ["version"] },
-		env: clineEnv("claude-sonnet-4.6"),
+		program: { file: AB_CODE_BIN, args: ["version"] },
+		env: abCodeEnv("claude-sonnet-4.6"),
 	});
 
 	test("prints 'AB Code CLI version:' message", async ({ terminal }) => {

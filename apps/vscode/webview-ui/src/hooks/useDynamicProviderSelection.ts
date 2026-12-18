@@ -60,7 +60,7 @@ export function useDynamicProviderSelection(
 			case "openrouter":
 				return resolve(fields.openRouterModelId, fields.openRouterModelInfo)
 			case "ab-code":
-				return resolve(fields.clineModelId, fields.clineModelInfo)
+				return resolve(fields.abCodeModelId, fields.abCodeModelInfo)
 			case "vercel-ai-gateway":
 				return resolve(fields.vercelAiGatewayModelId, fields.vercelAiGatewayModelInfo)
 			case "openai":

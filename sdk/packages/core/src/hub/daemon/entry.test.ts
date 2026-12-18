@@ -77,7 +77,7 @@ vi.mock("@ab-code/shared", async (importOriginal) => {
 	return {
 		...actual,
 		initVcr: mockInitVcr,
-		resolveClineBuildEnv: () => "production",
+		resolveAbCodeBuildEnv: () => "production",
 	};
 });
 
@@ -112,7 +112,7 @@ vi.mock("./telemetry", () => ({
 }));
 
 const mockDescribeAddressInUse = vi.hoisted(() =>
-	vi.fn(async () => ({ port_owners: "4242\tcline", occupant_is_hub: false })),
+	vi.fn(async () => ({ port_owners: "4242\tabCode", occupant_is_hub: false })),
 );
 
 vi.mock("./bind-diagnostics", () => ({
@@ -125,7 +125,7 @@ const { mockPluginPreload } = vi.hoisted(() => ({
 
 vi.mock("../../extensions/plugin/plugin-config-loader", () => ({
 	resolvePluginExecutionMode: () =>
-		process.env.CLINE_PLUGIN_MODE === "sandbox" ? "sandbox" : "worker",
+		process.env.AB_CODE_PLUGIN_MODE === "sandbox" ? "sandbox" : "worker",
 	resolveAgentPluginPathsWithDiagnostics: () => ({
 		paths: [],
 		disabledPaths: [],
@@ -372,16 +372,16 @@ describe("hub daemon entry", () => {
 		vi.spyOn(process, "on").mockImplementation((() => process) as never);
 		vi.spyOn(process.stderr, "write").mockImplementation(() => true);
 		mockPluginPreload.mockClear();
-		const previous = process.env.CLINE_PLUGIN_MODE;
-		process.env.CLINE_PLUGIN_MODE = "sandbox";
+		const previous = process.env.AB_CODE_PLUGIN_MODE;
+		process.env.AB_CODE_PLUGIN_MODE = "sandbox";
 		try {
 			const { hubDaemonReady } = await import("./entry");
 			await hubDaemonReady;
 			await new Promise((resolve) => setTimeout(resolve, 10));
 			expect(mockPluginPreload).not.toHaveBeenCalled();
 		} finally {
-			if (previous === undefined) delete process.env.CLINE_PLUGIN_MODE;
-			else process.env.CLINE_PLUGIN_MODE = previous;
+			if (previous === undefined) delete process.env.AB_CODE_PLUGIN_MODE;
+			else process.env.AB_CODE_PLUGIN_MODE = previous;
 		}
 	});
 
@@ -392,8 +392,8 @@ describe("hub daemon entry", () => {
 		vi.spyOn(process, "on").mockImplementation((() => process) as never);
 		vi.spyOn(process.stderr, "write").mockImplementation(() => true);
 		mockPluginPreload.mockClear();
-		const previous = process.env.CLINE_PLUGIN_MODE;
-		delete process.env.CLINE_PLUGIN_MODE;
+		const previous = process.env.AB_CODE_PLUGIN_MODE;
+		delete process.env.AB_CODE_PLUGIN_MODE;
 		try {
 			const { hubDaemonReady } = await import("./entry");
 			await hubDaemonReady;
@@ -403,8 +403,8 @@ describe("hub daemon entry", () => {
 				expect.objectContaining({ pluginPaths: [] }),
 			);
 		} finally {
-			if (previous === undefined) delete process.env.CLINE_PLUGIN_MODE;
-			else process.env.CLINE_PLUGIN_MODE = previous;
+			if (previous === undefined) delete process.env.AB_CODE_PLUGIN_MODE;
+			else process.env.AB_CODE_PLUGIN_MODE = previous;
 		}
 	});
 
@@ -623,7 +623,7 @@ describe("hub daemon entry", () => {
 			properties: expect.objectContaining({
 				operation: "hub.daemon.startup",
 				error_code: "EADDRINUSE",
-				port_owners: "4242\tcline",
+				port_owners: "4242\tabCode",
 				occupant_is_hub: false,
 			}),
 		});

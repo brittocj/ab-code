@@ -31,7 +31,7 @@ import {
 import { isWorkspaceTrusted, trustWorkspace } from "@ab-code/shared/storage";
 import type { ApiConfiguration } from "@shared/api";
 import type { ChatContent } from "@shared/ChatContent";
-import { CLINE_ACCOUNT_AUTH_ERROR_MESSAGE } from "@shared/ClineAccount";
+import { AB_CODE_ACCOUNT_AUTH_ERROR_MESSAGE } from "@shared/AbCodeAccount";
 import {
 	CLOUD_CREATION_UNCONFIRMED_ERROR_CODE,
 	CLOUD_SESSION_MODE,
@@ -39,8 +39,8 @@ import {
 } from "@shared/cloud/cloud-sessions";
 import { mentionRegexGlobal } from "@shared/context-mentions";
 import type {
-	ClineApiReqInfo,
-	ClineMessage,
+	AbCodeApiReqInfo,
+	AbCodeMessage,
 	ExtensionState,
 } from "@shared/ExtensionMessage";
 import type { HistoryItem } from "@shared/HistoryItem";
@@ -53,8 +53,8 @@ import {
 import type { Settings } from "@shared/storage/state-keys";
 import type { Mode } from "@shared/storage/types";
 import type { TelemetrySetting } from "@shared/TelemetrySetting";
-import type { ClineCheckpointRestore } from "@shared/WebviewMessage";
-import { ClineEnv } from "@/config";
+import type { AbCodeCheckpointRestore } from "@shared/WebviewMessage";
+import { AbCodeEnv } from "@/config";
 import { HookDiscoveryCache } from "@/core/hooks/HookDiscoveryCache";
 import { parseMentions } from "@/core/mentions";
 import {
@@ -77,10 +77,10 @@ import {
 	isCloudSessionsFeatureAvailable,
 	isCloudSessionsFeatureEnabled,
 } from "@/services/cloud/cloudSessionsFeature";
-import { ClineError } from "@/services/error/ClineError";
+import { AbCodeError } from "@/services/error/AbCodeError";
 import { McpHub } from "@/services/mcp/McpHub";
 import { telemetryService } from "@/services/telemetry";
-import type { ClineExtensionContext } from "@/shared/cline/context";
+import type { AbCodeExtensionContext } from "@/shared/abCode/context";
 import { toLegacyApiProvider } from "@/shared/model-catalog/provider-helpers";
 import { fetch } from "@/shared/net";
 import {
@@ -89,14 +89,14 @@ import {
 } from "@/shared/proto/host/window";
 import { Logger } from "@/shared/services/Logger";
 import { resolveDataDirFromEnv } from "@/shared/storage/storage-context";
-import { isClineManagedProvider } from "@/shared/utils/cline";
+import { isAbCodeManagedProvider } from "@/shared/utils/abCode";
 import { arePathsEqual, getDesktopDir } from "@/utils/path";
-import { assertClineProviderAvailable } from "@/sdk/cline-provider-gate";
+import { assertAbCodeProviderAvailable } from "@/sdk/abCode-provider-gate";
 import {
 	buildStartSessionInput,
 	createHistoryItemFromSession,
-} from "@/sdk/cline-session-factory";
-import { ClineAccountService } from "./account-service";
+} from "@/sdk/abCode-session-factory";
+import { AbCodeAccountService } from "./account-service";
 import { AuthService, LogoutReason } from "./auth-service";
 import { BUILTIN_SLASH_COMMANDS } from "./builtin-slash-commands";
 import {
@@ -200,7 +200,7 @@ function metadataNumber(
 		: undefined;
 }
 
-function usesClineAccountAuth(providerId: string): boolean {
+function usesAbCodeAccountAuth(providerId: string): boolean {
 	return getProviderAuthStorageId(providerId) === "ab-code";
 }
 
@@ -319,7 +319,7 @@ export class Controller {
 	task?: TaskProxy;
 
 	mcpHub: McpHub;
-	accountService: ClineAccountService;
+	accountService: AbCodeAccountService;
 	authService: AuthService;
 	ocaAuthService: OcaAuthService;
 	readonly stateManager: StateManager;
@@ -392,7 +392,7 @@ export class Controller {
 		return this.remoteConfigRevision;
 	}
 
-	constructor(readonly context: ClineExtensionContext) {
+	constructor(readonly context: AbCodeExtensionContext) {
 		// StateManager must be initialized before creating the Controller
 		this.stateManager = StateManager.get();
 		syncTelemetrySettingFromSharedGlobalSettings(this.stateManager);
@@ -412,7 +412,7 @@ export class Controller {
 		// IMPORTANT: Use ~/.ab-code/data/settings/ for the settings directory,
 		// NOT ensureSettingsDirectoryExists() which returns the VSCode extension
 		// storage path (HostProvider.globalStorageFsPath/settings/). The MCP
-		// settings file lives at ~/.ab-code/data/settings/cline_mcp_settings.json
+		// settings file lives at ~/.ab-code/data/settings/abCode_mcp_settings.json
 		// (shared across VSCode, CLI, and JetBrains clients).
 		this.mcpHub = new McpHub(
 			() => ensureMcpServersDirectoryExists(),
@@ -431,7 +431,7 @@ export class Controller {
 			this.sdkTelemetry.telemetry,
 		);
 		this.ocaAuthService = OcaAuthService.initialize(this);
-		this.accountService = ClineAccountService.getInstance();
+		this.accountService = AbCodeAccountService.getInstance();
 
 		// Initialize message translator state. The mode getter styles the inferred turn-final
 		// completion row (plan → yellow plan box, act → green completion box).
@@ -588,13 +588,13 @@ export class Controller {
 					error instanceof Error ? error.message : String(error);
 				const providerId =
 					this.getSessionProviderId(sessionId) ?? this.getActiveProviderId();
-				const isClineAuthError =
-					isClineManagedProvider(providerId) &&
-					(errorMessage.includes(CLINE_ACCOUNT_AUTH_ERROR_MESSAGE) ||
+				const isAbCodeAuthError =
+					isAbCodeManagedProvider(providerId) &&
+					(errorMessage.includes(AB_CODE_ACCOUNT_AUTH_ERROR_MESSAGE) ||
 						errorMessage.toLowerCase().includes("missing api key") ||
 						errorMessage.toLowerCase().includes("unauthorized"));
 
-				if (isClineAuthError) {
+				if (isAbCodeAuthError) {
 					this.captureProviderFailure({
 						sessionId,
 						error,
@@ -602,10 +602,10 @@ export class Controller {
 						errorType: PROVIDER_FAILURE_ERROR_TYPE.AUTH,
 						failurePhase: PROVIDER_FAILURE_PHASE.PREFLIGHT,
 					});
-					this.emitClineAuthError();
+					this.emitAbCodeAuthError();
 				} else if (
-					isClineManagedProvider(providerId) &&
-					this.isClineBalanceError(errorMessage)
+					isAbCodeManagedProvider(providerId) &&
+					this.isAbCodeBalanceError(errorMessage)
 				) {
 					this.captureProviderFailure({
 						sessionId,
@@ -614,7 +614,7 @@ export class Controller {
 						errorType: PROVIDER_FAILURE_ERROR_TYPE.BALANCE,
 						failurePhase: PROVIDER_FAILURE_PHASE.PREFLIGHT,
 					});
-					this.emitClineBalanceError(errorMessage);
+					this.emitAbCodeBalanceError(errorMessage);
 				} else {
 					this.captureProviderFailure({
 						sessionId,
@@ -670,7 +670,7 @@ export class Controller {
 				(await this.sessionHistory.loadInitialMessages(sdkHost, sessionId)) ??
 				[],
 			buildStartSessionInput,
-			emitClineAuthError: () => this.emitClineAuthErrorWithTelemetry(),
+			emitAbCodeAuthError: () => this.emitAbCodeAuthErrorWithTelemetry(),
 			resetMessageTranslator: () => this.resetMessageTranslatorAndFence(),
 			postStateToWebview: () => this.postStateToWebview(),
 			getTurnPhase: () => this.turnStateTracker.currentPhase,
@@ -741,8 +741,8 @@ export class Controller {
 				this.sessionHistory.loadInitialMessages(sessionHost, taskId),
 			buildStartSessionInput,
 			resolveContextMentions: (text) => this.resolveContextMentions(text),
-			isClineManagedProviderActive: () => this.isClineManagedProviderActive(),
-			emitClineAuthError: () => this.emitClineAuthErrorWithTelemetry(),
+			isAbCodeManagedProviderActive: () => this.isAbCodeManagedProviderActive(),
+			emitAbCodeAuthError: () => this.emitAbCodeAuthErrorWithTelemetry(),
 			resetMessageTranslator: () => this.resetMessageTranslatorAndFence(),
 			postStateToWebview: () => this.postStateToWebview(),
 			onResumeFailed: () => {
@@ -807,8 +807,8 @@ export class Controller {
 			loadInitialMessages: (reader, taskId) =>
 				this.sessionHistory.loadInitialMessages(reader, taskId),
 			resolveContextMentions: (text) => this.resolveContextMentions(text),
-			isClineManagedProviderActive: () => this.isClineManagedProviderActive(),
-			emitClineAuthError: (task) => this.emitClineAuthErrorWithTelemetry(task),
+			isAbCodeManagedProviderActive: () => this.isAbCodeManagedProviderActive(),
+			emitAbCodeAuthError: (task) => this.emitAbCodeAuthErrorWithTelemetry(task),
 			onStartBlocked: (task, input) => {
 				// Only the start that still owns the view may settle its phase.
 				if (this.task !== task) {
@@ -889,15 +889,15 @@ export class Controller {
 			),
 			getAccountScope,
 			loadCloudModels: () =>
-				loadCloudModels(ClineEnv.config().apiBaseUrl, {
+				loadCloudModels(AbCodeEnv.config().apiBaseUrl, {
 					isOrganizationSession: !!this.authService.getActiveOrganizationId(),
 					fetchImpl: fetch,
 				}),
-			// ClinePass bills the personal account; organization cloud sessions don't get it.
-			checkClinePassSubscription: async () =>
+			// AbCodePass bills the personal account; organization cloud sessions don't get it.
+			checkAbCodePassSubscription: async () =>
 				this.authService.getActiveOrganizationId()
 					? false
-					: this.accountService.fetchClinePassSubscribedRPC(),
+					: this.accountService.fetchAbCodePassSubscribedRPC(),
 		});
 		// Every account change, whichever path requests it, tears down the
 		// previous account's cloud task and connections first and holds cloud
@@ -1309,7 +1309,7 @@ export class Controller {
 	/**
 	 * Lazily create (or rebuild on workspace-root change) the user-instruction
 	 * watcher. Pointed at the workspace root so it discovers both local config
-	 * (`.clinerules/workflows`, `.ab-code/workflows`, …) and remote-config files
+	 * (`.abCoderules/workflows`, `.ab-code/workflows`, …) and remote-config files
 	 * materialized under `<root>/.ab-code/remote-config/{workflows,skills,rules}`.
 	 *
 	 * `workspaceRoot` is resolved by the caller so the memoization check below runs
@@ -1367,7 +1367,7 @@ export class Controller {
 	 *
 	 * "Enabled" means what the SDK means by it: the rule file has no
 	 * `disabled: true` frontmatter. The Rules panel's on/off toggles are stored
-	 * in extension state that the SDK does not read (CLINE-3120), so a rule
+	 * in extension state that the SDK does not read (AB_CODE-3120), so a rule
 	 * switched off there is still sent here — exactly as it is still sent to
 	 * chat. Fixing that in one place fixes both.
 	 */
@@ -1593,7 +1593,7 @@ export class Controller {
 	// ---- Session event subscription ----
 
 	/**
-	 * Subscribe to session events translated to ClineMessages.
+	 * Subscribe to session events translated to AbCodeMessages.
 	 * Returns an unsubscribe function.
 	 */
 	onSessionEvent(listener: SessionEventListener): () => void {
@@ -1650,8 +1650,8 @@ export class Controller {
 	/**
 	 * Check if the active API provider uses AB Code account auth for the current mode.
 	 */
-	private isClineManagedProviderActive(): boolean {
-		return isClineManagedProvider(this.getActiveProviderId());
+	private isAbCodeManagedProviderActive(): boolean {
+		return isAbCodeManagedProvider(this.getActiveProviderId());
 	}
 
 	private captureProviderFailure(event: ProviderFailureTelemetry): void {
@@ -1678,15 +1678,15 @@ export class Controller {
 			this.getSessionModelId(event.sessionId) ??
 			this.getTaskModelId() ??
 			"unknown";
-		const clineError = ClineError.transform(event.error, model, provider);
+		const abCodeError = AbCodeError.transform(event.error, model, provider);
 
 		telemetryService.captureProviderApiError({
 			ulid,
 			model,
 			provider,
-			errorMessage: clineError.message || String(event.error),
-			errorStatus: clineError.status,
-			requestId: clineError.requestId,
+			errorMessage: abCodeError.message || String(event.error),
+			errorStatus: abCodeError.status,
+			requestId: abCodeError.requestId,
 			errorType: event.errorType,
 			failurePhase: event.failurePhase,
 			// Every event here is a failure the user actually saw: transient
@@ -1698,14 +1698,14 @@ export class Controller {
 		});
 	}
 
-	private emitClineAuthErrorWithTelemetry(
+	private emitAbCodeAuthErrorWithTelemetry(
 		task?: string,
 		sessionId?: string,
 	): void {
-		this.emitClineAuthError(task);
+		this.emitAbCodeAuthError(task);
 		this.captureProviderFailure({
 			sessionId: sessionId ?? this.task?.taskId,
-			error: CLINE_ACCOUNT_AUTH_ERROR_MESSAGE,
+			error: AB_CODE_ACCOUNT_AUTH_ERROR_MESSAGE,
 			providerId: this.getActiveProviderId(),
 			errorType: PROVIDER_FAILURE_ERROR_TYPE.AUTH,
 			failurePhase: PROVIDER_FAILURE_PHASE.PREFLIGHT,
@@ -1731,9 +1731,9 @@ export class Controller {
 	 * Message sequence:
 	 *   1. say:'task'           – the user's message text
 	 *   2. say:'api_req_started' – opens the API request row
-	 *   3. ask:'api_req_failed'  – ClineError JSON → ErrorRow renders auth UI
+	 *   3. ask:'api_req_failed'  – AbCodeError JSON → ErrorRow renders auth UI
 	 */
-	private emitClineAuthError(task?: string): void {
+	private emitAbCodeAuthError(task?: string): void {
 		const ts = Date.now();
 		const hasConversation = this.task !== undefined;
 		if (!this.task) {
@@ -1749,15 +1749,15 @@ export class Controller {
 				? undefined
 				: { task: this.task, prompt: task, hasConversation };
 
-		const clineError = new ClineError(
-			{ message: CLINE_ACCOUNT_AUTH_ERROR_MESSAGE, status: 401 },
+		const abCodeError = new AbCodeError(
+			{ message: AB_CODE_ACCOUNT_AUTH_ERROR_MESSAGE, status: 401 },
 			undefined, // modelId
 			"ab-code",
 		);
-		const serializedError = clineError.serialize();
+		const serializedError = abCodeError.serialize();
 
 		const failedAskTs = ts + 2;
-		const messages: ClineMessage[] = [
+		const messages: AbCodeMessage[] = [
 			{
 				ts,
 				type: "say",
@@ -1771,7 +1771,7 @@ export class Controller {
 				say: "api_req_started",
 				text: JSON.stringify({
 					streamingFailedMessage: serializedError,
-				} satisfies ClineApiReqInfo),
+				} satisfies AbCodeApiReqInfo),
 				partial: false,
 			},
 			{
@@ -1798,9 +1798,9 @@ export class Controller {
 
 	/**
 	 * Check if an error message indicates an insufficient credits / balance error
-	 * by reshaping it into ClineError format and inspecting the result.
+	 * by reshaping it into AbCodeError format and inspecting the result.
 	 */
-	private isClineBalanceError(errorMessage: string): boolean {
+	private isAbCodeBalanceError(errorMessage: string): boolean {
 		try {
 			const shaped = JSON.parse(
 				reshapeErrorForWebview({ message: errorMessage }),
@@ -1813,32 +1813,32 @@ export class Controller {
 
 	/**
 	 * Emit a balance error for the 'ab-code' provider when the user has insufficient
-	 * credits. Produces the same message sequence as emitClineAuthError so the
+	 * credits. Produces the same message sequence as emitAbCodeAuthError so the
 	 * webview renders the "Buy Credits" button via CreditLimitError.
 	 *
 	 * Message sequence:
-	 *   1. say:'api_req_started' – streamingFailedMessage holds the ClineError JSON
-	 *   2. ask:'api_req_failed'  – ClineError JSON → ErrorRow renders balance UI
+	 *   1. say:'api_req_started' – streamingFailedMessage holds the AbCodeError JSON
+	 *   2. ask:'api_req_failed'  – AbCodeError JSON → ErrorRow renders balance UI
 	 */
-	private emitClineBalanceError(rawErrorMessage: string): void {
+	private emitAbCodeBalanceError(rawErrorMessage: string): void {
 		const ts = Date.now();
 
 		// reshapeErrorForWebview extracts structured fields from the SDK error
 		// message (which may be plain text or embedded JSON) and produces the
-		// ClineError-serialized JSON that the webview's ErrorRow expects.
+		// AbCodeError-serialized JSON that the webview's ErrorRow expects.
 		const serializedError = reshapeErrorForWebview({
 			message: rawErrorMessage,
 		});
 
 		const failedAskTs = ts + 1;
-		const messages: ClineMessage[] = [
+		const messages: AbCodeMessage[] = [
 			{
 				ts,
 				type: "say",
 				say: "api_req_started",
 				text: JSON.stringify({
 					streamingFailedMessage: serializedError,
-				} satisfies ClineApiReqInfo),
+				} satisfies AbCodeApiReqInfo),
 				partial: false,
 			},
 			{
@@ -2098,11 +2098,11 @@ export class Controller {
 				this.cloud.getCurrentTaskInfo()?.status === "provisioning";
 			const anchorTs = this.turnStateTracker.get().anchorTs;
 			const anchor = this.task.messageStateHandler
-				.getClineMessages()
+				.getAbCodeMessages()
 				.find((message) => message.ts === anchorTs);
 			const anchoredError =
 				anchor?.type === "ask" && anchor.ask === "api_req_failed"
-					? ClineError.parse(anchor.text)
+					? AbCodeError.parse(anchor.text)
 					: undefined;
 			const guidance =
 				anchoredError?._error.code === CLOUD_CREATION_UNCONFIRMED_ERROR_CODE
@@ -2206,14 +2206,14 @@ export class Controller {
 			);
 		}
 
-		const clineMessages = currentTask.messageStateHandler.getClineMessages();
-		const targetIndex = clineMessages.findIndex(
+		const abCodeMessages = currentTask.messageStateHandler.getAbCodeMessages();
+		const targetIndex = abCodeMessages.findIndex(
 			(message) => message.ts === input.messageTs,
 		);
 		if (targetIndex === -1) {
 			throw new Error("Message to edit was not found");
 		}
-		const targetMessage = clineMessages[targetIndex];
+		const targetMessage = abCodeMessages[targetIndex];
 		if (
 			targetMessage.type !== "say" ||
 			(targetMessage.say !== "task" && targetMessage.say !== "user_feedback")
@@ -2221,11 +2221,11 @@ export class Controller {
 			throw new Error("Only user messages can be edited");
 		}
 
-		const userOrdinal = clineMessages
+		const userOrdinal = abCodeMessages
 			.slice(0, targetIndex + 1)
 			.filter(isVisibleCheckpointUserMessage).length;
 		const canRestoreWorkspace =
-			getCheckpointRunCountForMessage(clineMessages, targetIndex) !== undefined;
+			getCheckpointRunCountForMessage(abCodeMessages, targetIndex) !== undefined;
 		const sourceSessionId = activeSession?.sessionId ?? currentTask.taskId;
 		let sdkMessages: SdkUserMessage[];
 		let tempHost: VscodeSessionHost | undefined;
@@ -2265,7 +2265,7 @@ export class Controller {
 				userOrdinal === 1
 					? editedText
 					: extractSdkUserText(firstUserMessage ?? {}) ||
-						clineMessages[0]?.text ||
+						abCodeMessages[0]?.text ||
 						editedText;
 			const fallbackCwd = await this.getWorkspaceRoot();
 			const [sessionRecord, historyItem] = await Promise.all([
@@ -2300,9 +2300,9 @@ export class Controller {
 				mode,
 				prompt: historyTitle,
 			});
-			assertClineProviderAvailable(config.providerId);
-			if (usesClineAccountAuth(config.providerId) && !config.apiKey) {
-				this.emitClineAuthErrorWithTelemetry(editedText);
+			assertAbCodeProviderAvailable(config.providerId);
+			if (usesAbCodeAccountAuth(config.providerId) && !config.apiKey) {
+				this.emitAbCodeAuthErrorWithTelemetry(editedText);
 				return;
 			}
 
@@ -2376,7 +2376,7 @@ export class Controller {
 			);
 			await this.taskHistory.updateTaskHistoryItem(newHistoryItem);
 
-			const visibleMessages = clineMessages.slice(0, targetIndex);
+			const visibleMessages = abCodeMessages.slice(0, targetIndex);
 			if (visibleMessages.length > 0) {
 				task.messageStateHandler.addMessages(visibleMessages);
 			}
@@ -2407,7 +2407,7 @@ export class Controller {
 
 	async restoreCheckpoint(input: {
 		checkpointRunCount: number;
-		restoreType: ClineCheckpointRestore;
+		restoreType: AbCodeCheckpointRestore;
 	}): Promise<void> {
 		// Reads the mode setting and swaps the session outside the rebuild lock;
 		// tracking it makes a concurrent mode toggle wait for the result.
@@ -2418,7 +2418,7 @@ export class Controller {
 
 	private async performRestoreCheckpoint(input: {
 		checkpointRunCount: number;
-		restoreType: ClineCheckpointRestore;
+		restoreType: AbCodeCheckpointRestore;
 	}): Promise<void> {
 		const restoreMessages =
 			input.restoreType === "task" || input.restoreType === "taskAndWorkspace";
@@ -2437,13 +2437,13 @@ export class Controller {
 		}
 		// Check before cancelling, so a blocked restore leaves the running task alone.
 		if (restoreMessages) {
-			assertClineProviderAvailable(this.getActiveProviderId());
+			assertAbCodeProviderAvailable(this.getActiveProviderId());
 		}
 		if (activeSession.isRunning) {
 			await this.cancelTask();
 		}
 
-		const currentMessages = currentTask.messageStateHandler.getClineMessages();
+		const currentMessages = currentTask.messageStateHandler.getAbCodeMessages();
 		const target = restoreMessages
 			? findVisibleCheckpointUserMessageByRun(
 					currentMessages,
@@ -2476,8 +2476,8 @@ export class Controller {
 					prompt: historyTitle,
 				})
 			: undefined;
-		if (config && usesClineAccountAuth(config.providerId) && !config.apiKey) {
-			this.emitClineAuthErrorWithTelemetry(restoredText);
+		if (config && usesAbCodeAccountAuth(config.providerId) && !config.apiKey) {
+			this.emitAbCodeAuthErrorWithTelemetry(restoredText);
 			return;
 		}
 
@@ -2623,17 +2623,17 @@ export class Controller {
 		if (!currentTask) {
 			return false;
 		}
-		const clineMessages = currentTask.messageStateHandler.getClineMessages();
-		const targetIndex = clineMessages.findIndex(
+		const abCodeMessages = currentTask.messageStateHandler.getAbCodeMessages();
+		const targetIndex = abCodeMessages.findIndex(
 			(message) => message.ts === messageTs,
 		);
 		if (
 			targetIndex === -1 ||
-			getCheckpointRunCountForMessage(clineMessages, targetIndex) === undefined
+			getCheckpointRunCountForMessage(abCodeMessages, targetIndex) === undefined
 		) {
 			return false;
 		}
-		const userOrdinal = clineMessages
+		const userOrdinal = abCodeMessages
 			.slice(0, targetIndex + 1)
 			.filter(isVisibleCheckpointUserMessage).length;
 		const sessionId = activeSession?.sessionId ?? currentTask.taskId;
@@ -2739,7 +2739,7 @@ export class Controller {
 	 * this.task = undefined and may trigger async operations (session stop/dispose)
 	 * that race with the new task proxy creation. If any of those async operations
 	 * trigger postStateToWebview() while this.task is undefined, the webview
-	 * receives a state with no currentTaskItem/clineMessages and flashes back
+	 * receives a state with no currentTaskItem/abCodeMessages and flashes back
 	 * to the welcome screen (S6-6/S6-23 fix).
 	 *
 	 * Instead, we:
@@ -2792,8 +2792,8 @@ export class Controller {
 		// (which can hold enterprise secrets) is actually deleted on sign-out.
 		const organizationId =
 			this.authService.getActiveOrganizationId() ?? undefined;
-		await this.taskControl.cancelClineTaskOnSignOut(
-			isClineManagedProvider(sessionProviderId),
+		await this.taskControl.cancelAbCodeTaskOnSignOut(
+			isAbCodeManagedProvider(sessionProviderId),
 		);
 		if (this.task && this.cloud.isCloudSessionId(this.task.taskId)) {
 			await this.clearTask();
@@ -3022,7 +3022,7 @@ export class Controller {
 			!tasks.some((task) => task.id === this.task?.taskId)
 		) {
 			const taskMessage = this.task.messageStateHandler
-				.getClineMessages()
+				.getAbCodeMessages()
 				.find(
 					(message) =>
 						message.type === "say" && message.say === "task" && message.text,
@@ -3066,8 +3066,8 @@ export class Controller {
 		return this.cloud.resolveStatuses(sessionIds);
 	}
 
-	refreshClinePassSubscription(): Promise<void> {
-		return this.cloud.refreshClinePassSubscription();
+	refreshAbCodePassSubscription(): Promise<void> {
+		return this.cloud.refreshAbCodePassSubscription();
 	}
 
 	invalidateTaskHistoryCache(): void {
@@ -3272,7 +3272,7 @@ export class Controller {
 				!mergedTaskHistoryById.has(snapshotTask.taskId)
 			) {
 				const taskMessage = snapshotTask.messageStateHandler
-					.getClineMessages()
+					.getAbCodeMessages()
 					.find(
 						(message) =>
 							message.type === "say" && message.say === "task" && message.text,
@@ -3367,8 +3367,8 @@ export class Controller {
 					isCloudSessionsFeatureEnabled() || currentCloudTask
 						? this.cloud.nextCloudModelId()
 						: undefined,
-				clinePassSubscribed: isCloudSessionsFeatureEnabled()
-					? this.cloud.clinePassSubscribed()
+				abCodePassSubscribed: isCloudSessionsFeatureEnabled()
+					? this.cloud.abCodePassSubscribed()
 					: undefined,
 				stateVersion: minter.nextSeq(),
 				epoch: minter.epoch,

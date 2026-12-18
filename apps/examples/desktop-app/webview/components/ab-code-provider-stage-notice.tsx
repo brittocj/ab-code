@@ -1,6 +1,6 @@
 "use client";
 
-import { clineProviderStageNotice } from "@ab-code/shared/browser";
+import { abCodeProviderStageNotice } from "@ab-code/shared/browser";
 import { Button } from "@ab-code/ui";
 import { CircleAlert, ExternalLink } from "lucide-react";
 import { type ReactNode, useState } from "react";
@@ -11,17 +11,17 @@ import {
 	DialogTitle,
 } from "@/components/ui/dialog";
 import { useFeatureFlags } from "@/hooks/use-feature-flags";
-import { isClineManagedProvider } from "@/lib/ab-code-provider-stage";
+import { isAbCodeManagedProvider } from "@/lib/ab-code-provider-stage";
 import { openExternalUrl } from "@/lib/desktop-client";
 import { cn } from "@/lib/utils";
 
 /** The stage whose notice the user closed. The dialog comes back only when the stage changes. */
-export const CLINE_PROVIDER_NOTICE_STORAGE_KEY =
+export const AB_CODE_PROVIDER_NOTICE_STORAGE_KEY =
 	"ab-code.code.ab-code-provider-notice.v1";
 
 function readDismissedStage(): string | null {
 	try {
-		return window.localStorage.getItem(CLINE_PROVIDER_NOTICE_STORAGE_KEY);
+		return window.localStorage.getItem(AB_CODE_PROVIDER_NOTICE_STORAGE_KEY);
 	} catch {
 		// Unreadable storage cannot remember the dismissal; the dialog shows again.
 		return null;
@@ -58,10 +58,10 @@ function NoticeLink({
 }
 
 /**
- * The AB Code credits and ClinePass notice for users on a AB Code provider: a
+ * The AB Code credits and AbCodePass notice for users on a AB Code provider: a
  * dialog once per stage, then a one-line banner above the chat.
  */
-export function ClineProviderStageNotice({
+export function AbCodeProviderStageNotice({
 	provider,
 	visible,
 	onConfigure,
@@ -70,10 +70,10 @@ export function ClineProviderStageNotice({
 	visible: boolean;
 	onConfigure: () => void;
 }) {
-	const { clineProviderStage } = useFeatureFlags();
+	const { abCodeProviderStage } = useFeatureFlags();
 	const [dismissedStage, setDismissedStage] = useState(readDismissedStage);
-	const notice = clineProviderStageNotice(clineProviderStage, "conversations");
-	if (!notice || !visible || !isClineManagedProvider(provider)) {
+	const notice = abCodeProviderStageNotice(abCodeProviderStage, "conversations");
+	if (!notice || !visible || !isAbCodeManagedProvider(provider)) {
 		return null;
 	}
 	const warning = notice.stage === "warning";
@@ -99,7 +99,7 @@ export function ClineProviderStageNotice({
 	const dismiss = () => {
 		try {
 			window.localStorage.setItem(
-				CLINE_PROVIDER_NOTICE_STORAGE_KEY,
+				AB_CODE_PROVIDER_NOTICE_STORAGE_KEY,
 				notice.stage,
 			);
 		} catch {

@@ -1,7 +1,7 @@
 import type { ProviderConfigFieldKey } from "@ab-code/core";
 import { useKeyboard } from "@opentui/react";
 import type { Dispatch, SetStateAction } from "react";
-import type { ClineModelPickerEntry } from "../../components/model-selector/ab-code-model-picker";
+import type { AbCodeModelPickerEntry } from "../../components/model-selector/ab-code-model-picker";
 import type { SearchableListState } from "../../components/searchable-list";
 import {
 	isOnboardingOAuthProviderId,
@@ -9,8 +9,8 @@ import {
 } from "./auth";
 import { FIELD_ORDER } from "./fields";
 import {
-	type ClinePassSubscriptionOption,
-	type ClinePassSubscriptionStatus,
+	type AbCodePassSubscriptionOption,
+	type AbCodePassSubscriptionStatus,
 	type MenuOption,
 	type OnboardingStep,
 	THINKING_LEVELS,
@@ -26,11 +26,11 @@ export function useOnboardingKeyboard(input: {
 	menuSelected: number;
 	providerList: SearchableListState;
 	modelList: SearchableListState;
-	clineEntries: ClineModelPickerEntry[];
-	clineModelSelected: number;
-	clinePassSubscriptionStatus: ClinePassSubscriptionStatus;
-	clinePassSubscriptionOptions: ClinePassSubscriptionOption[];
-	clinePassSubscriptionSelected: number;
+	abCodeEntries: AbCodeModelPickerEntry[];
+	abCodeModelSelected: number;
+	abCodePassSubscriptionStatus: AbCodePassSubscriptionStatus;
+	abCodePassSubscriptionOptions: AbCodePassSubscriptionOption[];
+	abCodePassSubscriptionSelected: number;
 	thinkingSelected: number;
 	setStep: (step: OnboardingStep) => void;
 	setMenuSelected: Dispatch<SetStateAction<number>>;
@@ -42,12 +42,12 @@ export function useOnboardingKeyboard(input: {
 	setDeviceVerifyUrl: (value: string) => void;
 	setDeviceError: (value: string) => void;
 	setDeviceStatus: (value: string) => void;
-	setClineModelSelected: Dispatch<SetStateAction<number>>;
-	setClinePassSubscriptionSelected: Dispatch<SetStateAction<number>>;
+	setAbCodeModelSelected: Dispatch<SetStateAction<number>>;
+	setAbCodePassSubscriptionSelected: Dispatch<SetStateAction<number>>;
 	setThinkingSelected: Dispatch<SetStateAction<number>>;
-	continueFromClinePassSubscription: () => void;
-	refreshClinePassSubscriptionStatus: () => void;
-	openClinePassSubscriptionPage: () => void;
+	continueFromAbCodePassSubscription: () => void;
+	refreshAbCodePassSubscriptionStatus: () => void;
+	openAbCodePassSubscriptionPage: () => void;
 	abortOAuth: () => void;
 	abortDeviceCode: () => void;
 	resetAuth: () => void;
@@ -56,7 +56,7 @@ export function useOnboardingKeyboard(input: {
 	startDeviceCodeFlow: (providerId: OnboardingOAuthProviderId) => void;
 	selectProvider: (providerId: string) => void;
 	loadModelsForProvider: (providerId: string) => void;
-	saveClineModelSelection: (modelId: string, modelName: string) => void;
+	saveAbCodeModelSelection: (modelId: string, modelName: string) => void;
 	saveLocalCliConfig: () => void;
 	saveByoConfig: () => void;
 	saveModelSelection: () => void;
@@ -103,20 +103,20 @@ export function useOnboardingKeyboard(input: {
 				input.setStep("byo_provider");
 				return;
 			}
-			if (input.step === "cline_pass_subscription") {
+			if (input.step === "abCode_pass_subscription") {
 				input.setStep("menu");
 				input.setMenuSelected(0);
 				return;
 			}
-			if (input.step === "cline_model") {
+			if (input.step === "abCode_model") {
 				input.setStep("menu");
 				input.setMenuSelected(0);
 				return;
 			}
 			if (input.step === "model_picker") {
 				if (input.activeProviderId === "ab-code") {
-					input.setClineModelSelected(0);
-					input.setStep("cline_model");
+					input.setAbCodeModelSelected(0);
+					input.setStep("abCode_model");
 				} else {
 					input.setStep("menu");
 					input.setMenuSelected(0);
@@ -129,8 +129,8 @@ export function useOnboardingKeyboard(input: {
 			}
 			if (input.step === "thinking_level") {
 				if (input.activeProviderId === "ab-code") {
-					input.setClineModelSelected(0);
-					input.setStep("cline_model");
+					input.setAbCodeModelSelected(0);
+					input.setStep("abCode_model");
 				} else {
 					input.setStep("model_picker");
 					input.loadModelsForProvider(input.activeProviderId);
@@ -150,35 +150,35 @@ export function useOnboardingKeyboard(input: {
 
 		if (input.step === "device_code") return;
 
-		if (input.step === "cline_pass_subscription") {
-			const total = input.clinePassSubscriptionOptions.length;
+		if (input.step === "abCode_pass_subscription") {
+			const total = input.abCodePassSubscriptionOptions.length;
 			if (total === 0) return;
 			if (key.name === "up" || (key.ctrl && key.name === "p")) {
-				input.setClinePassSubscriptionSelected((s) =>
+				input.setAbCodePassSubscriptionSelected((s) =>
 					s <= 0 ? total - 1 : s - 1,
 				);
 				return;
 			}
 			if (key.name === "down" || (key.ctrl && key.name === "n")) {
-				input.setClinePassSubscriptionSelected((s) =>
+				input.setAbCodePassSubscriptionSelected((s) =>
 					s >= total - 1 ? 0 : s + 1,
 				);
 				return;
 			}
 			if (key.name === "return" || key.name === "enter") {
 				const option =
-					input.clinePassSubscriptionOptions[
-						Math.min(input.clinePassSubscriptionSelected, total - 1)
+					input.abCodePassSubscriptionOptions[
+						Math.min(input.abCodePassSubscriptionSelected, total - 1)
 					];
 				if (!option) return;
 				if (option.value === "subscribe") {
-					input.openClinePassSubscriptionPage();
+					input.openAbCodePassSubscriptionPage();
 				} else if (option.value === "refresh") {
-					if (input.clinePassSubscriptionStatus !== "loading") {
-						input.refreshClinePassSubscriptionStatus();
+					if (input.abCodePassSubscriptionStatus !== "loading") {
+						input.refreshAbCodePassSubscriptionStatus();
 					}
 				} else if (option.value === "skip") {
-					input.continueFromClinePassSubscription();
+					input.continueFromAbCodePassSubscription();
 				} else if (option.value === "back") {
 					input.setStep("menu");
 					input.setMenuSelected(0);
@@ -258,22 +258,22 @@ export function useOnboardingKeyboard(input: {
 			return;
 		}
 
-		if (input.step === "cline_model") {
-			const total = input.clineEntries.length;
+		if (input.step === "abCode_model") {
+			const total = input.abCodeEntries.length;
 			if (total === 0) return;
 			if (key.name === "up" || (key.ctrl && key.name === "p")) {
-				input.setClineModelSelected((s) => (s <= 0 ? total - 1 : s - 1));
+				input.setAbCodeModelSelected((s) => (s <= 0 ? total - 1 : s - 1));
 				return;
 			}
 			if (key.name === "down" || (key.ctrl && key.name === "n")) {
-				input.setClineModelSelected((s) => (s >= total - 1 ? 0 : s + 1));
+				input.setAbCodeModelSelected((s) => (s >= total - 1 ? 0 : s + 1));
 				return;
 			}
 			if (key.name === "return") {
-				const entry = input.clineEntries[input.clineModelSelected];
+				const entry = input.abCodeEntries[input.abCodeModelSelected];
 				if (!entry) return;
 				if (entry.kind === "model") {
-					input.saveClineModelSelection(entry.model.id, entry.model.name);
+					input.saveAbCodeModelSelection(entry.model.id, entry.model.name);
 				} else {
 					input.setStep("model_picker");
 					input.loadModelsForProvider(input.activeProviderId);

@@ -1,7 +1,7 @@
 import { relative, sep } from "node:path";
 import {
-	resolveClineDataDir,
-	resolveClineDir,
+	resolveAbCodeDataDir,
+	resolveAbCodeDir,
 	setHomeDir,
 } from "@ab-code/shared/storage";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -19,8 +19,8 @@ describe("root option help text", () => {
 
 	beforeAll(() => {
 		// Pin the resolver inputs so the defaults below are the true defaults
-		// (no CLINE_DIR/CLINE_DATA_DIR overrides, known home directory).
-		for (const key of ["CLINE_DIR", "CLINE_DATA_DIR"]) {
+		// (no AB_CODE_DIR/AB_CODE_DATA_DIR overrides, known home directory).
+		for (const key of ["AB_CODE_DIR", "AB_CODE_DATA_DIR"]) {
 			savedEnv[key] = process.env[key];
 			delete process.env[key];
 		}
@@ -44,8 +44,8 @@ describe("root option help text", () => {
 			.configureHelp({ helpWidth: 500 })
 			.helpInformation();
 
-		const configDefault = tildePath(resolveClineDir(), FAKE_HOME);
-		const dataDirDefault = tildePath(resolveClineDataDir(), FAKE_HOME);
+		const configDefault = tildePath(resolveAbCodeDir(), FAKE_HOME);
+		const dataDirDefault = tildePath(resolveAbCodeDataDir(), FAKE_HOME);
 
 		// Sanity-check the resolvers themselves so the assertions below can't
 		// silently drift along with a resolver regression.

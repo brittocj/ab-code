@@ -1,8 +1,8 @@
 import fsSync from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { ClineFileStorage } from "./AbCodeFileStorage";
-import type { ClineMemento } from "./AbCodeStorage";
+import { AbCodeFileStorage } from "./AbCodeFileStorage";
+import type { AbCodeMemento } from "./AbCodeStorage";
 
 /**
  * The storage backend context object used by StateManager and other components.
@@ -14,22 +14,22 @@ import type { ClineMemento } from "./AbCodeStorage";
  */
 export interface StorageContext {
 	/** Global state — settings, task history references, UI state, etc. */
-	readonly globalState: ClineMemento;
+	readonly globalState: AbCodeMemento;
 
 	// TODO: Privatize this field after StorageContext becomes class with a reset method.
 	/**
 	 * The backing store for global state. Prefer `globalState` when possible.
 	 *
-	 * This split exists because CLI needs to intercept the ClineMemento interface to global state,
+	 * This split exists because CLI needs to intercept the AbCodeMemento interface to global state,
 	 * but state resets need to write through to the backing store.
 	 */
-	readonly globalStateBackingStore: ClineFileStorage;
+	readonly globalStateBackingStore: AbCodeFileStorage;
 
 	/** Secrets — API keys and other sensitive values. File uses restricted permissions (0o600). */
-	readonly secrets: ClineFileStorage<string>;
+	readonly secrets: AbCodeFileStorage<string>;
 
 	/** Workspace-scoped state — per-project toggles, rules, etc. */
-	readonly workspaceState: ClineFileStorage;
+	readonly workspaceState: AbCodeFileStorage;
 
 	/** The resolved path to the data directory (~/.ab-code/data) */
 	readonly dataDir: string;
@@ -41,10 +41,10 @@ export interface StorageContext {
 export interface StorageContextOptions {
 	/**
 	 * Override the AB Code home directory. When set, the data directory is always
-	 * `<clineDir>/data`. Defaults to env-based resolution: CLINE_DATA_DIR, then
-	 * CLINE_DIR + "/data", then ~/.ab-code/data.
+	 * `<abCodeDir>/data`. Defaults to env-based resolution: AB_CODE_DATA_DIR, then
+	 * AB_CODE_DIR + "/data", then ~/.ab-code/data.
 	 */
-	clineDir?: string;
+	abCodeDir?: string;
 
 	/**
 	 * The workspace/project directory path. Used to compute a hash-based
@@ -81,23 +81,23 @@ function hashString(str: string): string {
 
 /**
  * Resolve the AB Code data directory from the environment:
- * CLINE_DATA_DIR (trimmed) > CLINE_DIR + "/data" > ~/.ab-code/data.
+ * AB_CODE_DATA_DIR (trimmed) > AB_CODE_DIR + "/data" > ~/.ab-code/data.
  *
  * Single source of truth shared by createStorageContext and the SDK adapter's
- * legacy-state-reader, matching the SDK's own resolveClineDataDir. Every
+ * legacy-state-reader, matching the SDK's own resolveAbCodeDataDir. Every
  * reader/writer of globalState.json, secrets.json, and providers.json must
  * resolve through the same rules — diverging resolvers split provider state
  * across directories, so requests can run on a provider the settings never
  * show (ENG-2332).
  */
 export function resolveDataDirFromEnv(): string {
-	const envDataDir = process.env.CLINE_DATA_DIR?.trim();
+	const envDataDir = process.env.AB_CODE_DATA_DIR?.trim();
 	if (envDataDir) {
 		return envDataDir;
 	}
-	const clineDir =
-		process.env.CLINE_DIR?.trim() || path.join(os.homedir(), ".ab-code");
-	return path.join(clineDir, SETTINGS_SUBFOLDER);
+	const abCodeDir =
+		process.env.AB_CODE_DIR?.trim() || path.join(os.homedir(), ".ab-code");
+	return path.join(abCodeDir, SETTINGS_SUBFOLDER);
 }
 
 /**
@@ -117,8 +117,8 @@ export function resolveDataDirFromEnv(): string {
 export function createStorageContext(
 	opts: StorageContextOptions = {},
 ): StorageContext {
-	const dataDir = opts.clineDir
-		? path.join(opts.clineDir, SETTINGS_SUBFOLDER)
+	const dataDir = opts.abCodeDir
+		? path.join(opts.abCodeDir, SETTINGS_SUBFOLDER)
 		: resolveDataDirFromEnv();
 
 	// Resolve workspace storage directory
@@ -137,7 +137,7 @@ export function createStorageContext(
 	fsSync.mkdirSync(dataDir, { recursive: true });
 	fsSync.mkdirSync(workspaceDir, { recursive: true });
 
-	const globalState = new ClineFileStorage(
+	const globalState = new AbCodeFileStorage(
 		path.join(dataDir, "globalState.json"),
 		"GlobalState",
 	);
@@ -145,14 +145,14 @@ export function createStorageContext(
 	return {
 		globalState,
 		globalStateBackingStore: globalState,
-		secrets: new ClineFileStorage<string>(
+		secrets: new AbCodeFileStorage<string>(
 			path.join(dataDir, "secrets.json"),
 			"Secrets",
 			{
 				fileMode: 0o600, // Owner read/write only — protects API keys
 			},
 		),
-		workspaceState: new ClineFileStorage(
+		workspaceState: new AbCodeFileStorage(
 			path.join(workspaceDir, "workspaceState.json"),
 			"WorkspaceState",
 		),

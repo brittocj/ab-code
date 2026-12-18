@@ -152,10 +152,10 @@ export async function compileCliBinary(
 			define: {
 				OTUI_TREE_SITTER_WORKER_PATH: bunfsRoot + parserWorkerPath,
 				// compile.assets keeps each directory tree under its basename.
-				__CLINE_PLUGIN_RUNTIME_DIR__: JSON.stringify(
+				__AB_CODE_PLUGIN_RUNTIME_DIR__: JSON.stringify(
 					`${bunfsRoot}plugin-runtime`,
 				),
-				__CLINE_DASHBOARD_RUNTIME_DIR__: JSON.stringify(`${bunfsRoot}webview`),
+				__AB_CODE_DASHBOARD_RUNTIME_DIR__: JSON.stringify(`${bunfsRoot}webview`),
 				// Inline telemetry/OTEL env vars at build time so the compiled
 				// binary ships with production telemetry configuration baked in.
 				...buildInlinedEnvDefines(),

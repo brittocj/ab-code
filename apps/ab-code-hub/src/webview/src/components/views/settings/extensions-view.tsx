@@ -735,7 +735,7 @@ export function CustomizationSectionView({
 			if (
 				normalizedRoot &&
 				normalized.startsWith(`${normalizedRoot}/`) &&
-				normalized.includes("/.clinerules/")
+				normalized.includes("/.abCoderules/")
 			) {
 				project.push(rule);
 			} else {
@@ -754,7 +754,7 @@ export function CustomizationSectionView({
 			if (
 				normalizedRoot &&
 				normalized.startsWith(`${normalizedRoot}/`) &&
-				normalized.includes("/.clinerules/hooks")
+				normalized.includes("/.abCoderules/hooks")
 			) {
 				project.push(hook);
 			} else {

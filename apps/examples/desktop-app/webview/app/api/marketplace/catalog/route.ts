@@ -1,5 +1,5 @@
 const MARKETPLACE_CATALOG_URL =
-	process.env.CLINE_MARKETPLACE_CATALOG_URL?.trim() ||
+	process.env.AB_CODE_MARKETPLACE_CATALOG_URL?.trim() ||
 	"https://ab-code.github.io/marketplace/catalog.json";
 
 export const dynamic = "force-static";

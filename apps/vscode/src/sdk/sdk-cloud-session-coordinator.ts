@@ -16,7 +16,7 @@
 import type { ITelemetryService, SessionAccumulatedUsage, SessionHistoryRecord, StartSessionInput } from "@ab-code/core"
 import { CloudCreationUnconfirmedError, type CloudModel } from "@ab-code/core/cloud"
 import type { MessageWithMetadata as SdkMessage } from "@ab-code/llms"
-import { CLINE_DEFAULT_MODEL_ID, type ToolApprovalRequest, type ToolApprovalResult } from "@ab-code/shared"
+import { AB_CODE_DEFAULT_MODEL_ID, type ToolApprovalRequest, type ToolApprovalResult } from "@ab-code/shared"
 import {
 	ACTIVE_CLOUD_STATUSES,
 	CLOUD_CREATION_UNCONFIRMED_ERROR_CODE,
@@ -29,7 +29,7 @@ import {
 	isPersistedCloudSessionId,
 	type RememberedCloudStatuses,
 } from "@shared/cloud/cloud-sessions"
-import type { ClineCloudProvisioningInfo, ClineMessage, TurnPhase } from "@shared/ExtensionMessage"
+import type { AbCodeCloudProvisioningInfo, AbCodeMessage, TurnPhase } from "@shared/ExtensionMessage"
 import type { HistoryItem } from "@shared/HistoryItem"
 import { ShowMessageType } from "@shared/proto/host/window"
 import type { StateManager } from "@/core/storage/StateManager"
@@ -41,7 +41,7 @@ import {
 	type CloudSessionsService,
 	isCloudSessionExpired,
 } from "@/services/cloud/CloudSessionsService"
-import { ClineError } from "@/services/error/ClineError"
+import { AbCodeError } from "@/services/error/AbCodeError"
 import { Logger } from "@/shared/services/Logger"
 import { PendingStartJournal, type PendingStartRecord } from "./cloud-pending-starts"
 import { CloudSessionHost } from "./cloud-session-host"
@@ -49,7 +49,7 @@ import type { MessageIdMinter } from "./message-id-minter"
 import type { SdkMessageCoordinator } from "./sdk-message-coordinator"
 import type { SdkSessionConfigBuilder } from "./sdk-session-config-builder"
 import type { SdkSessionLifecycle } from "./sdk-session-lifecycle"
-import { sdkMessagesToDisplayClineMessages, sessionHistoryRecordToHistoryItem } from "./sdk-task-history"
+import { sdkMessagesToDisplayAbCodeMessages, sessionHistoryRecordToHistoryItem } from "./sdk-task-history"
 import type { SdkSessionHost } from "./session-host"
 import { createTaskProxy, type TaskProxy } from "./task-proxy"
 
@@ -102,15 +102,15 @@ function describeExpiredCloudSession(
 const USAGE_REFRESH_TIMEOUT_MS = 2_000
 const STATUS_RESOLUTION_RETRY_MS = 30_000
 const STATUS_RESOLUTION_CONCURRENCY = 4
-/** How long a ClinePass plan answer stands before Settings' Cloud tab re-asks. */
+/** How long a AbCodePass plan answer stands before Settings' Cloud tab re-asks. */
 const PLAN_CHECK_FRESH_MS = 60_000
 
 function cloudProvisioningRow(
 	ts: number,
-	phase: ClineCloudProvisioningInfo["phase"],
+	phase: AbCodeCloudProvisioningInfo["phase"],
 	repoContext: { repoUrl?: string; branch?: string },
-): ClineMessage {
-	const info: ClineCloudProvisioningInfo = {
+): AbCodeMessage {
+	const info: AbCodeCloudProvisioningInfo = {
 		phase,
 		repo: repoContext.repoUrl?.replace(/^https:\/\/github\.com\//, ""),
 		branch: repoContext.branch,
@@ -198,10 +198,10 @@ export interface SdkCloudSessionCoordinatorOptions {
 	pendingStartsDir?: string
 	/** Identity of the active account (user and organization), so recovery acts only for the account that started a sandbox. */
 	getAccountScope?: () => string | undefined
-	/** The models the cloud offers the active account: Usage-Billing, ClinePass (personal accounts only) and ClineFree. */
+	/** The models the cloud offers the active account: Usage-Billing, AbCodePass (personal accounts only) and AbCodeFree. */
 	loadCloudModels?: () => Promise<CloudModel[]>
-	/** Whether the active account can use ClinePass models in the cloud; undefined when that could not be checked. */
-	checkClinePassSubscription?: () => Promise<boolean | undefined>
+	/** Whether the active account can use AbCodePass models in the cloud; undefined when that could not be checked. */
+	checkAbCodePassSubscription?: () => Promise<boolean | undefined>
 }
 
 interface CloudSessionEntry {
@@ -246,7 +246,7 @@ export class SdkCloudSessionCoordinator {
 	 * that it lost the view and is cleaning up.
 	 */
 	private renewPendingStartView: (() => boolean) | undefined
-	/** The cloud catalog and ClinePass plan for one account scope; see accountCloudModels. */
+	/** The cloud catalog and AbCodePass plan for one account scope; see accountCloudModels. */
 	private accountCloud:
 		| { scope: string; models?: CloudModel[]; subscribed?: boolean; planCheck?: Promise<void>; planCheckedAt?: number }
 		| undefined
@@ -906,11 +906,11 @@ export class SdkCloudSessionCoordinator {
 
 	/**
 	 * The AB Code model a new sandbox runs: the cloud model picked in Settings,
-	 * else the user's Act-mode AB Code or ClinePass model, each when the cloud
-	 * catalog offers it; else the first ClinePass model when the local provider
-	 * is ClinePass, else AB Code's default model. Neither ClinePass step applies
+	 * else the user's Act-mode AB Code or AbCodePass model, each when the cloud
+	 * catalog offers it; else the first AbCodePass model when the local provider
+	 * is AbCodePass, else AB Code's default model. Neither AbCodePass step applies
 	 * once the plan check says the account has no plan. Until the catalog is known, the Settings pick and a local
-	 * AB Code or ClinePass model are assumed to be offered. Synchronous, and the
+	 * AB Code or AbCodePass model are assumed to be offered. Synchronous, and the
 	 * only source for both the composer label and the start path, so the
 	 * sandbox runs the model the user saw when they submitted.
 	 */
@@ -922,39 +922,39 @@ export class SdkCloudSessionCoordinator {
 			return chosen
 		}
 		const apiConfig = this.options.stateManager.getApiConfiguration()
-		// The local ClinePass provider also serves free models without a plan, so
-		// its user lands on ClinePass only while the plan check hasn't said no:
-		// the cloud refuses ClinePass inference for an account without one.
-		const clinePass = apiConfig.actModeApiProvider === "ab-code-pass" && account?.subscribed !== false
+		// The local AbCodePass provider also serves free models without a plan, so
+		// its user lands on AbCodePass only while the plan check hasn't said no:
+		// the cloud refuses AbCodePass inference for an account without one.
+		const abCodePass = apiConfig.actModeApiProvider === "ab-code-pass" && account?.subscribed !== false
 		const local =
 			apiConfig.actModeApiProvider === "ab-code"
-				? apiConfig.actModeClineModelId?.trim()
-				: clinePass
-					? apiConfig.actModeClinePassModelId?.trim()
+				? apiConfig.actModeAbCodeModelId?.trim()
+				: abCodePass
+					? apiConfig.actModeAbCodePassModelId?.trim()
 					: undefined
-		// The local ClinePass provider's free models aren't in the cloud catalog.
+		// The local AbCodePass provider's free models aren't in the cloud catalog.
 		const offered = catalog
 			? catalog.some((model) => model.id === local)
 			: apiConfig.actModeApiProvider === "ab-code" || !!local?.startsWith("ab-code-pass/")
 		if (local && offered) {
 			return local
 		}
-		const firstPass = clinePass ? catalog?.find((model) => model.catalogId === "ab-code-pass")?.id : undefined
-		return firstPass ?? CLINE_DEFAULT_MODEL_ID
+		const firstPass = abCodePass ? catalog?.find((model) => model.catalogId === "ab-code-pass")?.id : undefined
+		return firstPass ?? AB_CODE_DEFAULT_MODEL_ID
 	}
 
-	/** Whether the active account has ClinePass, as far as is known now. */
-	clinePassSubscribed(): boolean | undefined {
+	/** Whether the active account has AbCodePass, as far as is known now. */
+	abCodePassSubscribed(): boolean | undefined {
 		return this.accountCloudModels()?.subscribed
 	}
 
 	/**
-	 * Re-asks whether the account has ClinePass, unless the last answer is
+	 * Re-asks whether the account has AbCodePass, unless the last answer is
 	 * fresh. Settings calls this when its Cloud tab opens, so a subscription
 	 * bought in the browser (the Subscribe link) takes effect without a reload.
 	 * Resolves once the answer is known and state has been re-posted.
 	 */
-	async refreshClinePassSubscription(): Promise<void> {
+	async refreshAbCodePassSubscription(): Promise<void> {
 		const entry = this.accountCloudModels()
 		if (!entry) {
 			return
@@ -962,11 +962,11 @@ export class SdkCloudSessionCoordinator {
 		if (entry.planCheckedAt !== undefined && Date.now() - entry.planCheckedAt < PLAN_CHECK_FRESH_MS) {
 			return
 		}
-		await this.checkClinePass(entry)
+		await this.checkAbCodePass(entry)
 	}
 
 	/**
-	 * The active account's cloud catalog and ClinePass plan, filled in as each
+	 * The active account's cloud catalog and AbCodePass plan, filled in as each
 	 * lookup answers. The first read for an account starts both and each answer
 	 * posts state, so the composer label and Settings catch up. A failed catalog
 	 * load is not retried until the account changes; the default then rests on
@@ -989,17 +989,17 @@ export class SdkCloudSessionCoordinator {
 			},
 			() => undefined,
 		)
-		void this.checkClinePass(entry)
+		void this.checkAbCodePass(entry)
 		return entry
 	}
 
 	/** One plan check at a time per account entry; a changed answer re-posts state. */
-	private checkClinePass(entry: NonNullable<typeof this.accountCloud>): Promise<void> {
+	private checkAbCodePass(entry: NonNullable<typeof this.accountCloud>): Promise<void> {
 		if (entry.planCheck) {
 			return entry.planCheck
 		}
 		const check = (async () => {
-			const subscribed = await this.options.checkClinePassSubscription?.()?.catch(() => undefined)
+			const subscribed = await this.options.checkAbCodePassSubscription?.()?.catch(() => undefined)
 			entry.planCheck = undefined
 			if (subscribed === undefined) {
 				return
@@ -1161,7 +1161,7 @@ export class SdkCloudSessionCoordinator {
 			return true
 		}
 		const title = input.prompt.trim().split("\n")[0]?.trim().slice(0, 120) || input.prompt.trim()
-		const provisioningRow = (phase: ClineCloudProvisioningInfo["phase"]) => cloudProvisioningRow(startedAt + 1, phase, input)
+		const provisioningRow = (phase: AbCodeCloudProvisioningInfo["phase"]) => cloudProvisioningRow(startedAt + 1, phase, input)
 		const provisioningEvent = { type: "status", payload: { sessionId: provisionalId, status: "running" } } as const
 
 		this.options.messages.appendAndEmit(
@@ -1244,13 +1244,13 @@ export class SdkCloudSessionCoordinator {
 				? `Cloud session creation could not be confirmed. Check History or the cloud dashboard (${this.options.cloudSessions.appBaseUrl}/agents) before starting another task; the first session may already exist.`
 				: `Failed to start the cloud session: ${error instanceof Error ? error.message : String(error)}`
 			const failedAt = Math.max(Date.now(), startedAt + 2)
-			const messages: ClineMessage[] = [{ ts: failedAt, type: "say", say: "error", text, partial: false }]
+			const messages: AbCodeMessage[] = [{ ts: failedAt, type: "say", say: "error", text, partial: false }]
 			if (unconfirmed) {
 				messages.push({
 					ts: failedAt + 1,
 					type: "ask",
 					ask: "api_req_failed",
-					text: new ClineError({ message: text, code: CLOUD_CREATION_UNCONFIRMED_ERROR_CODE }).serialize(),
+					text: new AbCodeError({ message: text, code: CLOUD_CREATION_UNCONFIRMED_ERROR_CODE }).serialize(),
 					partial: false,
 				})
 			}
@@ -1374,7 +1374,7 @@ export class SdkCloudSessionCoordinator {
 		try {
 			this.options.resetMessageTranslator()
 			const status = this.statusOf(entry)
-			let messages: ClineMessage[] = []
+			let messages: AbCodeMessage[] = []
 			let attachedRunning = false
 			let observedStatus = status
 			if (status === "expired") {
@@ -1523,7 +1523,7 @@ export class SdkCloudSessionCoordinator {
 	 * no messages is treated as none, so the notice never points at rows that
 	 * are not there.
 	 */
-	private async renderExpired(entry: CloudSessionEntry): Promise<ClineMessage[]> {
+	private async renderExpired(entry: CloudSessionEntry): Promise<AbCodeMessage[]> {
 		let archived: SdkMessage[] | undefined
 		let archiveError: string | undefined
 		try {
@@ -1556,7 +1556,7 @@ export class SdkCloudSessionCoordinator {
 	private async explainConnectFailure(
 		entry: CloudSessionEntry,
 		error: unknown,
-	): Promise<{ messages: ClineMessage[]; deleted: boolean }> {
+	): Promise<{ messages: AbCodeMessage[]; deleted: boolean }> {
 		const probe = await this.options.cloudSessions.getStatus(entry.record.id).then(
 			(status) => (status.status?.toLowerCase() === "expired" ? ("session_expired" as const) : undefined),
 			(probeError: unknown) => (probeError instanceof CloudSessionError ? probeError.code : undefined),
@@ -1564,7 +1564,7 @@ export class SdkCloudSessionCoordinator {
 		if (probe === "session_expired") {
 			return { messages: await this.renderExpired(entry), deleted: false }
 		}
-		const notice = (say: "info" | "error", text: string): ClineMessage[] => [
+		const notice = (say: "info" | "error", text: string): AbCodeMessage[] => [
 			{ ts: Date.now(), type: "say", say, text, partial: false },
 		]
 		if (probe === "session_not_found") {
@@ -1585,8 +1585,8 @@ export class SdkCloudSessionCoordinator {
 		}
 	}
 
-	private renderTranscript(messages: SdkMessage[], finalTurnCompleted: boolean): ClineMessage[] {
-		return sdkMessagesToDisplayClineMessages(messages, this.options.getMinter(), {
+	private renderTranscript(messages: SdkMessage[], finalTurnCompleted: boolean): AbCodeMessage[] {
+		return sdkMessagesToDisplayAbCodeMessages(messages, this.options.getMinter(), {
 			finalTurnCompleted,
 			cwd: CLOUD_WORKSPACE_ROOT,
 		})

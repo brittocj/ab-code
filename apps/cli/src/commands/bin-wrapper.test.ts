@@ -38,7 +38,7 @@ function runWrapper(target: string, args: string[] = []) {
 	return spawnSync(process.execPath, [wrapperPath, ...args], {
 		env: {
 			...process.env,
-			CLINE_BIN_PATH: target,
+			AB_CODE_BIN_PATH: target,
 		},
 		encoding: "utf8",
 	});
@@ -59,7 +59,7 @@ process.exit(Number(process.argv[2] ?? "0"));
 
 	it("passes the wrapper path to the compiled binary", () => {
 		const target = createExecutableScript(`
-console.log(process.env.CLINE_WRAPPER_PATH ?? "");
+console.log(process.env.AB_CODE_WRAPPER_PATH ?? "");
 `);
 
 		const result = runWrapper(target);

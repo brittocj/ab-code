@@ -25,7 +25,7 @@ async function loadFamilyFactory(
 		switch (family) {
 			case "ab-code": {
 				const module = await import("./ai-sdk");
-				return module.createClineProvider;
+				return module.createAbCodeProvider;
 			}
 			case "openai": {
 				const module = await import("./ai-sdk");

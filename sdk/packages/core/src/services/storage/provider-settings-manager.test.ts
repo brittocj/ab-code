@@ -202,7 +202,7 @@ describe("ProviderSettingsManager", () => {
 
 		manager.saveProviderSettings(
 			{
-				provider: "cline",
+				provider: "abCode",
 				model: "anthropic/claude-sonnet-4.6",
 				baseUrl: "https://api.example.test",
 				auth: {
@@ -213,31 +213,31 @@ describe("ProviderSettingsManager", () => {
 			{ setLastUsed: false, tokenSource: "oauth" },
 		);
 
-		expect(manager.getProviderSettings("cline-pass")).toEqual({
-			provider: "cline-pass",
+		expect(manager.getProviderSettings("abCode-pass")).toEqual({
+			provider: "abCode-pass",
 			baseUrl: "https://api.example.test",
 			auth: {
 				accessToken: "workos:shared-token",
 				refreshToken: "shared-refresh",
 			},
 		});
-		expect(manager.getProviderConfig("cline-pass")).toMatchObject({
-			providerId: "cline-pass",
+		expect(manager.getProviderConfig("abCode-pass")).toMatchObject({
+			providerId: "abCode-pass",
 			apiKey: "workos:shared-token",
 			baseUrl: "https://api.example.test",
 		});
 
 		manager.saveProviderSettings(
 			{
-				provider: "cline-pass",
-				model: "cline-pass/glm-5.2",
+				provider: "abCode-pass",
+				model: "abCode-pass/glm-5.2",
 			},
 			{ setLastUsed: true },
 		);
 
-		expect(manager.getProviderSettings("cline-pass")).toEqual({
-			provider: "cline-pass",
-			model: "cline-pass/glm-5.2",
+		expect(manager.getProviderSettings("abCode-pass")).toEqual({
+			provider: "abCode-pass",
+			model: "abCode-pass/glm-5.2",
 			baseUrl: "https://api.example.test",
 			auth: {
 				accessToken: "workos:shared-token",
@@ -246,7 +246,7 @@ describe("ProviderSettingsManager", () => {
 		});
 	});
 
-	it("falls back to cline when last-used provider is cline-pass and the feature is disabled", () => {
+	it("falls back to abCode when last-used provider is abCode-pass and the feature is disabled", () => {
 		const tempDir = mkdtempSync(
 			path.join(os.tmpdir(), "core-provider-settings-"),
 		);
@@ -256,7 +256,7 @@ describe("ProviderSettingsManager", () => {
 
 		manager.saveProviderSettings(
 			{
-				provider: "cline",
+				provider: "abCode",
 				model: "anthropic/claude-sonnet-4.6",
 				baseUrl: "https://api.example.test",
 				auth: {
@@ -268,20 +268,20 @@ describe("ProviderSettingsManager", () => {
 		);
 		manager.saveProviderSettings(
 			{
-				provider: "cline-pass",
-				model: "cline-pass/glm-5.2",
+				provider: "abCode-pass",
+				model: "abCode-pass/glm-5.2",
 			},
 			{ setLastUsed: true },
 		);
 
 		expect(manager.getLastUsedProviderSettings()).toMatchObject({
-			provider: "cline-pass",
-			model: "cline-pass/glm-5.2",
+			provider: "abCode-pass",
+			model: "abCode-pass/glm-5.2",
 		});
 		expect(
-			manager.getLastUsedProviderSettings({ isClinePassEnabled: false }),
+			manager.getLastUsedProviderSettings({ isAbCodePassEnabled: false }),
 		).toEqual({
-			provider: "cline",
+			provider: "abCode",
 			model: "anthropic/claude-sonnet-4.6",
 			baseUrl: "https://api.example.test",
 			auth: {
@@ -290,15 +290,15 @@ describe("ProviderSettingsManager", () => {
 			},
 		});
 		expect(
-			manager.getLastUsedProviderConfig({ isClinePassEnabled: false }),
+			manager.getLastUsedProviderConfig({ isAbCodePassEnabled: false }),
 		).toMatchObject({
-			providerId: "cline",
+			providerId: "abCode",
 			apiKey: "workos:shared-token",
 			baseUrl: "https://api.example.test",
 		});
 	});
 
-	it("returns default cline settings when cline-pass is last-used and no cline settings exist", () => {
+	it("returns default abCode settings when abCode-pass is last-used and no abCode settings exist", () => {
 		const tempDir = mkdtempSync(
 			path.join(os.tmpdir(), "core-provider-settings-"),
 		);
@@ -308,26 +308,26 @@ describe("ProviderSettingsManager", () => {
 
 		manager.saveProviderSettings(
 			{
-				provider: "cline-pass",
-				model: "cline-pass/glm-5.2",
+				provider: "abCode-pass",
+				model: "abCode-pass/glm-5.2",
 			},
 			{ setLastUsed: true },
 		);
 
 		manager.saveProviderSettings(
 			{
-				provider: "cline",
+				provider: "abCode",
 			},
 			{ setLastUsed: true },
 		);
 
 		expect(
-			manager.getLastUsedProviderSettings({ isClinePassEnabled: false }),
-		).toEqual({ provider: "cline" });
+			manager.getLastUsedProviderSettings({ isAbCodePassEnabled: false }),
+		).toEqual({ provider: "abCode" });
 		expect(
-			manager.getLastUsedProviderConfig({ isClinePassEnabled: false })
+			manager.getLastUsedProviderConfig({ isAbCodePassEnabled: false })
 				?.providerId,
-		).toBe("cline");
+		).toBe("abCode");
 	});
 
 	it("migrates legacy provider settings during manager construction", () => {
@@ -689,7 +689,7 @@ describe("ProviderSettingsManager", () => {
 			const { manager, filePath } = createManager();
 
 			manager.saveProviderSettings({
-				provider: "cline",
+				provider: "abCode",
 				auth: {
 					apiKey: " auth-key\u200b ",
 					accessToken: " access-token ",
@@ -699,7 +699,7 @@ describe("ProviderSettingsManager", () => {
 				},
 			});
 
-			expect(readStoredSettings(filePath, "cline")?.auth).toEqual({
+			expect(readStoredSettings(filePath, "abCode")?.auth).toEqual({
 				apiKey: "auth-key",
 				accessToken: "access-token",
 				refreshToken: "refresh-token",

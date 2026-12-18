@@ -23,21 +23,21 @@ import {
 } from "./marketplace";
 
 describe("marketplace installer", () => {
-	const originalWrapperPath = process.env.CLINE_WRAPPER_PATH;
-	const originalClineDir = process.env.CLINE_DIR;
+	const originalWrapperPath = process.env.AB_CODE_WRAPPER_PATH;
+	const originalAbCodeDir = process.env.AB_CODE_DIR;
 	const originalHome = process.env.HOME;
-	const originalMcpSettingsPath = process.env.CLINE_MCP_SETTINGS_PATH;
+	const originalMcpSettingsPath = process.env.AB_CODE_MCP_SETTINGS_PATH;
 
 	afterEach(() => {
 		if (originalWrapperPath === undefined) {
-			delete process.env.CLINE_WRAPPER_PATH;
+			delete process.env.AB_CODE_WRAPPER_PATH;
 		} else {
-			process.env.CLINE_WRAPPER_PATH = originalWrapperPath;
+			process.env.AB_CODE_WRAPPER_PATH = originalWrapperPath;
 		}
-		if (originalClineDir === undefined) {
-			delete process.env.CLINE_DIR;
+		if (originalAbCodeDir === undefined) {
+			delete process.env.AB_CODE_DIR;
 		} else {
-			process.env.CLINE_DIR = originalClineDir;
+			process.env.AB_CODE_DIR = originalAbCodeDir;
 		}
 		if (originalHome === undefined) {
 			delete process.env.HOME;
@@ -45,15 +45,15 @@ describe("marketplace installer", () => {
 			process.env.HOME = originalHome;
 		}
 		if (originalMcpSettingsPath === undefined) {
-			delete process.env.CLINE_MCP_SETTINGS_PATH;
+			delete process.env.AB_CODE_MCP_SETTINGS_PATH;
 		} else {
-			process.env.CLINE_MCP_SETTINGS_PATH = originalMcpSettingsPath;
+			process.env.AB_CODE_MCP_SETTINGS_PATH = originalMcpSettingsPath;
 		}
 		vi.restoreAllMocks();
 	});
 
 	function createInstalledOfficialPlugin(
-		clineDir: string,
+		abCodeDir: string,
 		slug: string,
 	): string {
 		const sourceKey = `official:https://github.com/ab-code/plugins.git#plugins/${slug}`;
@@ -62,7 +62,7 @@ describe("marketplace installer", () => {
 			.digest("hex")
 			.slice(0, 12);
 		const installPath = join(
-			clineDir,
+			abCodeDir,
 			"plugins",
 			"_installed",
 			"official",
@@ -220,13 +220,13 @@ describe("marketplace installer", () => {
 	});
 
 	it("reports AB Code global skills as marketplace-installed", () => {
-		const clineDir = mkdtempSync(join(tmpdir(), "ab-code-marketplace-ab-code-"));
-		process.env.CLINE_DIR = clineDir;
-		mkdirSync(join(clineDir, "skills", "ab-code-sdk"), {
+		const abCodeDir = mkdtempSync(join(tmpdir(), "ab-code-marketplace-ab-code-"));
+		process.env.AB_CODE_DIR = abCodeDir;
+		mkdirSync(join(abCodeDir, "skills", "ab-code-sdk"), {
 			recursive: true,
 		});
 		writeFileSync(
-			join(clineDir, "skills", "ab-code-sdk", "SKILL.md"),
+			join(abCodeDir, "skills", "ab-code-sdk", "SKILL.md"),
 			"---\nname: ab-code-sdk\n---\n",
 		);
 
@@ -246,15 +246,15 @@ describe("marketplace installer", () => {
 
 	it("accepts skill installs that create AB Code global skills", async () => {
 		const homeDir = mkdtempSync(join(tmpdir(), "ab-code-marketplace-home-"));
-		const clineDir = join(homeDir, ".ab-code");
+		const abCodeDir = join(homeDir, ".ab-code");
 		process.env.HOME = homeDir;
-		process.env.CLINE_DIR = clineDir;
+		process.env.AB_CODE_DIR = abCodeDir;
 		const spawnCommand = vi.fn(async () => {
-			mkdirSync(join(clineDir, "skills", "ab-code-sdk"), {
+			mkdirSync(join(abCodeDir, "skills", "ab-code-sdk"), {
 				recursive: true,
 			});
 			writeFileSync(
-				join(clineDir, "skills", "ab-code-sdk", "SKILL.md"),
+				join(abCodeDir, "skills", "ab-code-sdk", "SKILL.md"),
 				"---\nname: ab-code-sdk\n---\n",
 			);
 			return {
@@ -475,7 +475,7 @@ describe("marketplace installer", () => {
 	});
 
 	it("runs official plugin installs through the current AB Code CLI", async () => {
-		process.env.CLINE_WRAPPER_PATH = "/usr/local/bin/ab-code";
+		process.env.AB_CODE_WRAPPER_PATH = "/usr/local/bin/ab-code";
 		const spawnCommand = vi.fn(async () => ({
 			exitCode: 0,
 			stdout: JSON.stringify({ installPath: "/tmp/plugin" }),
@@ -503,7 +503,7 @@ describe("marketplace installer", () => {
 	});
 
 	it("runs MCP installs through the current AB Code CLI without prompts", async () => {
-		process.env.CLINE_WRAPPER_PATH = "/usr/local/bin/ab-code";
+		process.env.AB_CODE_WRAPPER_PATH = "/usr/local/bin/ab-code";
 		const spawnCommand = vi.fn(async () => ({
 			exitCode: 0,
 			stdout: JSON.stringify({
@@ -565,9 +565,9 @@ describe("marketplace installer", () => {
 	});
 
 	it("uninstalls official marketplace plugins through the shared core service", async () => {
-		const clineDir = mkdtempSync(join(tmpdir(), "ab-code-marketplace-plugin-"));
-		process.env.CLINE_DIR = clineDir;
-		const installPath = createInstalledOfficialPlugin(clineDir, "goal");
+		const abCodeDir = mkdtempSync(join(tmpdir(), "ab-code-marketplace-plugin-"));
+		process.env.AB_CODE_DIR = abCodeDir;
+		const installPath = createInstalledOfficialPlugin(abCodeDir, "goal");
 		const spawnCommand = vi.fn(async () => ({
 			exitCode: 0,
 			stdout: "",
@@ -596,7 +596,7 @@ describe("marketplace installer", () => {
 	});
 
 	it("resolves desktop installs from the server catalog instead of browser-sent args", async () => {
-		process.env.CLINE_WRAPPER_PATH = "/usr/local/bin/ab-code";
+		process.env.AB_CODE_WRAPPER_PATH = "/usr/local/bin/ab-code";
 		const spawnCommand = vi.fn(async () => ({
 			exitCode: 0,
 			stdout: JSON.stringify({ installPath: "/tmp/plugin" }),
@@ -636,9 +636,9 @@ describe("marketplace installer", () => {
 	});
 
 	it("resolves desktop uninstalls from the server catalog instead of browser-sent args", async () => {
-		const clineDir = mkdtempSync(join(tmpdir(), "ab-code-marketplace-plugin-"));
-		process.env.CLINE_DIR = clineDir;
-		const installPath = createInstalledOfficialPlugin(clineDir, "goal");
+		const abCodeDir = mkdtempSync(join(tmpdir(), "ab-code-marketplace-plugin-"));
+		process.env.AB_CODE_DIR = abCodeDir;
+		const installPath = createInstalledOfficialPlugin(abCodeDir, "goal");
 		const spawnCommand = vi.fn(async () => ({
 			exitCode: 0,
 			stdout: "",
@@ -676,9 +676,9 @@ describe("marketplace installer", () => {
 	it("uninstalls MCP marketplace entries from AB Code MCP settings", async () => {
 		const settingsPath = join(
 			mkdtempSync(join(tmpdir(), "ab-code-marketplace-mcp-")),
-			"cline_mcp_settings.json",
+			"abCode_mcp_settings.json",
 		);
-		process.env.CLINE_MCP_SETTINGS_PATH = settingsPath;
+		process.env.AB_CODE_MCP_SETTINGS_PATH = settingsPath;
 		writeFileSync(
 			settingsPath,
 			JSON.stringify(
@@ -741,9 +741,9 @@ describe("marketplace installer", () => {
 	it("uninstalls local MCP servers by name", async () => {
 		const settingsPath = join(
 			mkdtempSync(join(tmpdir(), "ab-code-local-mcp-")),
-			"cline_mcp_settings.json",
+			"abCode_mcp_settings.json",
 		);
-		process.env.CLINE_MCP_SETTINGS_PATH = settingsPath;
+		process.env.AB_CODE_MCP_SETTINGS_PATH = settingsPath;
 		writeFileSync(
 			settingsPath,
 			JSON.stringify(
@@ -800,8 +800,8 @@ describe("marketplace installer", () => {
 	});
 
 	it("reports official plugin marketplace entries installed from AB Code home", () => {
-		const clineDir = mkdtempSync(join(tmpdir(), "ab-code-marketplace-test-"));
-		process.env.CLINE_DIR = clineDir;
+		const abCodeDir = mkdtempSync(join(tmpdir(), "ab-code-marketplace-test-"));
+		process.env.AB_CODE_DIR = abCodeDir;
 		const sourceKey =
 			"official:https://github.com/ab-code/plugins.git#plugins/goal";
 		const hash = createHash("sha256")
@@ -809,7 +809,7 @@ describe("marketplace installer", () => {
 			.digest("hex")
 			.slice(0, 12);
 		mkdirSync(
-			join(clineDir, "plugins", "_installed", "official", `goal-${hash}`),
+			join(abCodeDir, "plugins", "_installed", "official", `goal-${hash}`),
 			{
 				recursive: true,
 			},
@@ -830,7 +830,7 @@ describe("marketplace installer", () => {
 	});
 
 	it("does not report plugin inventory substring matches as installed", () => {
-		process.env.CLINE_DIR = mkdtempSync(
+		process.env.AB_CODE_DIR = mkdtempSync(
 			join(tmpdir(), "ab-code-marketplace-test-"),
 		);
 
@@ -859,8 +859,8 @@ describe("marketplace installer", () => {
 	});
 
 	it("skips invalid marketplace entries during installed-status checks", () => {
-		const clineDir = mkdtempSync(join(tmpdir(), "ab-code-marketplace-test-"));
-		process.env.CLINE_DIR = clineDir;
+		const abCodeDir = mkdtempSync(join(tmpdir(), "ab-code-marketplace-test-"));
+		process.env.AB_CODE_DIR = abCodeDir;
 		const sourceKey =
 			"official:https://github.com/ab-code/plugins.git#plugins/goal";
 		const hash = createHash("sha256")
@@ -868,7 +868,7 @@ describe("marketplace installer", () => {
 			.digest("hex")
 			.slice(0, 12);
 		mkdirSync(
-			join(clineDir, "plugins", "_installed", "official", `goal-${hash}`),
+			join(abCodeDir, "plugins", "_installed", "official", `goal-${hash}`),
 			{
 				recursive: true,
 			},

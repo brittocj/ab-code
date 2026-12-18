@@ -1,5 +1,5 @@
 import { COMMAND_OUTPUT_STRING, COMMAND_REQ_APP_STRING } from "@shared/combineCommandSequences"
-import { ClineMessage } from "@shared/ExtensionMessage"
+import { AbCodeMessage } from "@shared/ExtensionMessage"
 import { StringRequest } from "@shared/proto/ab-code/common"
 import { memo, useEffect, useRef } from "react"
 import { Button } from "@/components/ui/button"
@@ -128,7 +128,7 @@ export const CommandOutputRow = memo(
 		setIsOutputFullyExpanded,
 		onOutputChange,
 	}: {
-		message: ClineMessage
+		message: AbCodeMessage
 		isCommandExecuting?: boolean
 		isCommandPending?: boolean
 		isCommandCompleted?: boolean

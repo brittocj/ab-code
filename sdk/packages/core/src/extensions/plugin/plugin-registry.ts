@@ -39,7 +39,7 @@ export const DEFAULT_PLUGIN_TOOL_TIMEOUT_MS = 60_000;
 /** Consecutive call failures after which a plugin is turned off. */
 export const DEFAULT_PLUGIN_FAILURE_THRESHOLD = 5;
 
-const PLUGIN_IMPORT_TIMEOUT_ENV = "CLINE_PLUGIN_IMPORT_TIMEOUT_MS";
+const PLUGIN_IMPORT_TIMEOUT_ENV = "AB_CODE_PLUGIN_IMPORT_TIMEOUT_MS";
 
 export type PluginHookErrorMode = "ignore" | "throw";
 
@@ -798,9 +798,9 @@ export class PluginRegistry {
 			: undefined;
 		instance.emitEvent = emitEvent;
 		const originalSetup = extension.setup;
-		const wrapped: AgentExtension & { __clinePluginPath?: string } = {
+		const wrapped: AgentExtension & { __abCodePluginPath?: string } = {
 			...extension,
-			__clinePluginPath: entry.pluginPath,
+			__abCodePluginPath: entry.pluginPath,
 			hooks: this.wrapHooks(entry, instance, extension.hooks, input, timeouts),
 			setup: originalSetup
 				? async (api, ctx) => {

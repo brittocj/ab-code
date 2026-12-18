@@ -2,14 +2,14 @@ import { fireEvent, render, screen } from "@testing-library/react"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import EntitlementError from "./EntitlementError"
 
-const mockAuth: { clineUser: { appBaseUrl?: string } | null } = {
-	clineUser: null,
+const mockAuth: { abCodeUser: { appBaseUrl?: string } | null } = {
+	abCodeUser: null,
 }
 
 const mockCapabilities = { canPurchase: true }
 
-vi.mock("@/context/ClineAuthContext", () => ({
-	useClineAuth: () => mockAuth,
+vi.mock("@/context/AbCodeAuthContext", () => ({
+	useAbCodeAuth: () => mockAuth,
 }))
 
 const navigateToSettings = vi.hoisted(() => vi.fn())
@@ -17,30 +17,30 @@ vi.mock("@/context/ExtensionStateContext", () => ({
 	useExtensionState: () => ({ navigateToSettings }),
 }))
 
-vi.mock("@/hooks/useClineProviderCapabilities", () => ({
-	useClineProviderCapabilities: () => mockCapabilities,
+vi.mock("@/hooks/useAbCodeProviderCapabilities", () => ({
+	useAbCodeProviderCapabilities: () => mockCapabilities,
 }))
 
-const getSubscribeHref = () => screen.getByRole("link", { name: /get clinepass/i }).getAttribute("href")
-const querySubscribeLink = () => screen.queryByRole("link", { name: /get clinepass/i })
+const getSubscribeHref = () => screen.getByRole("link", { name: /get abCodepass/i }).getAttribute("href")
+const querySubscribeLink = () => screen.queryByRole("link", { name: /get abCodepass/i })
 
 describe("EntitlementError", () => {
 	beforeEach(() => {
 		vi.clearAllMocks()
-		mockAuth.clineUser = null
+		mockAuth.abCodeUser = null
 		mockCapabilities.canPurchase = true
 	})
 
 	it("offers no subscription once purchases stop", () => {
 		mockCapabilities.canPurchase = false
-		mockAuth.clineUser = { appBaseUrl: "https://app.ab-code.bot" }
-		const detail = "No access to ClinePass subscription models yet. Subscribe to ClinePass: https://app.ab-code.bot/x"
+		mockAuth.abCodeUser = { appBaseUrl: "https://app.ab-code.bot" }
+		const detail = "No access to AbCodePass subscription models yet. Subscribe to AbCodePass: https://app.ab-code.bot/x"
 		render(<EntitlementError message={detail} />)
 		expect(querySubscribeLink()).toBeNull()
 		expect(screen.queryByText(detail)).toBeNull()
-		expect(screen.queryByText(/subscribe to clinepass/i)).toBeNull()
+		expect(screen.queryByText(/subscribe to abCodepass/i)).toBeNull()
 		expect(
-			screen.getByText("ClinePass is no longer accepting new subscribers. Choose another provider to continue."),
+			screen.getByText("AbCodePass is no longer accepting new subscribers. Choose another provider to continue."),
 		).toBeInTheDocument()
 		fireEvent.click(screen.getByText("Open settings"))
 		expect(navigateToSettings).toHaveBeenCalledWith("api-config")
@@ -49,7 +49,7 @@ describe("EntitlementError", () => {
 
 	it("shows friendly copy with the backend detail as muted support text", () => {
 		render(<EntitlementError message="Error 403: the user is not subscribed to required model plan" />)
-		expect(screen.getByText("This model requires a ClinePass subscription.")).toBeInTheDocument()
+		expect(screen.getByText("This model requires a AbCodePass subscription.")).toBeInTheDocument()
 		expect(screen.getByText("Error 403: the user is not subscribed to required model plan")).toBeInTheDocument()
 		expect(screen.queryByText("Open settings")).not.toBeInTheDocument()
 	})
@@ -58,22 +58,22 @@ describe("EntitlementError", () => {
 		render(<EntitlementError />)
 		expect(querySubscribeLink()).toBeNull()
 
-		mockAuth.clineUser = {}
+		mockAuth.abCodeUser = {}
 		render(<EntitlementError />)
 		expect(querySubscribeLink()).toBeNull()
 
-		mockAuth.clineUser = { appBaseUrl: "not a valid url" }
+		mockAuth.abCodeUser = { appBaseUrl: "not a valid url" }
 		render(<EntitlementError />)
 		expect(querySubscribeLink()).toBeNull()
 	})
 
 	it("builds the subscribe link from the authenticated user's app base URL", () => {
-		mockAuth.clineUser = { appBaseUrl: "https://staging-app.ab-code.bot" }
+		mockAuth.abCodeUser = { appBaseUrl: "https://staging-app.ab-code.bot" }
 		const { unmount } = render(<EntitlementError />)
 		expect(getSubscribeHref()).toBe("https://staging-app.ab-code.bot/dashboard/subscription?personal=true")
 		unmount()
 
-		mockAuth.clineUser = {
+		mockAuth.abCodeUser = {
 			appBaseUrl: "https://proxy.enterprise.com/ab-code/app",
 		}
 		render(<EntitlementError />)

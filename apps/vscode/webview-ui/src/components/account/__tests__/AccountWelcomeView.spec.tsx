@@ -4,14 +4,14 @@ import { useExtensionState } from "@/context/ExtensionStateContext"
 import { AccountWelcomeView } from "../AccountWelcomeView"
 
 vi.mock("@/context/ExtensionStateContext", () => ({ useExtensionState: vi.fn() }))
-vi.mock("@/context/ClineAuthContext", () => ({
-	useClineSignIn: () => ({ isLoginLoading: false, authStatusMessage: null, handleSignIn: vi.fn() }),
+vi.mock("@/context/AbCodeAuthContext", () => ({
+	useAbCodeSignIn: () => ({ isLoginLoading: false, authStatusMessage: null, handleSignIn: vi.fn() }),
 }))
-vi.mock("../ClinePassCard", () => ({ ClinePassWelcomeCallout: () => null }))
+vi.mock("../AbCodePassCard", () => ({ AbCodePassWelcomeCallout: () => null }))
 
 function renderWith(stage?: "paused") {
 	vi.mocked(useExtensionState).mockReturnValue({
-		clineProviderStage: stage && { stage },
+		abCodeProviderStage: stage && { stage },
 		environment: "production",
 	} as never)
 	render(<AccountWelcomeView />)

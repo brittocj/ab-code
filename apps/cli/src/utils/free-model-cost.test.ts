@@ -1,21 +1,21 @@
 import type { AgentEvent } from "@ab-code/core";
-import { setClineClientIdentity } from "@ab-code/shared";
+import { setAbCodeClientIdentity } from "@ab-code/shared";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { registerClineClientIdentity } from "./ab-code-client-identity";
+import { registerAbCodeClientIdentity } from "./ab-code-client-identity";
 import {
-	clearClineFreeModelCostCache,
-	shouldZeroClineFreeModelCost,
+	clearAbCodeFreeModelCostCache,
+	shouldZeroAbCodeFreeModelCost,
 	zeroCliAgentEventCost,
 	zeroCliUsageCost,
 } from "./free-model-cost";
 
 afterEach(() => {
-	clearClineFreeModelCostCache();
-	setClineClientIdentity(undefined);
+	clearAbCodeFreeModelCostCache();
+	setAbCodeClientIdentity(undefined);
 	vi.unstubAllGlobals();
 });
 
-describe("shouldZeroClineFreeModelCost", () => {
+describe("shouldZeroAbCodeFreeModelCost", () => {
 	it("uses the AB Code free model list", async () => {
 		const fetchMock = vi.fn(
 			async (_input: Parameters<typeof fetch>[0], _init?: RequestInit) => {
@@ -30,7 +30,7 @@ describe("shouldZeroClineFreeModelCost", () => {
 		vi.stubGlobal("fetch", fetchMock);
 
 		await expect(
-			shouldZeroClineFreeModelCost({
+			shouldZeroAbCodeFreeModelCost({
 				providerId: "ab-code",
 				modelId: "deepseek/deepseek-v4-flash",
 				baseUrl: "https://ab-code.test/api/v1",
@@ -52,9 +52,9 @@ describe("shouldZeroClineFreeModelCost", () => {
 			},
 		);
 		vi.stubGlobal("fetch", fetchMock);
-		registerClineClientIdentity("ab-code-cli");
+		registerAbCodeClientIdentity("ab-code-cli");
 
-		await shouldZeroClineFreeModelCost({
+		await shouldZeroAbCodeFreeModelCost({
 			providerId: "ab-code",
 			modelId: "deepseek/deepseek-v4-flash",
 			baseUrl: "https://ab-code.test/api/v1",
@@ -79,7 +79,7 @@ describe("shouldZeroClineFreeModelCost", () => {
 		);
 
 		await expect(
-			shouldZeroClineFreeModelCost({
+			shouldZeroAbCodeFreeModelCost({
 				providerId: "ab-code",
 				modelId: "ab-code-free/deepseek-v4-flash",
 				baseUrl: "https://ab-code.test/api/v1",
@@ -87,7 +87,7 @@ describe("shouldZeroClineFreeModelCost", () => {
 		).resolves.toBe(true);
 
 		await expect(
-			shouldZeroClineFreeModelCost({
+			shouldZeroAbCodeFreeModelCost({
 				providerId: "ab-code-pass",
 				modelId: "deepseek-v4-flash",
 				baseUrl: "https://ab-code.test/api/v1",
@@ -100,7 +100,7 @@ describe("shouldZeroClineFreeModelCost", () => {
 		vi.stubGlobal("fetch", fetchMock);
 
 		await expect(
-			shouldZeroClineFreeModelCost({
+			shouldZeroAbCodeFreeModelCost({
 				providerId: "openrouter",
 				modelId: "deepseek/deepseek-v4-flash",
 				baseUrl: "https://ab-code.test/api/v1",
@@ -123,7 +123,7 @@ describe("shouldZeroClineFreeModelCost", () => {
 		);
 
 		await expect(
-			shouldZeroClineFreeModelCost({
+			shouldZeroAbCodeFreeModelCost({
 				providerId: "ab-code-pass",
 				modelId: "deepseek/deepseek-v4-flash",
 				baseUrl: "https://ab-code.test/api/v1",
@@ -132,7 +132,7 @@ describe("shouldZeroClineFreeModelCost", () => {
 
 		// subscription (ab-code-pass/...) models are not in the free bucket
 		await expect(
-			shouldZeroClineFreeModelCost({
+			shouldZeroAbCodeFreeModelCost({
 				providerId: "ab-code-pass",
 				modelId: "ab-code-pass/glm-5.1",
 				baseUrl: "https://ab-code.test/api/v1",
@@ -154,7 +154,7 @@ describe("shouldZeroClineFreeModelCost", () => {
 		);
 
 		await expect(
-			shouldZeroClineFreeModelCost({
+			shouldZeroAbCodeFreeModelCost({
 				providerId: "ab-code",
 				modelId: "acme/deepseek-v4-flash",
 				baseUrl: "https://ab-code.test/api/v1",
@@ -177,14 +177,14 @@ describe("shouldZeroClineFreeModelCost", () => {
 		vi.stubGlobal("fetch", fetchMock);
 
 		await expect(
-			shouldZeroClineFreeModelCost({
+			shouldZeroAbCodeFreeModelCost({
 				providerId: "ab-code",
 				modelId: "deepseek/deepseek-v4-flash",
 				baseUrl: "https://ab-code.test/api/v1",
 			}),
 		).resolves.toBe(false);
 		await expect(
-			shouldZeroClineFreeModelCost({
+			shouldZeroAbCodeFreeModelCost({
 				providerId: "ab-code",
 				modelId: "deepseek/deepseek-v4-flash",
 				baseUrl: "https://ab-code.test/api/v1",

@@ -9,15 +9,15 @@ import {
 	type ProviderSettingsManager,
 	saveProviderOAuthCredentials,
 } from "@ab-code/core";
-import { clineProviderStageTitle } from "@ab-code/shared";
+import { abCodeProviderStageTitle } from "@ab-code/shared";
 import { Command } from "commander";
 import React from "react";
 import { disableOpenTuiGraphicsProbe } from "../tui/opentui-env";
 import {
 	CHOOSE_ANOTHER_PROVIDER,
-	clineProviderRemovedMessage,
-	getClineProviderStage,
-	isClineProviderRemoved,
+	abCodeProviderRemovedMessage,
+	getAbCodeProviderStage,
+	isAbCodeProviderRemoved,
 } from "../utils/ab-code-provider-stage";
 import open from "../utils/open";
 import {
@@ -406,11 +406,11 @@ export async function runAuthCommand(input: AuthCommandInput): Promise<number> {
 		// Quick setup makes the provider active, which a retired AB Code provider
 		// cannot be. Signing in (`ab-code auth ab-code`) still works.
 		if (
-			isClineProviderRemoved(
+			isAbCodeProviderRemoved(
 				normalizeAuthProviderId(input.explicitProvider ?? ""),
 			)
 		) {
-			input.io.writeErr(clineProviderRemovedMessage());
+			input.io.writeErr(abCodeProviderRemovedMessage());
 			return 1;
 		}
 		if (!input.explicitProvider?.trim()) {
@@ -453,7 +453,7 @@ export async function runAuthProviderCommand(
 	}
 	// A retired AB Code provider can sign in (for remote config) but must not
 	// become the active provider.
-	const removed = isClineProviderRemoved(providerId);
+	const removed = isAbCodeProviderRemoved(providerId);
 	try {
 		const settings = await loginAndSaveProviderOAuthCredentials(
 			providerSettingsManager,
@@ -469,7 +469,7 @@ export async function runAuthProviderCommand(
 		);
 		if (removed) {
 			io.writeln(
-				`${clineProviderStageTitle("removed", getClineProviderStage())}, so ${providerId} was not made your active provider. ${CHOOSE_ANOTHER_PROVIDER}.`,
+				`${abCodeProviderStageTitle("removed", getAbCodeProviderStage())}, so ${providerId} was not made your active provider. ${CHOOSE_ANOTHER_PROVIDER}.`,
 			);
 		}
 		return 0;

@@ -30,19 +30,19 @@ function createSession(): LiveSession {
 }
 
 beforeEach(() => {
-	previousSessionDataDir = process.env.CLINE_SESSION_DATA_DIR;
+	previousSessionDataDir = process.env.AB_CODE_SESSION_DATA_DIR;
 	testSessionDataDir = join(
 		tmpdir(),
 		`ab-code-desktop-attachment-lifecycle-${Date.now()}-${Math.random().toString(36).slice(2)}`,
 	);
-	process.env.CLINE_SESSION_DATA_DIR = testSessionDataDir;
+	process.env.AB_CODE_SESSION_DATA_DIR = testSessionDataDir;
 });
 
 afterEach(() => {
 	if (previousSessionDataDir === undefined) {
-		delete process.env.CLINE_SESSION_DATA_DIR;
+		delete process.env.AB_CODE_SESSION_DATA_DIR;
 	} else {
-		process.env.CLINE_SESSION_DATA_DIR = previousSessionDataDir;
+		process.env.AB_CODE_SESSION_DATA_DIR = previousSessionDataDir;
 	}
 	rmSync(testSessionDataDir, { recursive: true, force: true });
 });

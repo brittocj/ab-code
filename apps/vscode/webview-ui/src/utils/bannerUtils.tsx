@@ -1,4 +1,4 @@
-import type { BannerAction, BannerCardData } from "@shared/cline/banner";
+import type { BannerAction, BannerCardData } from "@shared/abCode/banner";
 import { DynamicIcon } from "lucide-react/dynamic";
 import type React from "react";
 import type { BannerData } from "@/components/common/BannerCarousel";

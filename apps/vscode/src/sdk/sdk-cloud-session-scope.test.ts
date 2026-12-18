@@ -116,7 +116,7 @@ function fixture(waitPoint: WaitPoint, organizationId?: string) {
 	const options = {
 		cloudSessions: service,
 		stateManager: {
-			getApiConfiguration: () => ({ actModeApiProvider: "ab-code", actModeClineModelId: "fixture-model" }),
+			getApiConfiguration: () => ({ actModeApiProvider: "ab-code", actModeAbCodeModelId: "fixture-model" }),
 			getGlobalSettingsKey: () => "act",
 			getGlobalStateKey: (key: string) => (key === "cloudSessionStatuses" ? {} : undefined),
 			setGlobalState: vi.fn(),

@@ -1,16 +1,16 @@
 import type { EmptyRequest } from "@shared/proto/ab-code/common"
-import { ClineRecommendedModel, ClineRecommendedModelsResponse } from "@shared/proto/ab-code/models"
+import { AbCodeRecommendedModel, AbCodeRecommendedModelsResponse } from "@shared/proto/ab-code/models"
 import type { Controller } from "../index"
-import { refreshClineRecommendedModels } from "./refreshAbCodeRecommendedModels"
+import { refreshAbCodeRecommendedModels } from "./refreshAbCodeRecommendedModels"
 
-export async function refreshClineRecommendedModelsRpc(
+export async function refreshAbCodeRecommendedModelsRpc(
 	_controller: Controller,
 	_request: EmptyRequest,
-): Promise<ClineRecommendedModelsResponse> {
-	const models = await refreshClineRecommendedModels()
-	return ClineRecommendedModelsResponse.create({
+): Promise<AbCodeRecommendedModelsResponse> {
+	const models = await refreshAbCodeRecommendedModels()
+	return AbCodeRecommendedModelsResponse.create({
 		recommended: models.recommended.map((model) =>
-			ClineRecommendedModel.create({
+			AbCodeRecommendedModel.create({
 				id: model.id,
 				name: model.name,
 				description: model.description,
@@ -18,23 +18,23 @@ export async function refreshClineRecommendedModelsRpc(
 			}),
 		),
 		free: models.free.map((model) =>
-			ClineRecommendedModel.create({
+			AbCodeRecommendedModel.create({
 				id: model.id,
 				name: model.name,
 				description: model.description,
 				tags: model.tags,
 			}),
 		),
-		clinePass: (models.clinePass ?? []).map((model) =>
-			ClineRecommendedModel.create({
+		abCodePass: (models.abCodePass ?? []).map((model) =>
+			AbCodeRecommendedModel.create({
 				id: model.id,
 				name: model.name,
 				description: model.description,
 				tags: model.tags,
 			}),
 		),
-		clineCloud: (models.clineCloud ?? []).map((model) =>
-			ClineRecommendedModel.create({
+		abCodeCloud: (models.abCodeCloud ?? []).map((model) =>
+			AbCodeRecommendedModel.create({
 				id: model.id,
 				name: model.name,
 				description: model.description,

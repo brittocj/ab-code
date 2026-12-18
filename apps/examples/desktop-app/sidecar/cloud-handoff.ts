@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { buildCloudHandoffDashboardUrl, type ClineCore } from "@ab-code/core";
+import { buildCloudHandoffDashboardUrl, type AbCodeCore } from "@ab-code/core";
 import {
 	type CloudCreationOptions,
 	type CloudHubScope,
@@ -12,7 +12,7 @@ import type { MessageWithMetadata } from "@ab-code/llms";
 import {
 	type AgentMode,
 	createMediaBudgetState,
-	getClineEnvironmentConfig,
+	getAbCodeEnvironmentConfig,
 	validateAndReserveImageMedia,
 } from "@ab-code/shared";
 import {
@@ -78,7 +78,7 @@ function assertCloudHandoffAvailable(): void {
 
 async function assertHandoffIdle(
 	ctx: SidecarContext,
-	manager: ClineCore,
+	manager: AbCodeCore,
 	sessionId: string,
 ): Promise<void> {
 	if (hasActiveSessionSend(ctx, sessionId))
@@ -345,7 +345,7 @@ async function handleHandoffOnce(
 				? {
 						sessionId,
 						dashboardUrl: buildCloudHandoffDashboardUrl(
-							getClineEnvironmentConfig().appBaseUrl,
+							getAbCodeEnvironmentConfig().appBaseUrl,
 							sessionId,
 						),
 					}
@@ -439,7 +439,7 @@ async function handleHandoffOnce(
 	}
 	assertHandoffAccount(ctx, cloud, scope);
 	const dashboardUrl = buildCloudHandoffDashboardUrl(
-		getClineEnvironmentConfig().appBaseUrl,
+		getAbCodeEnvironmentConfig().appBaseUrl,
 		sessionId,
 	);
 	const result = {

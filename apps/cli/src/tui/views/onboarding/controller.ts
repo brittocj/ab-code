@@ -9,16 +9,16 @@ import {
 	resolveProviderConfig,
 	saveLocalProviderSettings,
 } from "@ab-code/core";
-import { isClineProvider } from "@ab-code/shared";
+import { isAbCodeProvider } from "@ab-code/shared";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
 	getCliSubscriptionUrl,
 	getIndividualPlanFeatures,
 } from "../../../utils/ab-code-pass-errors";
 import {
-	clineProviderCapabilities,
-	getClineProviderStage,
-	isClineProviderRemoved,
+	abCodeProviderCapabilities,
+	getAbCodeProviderStage,
+	isAbCodeProviderRemoved,
 } from "../../../utils/ab-code-provider-stage";
 import { isChatProviderModel } from "../../../utils/chat-models";
 import {
@@ -37,8 +37,8 @@ import {
 } from "../../ab-code-account";
 import {
 	buildFeaturedModelEntries,
-	type ClineModelPickerEntry,
-	useClineRecommendedModels,
+	type AbCodeModelPickerEntry,
+	useAbCodeRecommendedModels,
 } from "../../components/model-selector/ab-code-model-picker";
 import {
 	type SearchableItem,
@@ -63,8 +63,8 @@ import {
 import { FIELD_ORDER } from "./fields";
 import { useOnboardingKeyboard } from "./keyboard";
 import {
-	CLINE_PASS_SUBSCRIPTION_OPTIONS,
-	type ClinePassSubscriptionStatus,
+	AB_CODE_PASS_SUBSCRIPTION_OPTIONS,
+	type AbCodePassSubscriptionStatus,
 	canContinueLocalCliSetup,
 	DEFAULT_THINKING_LEVEL_INDEX,
 	getMainMenuOptions,
@@ -74,7 +74,7 @@ import {
 	type ProviderEntry,
 	type ReasoningEffort,
 	resolveProviderSetupRoute,
-	shouldUseFeaturedClineModelPicker,
+	shouldUseFeaturedAbCodeModelPicker,
 	type ThinkingLevel,
 	toModelEntriesFromKnownModels,
 	toModelEntry,
@@ -96,14 +96,14 @@ export function useOnboardingController(props: OnboardingControllerProps) {
 		() => props.providerSettingsManager ?? new ProviderSettingsManager(),
 		[props.providerSettingsManager],
 	);
-	const clineProviderStage = useMemo(() => getClineProviderStage(), []);
+	const abCodeProviderStage = useMemo(() => getAbCodeProviderStage(), []);
 	const menuOptions = useMemo(
 		() =>
 			getMainMenuOptions({
-				isClinePassEnabled: true,
-				clineProviderStage,
+				isAbCodePassEnabled: true,
+				abCodeProviderStage,
 			}),
-		[clineProviderStage],
+		[abCodeProviderStage],
 	);
 	const [step, setStep] = useState<OnboardingStep>("menu");
 	const [menuSelected, setMenuSelected] = useState(0);
@@ -159,8 +159,8 @@ export function useOnboardingController(props: OnboardingControllerProps) {
 				// Still selectable in Settings; not offered as a provider here.
 				.filter(
 					(p) =>
-						clineProviderCapabilities(clineProviderStage).canSignUp ||
-						!isClineProvider(p.id),
+						abCodeProviderCapabilities(abCodeProviderStage).canSignUp ||
+						!isAbCodeProvider(p.id),
 				)
 				.map((p) => ({
 					key: p.id,
@@ -175,7 +175,7 @@ export function useOnboardingController(props: OnboardingControllerProps) {
 					rightLabel: p.hasAuth ? "\u25cf" : undefined,
 					rightLabelColor: theme.accents.success,
 				})),
-		[providers, clineProviderStage, theme.accents.success],
+		[providers, abCodeProviderStage, theme.accents.success],
 	);
 
 	const providerList = useSearchableList(providerItems);
@@ -186,19 +186,19 @@ export function useOnboardingController(props: OnboardingControllerProps) {
 	const [modelsDefaultId, setModelsDefaultId] = useState("");
 	const [customModelId, setCustomModelId] = useState("");
 	const [customModelError, setCustomModelError] = useState("");
-	const [clinePassSubscriptionStatus, setClinePassSubscriptionStatus] =
-		useState<ClinePassSubscriptionStatus>("loading");
-	const [clinePassSubscriptionError, setClinePassSubscriptionError] =
+	const [abCodePassSubscriptionStatus, setAbCodePassSubscriptionStatus] =
+		useState<AbCodePassSubscriptionStatus>("loading");
+	const [abCodePassSubscriptionError, setAbCodePassSubscriptionError] =
 		useState("");
-	const [clinePassCurrentPlanName, setClinePassCurrentPlanName] = useState("");
-	const [clinePassPlanFeatures, setClinePassPlanFeatures] = useState<string[]>(
+	const [abCodePassCurrentPlanName, setAbCodePassCurrentPlanName] = useState("");
+	const [abCodePassPlanFeatures, setAbCodePassPlanFeatures] = useState<string[]>(
 		[],
 	);
-	const [clinePassSubscriptionSelected, setClinePassSubscriptionSelected] =
+	const [abCodePassSubscriptionSelected, setAbCodePassSubscriptionSelected] =
 		useState(0);
-	const [clinePassSubscriptionOpenStatus, setClinePassSubscriptionOpenStatus] =
+	const [abCodePassSubscriptionOpenStatus, setAbCodePassSubscriptionOpenStatus] =
 		useState("");
-	const clinePassSubscriptionUrl = useMemo(() => getCliSubscriptionUrl(), []);
+	const abCodePassSubscriptionUrl = useMemo(() => getCliSubscriptionUrl(), []);
 
 	const modelItems: SearchableItem[] = useMemo(
 		() =>
@@ -232,24 +232,24 @@ export function useOnboardingController(props: OnboardingControllerProps) {
 
 	const modelList = useSearchableList(modelItems, createCustomModelItem);
 
-	// AB Code featured model picker (ClinePass gets Subscribed/Free sections)
-	const recommended = useClineRecommendedModels();
-	const clineEntries: ClineModelPickerEntry[] = useMemo(
+	// AB Code featured model picker (AbCodePass gets Subscribed/Free sections)
+	const recommended = useAbCodeRecommendedModels();
+	const abCodeEntries: AbCodeModelPickerEntry[] = useMemo(
 		() =>
 			recommended.data
 				? buildFeaturedModelEntries(activeProviderId, recommended.data)
 				: [],
 		[recommended.data, activeProviderId],
 	);
-	const [clineModelSelected, setClineModelSelected] = useState(0);
-	const [clineModelReasoningIds, setClineModelReasoningIds] = useState<
+	const [abCodeModelSelected, setAbCodeModelSelected] = useState(0);
+	const [abCodeModelReasoningIds, setAbCodeModelReasoningIds] = useState<
 		Set<string>
 	>(new Set());
 
 	useEffect(() => {
 		// The featured picker serves both ab-code and ab-code-pass, so pool
 		// reasoning support from both catalogs. Display names need no catalog
-		// here: fetchClineRecommendedModels resolves them.
+		// here: fetchAbCodeRecommendedModels resolves them.
 		void Promise.allSettled(
 			["ab-code", "ab-code-pass"].map((providerId) =>
 				getLocalProviderModels(providerId),
@@ -262,7 +262,7 @@ export function useOnboardingController(props: OnboardingControllerProps) {
 					if (m.supportsReasoning) ids.add(m.id);
 				}
 			}
-			setClineModelReasoningIds(ids);
+			setAbCodeModelReasoningIds(ids);
 		});
 	}, []);
 
@@ -319,11 +319,11 @@ export function useOnboardingController(props: OnboardingControllerProps) {
 		[providerSettingsManager],
 	);
 
-	const refreshClinePassSubscriptionStatus = useCallback(() => {
-		setClinePassSubscriptionStatus("loading");
-		setClinePassSubscriptionError("");
-		setClinePassCurrentPlanName("");
-		setClinePassSubscriptionOpenStatus("");
+	const refreshAbCodePassSubscriptionStatus = useCallback(() => {
+		setAbCodePassSubscriptionStatus("loading");
+		setAbCodePassSubscriptionError("");
+		setAbCodePassCurrentPlanName("");
+		setAbCodePassSubscriptionOpenStatus("");
 
 		loadCurrentUserPlanFromProviderSettings({ providerSettingsManager })
 			.then(
@@ -345,7 +345,7 @@ export function useOnboardingController(props: OnboardingControllerProps) {
 			)
 			.then(({ currentPlanResult, availablePlansResult }) => {
 				if (availablePlansResult.status === "fulfilled") {
-					setClinePassPlanFeatures(
+					setAbCodePassPlanFeatures(
 						getIndividualPlanFeatures(availablePlansResult.value),
 					);
 				}
@@ -355,22 +355,22 @@ export function useOnboardingController(props: OnboardingControllerProps) {
 					const message =
 						error instanceof Error ? error.message : String(error);
 					if (message.trim().toLowerCase() === "no plan found for user") {
-						setClinePassSubscriptionStatus("unsubscribed");
+						setAbCodePassSubscriptionStatus("unsubscribed");
 						return;
 					}
-					setClinePassSubscriptionError(message);
-					setClinePassSubscriptionStatus("error");
+					setAbCodePassSubscriptionError(message);
+					setAbCodePassSubscriptionStatus("error");
 					return;
 				}
 
 				const plan = currentPlanResult.value?.plan;
 				if (plan) {
-					setClinePassCurrentPlanName(
-						plan.displayName || plan.name || plan.id || "ClinePass",
+					setAbCodePassCurrentPlanName(
+						plan.displayName || plan.name || plan.id || "AbCodePass",
 					);
-					setClinePassSubscriptionStatus("subscribed");
+					setAbCodePassSubscriptionStatus("subscribed");
 				} else {
-					setClinePassSubscriptionStatus("unsubscribed");
+					setAbCodePassSubscriptionStatus("unsubscribed");
 				}
 			});
 	}, [providerSettingsManager]);
@@ -381,9 +381,9 @@ export function useOnboardingController(props: OnboardingControllerProps) {
 			const provider = providers.find((p) => p.id === providerId);
 			setActiveProviderName(provider?.name ?? providerId);
 			setModelsDefaultId(provider?.defaultModelId ?? "");
-			if (shouldUseFeaturedClineModelPicker(providerId)) {
-				setClineModelSelected(0);
-				setStep("cline_model");
+			if (shouldUseFeaturedAbCodeModelPicker(providerId)) {
+				setAbCodeModelSelected(0);
+				setStep("abCode_model");
 			} else if (providerId === "openai-compatible") {
 				const existing =
 					providerSettingsManager.getProviderSettings(providerId);
@@ -398,19 +398,19 @@ export function useOnboardingController(props: OnboardingControllerProps) {
 		[providers, loadModelsForProvider, providerSettingsManager],
 	);
 
-	const transitionToClinePassSubscription = useCallback(() => {
+	const transitionToAbCodePassSubscription = useCallback(() => {
 		setActiveProviderId("ab-code-pass");
 		const provider = providers.find((p) => p.id === "ab-code-pass");
-		setActiveProviderName(provider?.name ?? "ClinePass");
+		setActiveProviderName(provider?.name ?? "AbCodePass");
 		setModelsDefaultId(provider?.defaultModelId ?? "");
-		setClinePassSubscriptionSelected(0);
-		setStep("cline_pass_subscription");
-		refreshClinePassSubscriptionStatus();
-	}, [providers, refreshClinePassSubscriptionStatus]);
+		setAbCodePassSubscriptionSelected(0);
+		setStep("abCode_pass_subscription");
+		refreshAbCodePassSubscriptionStatus();
+	}, [providers, refreshAbCodePassSubscriptionStatus]);
 
 	const handleAuthComplete = useCallback(
 		(providerId: OnboardingOAuthProviderId) => {
-			if (isClineProviderRemoved(providerId)) {
+			if (isAbCodeProviderRemoved(providerId)) {
 				// Signed in, but the provider itself is retired: pick another one.
 				setMenuNote(
 					"Signed in to AB Code. Choose another provider to continue.",
@@ -420,12 +420,12 @@ export function useOnboardingController(props: OnboardingControllerProps) {
 				return;
 			}
 			if (providerId === "ab-code-pass") {
-				transitionToClinePassSubscription();
+				transitionToAbCodePassSubscription();
 				return;
 			}
 			transitionToModelPicker(providerId);
 		},
-		[transitionToClinePassSubscription, transitionToModelPicker],
+		[transitionToAbCodePassSubscription, transitionToModelPicker],
 	);
 
 	const resetAuth = useCallback(() => {
@@ -462,7 +462,7 @@ export function useOnboardingController(props: OnboardingControllerProps) {
 
 	const startOAuthFlow = useCallback(
 		(providerId: OnboardingOAuthProviderId) => {
-			if (isClineProvider(providerId)) {
+			if (isAbCodeProvider(providerId)) {
 				startDeviceCodeFlow(providerId);
 				return;
 			}
@@ -491,33 +491,33 @@ export function useOnboardingController(props: OnboardingControllerProps) {
 		],
 	);
 
-	const continueFromClinePassSubscription = useCallback(() => {
+	const continueFromAbCodePassSubscription = useCallback(() => {
 		transitionToModelPicker("ab-code-pass");
 	}, [transitionToModelPicker]);
 
-	const openClinePassSubscriptionPage = useCallback(() => {
-		setClinePassSubscriptionOpenStatus("Opening subscription page...");
-		void open(clinePassSubscriptionUrl, { wait: false })
+	const openAbCodePassSubscriptionPage = useCallback(() => {
+		setAbCodePassSubscriptionOpenStatus("Opening subscription page...");
+		void open(abCodePassSubscriptionUrl, { wait: false })
 			.then(() => {
-				setClinePassSubscriptionOpenStatus(
+				setAbCodePassSubscriptionOpenStatus(
 					"Opened subscription page in your browser.",
 				);
 			})
 			.catch(() => {
-				setClinePassSubscriptionOpenStatus(
-					`Could not open browser automatically. Open ${clinePassSubscriptionUrl}`,
+				setAbCodePassSubscriptionOpenStatus(
+					`Could not open browser automatically. Open ${abCodePassSubscriptionUrl}`,
 				);
 			});
-	}, [clinePassSubscriptionUrl]);
+	}, [abCodePassSubscriptionUrl]);
 
 	useEffect(() => {
 		if (
-			step === "cline_pass_subscription" &&
-			clinePassSubscriptionStatus === "subscribed"
+			step === "abCode_pass_subscription" &&
+			abCodePassSubscriptionStatus === "subscribed"
 		) {
 			transitionToModelPicker("ab-code-pass");
 		}
-	}, [step, clinePassSubscriptionStatus, transitionToModelPicker]);
+	}, [step, abCodePassSubscriptionStatus, transitionToModelPicker]);
 
 	const refreshLocalCliStatus = useCallback((provider: ProviderLocalCli) => {
 		// Probing spawns the provider's CLI, so a result can land long after the
@@ -746,7 +746,7 @@ export function useOnboardingController(props: OnboardingControllerProps) {
 		completeModelSelection(modelId);
 	}, [customModelId, completeModelSelection]);
 
-	const saveClineModelSelection = useCallback(
+	const saveAbCodeModelSelection = useCallback(
 		(modelId: string, modelName: string) => {
 			const existing =
 				providerSettingsManager.getProviderSettings(activeProviderId);
@@ -758,7 +758,7 @@ export function useOnboardingController(props: OnboardingControllerProps) {
 				{ setLastUsed: true },
 			);
 			setSelectedModelId(modelId);
-			if (clineModelReasoningIds.has(modelId)) {
+			if (abCodeModelReasoningIds.has(modelId)) {
 				setSelectedModelName(modelName);
 				setThinkingSelected(DEFAULT_THINKING_LEVEL_INDEX);
 				setStep("thinking_level");
@@ -766,7 +766,7 @@ export function useOnboardingController(props: OnboardingControllerProps) {
 				setStep("done");
 			}
 		},
-		[activeProviderId, clineModelReasoningIds, providerSettingsManager],
+		[activeProviderId, abCodeModelReasoningIds, providerSettingsManager],
 	);
 
 	const saveThinkingLevel = useCallback(
@@ -826,11 +826,11 @@ export function useOnboardingController(props: OnboardingControllerProps) {
 		menuSelected,
 		providerList,
 		modelList,
-		clineEntries,
-		clineModelSelected,
-		clinePassSubscriptionStatus,
-		clinePassSubscriptionOptions: CLINE_PASS_SUBSCRIPTION_OPTIONS,
-		clinePassSubscriptionSelected,
+		abCodeEntries,
+		abCodeModelSelected,
+		abCodePassSubscriptionStatus,
+		abCodePassSubscriptionOptions: AB_CODE_PASS_SUBSCRIPTION_OPTIONS,
+		abCodePassSubscriptionSelected,
 		thinkingSelected,
 		setStep,
 		setMenuSelected,
@@ -846,12 +846,12 @@ export function useOnboardingController(props: OnboardingControllerProps) {
 		setDeviceVerifyUrl,
 		setDeviceError,
 		setDeviceStatus,
-		setClineModelSelected,
-		setClinePassSubscriptionSelected,
+		setAbCodeModelSelected,
+		setAbCodePassSubscriptionSelected,
 		setThinkingSelected,
-		continueFromClinePassSubscription,
-		refreshClinePassSubscriptionStatus,
-		openClinePassSubscriptionPage,
+		continueFromAbCodePassSubscription,
+		refreshAbCodePassSubscriptionStatus,
+		openAbCodePassSubscriptionPage,
 		abortOAuth: () => {
 			authAbortRef.current = true;
 		},
@@ -864,7 +864,7 @@ export function useOnboardingController(props: OnboardingControllerProps) {
 		startDeviceCodeFlow,
 		selectProvider,
 		loadModelsForProvider,
-		saveClineModelSelection,
+		saveAbCodeModelSelection,
 		saveLocalCliConfig,
 		saveByoConfig,
 		saveModelSelection,
@@ -888,16 +888,16 @@ export function useOnboardingController(props: OnboardingControllerProps) {
 		localCli,
 		localCliChecking,
 		localCliStatus,
-		clineEntries,
-		clineModelSelected,
-		clinePassCurrentPlanName,
-		clinePassPlanFeatures,
-		clinePassSubscriptionError,
-		clinePassSubscriptionOpenStatus,
-		clinePassSubscriptionOptions: CLINE_PASS_SUBSCRIPTION_OPTIONS,
-		clinePassSubscriptionSelected,
-		clinePassSubscriptionStatus,
-		clinePassSubscriptionUrl,
+		abCodeEntries,
+		abCodeModelSelected,
+		abCodePassCurrentPlanName,
+		abCodePassPlanFeatures,
+		abCodePassSubscriptionError,
+		abCodePassSubscriptionOpenStatus,
+		abCodePassSubscriptionOptions: AB_CODE_PASS_SUBSCRIPTION_OPTIONS,
+		abCodePassSubscriptionSelected,
+		abCodePassSubscriptionStatus,
+		abCodePassSubscriptionUrl,
 		deviceError,
 		deviceStatus,
 		deviceUserCode,

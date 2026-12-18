@@ -2,13 +2,13 @@ import { act, fireEvent, render, screen } from "@testing-library/react"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import CreditLimitError from "./CreditLimitError"
 
-vi.mock("@/context/ClineAuthContext", () => ({
-	useClineAuth: () => ({ activeOrganization: undefined }),
+vi.mock("@/context/AbCodeAuthContext", () => ({
+	useAbCodeAuth: () => ({ activeOrganization: undefined }),
 }))
 
 const navigateToSettings = vi.hoisted(() => vi.fn())
 const extensionState = vi.hoisted(() => ({
-	clineProviderStage: undefined as { stage: string } | undefined,
+	abCodeProviderStage: undefined as { stage: string } | undefined,
 	navigateToSettings,
 }))
 vi.mock("@/context/ExtensionStateContext", () => ({ useExtensionState: () => extensionState }))
@@ -21,7 +21,7 @@ vi.mock("@/services/grpc-client", () => ({
 
 describe("CreditLimitError", () => {
 	beforeEach(() => {
-		extensionState.clineProviderStage = undefined
+		extensionState.abCodeProviderStage = undefined
 	})
 
 	it("offers Buy Credits only before a AB Code provider stage", () => {
@@ -29,7 +29,7 @@ describe("CreditLimitError", () => {
 		expect(screen.getByText("Buy Credits")).toBeInTheDocument()
 		expect(screen.queryByText("Open settings")).not.toBeInTheDocument()
 
-		extensionState.clineProviderStage = { stage: "paused" }
+		extensionState.abCodeProviderStage = { stage: "paused" }
 		rerender(<CreditLimitError currentBalance={0} message="Out of credits" />)
 		expect(screen.queryByText("Buy Credits")).not.toBeInTheDocument()
 		expect(screen.getByText("Credit purchases have ended. Choose another provider to continue.")).toBeInTheDocument()

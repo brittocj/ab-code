@@ -1,5 +1,5 @@
 /**
- * AgentRuntime contract types (ported from clinee `@ab-code/shared`).
+ * AgentRuntime contract types (ported from abCodee `@ab-code/shared`).
  *
  * These are the canonical type definitions consumed by `AgentRuntime`.
  *
@@ -558,7 +558,7 @@ export interface AgentRuntimeConfig {
 	/** Calling client version, such as the VS Code extension version. */
 	clientVersion?: string;
 	/** Version of the AB Code Core SDK executing the runtime. */
-	clineCoreVersion?: string;
+	abCodeCoreVersion?: string;
 	/**
 	 * Core/hub runtime session identifier.
 	 *

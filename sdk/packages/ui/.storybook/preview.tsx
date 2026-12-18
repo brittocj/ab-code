@@ -1,7 +1,7 @@
 import type { Decorator, Preview } from "@storybook/react-vite";
 import "./preview.css";
 
-const withClineTheme: Decorator = (Story, context) => {
+const withAbCodeTheme: Decorator = (Story, context) => {
 	const isDark = context.globals.theme === "dark";
 	document.documentElement.classList.toggle("dark", isDark);
 	return (
@@ -12,7 +12,7 @@ const withClineTheme: Decorator = (Story, context) => {
 };
 
 const preview: Preview = {
-	decorators: [withClineTheme],
+	decorators: [withAbCodeTheme],
 	parameters: {
 		backgrounds: { disable: true },
 		controls: {

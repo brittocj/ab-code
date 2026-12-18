@@ -7,7 +7,7 @@ import {
 	statSync,
 } from "node:fs";
 import { basename, join } from "node:path";
-import { resolveClineDataDir } from "@ab-code/core";
+import { resolveAbCodeDataDir } from "@ab-code/core";
 import { isSupervisedConnectorProcess } from "@ab-code/shared";
 import { Command, CommanderError } from "commander";
 import {
@@ -218,7 +218,7 @@ export abstract class ConnectorBase<Options, State>
 	}
 
 	protected resolveConnectorPath(...segments: string[]): string {
-		return join(resolveClineDataDir(), "connectors", this.name, ...segments);
+		return join(resolveAbCodeDataDir(), "connectors", this.name, ...segments);
 	}
 
 	protected listJsonStatePaths(excludedSuffixes: string[] = []): string[] {
