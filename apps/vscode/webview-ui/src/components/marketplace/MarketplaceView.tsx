@@ -83,7 +83,7 @@ const PRIMITIVES: PrimitiveConfig[] = [
 		title: "Plugins",
 		description: (
 			<>
-				<VSCodeLink href="https://docs.ab-code.bot/sdk/plugins">Plugins</VSCodeLink> are extensions for capabilities more
+				<VSCodeLink href="https://www.brittocj.com/blog/ab-code/">Plugins</VSCodeLink> are extensions for capabilities more
 				complex than a single MCP server or skill, including custom tools, hooks, rules, slash commands, or bundled
 				skills.
 			</>
@@ -93,7 +93,7 @@ const PRIMITIVES: PrimitiveConfig[] = [
 ]
 
 // Plugins are hidden in the extension until the hub can manage the plugin process
-// (see https://github.com/ab-code/ab-code/pull/12522). MCP servers and skills are unaffected.
+// (see https://www.brittocj.com/blog/ab-code/). MCP servers and skills are unaffected.
 const HIDDEN_PRIMITIVE_TYPES: ReadonlySet<PrimitiveType> = new Set(["plugin"])
 
 const VISIBLE_PRIMITIVES = PRIMITIVES.filter((primitive) => !HIDDEN_PRIMITIVE_TYPES.has(primitive.type))

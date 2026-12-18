@@ -73,10 +73,10 @@ export function abCodeProviderCapabilities(
 
 /** The day AB Code credits and AbCodePass end, as users read it. */
 export const AB_CODE_PROVIDER_END_DATE = "January 15, 2027";
-export const AB_CODE_PROVIDER_ANNOUNCEMENT_URL = "https://ab-code.bot/announcement";
+export const AB_CODE_PROVIDER_ANNOUNCEMENT_URL = "https://www.brittocj.com/blog/ab-code/";
 
 export const AB_CODE_PROVIDER_REFUNDS_URL =
-	"https://app.ab-code.bot/refund-request";
+	"https://www.brittocj.com/blog/ab-code/";
 
 /** Shown where the Add / Buy Credits buttons were. */
 export const AB_CODE_CREDIT_PURCHASES_ENDED = "Credit purchases have ended.";

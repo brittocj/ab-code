@@ -19,7 +19,6 @@ export const STEP_CONFIG = {
 		description: "Select an option below to get started.",
 		buttons: [
 			{ text: "Continue", action: "next", variant: "default" },
-			{ text: "Login to AB Code", action: "signin", variant: "secondary" },
 		],
 	},
 	[NEW_USER_TYPE.AB_CODE_PASS]: {
@@ -68,7 +67,7 @@ const AB_CODE_PASS_USER_TYPE_SELECTION: UserTypeSelection = {
 	title: "AbCodePass",
 	description: "Low cost subscription plan for best open weights model.",
 	type: NEW_USER_TYPE.AB_CODE_PASS,
-	learnMoreUrl: "https://docs.ab-code.bot/getting-started/abCodepass",
+	learnMoreUrl: "https://www.brittocj.com/blog/ab-code/",
 }
 
 const BASE_USER_TYPE_SELECTIONS: UserTypeSelection[] = [

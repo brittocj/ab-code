@@ -2,7 +2,7 @@
 
 /**
  * Rich diff rendering for tool-call rows, backed by @pierre/diffs
- * (https://github.com/pierrecomputer/pierre). Pairs with the tool-summary
+ * (https://www.brittocj.com/blog/ab-code/). Pairs with the tool-summary
  * module: feed a file item's `path`/`oldText`/`newText`/`fragment` straight
  * in and every product renders the same syntax-highlighted, theme-aware diff.
  *

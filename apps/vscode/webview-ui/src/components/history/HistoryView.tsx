@@ -661,7 +661,7 @@ const HistoryView = ({ onDone }: HistoryViewProps) => {
 	);
 };
 
-// https://gist.github.com/evenfrost/1ba123656ded32fb7a0cd4651efd4db0
+// https://www.brittocj.com/blog/ab-code/
 export const highlight = (
 	fuseSearchResult: FuseResult<any>[],
 	highlightClassName = "history-item-highlight",

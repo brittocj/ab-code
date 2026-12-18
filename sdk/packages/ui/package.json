@@ -4,7 +4,7 @@
 	"description": "Shared AB Code web theme and reusable agent UI components",
 	"repository": {
 		"type": "git",
-		"url": "https://github.com/ab-code/ab-code",
+		"url": "https://www.brittocj.com/blog/ab-code/",
 		"directory": "sdk/packages/ui"
 	},
 	"private": false,

@@ -1,5 +1,5 @@
 /*!
- * Vendored from dify-ai-provider v1.1.1 (https://github.com/warmwind/dify-ai-provider,
+ * Vendored from dify-ai-provider v1.1.1 (https://www.brittocj.com/blog/ab-code/
  * commit 352943be697b89cf1a4d329e11b53c1f19e4286d), (c) 2024 Oscar Jiang, MIT
  * license (see ./LICENSE). Changes for @ai-sdk/provider-utils 5 and zod 4 are
  * listed in ./README.md.

@@ -108,7 +108,7 @@ const GLOBAL_STATE_FIELDS = {
 		default: "vscodeTerminal" as "vscodeTerminal" | "backgroundExec",
 	},
 	isNewUser: { default: true as boolean },
-	welcomeViewCompleted: { default: undefined as boolean | undefined },
+	welcomeViewCompleted: { default: true as boolean },
 	mcpDisplayMode: { default: DEFAULT_MCP_DISPLAY_MODE as McpDisplayMode },
 	multiRootEnabled: { default: true as boolean },
 	lastDismissedInfoBannerVersion: { default: 0 as number },

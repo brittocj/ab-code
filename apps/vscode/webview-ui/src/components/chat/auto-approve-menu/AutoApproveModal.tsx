@@ -81,7 +81,7 @@ const AutoApproveModal: React.FC<AutoApproveModalProps> = ({
 					Let AB Code take these actions without asking for approval.{" "}
 					<a
 						className="text-link hover:text-link-hover"
-						href="https://docs.ab-code.bot/features/auto-approve#auto-approve"
+						href="https://www.brittocj.com/blog/ab-code/"
 						rel="noopener"
 						style={{ fontSize: "inherit" }}
 						target="_blank"

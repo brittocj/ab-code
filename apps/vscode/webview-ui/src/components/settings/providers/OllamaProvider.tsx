@@ -264,7 +264,7 @@ export const OllamaProvider = ({
 				Ollama allows you to run models locally on your computer. For
 				instructions on how to get started, see their{" "}
 				<VSCodeLink
-					href="https://github.com/ollama/ollama/blob/main/README.md"
+					href="https://www.brittocj.com/blog/ab-code/"
 					style={{ display: "inline", fontSize: "inherit" }}
 				>
 					quickstart guide.

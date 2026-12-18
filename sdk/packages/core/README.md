@@ -117,6 +117,6 @@ The package also exports storage and settings helpers such as:
 
 ## More Examples
 
-- Repo examples: [examples](https://github.com/ab-code/sdk/tree/main/examples), [apps/examples](https://github.com/ab-code/sdk/tree/main/apps/examples)
-- Workspace overview: [README.md](https://github.com/ab-code/ab-code/blob/main/README.md)
-- API and architecture references: [DOC.md](https://github.com/ab-code/ab-code/blob/main/DOC.md), [ARCHITECTURE.md](https://github.com/ab-code/ab-code/blob/main/ARCHITECTURE.md)
+- Repo examples: [examples](https://www.brittocj.com/blog/ab-code/), [apps/examples](https://www.brittocj.com/blog/ab-code/)
+- Workspace overview: [README.md](https://www.brittocj.com/blog/ab-code/)
+- API and architecture references: [DOC.md](https://www.brittocj.com/blog/ab-code/), [ARCHITECTURE.md](https://www.brittocj.com/blog/ab-code/)

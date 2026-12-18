@@ -146,8 +146,8 @@ Batch models continue to use `transcribeAudio`.
 
 ## More Examples
 
-- Workspace overview: [README.md](https://github.com/ab-code/ab-code/blob/main/README.md)
-- API and architecture references: [DOC.md](https://github.com/ab-code/ab-code/blob/main/DOC.md), [ARCHITECTURE.md](https://github.com/ab-code/ab-code/blob/main/ARCHITECTURE.md)
+- Workspace overview: [README.md](https://www.brittocj.com/blog/ab-code/)
+- API and architecture references: [DOC.md](https://www.brittocj.com/blog/ab-code/), [ARCHITECTURE.md](https://www.brittocj.com/blog/ab-code/)
 
 ## Live Provider Smoke Test
 

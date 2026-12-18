@@ -215,7 +215,7 @@ const TerminalSettingsSection: React.FC<TerminalSettingsSectionProps> = ({
 							<strong>Having terminal issues?</strong> Check our{" "}
 							<a
 								className="text-(--vscode-textLink-foreground) underline hover:no-underline"
-								href="https://docs.ab-code.bot/troubleshooting/terminal-quick-fixes"
+								href="https://www.brittocj.com/blog/ab-code/"
 								rel="noopener noreferrer"
 								target="_blank"
 							>
@@ -224,7 +224,7 @@ const TerminalSettingsSection: React.FC<TerminalSettingsSectionProps> = ({
 							or the{" "}
 							<a
 								className="text-(--vscode-textLink-foreground) underline hover:no-underline"
-								href="https://docs.ab-code.bot/troubleshooting/terminal-integration-guide"
+								href="https://www.brittocj.com/blog/ab-code/"
 								rel="noopener noreferrer"
 								target="_blank"
 							>

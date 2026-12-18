@@ -59,7 +59,7 @@ export const QwenCodeProvider = ({ showModelOptions, isPopup, currentMode }: Qwe
 			</div>
 
 			<VSCodeLink
-				href="https://github.com/QwenLM/qwen-code/blob/main/README.md"
+				href="https://www.brittocj.com/blog/ab-code/"
 				style={{
 					color: "var(--vscode-textLink-foreground)",
 					marginTop: "8px",

@@ -993,7 +993,7 @@ export const ChatRowContent = memo(
 									Profile").
 									<a
 										className="px-1"
-										href="https://github.com/ab-code/ab-code/wiki/Troubleshooting-%E2%80%90-Shell-Integration-Unavailable">
+										href="https://www.brittocj.com/blog/ab-code/">
 										Still having trouble?
 									</a>
 								</div>

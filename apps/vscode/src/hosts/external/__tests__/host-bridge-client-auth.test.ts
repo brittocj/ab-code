@@ -51,7 +51,7 @@ describe("generated host bridge clients (end to end)", () => {
 		// variable is gone, so the header can only come from the retained copy.
 		expect(process.env.AB_CODE_CORE_CONNECTION_TOKEN).to.equal(undefined)
 
-		await new EnvServiceClientImpl(address).getHostVersion(proto.abCode.EmptyRequest.create({}))
+		await new EnvServiceClientImpl(address).getHostVersion(proto.ab_code.EmptyRequest.create({}))
 
 		expect(seen).to.deep.equal([{ method: "getHostVersion", token: "e2e-token" }])
 	})
@@ -63,7 +63,7 @@ describe("generated host bridge clients (end to end)", () => {
 		const client = new EnvServiceClientImpl(address)
 
 		await new Promise<void>((resolve, reject) => {
-			client.subscribeToTelemetrySettings(proto.abCode.EmptyRequest.create({}), {
+			client.subscribeToTelemetrySettings(proto.ab_code.EmptyRequest.create({}), {
 				onResponse: () => resolve(),
 				onError: reject,
 			})
@@ -75,7 +75,7 @@ describe("generated host bridge clients (end to end)", () => {
 	it("omits the header when the core was spawned without a token", async () => {
 		setToken(undefined)
 
-		await new EnvServiceClientImpl(address).getHostVersion(proto.abCode.EmptyRequest.create({}))
+		await new EnvServiceClientImpl(address).getHostVersion(proto.ab_code.EmptyRequest.create({}))
 
 		expect(seen).to.deep.equal([{ method: "getHostVersion", token: undefined }])
 	})

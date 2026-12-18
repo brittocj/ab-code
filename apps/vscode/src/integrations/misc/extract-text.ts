@@ -5,7 +5,6 @@ import { isBinaryFile } from "isbinaryfile"
 import * as chardet from "jschardet"
 import mammoth from "mammoth"
 import * as path from "path"
-// @ts-expect-error-next-line
 import pdf from "pdf-parse"
 import { truncateContent } from "@/shared/content-limits"
 import { Logger } from "@/shared/services/Logger"

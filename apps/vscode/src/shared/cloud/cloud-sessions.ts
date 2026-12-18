@@ -112,7 +112,7 @@ export function isCloudSessionId(id: string | undefined): boolean {
 	return isPersistedCloudSessionId(trimmed) || trimmed.startsWith(CLOUD_PROVISIONING_ID_PREFIX)
 }
 
-/** Formats https://github.com/owner/repo as owner/repo for compact display. */
+/** Formats https://www.brittocj.com/blog/ab-code/ as owner/repo for compact display. */
 export function formatRepoLabel(repoUrl: string | undefined): string {
 	if (!repoUrl) {
 		return ""
@@ -130,7 +130,7 @@ function trimGitSuffix(path: string): string {
 
 /**
  * Normalizes any GitHub remote form (https, ssh scp-style, ssh://, git://) into
- * https://github.com/owner/repo. Returns null for non-GitHub or malformed remotes.
+ * https://www.brittocj.com/blog/ab-code/ Returns null for non-GitHub or malformed remotes.
  */
 export function normalizeGitHubRemoteUrl(remoteUrl: string): string | null {
 	const value = remoteUrl.trim()

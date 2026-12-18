@@ -4,11 +4,11 @@ import { Controller } from "../index"
 
 export async function getAvailableTerminalProfiles(
 	_controller: Controller,
-	_request: proto.abCode.EmptyRequest,
-): Promise<proto.abCode.TerminalProfiles> {
+	_request: proto.ab_code.EmptyRequest,
+): Promise<proto.ab_code.TerminalProfiles> {
 	const profiles = getTerminalProfilesFromShell()
 
-	return proto.abCode.TerminalProfiles.create({
+	return proto.ab_code.TerminalProfiles.create({
 		profiles: profiles.map((profile) => ({
 			id: profile.id,
 			name: profile.name,

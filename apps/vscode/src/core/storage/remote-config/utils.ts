@@ -164,11 +164,11 @@ export function transformRemoteConfigToStateShape(remoteConfig: RemoteConfig): P
 		}
 	}
 
-	const abCodeSettings = remoteConfig.providerSettings?.AbCode
+	const abCodeSettings = remoteConfig.providerSettings?.["AB Code"]
 	if (abCodeSettings) {
-		transformed.planModeApiProvider = "abCode"
-		transformed.actModeApiProvider = "abCode"
-		providers.push("abCode")
+		transformed.planModeApiProvider = "ab-code"
+		transformed.actModeApiProvider = "ab-code"
+		providers.push("ab-code")
 	}
 
 	// Map LiteLLM provider settings

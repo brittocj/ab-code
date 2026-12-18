@@ -3,7 +3,7 @@ import { CloudTaskTargetChoice, RepositoryBranchesRequest } from "@shared/proto/
 import { EmptyRequest } from "@shared/proto/ab-code/common"
 import { CloudIcon, GitBranchIcon, MonitorIcon } from "lucide-react"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
-import { useAbCodeAuth, useAbCodeSignIn } from "@/context/AbCodeAuthContext"
+import { useAbCodeAuth } from "@/context/AbCodeAuthContext"
 import { useExtensionState } from "@/context/ExtensionStateContext"
 import { useGitHubConnection } from "@/hooks/useGitHubConnection"
 import { cn } from "@/lib/utils"
@@ -32,7 +32,6 @@ export function TaskTargetPanel() {
 	const { cloudTaskTarget, hostName } = useExtensionState()
 	const editor = editorName(hostName)
 	const { abCodeUser } = useAbCodeAuth()
-	const { handleSignIn } = useAbCodeSignIn()
 	const signedIn = !!abCodeUser?.uid
 	const isCloud = cloudTaskTarget?.target === "cloud"
 
@@ -101,9 +100,7 @@ export function TaskTargetPanel() {
 
 	const onboardingVariant: CloudOnboardingVariant | undefined = !isCloud
 		? undefined
-		: !signedIn
-			? "signed_out"
-			: connection?.error
+		: connection?.error
 				? "error"
 				: connection && !connection.connected
 					? "not_connected"
@@ -161,7 +158,6 @@ export function TaskTargetPanel() {
 							errorMessage={connection?.error}
 							onConnect={connectGitHub}
 							onRefresh={() => void refresh()}
-							onSignIn={handleSignIn}
 							variant={onboardingVariant}
 							waiting={waitingForGitHub}
 						/>

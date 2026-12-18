@@ -31,6 +31,7 @@ const KNOWN_API_PROVIDERS = {
 	mistral: true,
 	"vscode-lm": true,
 	"ab-code": true,
+	"ab-code-free-cloud": true,
 	litellm: true,
 	moonshot: true,
 	nebius: true,

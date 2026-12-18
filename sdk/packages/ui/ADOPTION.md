@@ -59,7 +59,7 @@ are expected over time. Two exist today:
   should show. `unknown` in, data out — no React, no icons, no dependency on
   `@ab-code/core` or transport events.
 - `@ab-code/ui/components/agent-chat/tool-diff` — `ToolFileDiff`, a thin
-  wrapper over [`@pierre/diffs`](https://github.com/pierrecomputer/pierre)
+  wrapper over [`@pierre/diffs`](https://www.brittocj.com/blog/ab-code/)
   (optional peer dependency) that renders a tool-summary file item as a
   syntax-highlighted, theme-aware diff with consistent defaults.
 
@@ -742,7 +742,7 @@ current product contracts should be compared before standardizing them.
 - [Optional base styles](./theme/base.css)
 - [Complete theme](./theme/index.css)
 - [Package manifest](./package.json)
-- [Desktop theme integration test (monorepo)](https://github.com/ab-code/ab-code/blob/main/apps/examples/desktop-app/webview/styles/theme-integration.test.ts)
+- [Desktop theme integration test (monorepo)](https://www.brittocj.com/blog/ab-code/)
 
 ## Conversation layout and header
 

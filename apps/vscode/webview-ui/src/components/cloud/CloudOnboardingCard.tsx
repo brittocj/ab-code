@@ -1,9 +1,9 @@
-import { CheckIcon, CloudIcon, GitBranchIcon, LoaderCircleIcon, LogInIcon, PlayIcon, RefreshCcwIcon } from "lucide-react"
+import { CheckIcon, CloudIcon, GitBranchIcon, LoaderCircleIcon, PlayIcon, RefreshCcwIcon } from "lucide-react"
 import type { ReactNode } from "react"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 
-export type CloudOnboardingVariant = "signed_out" | "not_connected" | "no_repositories" | "error"
+export type CloudOnboardingVariant = "not_connected" | "no_repositories" | "error"
 
 /**
  * Shown in place of the repository pickers when a cloud task cannot be started
@@ -15,7 +15,6 @@ export function CloudOnboardingCard({
 	variant,
 	onConnect,
 	onRefresh,
-	onSignIn,
 	checking = false,
 	waiting = false,
 	errorMessage,
@@ -24,7 +23,6 @@ export function CloudOnboardingCard({
 	variant: CloudOnboardingVariant
 	onConnect: () => void
 	onRefresh: () => void
-	onSignIn: () => void
 	checking?: boolean
 	/** True after the user opened the connect flow and we are polling for completion. */
 	waiting?: boolean
@@ -47,18 +45,13 @@ export function CloudOnboardingCard({
 		)
 	}
 
-	const isSignedOut = variant === "signed_out"
 	const isNoRepositories = variant === "no_repositories"
 
 	return (
 		<div className="flex flex-col gap-3 py-1">
 			<div className="flex flex-col gap-1">
 				<div className="text-sm font-medium text-foreground">
-					{isSignedOut
-						? "Run AB Code in the cloud"
-						: isNoRepositories
-							? "Give AB Code access to a repository"
-							: "Connect GitHub to get started"}
+					{isNoRepositories ? "Give AB Code access to a repository" : "Connect GitHub to get started"}
 				</div>
 				<p className="m-0 text-xs leading-relaxed text-description">
 					Cloud sessions run in an isolated sandbox on AB Code's infrastructure. AB Code clones your repository, works on a
@@ -67,11 +60,7 @@ export function CloudOnboardingCard({
 			</div>
 
 			<ol className="m-0 flex list-none flex-col gap-1.5 p-0">
-				{isSignedOut ? (
-					<Step icon={<LogInIcon className="size-3" />} index={1} title="Sign in to AB Code" />
-				) : (
-					<Step done={isNoRepositories} icon={<CloudIcon className="size-3" />} index={1} title="Connect GitHub" />
-				)}
+				<Step done={isNoRepositories} icon={<CloudIcon className="size-3" />} index={1} title="Connect GitHub" />
 				<Step
 					active={isNoRepositories}
 					icon={<GitBranchIcon className="size-3" />}
@@ -82,34 +71,25 @@ export function CloudOnboardingCard({
 			</ol>
 
 			<div className="flex flex-wrap items-center gap-2">
-				{isSignedOut ? (
-					<Button onClick={onSignIn} size="sm">
-						<LogInIcon className="size-3" />
-						Sign in to AB Code
-					</Button>
-				) : (
-					<Button onClick={onConnect} size="sm">
-						<CloudIcon className="size-3" />
-						{isNoRepositories ? "Manage repository access" : "Connect GitHub"}
-					</Button>
-				)}
-				{!isSignedOut && (
-					<span className="inline-flex items-center gap-1 text-xs text-description">
-						{waiting || checking ? (
-							<>
-								<LoaderCircleIcon className="size-3 animate-spin" />
-								{isNoRepositories ? "Waiting for repository access…" : "Waiting for GitHub…"}
-							</>
-						) : (
-							<button
-								className="cursor-pointer border-0 bg-transparent p-0 text-xs text-link hover:underline"
-								onClick={onRefresh}
-								type="button">
-								I've done this, check again
-							</button>
-						)}
-					</span>
-				)}
+				<Button onClick={onConnect} size="sm">
+					<CloudIcon className="size-3" />
+					{isNoRepositories ? "Manage repository access" : "Connect GitHub"}
+				</Button>
+				<span className="inline-flex items-center gap-1 text-xs text-description">
+					{waiting || checking ? (
+						<>
+							<LoaderCircleIcon className="size-3 animate-spin" />
+							{isNoRepositories ? "Waiting for repository access…" : "Waiting for GitHub…"}
+						</>
+					) : (
+						<button
+							className="cursor-pointer border-0 bg-transparent p-0 text-xs text-link hover:underline"
+							onClick={onRefresh}
+							type="button">
+							I've done this, check again
+						</button>
+					)}
+				</span>
 			</div>
 		</div>
 	)

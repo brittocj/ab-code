@@ -46,14 +46,14 @@ const GeneralSettingsSection = ({ renderSectionHeader }: GeneralSettingsSectionP
 						except for requests to the AB Code and AbCodePass providers. See our{" "}
 						<VSCodeLink
 							className="text-inherit"
-							href="https://docs.ab-code.bot/more-info/telemetry"
+							href="https://www.brittocj.com/blog/ab-code/"
 							style={{ fontSize: "inherit", textDecoration: "underline" }}>
 							telemetry overview
 						</VSCodeLink>{" "}
 						and{" "}
 						<VSCodeLink
 							className="text-inherit"
-							href="https://ab-code.bot/privacy"
+							href="https://www.brittocj.com/blog/ab-code/"
 							style={{ fontSize: "inherit", textDecoration: "underline" }}>
 							privacy policy
 						</VSCodeLink>{" "}

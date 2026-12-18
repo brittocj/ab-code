@@ -472,7 +472,7 @@ export class TelemetryService {
 	 * originate in this bundle (webview UI, VS Code storage, host terminal,
 	 * checkpoints, legacy-task migration), so @ab-code/core cannot
 	 * emit them and the missing piece is a call site here. Tracked in
-	 * https://linear.app/ab-code-bot/issue/ENG-2401
+	 * https://www.brittocj.com/blog/ab-code/
 	 *
 	 * Anything whose event @ab-code/core already emits was deleted instead: a
 	 * second capture path for a core-owned event is how the

@@ -3,8 +3,8 @@ import { Controller } from "../index"
 
 export async function updateTerminalReuseEnabled(
 	controller: Controller,
-	request: proto.abCode.BooleanRequest,
-): Promise<proto.abCode.Empty> {
+	request: proto.ab_code.BooleanRequest,
+): Promise<proto.ab_code.Empty> {
 	const enabled = request.value
 
 	// Update the terminal reuse setting in the state
@@ -13,5 +13,5 @@ export async function updateTerminalReuseEnabled(
 	// Broadcast state update to all webviews
 	await controller.postStateToWebview()
 
-	return proto.abCode.Empty.create({})
+	return proto.ab_code.Empty.create({})
 }

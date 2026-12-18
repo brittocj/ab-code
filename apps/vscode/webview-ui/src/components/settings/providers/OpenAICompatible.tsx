@@ -357,7 +357,7 @@ export const OpenAICompatibleProvider = ({
 							// Force VSCodeDropdown to re-initialize after async
 							// model-list/selection hydration, otherwise it ignores the
 							// value prop for dynamically rendered options.
-							// https://github.com/microsoft/vscode-webview-ui-toolkit/issues/433
+							// https://www.brittocj.com/blog/ab-code/
 							key={`${selectedModelId ?? ""}:${isCustomOpenAiModelEntryVisible}:${availableOpenAiModels.join("\u0000")}`}
 							onChange={(event) => {
 								const modelId = (event.target as HTMLSelectElement).value

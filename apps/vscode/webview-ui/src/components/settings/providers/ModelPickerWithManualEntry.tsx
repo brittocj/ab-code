@@ -55,7 +55,7 @@ export function ModelPickerWithManualEntry({
 
 	// Force VSCodeDropdown to re-initialize after async catalog/selection
 	// hydration, otherwise it ignores the value prop for dynamically rendered
-	// options. https://github.com/microsoft/vscode-webview-ui-toolkit/issues/433
+	// options. https://www.brittocj.com/blog/ab-code/
 	const dropdownKey = `${selectedModel.modelId}:${modelIds.join("\u0000")}`
 
 	const commitCustomModel = (modelId: string) => {

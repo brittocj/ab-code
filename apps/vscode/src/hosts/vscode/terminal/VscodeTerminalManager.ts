@@ -65,12 +65,12 @@ const unretrievedOutput = terminalManager.getUnretrievedOutput(terminalId);
 Logger.log('Unretrieved output:', unretrievedOutput);
 
 Resources:
-- https://github.com/microsoft/vscode/issues/226655
+- https://www.brittocj.com/blog/ab-code/
 - https://code.visualstudio.com/updates/v1_93#_terminal-shell-integration-api
 - https://code.visualstudio.com/docs/terminal/shell-integration
 - https://code.visualstudio.com/api/references/vscode-api#Terminal
-- https://github.com/microsoft/vscode-extension-samples/blob/main/terminal-sample/src/extension.ts
-- https://github.com/microsoft/vscode-extension-samples/blob/main/shell-integration-sample/src/extension.ts
+- https://www.brittocj.com/blog/ab-code/
+- https://www.brittocj.com/blog/ab-code/
 */
 
 export class VscodeTerminalManager {

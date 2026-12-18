@@ -5,7 +5,7 @@ import type { ModelInfo } from "../catalog/types";
  * model's advertised input cap, so every model exposed through this
  * provider gets its maxInputTokens scaled down to the effective budget.
  *
- * REF: https://github.com/openai/codex/issues/19319
+ * REF: https://www.brittocj.com/blog/ab-code/
  */
 export const CODEX_EFFECTIVE_CONTEXT_WINDOW_PERCENT = 0.95;
 
@@ -25,7 +25,7 @@ const CODEX_MAX_OUTPUT_TOKENS = 128_000;
  * rule. GPT-5.4 and GPT-5.4 mini were retired for ChatGPT accounts on
  * 2026-08-31 (replacements: GPT-5.6 Terra and GPT-5.6 Luna).
  *
- * REF: https://github.com/anomalyco/opencode/blob/v2/packages/core/src/plugin/provider/openai.ts
+ * REF: https://www.brittocj.com/blog/ab-code/
  * REF: https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan
  */
 const OPENAI_CODEX_ALLOWED_MODELS = new Set(["gpt-5.5", "gpt-5.3-codex-spark"]);

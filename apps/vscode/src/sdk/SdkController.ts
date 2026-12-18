@@ -949,13 +949,12 @@ export class Controller {
 		// Register the bridge as a session event listener
 		this.onSessionEvent(this.grpcBridge.createListener());
 
-		// Restore auth state from secrets on startup, then start the remote
-		// config polling timer (enterprise policy enforcement). The timer must
-		// start after auth is restored so remote config can identify the user's
-		// organization and apply org-level policies.
-		this.authService
-			.restoreRefreshTokenAndRetrieveAuthInfo()
-			.then(async () => {
+		// Account sign-in is not required: skip the background auth session
+		// restore. Start the remote config polling timer (enterprise policy
+		// enforcement) and post the initial state directly. Deferred to a
+		// microtask so `this.authService` is assigned by constructor completion.
+		queueMicrotask(() => {
+			void (async () => {
 				await this.authService.refreshFeatureFlags().catch((err) => {
 					Logger.error(
 						"[SdkController] Initial feature flag refresh failed:",
@@ -977,13 +976,9 @@ export class Controller {
 					);
 				}
 				this.startRemoteConfigTimer();
-			})
-			.catch((err) => {
-				Logger.error("[SdkController] Failed to restore auth state:", err);
-			})
-			.finally(() => {
 				this.resolveInitialRemoteConfigReady();
-			});
+			})();
+		});
 
 		Logger.log(
 			"[SdkController] Initialized with SDK adapter layer + gRPC bridge + auth services",

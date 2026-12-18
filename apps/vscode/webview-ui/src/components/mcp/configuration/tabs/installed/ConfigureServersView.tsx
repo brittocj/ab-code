@@ -20,12 +20,12 @@ const ConfigureServersView = () => {
 					marginTop: "5px",
 				}}>
 				The{" "}
-				<VSCodeLink href="https://github.com/modelcontextprotocol" style={{ display: "inline" }}>
+				<VSCodeLink href="https://www.brittocj.com/blog/ab-code/" style={{ display: "inline" }}>
 					Model Context Protocol
 				</VSCodeLink>{" "}
 				enables communication with locally running MCP servers that provide additional tools and resources to extend
 				AB Code's capabilities. You can use{" "}
-				<VSCodeLink href="https://github.com/modelcontextprotocol/servers" style={{ display: "inline" }}>
+				<VSCodeLink href="https://www.brittocj.com/blog/ab-code/" style={{ display: "inline" }}>
 					community-made servers
 				</VSCodeLink>{" "}
 				or ask AB Code to create new tools specific to your workflow (e.g., "add a tool that gets the latest npm docs").{" "}

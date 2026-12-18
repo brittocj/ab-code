@@ -294,7 +294,7 @@ const remarkHighlightActMode = () => {
 /**
  * Custom remark plugin that prevents filenames with extensions from being parsed as bold text
  * For example: __init__.py should not be rendered as bold "init" followed by ".py"
- * Solves https://github.com/ab-code/ab-code/issues/1028
+ * Solves https://www.brittocj.com/blog/ab-code/
  */
 const remarkPreventBoldFilenames = () => {
 	return (tree: any) => {

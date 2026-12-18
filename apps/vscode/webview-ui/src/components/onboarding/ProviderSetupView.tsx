@@ -2,11 +2,8 @@ import type { Mode } from "@shared/storage/types"
 import { isAbCodeManagedProvider } from "@shared/utils/ab-code"
 import { useEffect, useState } from "react"
 import AbCodeLogoWhite from "@/assets/AbCodeLogoWhite"
-import { AbCodeAuthStatus } from "@/components/account/AbCodeAuthStatus"
 import { Button } from "@/components/ui/button"
-import { useAbCodeSignIn } from "@/context/AbCodeAuthContext"
 import { useExtensionState } from "@/context/ExtensionStateContext"
-import { useAbCodeProviderCapabilities } from "@/hooks/useAbCodeProviderCapabilities"
 import { StateServiceClient } from "@/services/grpc-client"
 import { validateApiConfiguration } from "@/utils/validate"
 import { TabButton } from "../mcp/configuration/McpConfigurationView"
@@ -15,8 +12,6 @@ import ApiOptions from "../settings/ApiOptions"
 const ProviderSetupView = () => {
 	const { apiConfiguration, mode, planActSeparateModelsSetting, setShowWelcome, hideAccount, hideSettings } =
 		useExtensionState()
-	const { canUseAbCodeProvider } = useAbCodeProviderCapabilities()
-	const { isLoginLoading, authStatusMessage, handleSignIn } = useAbCodeSignIn()
 	const [currentMode, setCurrentMode] = useState<Mode>(mode)
 	const [isSubmitting, setIsSubmitting] = useState(false)
 	const [submitError, setSubmitError] = useState<string>()
@@ -97,22 +92,6 @@ const ProviderSetupView = () => {
 				<Button disabled={isSubmitting} onClick={handleSubmit}>
 					{isSubmitting ? "Saving..." : "Continue"}
 				</Button>
-				{/* Existing accounts still work until removal; the host closes onboarding on sign-in. */}
-				{canUseAbCodeProvider && (
-					<>
-						<p className="m-0 text-center text-sm text-description">
-							Already have a AB Code account?{" "}
-							<button
-								className="cursor-pointer border-0 bg-transparent p-0 text-link hover:underline disabled:cursor-not-allowed disabled:opacity-50"
-								disabled={isLoginLoading}
-								onClick={handleSignIn}
-								type="button">
-								Sign in
-							</button>
-						</p>
-						<AbCodeAuthStatus message={authStatusMessage} />
-					</>
-				)}
 			</div>
 		</div>
 	)

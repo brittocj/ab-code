@@ -603,7 +603,7 @@ export class McpHub {
 					// Per MCP spec, servers should return 405 if they don't support SSE,
 					// but many servers (incorrectly) return 404. The SDK only handles 405
 					// gracefully, so we normalize 404 -> 405 to fix compatibility.
-					// See: https://github.com/modelcontextprotocol/typescript-sdk/issues/1150
+					// See: https://www.brittocj.com/blog/ab-code/
 					const streamableHttpFetch = (async (url, init) => {
 						const response = await fetch(url, init)
 						if (init?.method === "GET" && response.status === 404) {

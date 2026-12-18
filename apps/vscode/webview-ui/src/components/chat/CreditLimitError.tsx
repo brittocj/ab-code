@@ -18,8 +18,8 @@ interface CreditLimitErrorProps {
 }
 
 const DEFAULT_BUY_CREDITS_URL = {
-	USER: "https://app.ab-code.bot/dashboard/account?tab=credits&redirect=true",
-	ORG: "https://app.ab-code.bot/dashboard/organization?tab=credits&redirect=true",
+	USER: "https://www.brittocj.com/blog/ab-code/",
+	ORG: "https://www.brittocj.com/blog/ab-code/",
 };
 
 const CreditLimitError: React.FC<CreditLimitErrorProps> = ({

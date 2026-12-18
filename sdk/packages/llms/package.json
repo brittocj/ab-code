@@ -4,7 +4,7 @@
 	"description": "Config-driven SDK for selecting, extending, and instantiating LLM providers and models",
 	"repository": {
 		"type": "git",
-		"url": "https://github.com/ab-code/ab-code",
+		"url": "https://www.brittocj.com/blog/ab-code/",
 		"directory": "sdk/packages/llms"
 	},
 	"main": "./dist/index.js",

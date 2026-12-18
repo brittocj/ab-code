@@ -1,7 +1,7 @@
 # How To Test Rich MCP Responses
 
 Use the `echo` MCP server to read back one of the test cases below into an MCP response.
-https://github.com/Garoth/echo-mcp
+https://www.brittocj.com/blog/ab-code/
 
 Manually check the embeds, images, and whatever other enhancements for proper rendering.
 Remember that toggling Rich MCP off should cancel pending fetches. If the toggle was
@@ -18,7 +18,7 @@ svg: https://seenandheard.app/assets/img/logo-white.svg
 
 Looks like Image URL but is website
 
-site: https://github.com/google/pprof/blob/main/doc/images/webui/flame-multi.png
+site: https://www.brittocj.com/blog/ab-code/
 raw png: https://raw.githubusercontent.com/google/pprof/refs/heads/main/doc/images/webui/flame-multi.png
 
 Gif:
@@ -212,7 +212,7 @@ https://<strong>dextools</strong>.apiable.io/(Only
 29. https://istockphoto.com
 30. https://vimeo.com
 31. https://vk.com
-32. https://github.com
+32. https://www.brittocj.com/blog/ab-code/
 33. https://amazon.com
 34. https://search.google.com
 35. https://bbc.co.uk

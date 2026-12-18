@@ -6,14 +6,12 @@ import HistoryView from "./components/history/HistoryView"
 import MarketplaceView from "./components/marketplace/MarketplaceView"
 import McpView from "./components/mcp/configuration/McpConfigurationView"
 import { openAbCodePassSubscriptionIfPending } from "./components/onboarding/abCodePassSubscribe"
-import OnboardingView from "./components/onboarding/OnboardingView"
 import ProviderSetupView from "./components/onboarding/ProviderSetupView"
 import SettingsView from "./components/settings/SettingsView"
 import WorkspaceTrustView from "./components/welcome/WorkspaceTrustView"
 import WorktreesView from "./components/worktrees/WorktreesView"
 import { useAbCodeAuth } from "./context/AbCodeAuthContext"
 import { useExtensionState } from "./context/ExtensionStateContext"
-import { useAbCodeProviderCapabilities } from "./hooks/useAbCodeProviderCapabilities"
 import { Providers } from "./Providers"
 import { UiServiceClient } from "./services/grpc-client"
 
@@ -43,8 +41,6 @@ const AppContent = () => {
 		closeMarketplaceView,
 		hideAnnouncement,
 	} = useExtensionState()
-	const { canSignUp } = useAbCodeProviderCapabilities()
-
 	const { abCodeUser, organizations, activeOrganization, accountSwitch, accountSwitchError } = useAbCodeAuth()
 
 	const showUpdateAnnouncementModal = useCallback(() => {
@@ -78,7 +74,9 @@ const AppContent = () => {
 	}
 
 	if (showWelcome) {
-		return canSignUp ? <OnboardingView /> : <ProviderSetupView />
+		// No account login/onboarding gate: the initial setup screen defaults to
+		// local/BYOK provider selection (Ollama, OpenAI-compatible, Anthropic, ...).
+		return <ProviderSetupView />
 	}
 
 	if (untrustedWorkspacePath) {

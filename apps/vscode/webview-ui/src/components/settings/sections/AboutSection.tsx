@@ -37,20 +37,20 @@ const AboutSection = ({ version, extensionVariant, renderSectionHeader }: AboutS
 
 					<h3 className="text-md font-semibold">Community & Support</h3>
 					<p>
-						<VSCodeLink href="https://x.com/ab-code">X</VSCodeLink>
+						<VSCodeLink href="https://www.brittocj.com/blog/ab-code/">X</VSCodeLink>
 						{" • "}
-						<VSCodeLink href="https://discord.gg/ab-code">Discord</VSCodeLink>
+						<VSCodeLink href="https://www.brittocj.com/blog/ab-code/">Discord</VSCodeLink>
 						{" • "}
-						<VSCodeLink href="https://www.reddit.com/r/ab-code/"> r/ab-code</VSCodeLink>
+						<VSCodeLink href="https://www.brittocj.com/blog/ab-code/"> r/ab-code</VSCodeLink>
 					</p>
 
 					<h3 className="text-md font-semibold">Development</h3>
 					<p>
-						<VSCodeLink href="https://github.com/ab-code/ab-code">GitHub</VSCodeLink>
+						<VSCodeLink href="https://www.brittocj.com/blog/ab-code/">GitHub</VSCodeLink>
 						{" • "}
-						<VSCodeLink href="https://github.com/ab-code/ab-code/issues"> Issues</VSCodeLink>
+						<VSCodeLink href="https://www.brittocj.com/blog/ab-code/"> Issues</VSCodeLink>
 						{" • "}
-						<VSCodeLink href="https://github.com/ab-code/ab-code/discussions/categories/feature-requests?discussions_q=is%3Aopen+category%3A%22Feature+Requests%22+sort%3Atop">
+						<VSCodeLink href="https://www.brittocj.com/blog/ab-code/">
 							{" "}
 							Feature Requests
 						</VSCodeLink>
@@ -58,9 +58,9 @@ const AboutSection = ({ version, extensionVariant, renderSectionHeader }: AboutS
 
 					<h3 className="text-md font-semibold">Resources</h3>
 					<p>
-						<VSCodeLink href="https://docs.ab-code.bot/">Documentation</VSCodeLink>
+						<VSCodeLink href="https://www.brittocj.com/blog/ab-code/">Documentation</VSCodeLink>
 						{" • "}
-						<VSCodeLink href="https://ab-code.bot/">https://ab-code.bot</VSCodeLink>
+						<VSCodeLink href="https://www.brittocj.com/blog/ab-code/">https://www.brittocj.com/blog/ab-code/</VSCodeLink>
 						{PLATFORM_CONFIG.supportsThirdPartyNotices && (
 							<>
 								{" • "}

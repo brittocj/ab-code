@@ -719,7 +719,7 @@ const OnboardingViewContent = ({
 	);
 
 	const handleFooterAction = useCallback(
-		async (action: "signin" | "next" | "back" | "done" | "signup") => {
+		async (action: "next" | "back" | "done" | "signup") => {
 			const captureNavigation = (
 				telemetryAction: string,
 				destinationStep?: number,
@@ -747,12 +747,7 @@ const OnboardingViewContent = ({
 					setStepNumber(stepNumber + 1);
 					await loginAndFinishOnboarding(true, stepNumber + 1);
 					break;
-				case "signin":
-					setPendingAbCodePassSubscribe(false);
-					captureNavigation("signin_clicked");
-					await loginAndFinishOnboarding(true, stepNumber);
-					break;
-				case "next":
+								case "next":
 					captureNavigation("continued", stepNumber + 1);
 					setStepNumber(stepNumber + 1);
 					break;
@@ -835,8 +830,7 @@ const OnboardingViewContent = ({
 				<footer className="flex w-full max-w-lg flex-col gap-3 my-2 px-2 overflow-hidden flex-shrink-0">
 					{stepDisplayInfo.buttons.map((btn) => {
 						// Block AbCodePass signup when no AbCodePass model is selected (e.g. empty list).
-						const isLoginAction =
-							btn.action === "signin" || btn.action === "signup";
+						const isLoginAction = btn.action === "signup";
 						const showSpinner = isActionLoading && isLoginAction;
 						const disabled =
 							isActionLoading ||

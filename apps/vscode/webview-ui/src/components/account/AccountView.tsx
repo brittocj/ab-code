@@ -6,7 +6,6 @@ import { EmptyRequest } from "@shared/proto/ab-code/common"
 import { VSCodeButton, VSCodeDivider, VSCodeDropdown, VSCodeOption, VSCodeTag } from "@vscode/webview-ui-toolkit/react"
 import { LoaderCircleIcon } from "lucide-react"
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react"
-import { useInterval } from "react-use"
 import { CloudGitHubCard } from "@/components/cloud/CloudGitHubCard"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { type AbCodeUser, handleSignOut, useAbCodeAuth } from "@/context/AbCodeAuthContext"
@@ -15,7 +14,6 @@ import { AccountServiceClient } from "@/services/grpc-client"
 import ViewHeader from "../common/ViewHeader"
 import VSCodeButtonLink from "../common/VSCodeButtonLink"
 import { updateSetting } from "../settings/utils/settingsHandlers"
-import { AccountWelcomeView } from "./AccountWelcomeView"
 import { AbCodePassCard } from "./AbCodePassCard"
 import { CreditBalance } from "./CreditBalance"
 import CreditsHistoryTable from "./CreditsHistoryTable"
@@ -61,7 +59,9 @@ const AccountView = ({ onDone, abCodeUser, organizations, activeOrganization }: 
 						userOrganizations={organizations}
 					/>
 				) : (
-					<AccountWelcomeView />
+					<div className="flex grow items-center justify-center text-(--vscode-descriptionForeground)">
+						Configure a provider to get started. Sign-in is not required.
+					</div>
 				)}
 			</div>
 		</div>
@@ -120,9 +120,6 @@ const AbCodeAccountView = ({ abCodeUser, userOrganizations, activeOrganization, 
 			creditRequest.current = null
 		}
 	}, [dropdownValue, accountSwitch, fetchCreditBalance])
-	useInterval(() => {
-		if (!accountSwitch) void fetchCreditBalance(dropdownValue)
-	}, 60_000)
 
 	const displayedCredit = !accountSwitch && creditData?.accountId === dropdownValue ? creditData : undefined
 	const balance = displayedCredit?.balance ?? null

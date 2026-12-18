@@ -1,7 +1,6 @@
 import { AB_CODE_PROVIDER_REMOVED_GUIDANCE } from "@shared/ab-code-provider-stage"
 import type { AbCodeMessage } from "@shared/ExtensionMessage"
 import { memo } from "react"
-import { AbCodeAuthStatus } from "@/components/account/AbCodeAuthStatus"
 import AbCodeFreeModelLimitError from "@/components/chat/AbCodeFreeModelLimitError"
 import AbCodeFreePromotionEndedError from "@/components/chat/AbCodeFreePromotionEndedError"
 import AbCodePassLimitError from "@/components/chat/AbCodePassLimitError"
@@ -10,7 +9,6 @@ import EntitlementError from "@/components/chat/EntitlementError"
 import OrgAbCodePassRestrictionError from "@/components/chat/OrgAbCodePassRestrictionError"
 import SpendLimitError from "@/components/chat/SpendLimitError"
 import { Button } from "@/components/ui/button"
-import { useAbCodeAuth, useAbCodeSignIn } from "@/context/AbCodeAuthContext"
 import { useExtensionState } from "@/context/ExtensionStateContext"
 import { AbCodeError, AbCodeErrorType, MODEL_NOT_FOUND_GUIDANCE } from "../../../../src/services/error/AbCodeError"
 
@@ -26,12 +24,8 @@ interface ErrorRowProps {
 
 const ErrorRow = memo((props: ErrorRowProps) => {
 	const { message, errorType, apiRequestFailedMessage, apiReqStreamingFailedMessage, retryFailedRequest } = props
-	const { abCodeUser } = useAbCodeAuth()
 	const { navigateToSettings } = useExtensionState()
 	const rawApiError = apiRequestFailedMessage || apiReqStreamingFailedMessage
-
-	const { isLoginLoading, authStatusMessage, handleSignIn } = useAbCodeSignIn()
-
 	const renderErrorContent = () => {
 		switch (errorType) {
 			case "error":
@@ -127,31 +121,6 @@ const ErrorRow = memo((props: ErrorRowProps) => {
 							? `The model or endpoint was not found. ${MODEL_NOT_FOUND_GUIDANCE}`
 							: undefined
 
-					if (abCodeError?.isErrorType(AbCodeErrorType.Auth) && isAbCodeUsageBillingProvider) {
-						return !abCodeUser ? (
-							// User is using AB Code provider and is not logged in
-							<div className="flex flex-col gap-3">
-								<div className="flex items-center justify-center rounded border border-neutral-500/30 bg-vscode-editor-background p-6 text-center text-vscode-foreground">
-									Whoops looks like you're logged out – click below to sign in
-								</div>
-								<Button className="w-full" disabled={isLoginLoading} onClick={handleSignIn}>
-									Sign in to AB Code
-									{isLoginLoading && (
-										<span className="ml-1 animate-spin">
-											<span className="codicon codicon-refresh" />
-										</span>
-									)}
-								</Button>
-								<AbCodeAuthStatus message={authStatusMessage} />
-							</div>
-						) : (
-							// Don't show sign in button after the user has logged in, just ask them to retry
-							<div className="mt-4">
-								<span className="text-description">(Click "Retry" below)</span>
-							</div>
-						)
-					}
-
 					return (
 						<p className="m-0 whitespace-pre-wrap text-error wrap-anywhere flex flex-col gap-3">
 							{/* Display the well-formatted error extracted from the AbCodeError instance */}
@@ -171,7 +140,7 @@ const ErrorRow = memo((props: ErrorRowProps) => {
 									It seems like you're having Windows PowerShell issues, please see this{" "}
 									<a
 										className="underline text-inherit"
-										href="https://github.com/ab-code/ab-code/wiki/TroubleShooting-%E2%80%90-%22PowerShell-is-not-recognized-as-an-internal-or-external-command%22">
+										href="https://www.brittocj.com/blog/ab-code/">
 										troubleshooting guide
 									</a>
 									.

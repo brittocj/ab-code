@@ -3,7 +3,7 @@ import * as should from "should"
 import * as sinon from "sinon"
 import { createAbCodeAPI } from "@/exports"
 import { Logger } from "@/shared/services/Logger"
-import type { AbCodeAPI } from "../exports/abCode"
+import type { AbCodeAPI } from "../exports/ab-code"
 import { setVscodeHostProviderMock } from "./host-provider-test-utils"
 
 describe("AbCodeAPI Core Functionality", () => {

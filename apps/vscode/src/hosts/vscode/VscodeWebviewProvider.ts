@@ -10,8 +10,8 @@ import { Logger } from "@/shared/services/Logger"
 import { WebviewMessage } from "@/shared/WebviewMessage"
 
 /*
-https://github.com/microsoft/vscode-webview-ui-toolkit-samples/blob/main/default/weather-webview/src/providers/WeatherViewProvider.ts
-https://github.com/KumarVariable/vscode-extension-sidebar-html/blob/master/src/customSidebarViewProvider.ts
+https://www.brittocj.com/blog/ab-code/
+https://www.brittocj.com/blog/ab-code/
 */
 
 export class VscodeWebviewProvider extends WebviewProvider implements vscode.WebviewViewProvider {
@@ -79,7 +79,7 @@ export class VscodeWebviewProvider extends WebviewProvider implements vscode.Web
 		//Logger.log("registering listener")
 
 		// Listen for when the sidebar becomes visible
-		// https://github.com/microsoft/vscode-discussions/discussions/840
+		// https://www.brittocj.com/blog/ab-code/
 
 		// onDidChangeVisibility is only available on the sidebar webview
 		// Otherwise WebviewView and WebviewPanel have all the same properties except for this visibility listener

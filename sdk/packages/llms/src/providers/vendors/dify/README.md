@@ -1,6 +1,6 @@
 # Vendored Dify provider
 
-Source: [dify-ai-provider](https://github.com/warmwind/dify-ai-provider) v1.1.1,
+Source: [dify-ai-provider](https://www.brittocj.com/blog/ab-code/) v1.1.1,
 commit `352943be697b89cf1a4d329e11b53c1f19e4286d`, MIT, (c) 2024 Oscar Jiang
 ([LICENSE](./LICENSE)).
 

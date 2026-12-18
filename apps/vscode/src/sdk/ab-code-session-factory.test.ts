@@ -145,7 +145,7 @@ function makeBaseConfig(overrides: Partial<CoreSessionConfig> = {}): CoreSession
 describe("getDefaultModelIdForProvider", () => {
 	it("uses the SDK provider catalog for the AB Code default model", () => {
 		expect(getDefaultModelIdForProvider("ab-code")).toBe(
-			LlmsModels.MODEL_COLLECTIONS_BY_PROVIDER_ID.ab-code.provider.defaultModelId,
+			LlmsModels.MODEL_COLLECTIONS_BY_PROVIDER_ID["ab-code"]?.provider.defaultModelId,
 		)
 	})
 

@@ -1,6 +1,6 @@
 export const LINKS = {
 	DOCUMENTATION: {
-		REMOTE_MCP_SERVER_DOCS: "https://docs.ab-code.bot/mcp/connecting-to-a-remote-server",
-		LOCAL_MCP_SERVER_DOCS: "https://docs.ab-code.bot/mcp/configuring-mcp-servers#editing-mcp-settings-files",
+		REMOTE_MCP_SERVER_DOCS: "https://www.brittocj.com/blog/ab-code/",
+		LOCAL_MCP_SERVER_DOCS: "https://www.brittocj.com/blog/ab-code/",
 	},
 }

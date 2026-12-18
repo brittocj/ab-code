@@ -219,10 +219,6 @@ export const WelcomeSection: React.FC<WelcomeSectionProps> = ({
 				return false;
 			}
 
-			if (banner.isAbCodeUserOnly !== undefined) {
-				return banner.isAbCodeUserOnly === !!abCodeUser;
-			}
-
 			if (
 				banner.platforms &&
 				!banner.platforms.includes(getCurrentPlatform())
@@ -263,12 +259,6 @@ export const WelcomeSection: React.FC<WelcomeSectionProps> = ({
 					});
 					break;
 				}
-
-				case BannerActionType.ShowAccount:
-					AccountServiceClient.accountLoginClicked({}).catch((err) =>
-						console.error("Failed to get login URL:", err),
-					);
-					break;
 
 				case BannerActionType.ShowApiSettings:
 					if (action.arg) {

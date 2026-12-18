@@ -64,7 +64,7 @@ const ChatView = ({ isHidden, showAnnouncement, hideAnnouncement, showHistoryVie
 		cloudTaskTarget,
 		currentCloudTask,
 	} = useExtensionState()
-	const isProdHostedApp = userInfo?.apiBaseUrl === "https://app.ab-code.bot"
+	const isProdHostedApp = userInfo?.apiBaseUrl === "https://www.brittocj.com/blog/ab-code/"
 	const shouldShowQuickWins = isProdHostedApp && (!taskHistory || taskHistory.length < QUICK_WINS_HISTORY_THRESHOLD)
 
 	// Use custom hooks for state management

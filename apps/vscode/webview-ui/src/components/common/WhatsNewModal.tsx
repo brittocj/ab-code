@@ -69,7 +69,7 @@ const WhatsNewModal: React.FC<WhatsNewModalProps> = ({
 							<a
 								aria-label="Follow us on X"
 								className="text-[var(--vscode-foreground)] hover:text-[var(--vscode-textLink-activeForeground)] transition-colors"
-								href="https://x.com/ab-code"
+								href="https://www.brittocj.com/blog/ab-code/"
 								rel="noopener noreferrer"
 								target="_blank"
 							>
@@ -80,7 +80,7 @@ const WhatsNewModal: React.FC<WhatsNewModalProps> = ({
 							<a
 								aria-label="Join our Discord"
 								className="text-[var(--vscode-foreground)] hover:text-[var(--vscode-textLink-activeForeground)] transition-colors"
-								href="https://discord.gg/ab-code"
+								href="https://www.brittocj.com/blog/ab-code/"
 								rel="noopener noreferrer"
 								target="_blank"
 							>
@@ -91,7 +91,7 @@ const WhatsNewModal: React.FC<WhatsNewModalProps> = ({
 							<a
 								aria-label="Star us on GitHub"
 								className="text-[var(--vscode-foreground)] hover:text-[var(--vscode-textLink-activeForeground)] transition-colors"
-								href="https://github.com/ab-code/ab-code"
+								href="https://www.brittocj.com/blog/ab-code/"
 								rel="noopener noreferrer"
 								target="_blank"
 							>
@@ -102,7 +102,7 @@ const WhatsNewModal: React.FC<WhatsNewModalProps> = ({
 							<a
 								aria-label="Join our subreddit"
 								className="text-[var(--vscode-foreground)] hover:text-[var(--vscode-textLink-activeForeground)] transition-colors"
-								href="https://www.reddit.com/r/ab-code/"
+								href="https://www.brittocj.com/blog/ab-code/"
 								rel="noopener noreferrer"
 								target="_blank"
 							>
@@ -113,7 +113,7 @@ const WhatsNewModal: React.FC<WhatsNewModalProps> = ({
 							<a
 								aria-label="Follow us on LinkedIn"
 								className="text-[var(--vscode-foreground)] hover:text-[var(--vscode-textLink-activeForeground)] transition-colors"
-								href="https://www.linkedin.com/company/abCodebot/"
+								href="https://www.brittocj.com/blog/ab-code/"
 								rel="noopener noreferrer"
 								target="_blank"
 							>
@@ -128,7 +128,7 @@ const WhatsNewModal: React.FC<WhatsNewModalProps> = ({
 						>
 							Please support AB Code by{" "}
 							<a
-								href="https://github.com/ab-code/ab-code"
+								href="https://www.brittocj.com/blog/ab-code/"
 								rel="noopener noreferrer"
 								style={{ color: "var(--vscode-textLink-foreground)" }}
 								target="_blank"

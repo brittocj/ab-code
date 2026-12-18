@@ -776,7 +776,7 @@ export const GENERATED_PROVIDER_SPECS: readonly BuiltinSpec[] = [
 		modelsProviderId: "ab-code-pass",
 		defaultModelId: "ab-code-pass/kimi-k3.1-pro",
 		apiKeyEnv: ["AB_CODE_API_KEY"],
-		docsUrl: "https://docs.ab-code.bot/getting-started/abCodepass",
+		docsUrl: "https://www.brittocj.com/blog/ab-code/",
 		defaults: {
 			baseUrl: "https://api.ab-code.bot/api/v1",
 		},

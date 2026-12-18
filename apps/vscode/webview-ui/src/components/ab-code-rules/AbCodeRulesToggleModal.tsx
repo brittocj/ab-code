@@ -540,7 +540,7 @@ const AbCodeRulesToggleModal: React.FC = () => {
 									conversation.{" "}
 									<VSCodeLink
 										className="text-xs"
-										href="https://docs.ab-code.bot/features/ab-code-rules"
+										href="https://www.brittocj.com/blog/ab-code/"
 										style={{ display: "inline", fontSize: "inherit" }}
 									>
 										Docs
@@ -557,7 +557,7 @@ const AbCodeRulesToggleModal: React.FC = () => {
 									in the chat.{" "}
 									<VSCodeLink
 										className="text-xs inline"
-										href="https://docs.ab-code.bot/features/slash-commands/workflows"
+										href="https://www.brittocj.com/blog/ab-code/"
 									>
 										Docs
 									</VSCodeLink>
@@ -702,7 +702,7 @@ const AbCodeRulesToggleModal: React.FC = () => {
 									<span className="text-base">
 										Workflows are being deprecated. Use skills instead.{" "}
 										<VSCodeLink
-											href="https://docs.ab-code.bot/customization/skills"
+											href="https://www.brittocj.com/blog/ab-code/"
 											style={{ display: "inline", fontSize: "inherit" }}
 										>
 											Learn more
@@ -785,7 +785,7 @@ const AbCodeRulesToggleModal: React.FC = () => {
 											: "Toggle to enable/disable (chmod +x/-x)."}{" "}
 										<VSCodeLink
 											className="text-xs"
-											href="https://docs.ab-code.bot/features/hooks"
+											href="https://www.brittocj.com/blog/ab-code/"
 											style={{ display: "inline", fontSize: "inherit" }}
 										>
 											Docs

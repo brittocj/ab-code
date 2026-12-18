@@ -5,7 +5,7 @@
  * with proper URL encoding that bypasses VS Code's URI handling issues.
  *
  * This utility addresses a longstanding issue in VS Code's URI handling:
- * https://github.com/microsoft/vscode/issues/85930
+ * https://www.brittocj.com/blog/ab-code/
  *
  * The issue causes URLs with special characters in query parameters to be incorrectly
  * encoded when opened through VS Code's standard APIs (vscode.Uri.parse followed by
@@ -27,7 +27,7 @@ import { openExternal, writeTextToClipboard } from "@/utils/env"
  * IMPORTANT: This function intentionally avoids using VS Code's built-in URI handling
  * (vscode.Uri.parse() and vscode.env.openExternal()) due to known encoding issues with URLs
  * that contain special characters in query parameters. See:
- * https://github.com/microsoft/vscode/issues/85930
+ * https://www.brittocj.com/blog/ab-code/
  *
  * The specific issues with VS Code's URI handling include:
  * 1. Double-encoding of certain characters (e.g., # becomes %23 then %2523)
@@ -108,7 +108,7 @@ export async function openUrlInBrowser(url: string): Promise<void> {
 		Logger.error(`OS commands failed: ${error}`)
 
 		// First fallback: Try openExternal utility
-		// Note: This will likely have encoding issues per https://github.com/microsoft/vscode/issues/85930
+		// Note: This will likely have encoding issues per https://www.brittocj.com/blog/ab-code/
 		// but we include it as a fallback in case OS commands completely fail
 		try {
 			await openExternal(url)

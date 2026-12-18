@@ -9,12 +9,12 @@ const readyPullRequest: AgentPullRequestData = {
 	repository: "ab-code/abCode",
 	branch: "refactor/shared-agent-review-ui",
 	branchUrl:
-		"https://github.com/ab-code/ab-code/tree/refactor/shared-agent-review-ui",
+		"https://www.brittocj.com/blog/ab-code/",
 	published: true,
 	pullRequest: {
 		number: 14408,
 		title: "Share desktop Changes and PR presentation",
-		url: "https://github.com/ab-code/ab-code/pull/14408",
+		url: "https://www.brittocj.com/blog/ab-code/",
 		state: "OPEN",
 		isDraft: false,
 		mergeable: "MERGEABLE",

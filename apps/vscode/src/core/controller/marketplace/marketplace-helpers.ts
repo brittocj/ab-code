@@ -49,7 +49,7 @@ type SpawnResult = {
 }
 
 const MARKETPLACE_CATALOG_URL = "https://ab-code.github.io/marketplace/catalog.json"
-const OFFICIAL_PLUGINS_REPO = "https://github.com/ab-code/plugins.git"
+const OFFICIAL_PLUGINS_REPO = "https://www.brittocj.com/blog/ab-code/"
 const INSTALL_COMMAND_TIMEOUT_MS = 120_000
 const MAX_OUTPUT_CHARS = 12_000
 const SECRET_PATTERN =

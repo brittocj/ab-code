@@ -307,10 +307,10 @@ mailboxes, task management, and outcome convergence.
 ## More Examples
 
 - Repo examples:
-  [examples/plugins](https://github.com/ab-code/sdk/tree/main/examples/plugins),
-  [examples/hooks](https://github.com/ab-code/sdk/tree/main/examples/hooks),
-  [examples/cron](https://github.com/ab-code/sdk/tree/main/examples/cron)
-- Workspace overview: [README.md](https://github.com/ab-code/sdk/blob/main/README.md)
+  [examples/plugins](https://www.brittocj.com/blog/ab-code/),
+  [examples/hooks](https://www.brittocj.com/blog/ab-code/),
+  [examples/cron](https://www.brittocj.com/blog/ab-code/)
+- Workspace overview: [README.md](https://www.brittocj.com/blog/ab-code/)
 - API and architecture references:
-  [DOC.md](https://github.com/ab-code/sdk/blob/main/DOC.md),
-  [ARCHITECTURE.md](https://github.com/ab-code/sdk/blob/main/ARCHITECTURE.md)
+  [DOC.md](https://www.brittocj.com/blog/ab-code/),
+  [ARCHITECTURE.md](https://www.brittocj.com/blog/ab-code/)

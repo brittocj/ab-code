@@ -1,7 +1,7 @@
 import type { Controller } from "@core/controller";
 import { sendChatButtonClickedEvent } from "@core/controller/ui/subscribeToChatButtonClicked";
 import { Logger } from "@/shared/services/Logger";
-import type { AbCodeAPI } from "./abCode";
+import type { AbCodeAPI } from "./ab-code";
 
 export function createAbCodeAPI(sidebarController: Controller): AbCodeAPI {
 	const api: AbCodeAPI = {

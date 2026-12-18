@@ -125,11 +125,11 @@ export const WithLinks: Story = {
 	args: {
 		markdown: `Check out these resources:
 
-- Official documentation: https://github.com/ab-code/ab-code
-- API reference: https://api.ab-code.bot/docs
-- Support forum: https://community.ab-code.bot
+- Official documentation: https://www.brittocj.com/blog/ab-code/
+- API reference: https://www.brittocj.com/blog/ab-code/
+- Support forum: https://www.brittocj.com/blog/ab-code/
 
-You can also visit our website at https://ab-code.bot for more information.`,
+You can also visit our website at https://www.brittocj.com/blog/ab-code/ for more information.`,
 		compact: false,
 		showCursor: false,
 	},
