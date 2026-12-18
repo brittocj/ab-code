@@ -1,23 +1,17 @@
-import type { Controller } from "@/sdk";
-import {
-	type RemoteConfigSetting,
-	RemoteConfigType,
-	type ToggleRemoteConfigSettingRequest,
-} from "@/shared/proto/index.ab-code";
-import { getRemoteConfigSetting } from "./settings";
+import type { Controller } from "@/sdk"
+import { type RemoteConfigSetting, RemoteConfigType, type ToggleRemoteConfigSettingRequest } from "@/shared/proto/index.ab_code"
+import { getRemoteConfigSetting } from "./settings"
 
-function toggleKey(
-	type: RemoteConfigType,
-): "remoteRulesToggles" | "remoteWorkflowToggles" | "remoteSkillsToggles" {
+function toggleKey(type: RemoteConfigType): "remoteRulesToggles" | "remoteWorkflowToggles" | "remoteSkillsToggles" {
 	switch (type) {
 		case RemoteConfigType.RULE:
-			return "remoteRulesToggles";
+			return "remoteRulesToggles"
 		case RemoteConfigType.WORKFLOW:
-			return "remoteWorkflowToggles";
+			return "remoteWorkflowToggles"
 		case RemoteConfigType.SKILL:
-			return "remoteSkillsToggles";
+			return "remoteSkillsToggles"
 		default:
-			throw new Error(`Invalid remote config type: ${type}`);
+			throw new Error(`Invalid remote config type: ${type}`)
 	}
 }
 
@@ -26,27 +20,21 @@ export async function toggleRemoteConfigSetting(
 	request: ToggleRemoteConfigSettingRequest,
 ): Promise<RemoteConfigSetting> {
 	if (!request.name) {
-		throw new Error("Managed setting name is required");
+		throw new Error("Managed setting name is required")
 	}
 
-	const current = getRemoteConfigSetting(
-		controller,
-		request.type,
-		request.name,
-	);
+	const current = getRemoteConfigSetting(controller, request.type, request.name)
 	if (current.locked && !request.enabled) {
-		throw new Error(
-			`Managed setting is locked and cannot be disabled: ${request.name}`,
-		);
+		throw new Error(`Managed setting is locked and cannot be disabled: ${request.name}`)
 	}
 
-	const key = toggleKey(request.type);
-	const toggles = controller.stateManager.getGlobalStateKey(key) || {};
+	const key = toggleKey(request.type)
+	const toggles = controller.stateManager.getGlobalStateKey(key) || {}
 	controller.stateManager.setGlobalState(key, {
 		...toggles,
 		[request.name]: request.enabled,
-	});
-	await controller.rematerializeRemoteConfig();
+	})
+	await controller.rematerializeRemoteConfig()
 
-	return getRemoteConfigSetting(controller, request.type, request.name);
+	return getRemoteConfigSetting(controller, request.type, request.name)
 }

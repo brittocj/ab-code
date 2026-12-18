@@ -1,4 +1,4 @@
-import type { OnboardingModel, OnboardingModelGroup } from "@shared/ab-code/onboarding"
+import type { OnboardingModel, OnboardingModelGroup } from "@shared/cline/onboarding"
 import { describe, expect, it } from "vitest"
 import {
 	CLINEPASS_GROUP,

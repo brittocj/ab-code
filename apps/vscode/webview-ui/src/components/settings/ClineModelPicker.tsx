@@ -1,4 +1,4 @@
-import { CLINE_RECOMMENDED_MODELS_FALLBACK } from "@shared/ab-code/recommended-models";
+import { CLINE_RECOMMENDED_MODELS_FALLBACK } from "@shared/cline/recommended-models";
 import { openAiModelInfoSafeDefaults } from "@shared/api";
 import { EmptyRequest, StringRequest } from "@shared/proto/ab-code/common";
 import {

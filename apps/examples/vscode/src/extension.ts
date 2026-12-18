@@ -873,7 +873,7 @@ class CoreChatWebviewController implements vscode.Disposable {
 <head>
 	<meta http-equiv="Content-Security-Policy" content="${csp}" />
 	<script type="module">
-		import RefreshRuntime from "${devServerUrl}/@react-refresh";
+		import RefreshRuntime from "./${devServerUrl}/@react-refresh";
 		RefreshRuntime.injectIntoGlobalHook(window);
 		window.$RefreshReg$ = () => {};
 		window.$RefreshSig$ = () => (type) => type;

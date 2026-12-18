@@ -7,7 +7,7 @@ import type { ModelInfo } from "@ab-code/shared";
 import {
 	fetchClineRecommendedModelsPayload,
 	normalizeClineRecommendedProviderModels,
-} from "../src/catalog/catalog-cline-recommended.ts";
+} from "../src/catalog/catalog-cline-recommended";
 import type { ModelsDevGeneratedProviderSpec } from "../src/catalog/catalog-live";
 import { loadModelsDevCatalog } from "./models/generate-models-dev";
 

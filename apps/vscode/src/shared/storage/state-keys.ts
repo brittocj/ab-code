@@ -2,7 +2,7 @@ import {
 	type AutoApprovalSettings,
 	DEFAULT_AUTO_APPROVAL_SETTINGS,
 } from "@shared/AutoApprovalSettings";
-import type { ClineRulesToggles } from "@shared/ab-code-rules";
+import type { ClineRulesToggles } from "@shared/cline-rules";
 import {
 	type ApiProvider,
 	DEFAULT_API_PROVIDER,
@@ -477,124 +477,6 @@ export type RemoteConfigFields = GlobalStateAndSettings & RemoteConfigExtra;
 // ============================================================================
 // TYPE ALIASES
 // ============================================================================
-
-export type Secrets = {
-	[K in (typeof SecretKeys)[number]]: string | undefined;
-};
-export type LocalState = {
-	[K in (typeof LocalStateKeys)[number]]: ClineRulesToggles;
-};
-export type SecretKey = (typeof SecretKeys)[number];
-export type GlobalStateKey = keyof GlobalState;
-export type LocalStateKey = keyof LocalState;
-export type SettingsKey = keyof Settings;
-export type GlobalStateAndSettingsKey = keyof GlobalStateAndSettings;
-
-// ============================================================================
-// GENERATED KEYS AND LOOKUP SETS - Auto-generated from property definitions
-// ============================================================================
-
-const GlobalStateKeys = new Set(Object.keys(GLOBAL_STATE_FIELDS));
-const SettingsKeysSet = new Set(Object.keys(SETTINGS_FIELDS));
-const GlobalStateAndSettingsKeySet = new Set(
-	Object.keys(GLOBAL_STATE_AND_SETTINGS_FIELDS),
-);
-const ApiHandlerSettingsKeysSet = new Set(
-	Object.keys(API_HANDLER_SETTINGS_FIELDS),
-);
-
-export const SecretKeys = Array.from(SECRETS_KEYS);
-export const SettingsKeys = Array.from(SettingsKeysSet) as (keyof Settings)[];
-export const ApiHandlerSettingsKeys = Array.from(
-	ApiHandlerSettingsKeysSet,
-) as (keyof ApiHandlerOptionSettings)[];
-export const GlobalStateAndSettingKeys = Array.from(
-	GlobalStateAndSettingsKeySet,
-) as GlobalStateAndSettingsKey[];
-
-// GENERATED DEFAULTS - Auto-generated from property definitions
-// ============================================================================
-
-export const GLOBAL_STATE_DEFAULTS = extractDefaults(GLOBAL_STATE_FIELDS);
-export const SETTINGS_DEFAULTS = extractDefaults(SETTINGS_FIELDS);
-export const SETTINGS_TRANSFORMS = extractTransforms(SETTINGS_FIELDS);
-const ASYNC_PROPERTIES = extractMetadata(
-	{ ...GLOBAL_STATE_FIELDS, ...SETTINGS_FIELDS },
-	"isAsync",
-);
-const COMPUTED_PROPERTIES = extractMetadata(
-	{ ...GLOBAL_STATE_FIELDS, ...SETTINGS_FIELDS },
-	"isComputed",
-);
-
-// ============================================================================
-// HELPER FUNCTIONS
-// ============================================================================
-
-export const isGlobalStateKey = (key: string): key is GlobalStateKey =>
-	GlobalStateKeys.has(key);
-export const isSettingsKey = (key: string): key is SettingsKey =>
-	SettingsKeysSet.has(key);
-export const isSecretKey = (key: string): key is SecretKey =>
-	new Set(SECRETS_KEYS).has(key as SecretKey);
-export const isLocalStateKey = (key: string): key is LocalStateKey =>
-	new Set(LocalStateKeys).has(key as LocalStateKey);
-
-// ============================================================================
-// UTILITY FUNCTIONS
-// ============================================================================
-
-export const isAsyncProperty = (key: string): boolean =>
-	ASYNC_PROPERTIES.has(key);
-export const isComputedProperty = (key: string): boolean =>
-	COMPUTED_PROPERTIES.has(key);
-
-export const getDefaultValue = <K extends GlobalStateAndSettingsKey>(
-	key: K,
-): GlobalStateAndSettings[K] | undefined => {
-	return ((GLOBAL_STATE_DEFAULTS as any)[key] ??
-		(SETTINGS_DEFAULTS as any)[key]) as GlobalStateAndSettings[K] | undefined;
-};
-
-export const hasTransform = (key: string): boolean =>
-	key in SETTINGS_TRANSFORMS;
-export const applyTransform = <T>(key: string, value: T): T => {
-	const transform = SETTINGS_TRANSFORMS[key];
-	return transform ? transform(value) : value;
-};
-
-function extractDefaults<T extends Record<string, any>>(
-	props: T,
-): Partial<BuildInterface<T>> {
-	return Object.fromEntries(
-		Object.entries(props)
-			.map(([key, prop]) => [key, prop.default])
-			.filter(([_, value]) => value !== undefined),
-	) as Partial<BuildInterface<T>>;
-}
-
-function extractTransforms<T extends Record<string, any>>(
-	props: T,
-): Record<string, (value: any) => any> {
-	return Object.fromEntries(
-		Object.entries(props)
-			.filter(
-				([_, prop]) => "transform" in prop && prop.transform !== undefined,
-			)
-			.map(([key, prop]) => [key, prop.transform]),
-	);
-}
-
-function extractMetadata<T extends Record<string, any>>(
-	props: T,
-	field: string,
-): Set<string> {
-	return new Set(
-		Object.entries(props)
-			.filter(([_, prop]) => field in prop && prop[field] === true)
-			.map(([key]) => key),
-	);
-}
 
 export type Secrets = {
 	[K in (typeof SecretKeys)[number]]: string | undefined;

@@ -1,6 +1,6 @@
-import { openImage as openImageIntegration } from "@integrations/misc/open-file";
-import { Empty, type StringRequest } from "@shared/proto/ab-code/common";
-import type { Controller } from "..";
+import { openImage as openImageIntegration } from "@integrations/misc/open-file"
+import { Empty, type StringRequest } from "@shared/proto/ab-code/common"
+import type { Controller } from ".."
 
 /**
  * Opens an image in the system viewer
@@ -8,12 +8,9 @@ import type { Controller } from "..";
  * @param request The request message containing the image path or data URI in the 'value' field
  * @returns Empty response
  */
-export async function openImage(
-	_controller: Controller,
-	request: StringRequest,
-): Promise<Empty> {
+export async function openImage(_controller: Controller, request: StringRequest): Promise<Empty> {
 	if (request.value) {
-		await openImageIntegration(request.value);
+		await openImageIntegration(request.value)
 	}
-	return Empty.create();
+	return Empty.create()
 }

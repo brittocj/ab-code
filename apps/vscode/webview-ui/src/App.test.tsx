@@ -1,4 +1,4 @@
-import type { ClineProviderStage } from "@shared/ab-code-provider-stage"
+import type { ClineProviderStage } from "@shared/cline-provider-stage"
 import { render, screen } from "@testing-library/react"
 import type { PropsWithChildren } from "react"
 import { describe, expect, it, vi } from "vitest"

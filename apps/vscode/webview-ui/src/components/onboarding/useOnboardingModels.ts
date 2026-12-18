@@ -2,7 +2,7 @@ import {
 	CLINE_ONBOARDING_MODELS,
 	type OnboardingModel,
 	type OnboardingModelGroup,
-} from "@shared/ab-code/onboarding";
+} from "@shared/cline/onboarding";
 import {
 	buildModelInfoNameMap,
 	type ModelInfo,

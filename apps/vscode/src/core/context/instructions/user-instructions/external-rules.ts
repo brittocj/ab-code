@@ -3,7 +3,7 @@ import {
 	synchronizeRuleToggles,
 } from "@core/context/instructions/user-instructions/rule-helpers";
 import { GlobalFileNames } from "@core/storage/disk";
-import type { ClineRulesToggles } from "@shared/ab-code-rules";
+import type { ClineRulesToggles } from "@shared/cline-rules";
 import path from "path";
 import type { Controller } from "@/core/controller";
 

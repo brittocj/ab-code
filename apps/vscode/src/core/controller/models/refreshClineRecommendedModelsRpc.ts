@@ -1,16 +1,13 @@
-import type { EmptyRequest } from "@shared/proto/ab-code/common";
-import {
-	ClineRecommendedModel,
-	ClineRecommendedModelsResponse,
-} from "@shared/proto/ab-code/models";
-import type { Controller } from "../index";
-import { refreshClineRecommendedModels } from "./refreshClineRecommendedModels";
+import type { EmptyRequest } from "@shared/proto/ab-code/common"
+import { ClineRecommendedModel, ClineRecommendedModelsResponse } from "@shared/proto/ab-code/models"
+import type { Controller } from "../index"
+import { refreshClineRecommendedModels } from "./refreshClineRecommendedModels"
 
 export async function refreshClineRecommendedModelsRpc(
 	_controller: Controller,
 	_request: EmptyRequest,
 ): Promise<ClineRecommendedModelsResponse> {
-	const models = await refreshClineRecommendedModels();
+	const models = await refreshClineRecommendedModels()
 	return ClineRecommendedModelsResponse.create({
 		recommended: models.recommended.map((model) =>
 			ClineRecommendedModel.create({
@@ -44,5 +41,5 @@ export async function refreshClineRecommendedModelsRpc(
 				tags: model.tags,
 			}),
 		),
-	});
+	})
 }

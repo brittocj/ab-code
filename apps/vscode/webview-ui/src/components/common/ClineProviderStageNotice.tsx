@@ -1,5 +1,5 @@
-import { clineProviderStageNotice } from "@shared/ab-code-provider-stage"
-import { isClineManagedProvider } from "@shared/utils/ab-code"
+import { clineProviderStageNotice } from "@shared/cline-provider-stage"
+import { isClineManagedProvider } from "@shared/utils/cline"
 import { ArrowRightIcon, InfoIcon, TriangleAlertIcon } from "lucide-react"
 import { useState } from "react"
 import { Button } from "@/components/ui/button"

@@ -1,4 +1,4 @@
-import { CLINE_PROVIDER_REMOVED_GUIDANCE } from "@shared/ab-code-provider-stage"
+import { CLINE_PROVIDER_REMOVED_GUIDANCE } from "@shared/cline-provider-stage"
 import type { ClineMessage } from "@shared/ExtensionMessage"
 import { memo } from "react"
 import { ClineAuthStatus } from "@/components/account/ClineAuthStatus"

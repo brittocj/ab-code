@@ -1,6 +1,6 @@
 import { StateManager } from "@/core/storage/StateManager"
 import { featureFlagsService } from "@/services/feature-flags"
-import { clineProviderCapabilities } from "@/shared/ab-code-provider-stage"
+import { clineProviderCapabilities } from "@/shared/cline-provider-stage"
 import { FeatureFlag } from "@/shared/services/feature-flags/feature-flags"
 
 /**

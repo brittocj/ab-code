@@ -2,7 +2,7 @@ import { isLocalRuntime } from "@ab-code/shared/browser";
 import type {
 	OnboardingModel,
 	OnboardingModelGroup,
-} from "@shared/ab-code/onboarding";
+} from "@shared/cline/onboarding";
 import {
 	buildModelInfoNameMap,
 	type ModelInfo,
@@ -10,7 +10,7 @@ import {
 	resolveClinePassModelInfo,
 } from "@shared/api";
 import { StringRequest } from "@shared/proto/ab-code/common";
-import type { OpenRouterModelInfo } from "@shared/proto/index.ab-code";
+import type { OpenRouterModelInfo } from "@shared/proto/index.ab_code";
 import { VSCodeLink } from "@vscode/webview-ui-toolkit/react";
 import {
 	AlertCircleIcon,
@@ -21,7 +21,7 @@ import {
 	ZapIcon,
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import ClineLogoWhite from "@/assets/ClineLogoWhite";
+import ClineLogoWhite from "@/assets/AbCodeLogoWhite";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";

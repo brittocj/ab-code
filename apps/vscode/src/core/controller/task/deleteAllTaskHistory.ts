@@ -1,6 +1,6 @@
-import type { DeleteAllTaskHistoryCount } from "@shared/proto/ab-code/task";
-import { Logger } from "@/shared/services/Logger";
-import type { Controller } from "..";
+import type { DeleteAllTaskHistoryCount } from "@shared/proto/ab-code/task"
+import { Logger } from "@/shared/services/Logger"
+import type { Controller } from ".."
 
 /**
  * Deletes all task history, with an option to preserve favorites
@@ -8,13 +8,11 @@ import type { Controller } from "..";
  * @param request Request with option to preserve favorites
  * @returns Results with count of deleted tasks
  */
-export async function deleteAllTaskHistory(
-	controller: Controller,
-): Promise<DeleteAllTaskHistoryCount> {
+export async function deleteAllTaskHistory(controller: Controller): Promise<DeleteAllTaskHistoryCount> {
 	try {
-		return await controller.deleteAllTaskHistory();
+		return await controller.deleteAllTaskHistory()
 	} catch (error) {
-		Logger.error("Error in deleteAllTaskHistory:", error);
-		throw error;
+		Logger.error("Error in deleteAllTaskHistory:", error)
+		throw error
 	}
 }

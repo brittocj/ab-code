@@ -1,4 +1,4 @@
-import { BannerActionType, type BannerCardData } from "@shared/ab-code/banner"
+import { BannerActionType, type BannerCardData } from "@shared/cline/banner"
 import { describe, expect, it } from "vitest"
 import { pushesClineProvider } from "../WelcomeSection"
 

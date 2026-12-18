@@ -1,5 +1,5 @@
 import path from "node:path"
-import { defineConfig } from "vitest/config"
+import { defineConfig } from "./vitest/config"
 
 // Vitest config for the VSCode extension's SDK-adapter and model-catalog
 // unit tests. (The bulk of the extension's unit tests still run under mocha

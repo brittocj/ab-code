@@ -80,7 +80,7 @@ import {
 import { ClineError } from "@/services/error/ClineError";
 import { McpHub } from "@/services/mcp/McpHub";
 import { telemetryService } from "@/services/telemetry";
-import type { ClineExtensionContext } from "@/shared/ab-code";
+import type { ClineExtensionContext } from "@/shared/cline/context";
 import { toLegacyApiProvider } from "@/shared/model-catalog/provider-helpers";
 import { fetch } from "@/shared/net";
 import {
@@ -89,13 +89,13 @@ import {
 } from "@/shared/proto/host/window";
 import { Logger } from "@/shared/services/Logger";
 import { resolveDataDirFromEnv } from "@/shared/storage/storage-context";
-import { isClineManagedProvider } from "@/shared/utils/ab-code";
+import { isClineManagedProvider } from "@/shared/utils/cline";
 import { arePathsEqual, getDesktopDir } from "@/utils/path";
-import { assertClineProviderAvailable } from "cline-provider-gate.ts";
+import { assertClineProviderAvailable } from "@/sdk/cline-provider-gate";
 import {
 	buildStartSessionInput,
 	createHistoryItemFromSession,
-} from "cline-session-factory.ts";
+} from "@/sdk/cline-session-factory";
 import { ClineAccountService } from "./account-service";
 import { AuthService, LogoutReason } from "./auth-service";
 import { BUILTIN_SLASH_COMMANDS } from "./builtin-slash-commands";

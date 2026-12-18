@@ -6,7 +6,7 @@ import * as chardet from "jschardet"
 import mammoth from "mammoth"
 import * as path from "path"
 // @ts-expect-error-next-line
-import pdf from "pdf-parse/lib/pdf-parse"
+import pdf from "pdf-parse"
 import { truncateContent } from "@/shared/content-limits"
 import { Logger } from "@/shared/services/Logger"
 import { sanitizeNotebookForLLM } from "./notebook-utils"

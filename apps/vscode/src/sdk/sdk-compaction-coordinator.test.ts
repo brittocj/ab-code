@@ -2,7 +2,7 @@ import { createContextCompactionPrepareTurn } from "@ab-code/core"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import type { StateManager } from "@/core/storage/StateManager"
 import { featureFlagsService } from "@/services/feature-flags"
-import { CLINE_PROVIDER_REMOVED_MESSAGE } from "@/shared/ab-code-provider-stage"
+import { CLINE_PROVIDER_REMOVED_MESSAGE } from "@/shared/cline-provider-stage"
 import { SdkCompactionCoordinator, type SdkCompactionCoordinatorOptions } from "./sdk-compaction-coordinator"
 
 vi.mock("@ab-code/core", () => ({

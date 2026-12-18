@@ -29,7 +29,7 @@ import {
 	applyClineFeaturedModels,
 	getCachedClineRecommendedModels,
 	peekClineRecommendedModels,
-} from "../llms/cline-recommended-models.ts";
+} from "../llms/cline-recommended-models";
 import {
 	getLiveModelsCatalog,
 	isPrivateModelCatalogProvider,

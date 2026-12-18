@@ -372,26 +372,3 @@ export const ErrorWithRequestId: Story = {
 		await expect(requestId).toBeInTheDocument();
 	},
 };
-// Keep this one as it has specific testing logic for request ID
-export const ErrorWithRequestId: Story = {
-	args: {
-		message: createMockMessage(),
-		errorType: "error",
-		apiRequestFailedMessage: JSON.stringify({
-			message: "An unexpected error occurred while processing your request.",
-			request_id: "req_detailed_123456",
-			providerId: "ab-code",
-		}),
-	},
-	play: async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-
-		// Verify error message is displayed
-		const errorMessage = canvas.getByText(/an unexpected error occurred/i);
-		await expect(errorMessage).toBeInTheDocument();
-
-		// Verify request ID is displayed
-		const requestId = canvas.getByText(/request id: req_detailed_123456/i);
-		await expect(requestId).toBeInTheDocument();
-	},
-};

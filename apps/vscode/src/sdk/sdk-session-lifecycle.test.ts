@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import { featureFlagsService } from "@/services/feature-flags"
-import { CLINE_PROVIDER_REMOVED_MESSAGE } from "@/shared/ab-code-provider-stage"
-import { ClineProviderRemovedError } from "cline-provider-gate.ts"
+import { CLINE_PROVIDER_REMOVED_MESSAGE } from "@/shared/cline-provider-stage"
+import { ClineProviderRemovedError } from "@/sdk/cline-provider-gate"
 import { isAbortError, SdkSessionLifecycle } from "./sdk-session-lifecycle"
 
 type StartInput = Parameters<SdkSessionLifecycle["startNewSession"]>[0]

@@ -1,15 +1,10 @@
-import { Empty, type EmptyRequest } from "@shared/proto/ab-code/common";
-import { Logger } from "@/shared/services/Logger";
-import {
-	getRequestRegistry,
-	type StreamingResponseHandler,
-} from "../grpc-handler";
-import type { Controller } from "../index";
+import { Empty, type EmptyRequest } from "@shared/proto/ab-code/common"
+import { Logger } from "@/shared/services/Logger"
+import { getRequestRegistry, type StreamingResponseHandler } from "../grpc-handler"
+import type { Controller } from "../index"
 
 // Keep track of active account button clicked subscriptions
-const activeAccountButtonClickedSubscriptions = new Set<
-	StreamingResponseHandler<Empty>
->();
+const activeAccountButtonClickedSubscriptions = new Set<StreamingResponseHandler<Empty>>()
 
 /**
  * Subscribe to account button clicked events
@@ -25,21 +20,16 @@ export async function subscribeToAccountButtonClicked(
 	requestId?: string,
 ): Promise<void> {
 	// Add this subscription to the active subscriptions
-	activeAccountButtonClickedSubscriptions.add(responseStream);
+	activeAccountButtonClickedSubscriptions.add(responseStream)
 
 	// Register cleanup when the connection is closed
 	const cleanup = () => {
-		activeAccountButtonClickedSubscriptions.delete(responseStream);
-	};
+		activeAccountButtonClickedSubscriptions.delete(responseStream)
+	}
 
 	// Register the cleanup function with the request registry if we have a requestId
 	if (requestId) {
-		getRequestRegistry().registerRequest(
-			requestId,
-			cleanup,
-			{ type: "accountButtonClicked_subscription" },
-			responseStream,
-		);
+		getRequestRegistry().registerRequest(requestId, cleanup, { type: "accountButtonClicked_subscription" }, responseStream)
 	}
 }
 
@@ -48,21 +38,19 @@ export async function subscribeToAccountButtonClicked(
  */
 export async function sendAccountButtonClickedEvent(): Promise<void> {
 	// Send the event to all active subscribers
-	const promises = Array.from(activeAccountButtonClickedSubscriptions).map(
-		async (responseStream) => {
-			try {
-				const event = Empty.create({});
-				await responseStream(
-					event,
-					false, // Not the last message
-				);
-			} catch (error) {
-				Logger.error("Error sending accountButtonClicked event:", error);
-				// Remove the subscription if there was an error
-				activeAccountButtonClickedSubscriptions.delete(responseStream);
-			}
-		},
-	);
+	const promises = Array.from(activeAccountButtonClickedSubscriptions).map(async (responseStream) => {
+		try {
+			const event = Empty.create({})
+			await responseStream(
+				event,
+				false, // Not the last message
+			)
+		} catch (error) {
+			Logger.error("Error sending accountButtonClicked event:", error)
+			// Remove the subscription if there was an error
+			activeAccountButtonClickedSubscriptions.delete(responseStream)
+		}
+	})
 
-	await Promise.all(promises);
+	await Promise.all(promises)
 }

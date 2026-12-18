@@ -5,7 +5,7 @@ import {
 	PLAN_MODE_INSTRUCTIONS,
 	PLAN_MODE_INSTRUCTIONS_MANUAL_SWITCH,
 	processWorkspaceInfo,
-} from "cline.ts";
+} from "cline";
 
 const BASE_OPTIONS = {
 	ide: "VS Code",

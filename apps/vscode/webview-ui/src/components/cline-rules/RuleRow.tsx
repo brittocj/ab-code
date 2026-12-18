@@ -1,5 +1,5 @@
 import { StringRequest } from "@shared/proto/ab-code/common"
-import { DeleteSkillRequest, RuleFileRequest } from "@shared/proto/index.ab-code"
+import { DeleteSkillRequest, RuleFileRequest } from "@shared/proto/index.ab_code"
 import { REMOTE_URI_SCHEME } from "@shared/remote-config/constants"
 import { EyeIcon, InfoIcon, PenIcon, Trash2Icon } from "lucide-react"
 import { Button } from "@/components/ui/button"

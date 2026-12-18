@@ -1,8 +1,8 @@
-import type { UserOrganizationUpdateRequest } from "@shared/proto/ab-code/account";
-import type { Empty } from "@shared/proto/ab-code/common";
-import type { Controller } from "../index";
+import type { UserOrganizationUpdateRequest } from "@shared/proto/ab-code/account"
+import type { Empty } from "@shared/proto/ab-code/common"
+import type { Controller } from "../index"
 
-const SWITCH_TIMEOUT_MS = 10_000;
+const SWITCH_TIMEOUT_MS = 10_000
 
 /**
  * Handles setting the user's active organization
@@ -10,21 +10,15 @@ const SWITCH_TIMEOUT_MS = 10_000;
  * @param request UserOrganization to set as active
  * @returns Empty response
  */
-export async function setUserOrganization(
-	controller: Controller,
-	request: UserOrganizationUpdateRequest,
-): Promise<Empty> {
-	if (!controller.accountService)
-		throw new Error("Account service not available");
+export async function setUserOrganization(controller: Controller, request: UserOrganizationUpdateRequest): Promise<Empty> {
+	if (!controller.accountService) throw new Error("Account service not available")
 	// switchAccount serialises switches and tears down the previous account's
 	// cloud state itself. The response deadline below does not release that
 	// ownership: a timed-out PUT may still commit, and a later switch waits for
 	// it before deciding what to do.
-	const switching = controller.accountService
-		.switchAccount(request.organizationId)
-		.then(() => controller.refreshRemoteConfig());
-	switching.catch(() => {});
-	let timer: ReturnType<typeof setTimeout> | undefined;
+	const switching = controller.accountService.switchAccount(request.organizationId).then(() => controller.refreshRemoteConfig())
+	switching.catch(() => {})
+	let timer: ReturnType<typeof setTimeout> | undefined
 	try {
 		await Promise.race([
 			switching,
@@ -37,11 +31,11 @@ export async function setUserOrganization(
 							),
 						),
 					SWITCH_TIMEOUT_MS,
-				);
+				)
 			}),
-		]);
-		return {};
+		])
+		return {}
 	} finally {
-		clearTimeout(timer);
+		clearTimeout(timer)
 	}
 }

@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, it, mock } from "bun:test";
 import {
 	DiagnosticSeverity,
 	type FileDiagnostics,
-} from "@shared/proto/index.ab-code";
+} from "@shared/proto/index.ab_code";
 import { expect } from "chai";
 import * as sinon from "sinon";
 import * as actualPathUtils from "@/utils/path";

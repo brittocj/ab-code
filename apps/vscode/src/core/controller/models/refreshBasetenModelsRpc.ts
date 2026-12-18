@@ -1,8 +1,8 @@
-import type { EmptyRequest } from "@shared/proto/ab-code/common";
-import { OpenRouterCompatibleModelInfo } from "@shared/proto/ab-code/models";
-import { toProtobufModels } from "../../../shared/proto-conversions/models/typeConversion";
-import type { Controller } from "..";
-import { refreshBasetenModels } from "./refreshBasetenModels";
+import type { EmptyRequest } from "@shared/proto/ab-code/common"
+import { OpenRouterCompatibleModelInfo } from "@shared/proto/ab-code/models"
+import { toProtobufModels } from "../../../shared/proto-conversions/models/typeConversion"
+import type { Controller } from ".."
+import { refreshBasetenModels } from "./refreshBasetenModels"
 
 /**
  * Handles protobuf conversion for gRPC service
@@ -14,8 +14,8 @@ export async function refreshBasetenModelsRpc(
 	controller: Controller,
 	_request: EmptyRequest,
 ): Promise<OpenRouterCompatibleModelInfo> {
-	const models = await refreshBasetenModels(controller);
+	const models = await refreshBasetenModels(controller)
 	return OpenRouterCompatibleModelInfo.create({
 		models: toProtobufModels(models),
-	});
+	})
 }

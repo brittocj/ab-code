@@ -1,4 +1,4 @@
-import { CLINE_PASS_CLOSED } from "@shared/ab-code-provider-stage";
+import { CLINE_PASS_CLOSED } from "@shared/cline-provider-stage";
 import { VSCodeButton } from "@vscode/webview-ui-toolkit/react";
 import type React from "react";
 import VSCodeButtonLink from "@/components/common/VSCodeButtonLink";

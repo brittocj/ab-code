@@ -1,21 +1,21 @@
-import type { EmptyRequest } from "@shared/proto/ab-code/common";
-import { WorktreeDefaults } from "@shared/proto/ab-code/worktree";
-import { getWorkspacePath } from "@utils/path";
-import path from "path";
-import { getDocumentsPath } from "@/core/storage/disk";
-import type { Controller } from "..";
+import type { EmptyRequest } from "@shared/proto/ab-code/common"
+import { WorktreeDefaults } from "@shared/proto/ab-code/worktree"
+import { getWorkspacePath } from "@utils/path"
+import path from "path"
+import { getDocumentsPath } from "@/core/storage/disk"
+import type { Controller } from ".."
 
 /**
  * Generates a random suffix for worktree names
  * Returns a 5-character alphanumeric string
  */
 function generateRandomSuffix(): string {
-	const chars = "abcdefghijklmnopqrstuvwxyz0123456789";
-	let result = "";
+	const chars = "abcdefghijklmnopqrstuvwxyz0123456789"
+	let result = ""
 	for (let i = 0; i < 5; i++) {
-		result += chars.charAt(Math.floor(Math.random() * chars.length));
+		result += chars.charAt(Math.floor(Math.random() * chars.length))
 	}
-	return result;
+	return result
 }
 
 /**
@@ -24,34 +24,26 @@ function generateRandomSuffix(): string {
  * @param request Empty request
  * @returns WorktreeDefaults with suggested branch name and path
  */
-export async function getWorktreeDefaults(
-	_controller: Controller,
-	_request: EmptyRequest,
-): Promise<WorktreeDefaults> {
-	const suffix = generateRandomSuffix();
+export async function getWorktreeDefaults(_controller: Controller, _request: EmptyRequest): Promise<WorktreeDefaults> {
+	const suffix = generateRandomSuffix()
 
 	// Generate suggested branch name
-	const suggestedBranch = `worktree/ab-code-${suffix}`;
+	const suggestedBranch = `worktree/ab-code-${suffix}`
 
 	// Generate suggested path in Documents/AB Code/Worktrees/<project-name>-<suffix>
-	const documentsPath = await getDocumentsPath();
-	const cwd = await getWorkspacePath();
+	const documentsPath = await getDocumentsPath()
+	const cwd = await getWorkspacePath()
 
 	// Get project name from workspace path
-	let projectName = "project";
+	let projectName = "project"
 	if (cwd) {
-		projectName = path.basename(cwd);
+		projectName = path.basename(cwd)
 	}
 
-	const suggestedPath = path.join(
-		documentsPath,
-		"AB Code",
-		"Worktrees",
-		`${projectName}-${suffix}`,
-	);
+	const suggestedPath = path.join(documentsPath, "AB Code", "Worktrees", `${projectName}-${suffix}`)
 
 	return WorktreeDefaults.create({
 		suggestedBranch,
 		suggestedPath,
-	});
+	})
 }

@@ -1,20 +1,15 @@
-import type { EmptyRequest } from "@shared/proto/ab-code/common";
-import type { ClineMessage } from "@shared/proto/ab-code/ui";
-import { Logger } from "@/shared/services/Logger";
-import {
-	getRequestRegistry,
-	type StreamingResponseHandler,
-} from "../grpc-handler";
-import type { Controller } from "../index";
+import type { EmptyRequest } from "@shared/proto/ab-code/common"
+import type { ClineMessage } from "@shared/proto/ab-code/ui"
+import { Logger } from "@/shared/services/Logger"
+import { getRequestRegistry, type StreamingResponseHandler } from "../grpc-handler"
+import type { Controller } from "../index"
 
 // Keep track of active partial message subscriptions (gRPC streams)
-const activePartialMessageSubscriptions = new Set<
-	StreamingResponseHandler<ClineMessage>
->();
+const activePartialMessageSubscriptions = new Set<StreamingResponseHandler<ClineMessage>>()
 
 // Keep track of callback-based subscriptions (for CLI and other non-gRPC consumers)
-type PartialMessageCallback = (message: ClineMessage) => void;
-const callbackSubscriptions = new Set<PartialMessageCallback>();
+type PartialMessageCallback = (message: ClineMessage) => void
+const callbackSubscriptions = new Set<PartialMessageCallback>()
 
 /**
  * Subscribe to partial message events
@@ -30,21 +25,16 @@ export async function subscribeToPartialMessage(
 	requestId?: string,
 ): Promise<void> {
 	// Add this subscription to the active subscriptions
-	activePartialMessageSubscriptions.add(responseStream);
+	activePartialMessageSubscriptions.add(responseStream)
 
 	// Register cleanup when the connection is closed
 	const cleanup = () => {
-		activePartialMessageSubscriptions.delete(responseStream);
-	};
+		activePartialMessageSubscriptions.delete(responseStream)
+	}
 
 	// Register the cleanup function with the request registry if we have a requestId
 	if (requestId) {
-		getRequestRegistry().registerRequest(
-			requestId,
-			cleanup,
-			{ type: "partial_message_subscription" },
-			responseStream,
-		);
+		getRequestRegistry().registerRequest(requestId, cleanup, { type: "partial_message_subscription" }, responseStream)
 	}
 }
 
@@ -52,9 +42,7 @@ export async function subscribeToPartialMessage(
  * Send a partial message event to all active subscribers
  * @param partialMessage The ClineMessage to send
  */
-export async function sendPartialMessageEvent(
-	partialMessage: ClineMessage,
-): Promise<void> {
+export async function sendPartialMessageEvent(partialMessage: ClineMessage): Promise<void> {
 	// FIRE-AND-FORGET: do NOT await delivery to the webview. The webview can be hidden,
 	// reloaded, or closed, and VSCode's postMessage may hang or resolve false; awaiting it
 	// could stall the backend's turn loop on a dead consumer. Correctness does not depend on
@@ -65,18 +53,18 @@ export async function sendPartialMessageEvent(
 			partialMessage,
 			false, // Not the last message
 		).catch((error) => {
-			Logger.error("Error sending partial message event:", error);
+			Logger.error("Error sending partial message event:", error)
 			// Remove the subscription if there was an error
-			activePartialMessageSubscriptions.delete(responseStream);
-		});
+			activePartialMessageSubscriptions.delete(responseStream)
+		})
 	}
 
 	// Send to callback subscribers (synchronous)
 	for (const callback of callbackSubscriptions) {
 		try {
-			callback(partialMessage);
+			callback(partialMessage)
 		} catch (error) {
-			Logger.error("Error in partial message callback:", error);
+			Logger.error("Error in partial message callback:", error)
 		}
 	}
 }

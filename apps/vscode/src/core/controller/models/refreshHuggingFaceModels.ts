@@ -1,10 +1,7 @@
-import type { EmptyRequest } from "@shared/proto/ab-code/common";
-import { OpenRouterCompatibleModelInfo } from "@shared/proto/ab-code/models";
-import { toProtobufModels } from "@/shared/proto-conversions/models/typeConversion";
-import {
-	type ProviderCatalogController,
-	resolveProviderModelsRecord,
-} from "./providerCatalogShared";
+import type { EmptyRequest } from "@shared/proto/ab-code/common"
+import { OpenRouterCompatibleModelInfo } from "@shared/proto/ab-code/models"
+import { toProtobufModels } from "@/shared/proto-conversions/models/typeConversion"
+import { type ProviderCatalogController, resolveProviderModelsRecord } from "./providerCatalogShared"
 
 /**
  * Refreshes the Hugging Face models and returns the updated model list.
@@ -17,8 +14,8 @@ export async function refreshHuggingFaceModels(
 	controller: ProviderCatalogController,
 	_request: EmptyRequest,
 ): Promise<OpenRouterCompatibleModelInfo> {
-	const models = await resolveProviderModelsRecord(controller, "huggingface");
+	const models = await resolveProviderModelsRecord(controller, "huggingface")
 	return OpenRouterCompatibleModelInfo.create({
 		models: toProtobufModels(models),
-	});
+	})
 }

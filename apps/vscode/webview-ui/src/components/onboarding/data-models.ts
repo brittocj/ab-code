@@ -1,4 +1,4 @@
-import type { OnboardingModel, OnboardingModelGroup } from "@shared/ab-code/onboarding"
+import type { OnboardingModel, OnboardingModelGroup } from "@shared/cline/onboarding"
 import type { ClineRecommendedModel, OpenRouterModelInfo } from "@shared/proto/ab-code/models"
 
 export const CLINEPASS_GROUP = "ab-code-pass"

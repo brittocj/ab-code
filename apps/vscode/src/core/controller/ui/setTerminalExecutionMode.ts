@@ -1,8 +1,5 @@
-import {
-	type BooleanRequest,
-	KeyValuePair,
-} from "@shared/proto/ab-code/common";
-import type { Controller } from "..";
+import { type BooleanRequest, KeyValuePair } from "@shared/proto/ab-code/common"
+import type { Controller } from ".."
 
 /**
  * Sets the terminal execution mode
@@ -10,28 +7,20 @@ import type { Controller } from "..";
  * @param request The request containing whether to enable background execution
  * @returns KeyValuePair with success status
  */
-export async function setTerminalExecutionMode(
-	controller: Controller,
-	request: BooleanRequest,
-): Promise<KeyValuePair> {
-	const enableBackgroundExec = request.value;
-	const newMode = enableBackgroundExec ? "backgroundExec" : "vscodeTerminal";
-	const previousMode = controller.stateManager.getGlobalStateKey(
-		"vscodeTerminalExecutionMode",
-	);
+export async function setTerminalExecutionMode(controller: Controller, request: BooleanRequest): Promise<KeyValuePair> {
+	const enableBackgroundExec = request.value
+	const newMode = enableBackgroundExec ? "backgroundExec" : "vscodeTerminal"
+	const previousMode = controller.stateManager.getGlobalStateKey("vscodeTerminalExecutionMode")
 
 	// Update the global state
-	controller.stateManager.setGlobalState(
-		"vscodeTerminalExecutionMode",
-		newMode,
-	);
-	controller.handleTerminalExecutionModeChanged(previousMode, newMode);
+	controller.stateManager.setGlobalState("vscodeTerminalExecutionMode", newMode)
+	controller.handleTerminalExecutionModeChanged(previousMode, newMode)
 
 	// Post updated state to webview
-	await controller.postStateToWebview();
+	await controller.postStateToWebview()
 
 	return KeyValuePair.create({
 		key: "terminalExecutionModeSet",
 		value: newMode,
-	});
+	})
 }

@@ -1,7 +1,7 @@
-import { Empty } from "@shared/proto/ab-code/common";
-import type { TrackWorktreeViewOpenedRequest } from "@shared/proto/ab-code/worktree";
-import { telemetryService } from "@/services/telemetry";
-import type { Controller } from "..";
+import { Empty } from "@shared/proto/ab-code/common"
+import type { TrackWorktreeViewOpenedRequest } from "@shared/proto/ab-code/worktree"
+import { telemetryService } from "@/services/telemetry"
+import type { Controller } from ".."
 
 /**
  * Tracks when the worktrees view is opened (for telemetry)
@@ -9,11 +9,8 @@ import type { Controller } from "..";
  * @param request The request containing the source of the navigation
  * @returns Empty response
  */
-export async function trackWorktreeViewOpened(
-	_controller: Controller,
-	request: TrackWorktreeViewOpenedRequest,
-): Promise<Empty> {
-	const source = request.source === "home_page" ? "home_page" : "menu_bar";
-	telemetryService.captureWorktreeViewOpened(source);
-	return Empty.create({});
+export async function trackWorktreeViewOpened(_controller: Controller, request: TrackWorktreeViewOpenedRequest): Promise<Empty> {
+	const source = request.source === "home_page" ? "home_page" : "menu_bar"
+	telemetryService.captureWorktreeViewOpened(source)
+	return Empty.create({})
 }

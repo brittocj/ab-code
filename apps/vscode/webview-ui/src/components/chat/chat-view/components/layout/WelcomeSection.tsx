@@ -3,12 +3,12 @@ import {
 	type BannerAction,
 	BannerActionType,
 	type BannerCardData,
-} from "@shared/ab-code/banner";
+} from "@shared/cline/banner";
 import { openRouterDefaultModelId } from "@shared/api";
 import { EmptyRequest } from "@shared/proto/ab-code/common";
 import type { Worktree } from "@shared/proto/ab-code/worktree";
 import { TrackWorktreeViewOpenedRequest } from "@shared/proto/ab-code/worktree";
-import { isClineManagedProvider } from "@shared/utils/ab-code";
+import { isClineManagedProvider } from "@shared/utils/cline";
 import { GitBranch, Sparkles } from "lucide-react";
 import type React from "react";
 import { useCallback, useEffect, useMemo, useState } from "react";

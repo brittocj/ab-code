@@ -1,4 +1,4 @@
-import { clineProviderCapabilities } from "@shared/ab-code-provider-stage"
+import { clineProviderCapabilities } from "@shared/cline-provider-stage"
 import { useExtensionState } from "@/context/ExtensionStateContext"
 
 /** What the current AB Code provider stage allows; see clineProviderCapabilities. */

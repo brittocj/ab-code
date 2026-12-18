@@ -1,7 +1,7 @@
 import {
 	type SapAiCoreModelDeployment,
 	SapAiCoreModelsRequest,
-} from "@shared/proto/index.ab-code";
+} from "@shared/proto/index.ab_code";
 import type { Mode } from "@shared/storage/types";
 import { VSCodeCheckbox, VSCodeLink } from "@vscode/webview-ui-toolkit/react";
 import { useCallback, useEffect, useState } from "react";

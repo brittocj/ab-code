@@ -2,7 +2,7 @@ import {
 	type RuleFrontmatterWriteResult,
 	resolveRuleWriteRoots,
 	setRuleDisabledInFrontmatter,
-} from "@core/context/instructions/user-instructions/ab-code-rules"
+} from "@core/context/instructions/user-instructions/cline-rules"
 import { getWorkspaceBasename } from "@core/workspace"
 import type { ToggleClineRuleRequest } from "@shared/proto/ab-code/file"
 import { RuleScope, ToggleClineRules } from "@shared/proto/ab-code/file"

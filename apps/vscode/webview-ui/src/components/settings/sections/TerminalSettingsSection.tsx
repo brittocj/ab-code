@@ -1,4 +1,4 @@
-import type { UpdateTerminalConnectionTimeoutResponse } from "@shared/proto/index.ab-code";
+import type { UpdateTerminalConnectionTimeoutResponse } from "@shared/proto/index.ab_code";
 import {
 	VSCodeCheckbox,
 	VSCodeDropdown,

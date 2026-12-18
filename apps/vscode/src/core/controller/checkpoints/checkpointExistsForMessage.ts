@@ -1,5 +1,5 @@
-import { Boolean, type Int64Request } from "@shared/proto/ab-code/common";
-import type { Controller } from "..";
+import { Boolean, type Int64Request } from "@shared/proto/ab-code/common"
+import type { Controller } from ".."
 
 /**
  * Reports whether Reset Code can restore the workspace from the user message
@@ -7,11 +7,8 @@ import type { Controller } from "..";
  * editing, so the answer reflects the checkpoints that exist at that moment
  * rather than a snapshot taken when the turn ended.
  */
-export async function checkpointExistsForMessage(
-	controller: Controller,
-	request: Int64Request,
-): Promise<Boolean> {
+export async function checkpointExistsForMessage(controller: Controller, request: Int64Request): Promise<Boolean> {
 	return Boolean.create({
 		value: await controller.hasWorkspaceCheckpointForMessage(request.value),
-	});
+	})
 }

@@ -1,14 +1,8 @@
-import type { ProviderModelsResult } from "@/sdk/model-catalog/contracts";
-import { providerAllowsCustomModelIds } from "@/sdk/model-catalog/custom-model-ids";
-import {
-	type ResolveModelInfoRequest,
-	ResolveModelInfoResponse,
-} from "@/shared/proto/ab-code/models";
-import { toProtobufModelInfo } from "@/shared/proto-conversions/models/typeConversion";
-import {
-	type ProviderCatalogController,
-	parseProviderIdRequest,
-} from "./providerCatalogShared";
+import type { ProviderModelsResult } from "@/sdk/model-catalog/contracts"
+import { providerAllowsCustomModelIds } from "@/sdk/model-catalog/custom-model-ids"
+import { type ResolveModelInfoRequest, ResolveModelInfoResponse } from "@/shared/proto/ab-code/models"
+import { toProtobufModelInfo } from "@/shared/proto-conversions/models/typeConversion"
+import { type ProviderCatalogController, parseProviderIdRequest } from "./providerCatalogShared"
 
 /**
  * Resolve a single (provider, model) pair for the webview's status /
@@ -44,30 +38,30 @@ export async function resolveModelInfo(
 	controller: ProviderCatalogController,
 	request: ResolveModelInfoRequest,
 ): Promise<ResolveModelInfoResponse> {
-	const providerId = parseProviderIdRequest(request.providerId);
-	const requestedModelId = request.modelId?.trim() || "";
+	const providerId = parseProviderIdRequest(request.providerId)
+	const requestedModelId = request.modelId?.trim() || ""
 
-	const store = controller.getProviderConfigStore();
+	const store = controller.getProviderConfigStore()
 	// A committed selection whose metadata is pure fallback fabrication (no
 	// catalog/state base and no user overrides) must not shadow the live
 	// catalog below; it is kept only as a last resort before "unknown".
-	let fallbackSelection: ReturnType<typeof store.readSelection>;
+	let fallbackSelection: ReturnType<typeof store.readSelection>
 	if (requestedModelId) {
 		for (const mode of ["act", "plan"] as const) {
-			const selection = store.readSelection(providerId, mode);
+			const selection = store.readSelection(providerId, mode)
 			if (selection?.modelId !== requestedModelId) {
-				continue;
+				continue
 			}
 			if (selection.modelInfoSource === "fallback" && !selection.overrides) {
-				fallbackSelection ??= selection;
-				continue;
+				fallbackSelection ??= selection
+				continue
 			}
 			return ResolveModelInfoResponse.create({
 				providerId,
 				modelId: selection.modelId,
 				modelInfo: toProtobufModelInfo(selection.modelInfo),
 				source: "committed-selection",
-			});
+			})
 		}
 	} else {
 		// No explicit model id. This is the state immediately after the SDK
@@ -85,14 +79,14 @@ export async function resolveModelInfo(
 		// readSelection falls through to the single provider-level entry in
 		// providers.json — the same answer for both modes.
 		for (const mode of ["act", "plan"] as const) {
-			const selection = store.readSelection(providerId, mode);
+			const selection = store.readSelection(providerId, mode)
 			if (selection) {
 				return ResolveModelInfoResponse.create({
 					providerId,
 					modelId: selection.modelId,
 					modelInfo: toProtobufModelInfo(selection.modelInfo),
 					source: "committed-selection",
-				});
+				})
 			}
 		}
 	}
@@ -103,12 +97,12 @@ export async function resolveModelInfo(
 	// list. For these, a catalog lookup must only count as a hit when it matches
 	// the requested id; an unrecognized id is the user's own model and must be
 	// preserved rather than replaced with the catalog default.
-	const allowCustomModelIds = providerAllowsCustomModelIds(providerId);
+	const allowCustomModelIds = providerAllowsCustomModelIds(providerId)
 
-	const catalog = controller.getProviderCatalog();
-	const cached = catalog.peekModels(providerId);
+	const catalog = controller.getProviderCatalog()
+	const cached = catalog.peekModels(providerId)
 	if (cached?.ok) {
-		const hit = pickFromCatalog(cached, requestedModelId, allowCustomModelIds);
+		const hit = pickFromCatalog(cached, requestedModelId, allowCustomModelIds)
 		// A default-model substitution answers a question about a different
 		// model; the committed selection, even fallback-grade, is closer.
 		if (hit && (hit.matchedRequested || !fallbackSelection)) {
@@ -117,29 +111,23 @@ export async function resolveModelInfo(
 				modelId: hit.modelId,
 				modelInfo: toProtobufModelInfo(hit.modelInfo),
 				source: hit.matchedRequested ? "sdk-known-models" : "sdk-default",
-			});
+			})
 		}
 	}
 
 	// Cache miss. Await a real resolve so the caller doesn't have to
 	// retry or race a warmer. The catalog dedup'\''s in-flight requests
 	// and caches the result, so the per-fingerprint cost is paid once.
-	const resolved = await catalog
-		.resolveModels(providerId)
-		.catch(() => undefined);
+	const resolved = await catalog.resolveModels(providerId).catch(() => undefined)
 	if (resolved?.ok) {
-		const hit = pickFromCatalog(
-			resolved,
-			requestedModelId,
-			allowCustomModelIds,
-		);
+		const hit = pickFromCatalog(resolved, requestedModelId, allowCustomModelIds)
 		if (hit && (hit.matchedRequested || !fallbackSelection)) {
 			return ResolveModelInfoResponse.create({
 				providerId,
 				modelId: hit.modelId,
 				modelInfo: toProtobufModelInfo(hit.modelInfo),
 				source: hit.matchedRequested ? "sdk-known-models" : "sdk-default",
-			});
+			})
 		}
 	}
 
@@ -149,14 +137,14 @@ export async function resolveModelInfo(
 			modelId: fallbackSelection.modelId,
 			modelInfo: toProtobufModelInfo(fallbackSelection.modelInfo),
 			source: "committed-selection",
-		});
+		})
 	}
 
 	return ResolveModelInfoResponse.create({
 		providerId,
 		modelId: requestedModelId,
 		source: "unknown",
-	});
+	})
 }
 
 function pickFromCatalog(
@@ -164,19 +152,18 @@ function pickFromCatalog(
 	requestedModelId: string,
 	allowCustomModelIds: boolean,
 ) {
-	const matchedRequested =
-		Boolean(requestedModelId) && result.models.has(requestedModelId);
+	const matchedRequested = Boolean(requestedModelId) && result.models.has(requestedModelId)
 
 	// For custom-model-id providers, never substitute the catalog default for an
 	// unrecognized requested id — the user's id is authoritative.
 	if (allowCustomModelIds && requestedModelId && !matchedRequested) {
-		return undefined;
+		return undefined
 	}
 
-	const modelId = matchedRequested ? requestedModelId : result.defaultModelId;
-	const modelInfo = modelId ? result.models.get(modelId) : undefined;
+	const modelId = matchedRequested ? requestedModelId : result.defaultModelId
+	const modelInfo = modelId ? result.models.get(modelId) : undefined
 	if (!modelId || !modelInfo) {
-		return undefined;
+		return undefined
 	}
-	return { modelId, modelInfo, matchedRequested: requestedModelId === modelId };
+	return { modelId, modelInfo, matchedRequested: requestedModelId === modelId }
 }

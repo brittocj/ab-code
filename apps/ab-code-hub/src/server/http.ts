@@ -99,7 +99,7 @@ function renderDevIndexHtml(devServerUrl: string): string {
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <script type="module">
-    import RefreshRuntime from "${devServerUrl}/@react-refresh";
+    import RefreshRuntime from "./${devServerUrl}/@react-refresh";
     RefreshRuntime.injectIntoGlobalHook(window);
     window.$RefreshReg$ = () => {};
     window.$RefreshSig$ = () => (type) => type;

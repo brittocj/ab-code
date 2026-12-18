@@ -10,7 +10,7 @@ import type {
 } from "@shared/ClineAccount";
 import axios, { type AxiosRequestConfig, type AxiosResponse } from "axios";
 import { ClineEnv } from "@/config";
-import { CLINE_API_ENDPOINT } from "@/shared/ab-code/api";
+import { CLINE_API_ENDPOINT } from "@/shared/cline/api";
 import { getAxiosSettings } from "@/shared/net";
 import { Logger } from "@/shared/services/Logger";
 import { AuthService } from "../auth/AuthService";

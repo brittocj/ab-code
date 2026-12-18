@@ -6,7 +6,7 @@ import axios, { type AxiosRequestConfig, type AxiosResponse } from "axios";
 import { ClineEnv } from "@/config";
 import { AuthService } from "@/services/auth/AuthService";
 import { buildBasicClineHeaders } from "@/services/EnvUtils";
-import { CLINE_API_ENDPOINT } from "@/shared/ab-code/api";
+import { CLINE_API_ENDPOINT } from "@/shared/cline/api";
 import { getAxiosSettings } from "@/shared/net";
 import {
 	APIKeySchema,

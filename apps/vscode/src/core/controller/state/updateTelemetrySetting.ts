@@ -1,7 +1,7 @@
-import { Empty } from "@shared/proto/ab-code/common";
-import type { TelemetrySettingRequest } from "@shared/proto/ab-code/state";
-import { convertProtoTelemetrySettingToDomain } from "../../../shared/proto-conversions/state/telemetry-setting-conversion";
-import type { Controller } from "..";
+import { Empty } from "@shared/proto/ab-code/common"
+import type { TelemetrySettingRequest } from "@shared/proto/ab-code/state"
+import { convertProtoTelemetrySettingToDomain } from "../../../shared/proto-conversions/state/telemetry-setting-conversion"
+import type { Controller } from ".."
 
 /**
  * Updates the telemetry setting
@@ -9,13 +9,8 @@ import type { Controller } from "..";
  * @param request The telemetry setting request
  * @returns Empty response
  */
-export async function updateTelemetrySetting(
-	controller: Controller,
-	request: TelemetrySettingRequest,
-): Promise<Empty> {
-	const telemetrySetting = convertProtoTelemetrySettingToDomain(
-		request.setting,
-	);
-	await controller.updateTelemetrySetting(telemetrySetting);
-	return Empty.create();
+export async function updateTelemetrySetting(controller: Controller, request: TelemetrySettingRequest): Promise<Empty> {
+	const telemetrySetting = convertProtoTelemetrySettingToDomain(request.setting)
+	await controller.updateTelemetrySetting(telemetrySetting)
+	return Empty.create()
 }

@@ -1,7 +1,7 @@
 import type { ExtensionMessage } from "@shared/ExtensionMessage"
 import { isClineInternalTester } from "@shared/internal/account"
 import { ResetStateRequest } from "@shared/proto/ab-code/state"
-import type { UserOrganization } from "@shared/proto/index.ab-code"
+import type { UserOrganization } from "@shared/proto/index.ab_code"
 import {
 	CheckCheck,
 	Cpu,

@@ -1,9 +1,9 @@
-import type { StringRequest } from "@shared/proto/ab-code/common";
-import { GitCommits } from "@shared/proto/ab-code/file";
-import { searchCommits as searchCommitsUtil } from "@utils/git";
-import { getWorkspacePath } from "@utils/path";
-import { Logger } from "@/shared/services/Logger";
-import type { Controller } from "..";
+import type { StringRequest } from "@shared/proto/ab-code/common"
+import { GitCommits } from "@shared/proto/ab-code/file"
+import { searchCommits as searchCommitsUtil } from "@utils/git"
+import { getWorkspacePath } from "@utils/path"
+import { Logger } from "@/shared/services/Logger"
+import type { Controller } from ".."
 
 /**
  * Searches for git commits in the workspace repository
@@ -11,21 +11,18 @@ import type { Controller } from "..";
  * @param request The request message containing the search query in the 'value' field
  * @returns GitCommits containing the matching commits
  */
-export async function searchCommits(
-	_controller: Controller,
-	request: StringRequest,
-): Promise<GitCommits> {
-	const cwd = await getWorkspacePath();
+export async function searchCommits(_controller: Controller, request: StringRequest): Promise<GitCommits> {
+	const cwd = await getWorkspacePath()
 	if (!cwd) {
-		return GitCommits.create({ commits: [] });
+		return GitCommits.create({ commits: [] })
 	}
 
 	try {
-		const commits = await searchCommitsUtil(request.value || "", cwd);
+		const commits = await searchCommitsUtil(request.value || "", cwd)
 
-		return GitCommits.create({ commits });
+		return GitCommits.create({ commits })
 	} catch (error) {
-		Logger.error(`Error searching commits: ${JSON.stringify(error)}`);
-		return GitCommits.create({ commits: [] });
+		Logger.error(`Error searching commits: ${JSON.stringify(error)}`)
+		return GitCommits.create({ commits: [] })
 	}
 }

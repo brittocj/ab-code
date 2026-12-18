@@ -739,7 +739,7 @@ async function handleClineResponseError(
 
 const cline = createClineLikeSpec({
 	id: "cline",
-	family: "cline",
+	family: "ab-code",
 	name: "Cline Usage-Billing",
 	popular: 1,
 	modelsFactory: buildClineModels,
@@ -759,7 +759,7 @@ const cline = createClineLikeSpec({
 
 const clinePass = createClineLikeSpec({
 	id: CLINE_PASS_PROVIDER_ID,
-	family: "cline",
+	family: "ab-code",
 	name: "ClinePass",
 	popular: 2,
 	description: "Cline API endpoint with ClinePass models",

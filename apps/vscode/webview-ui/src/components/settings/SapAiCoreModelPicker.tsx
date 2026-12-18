@@ -1,4 +1,4 @@
-import type { SapAiCoreModelDeployment } from "@shared/proto/index.ab-code";
+import type { SapAiCoreModelDeployment } from "@shared/proto/index.ab_code";
 import { VSCodeDropdown, VSCodeOption } from "@vscode/webview-ui-toolkit/react";
 import type React from "react";
 import { memo, useEffect, useMemo } from "react";

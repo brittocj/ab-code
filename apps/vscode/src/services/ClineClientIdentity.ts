@@ -1,7 +1,7 @@
 import { setClineClientIdentity } from "@ab-code/shared"
 import { HostProvider } from "@/hosts/host-provider"
 import { ExtensionRegistryInfo } from "@/registry"
-import { ClineClient } from "@/shared/ab-code"
+import { ClineClient } from "@/shared/cline"
 import { EmptyRequest } from "@/shared/proto/ab-code/common"
 import { Logger } from "@/shared/services/Logger"
 

@@ -22,6 +22,10 @@ const runBuild = async (
 	});
 
 	if (!result.success) {
+		console.error(`${name} build failed:`);
+		for (const log of result.logs) {
+			console.error(log);
+		}
 		throw new Error(`Failed ${name} build`);
 	}
 

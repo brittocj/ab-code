@@ -1,5 +1,5 @@
 import type { Mode } from "@shared/storage/types"
-import { isClineManagedProvider } from "@shared/utils/ab-code"
+import { isClineManagedProvider } from "@shared/utils/cline"
 import { useEffect, useState } from "react"
 import AbCodeLogoWhite from "@/assets/AbCodeLogoWhite"
 import { ClineAuthStatus } from "@/components/account/ClineAuthStatus"

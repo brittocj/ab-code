@@ -1,8 +1,8 @@
-import type { EmptyRequest } from "@shared/proto/ab-code/common";
-import { OpenRouterCompatibleModelInfo } from "@shared/proto/ab-code/models";
-import { toProtobufModels } from "../../../shared/proto-conversions/models/typeConversion";
-import type { Controller } from "..";
-import { refreshGroqModels } from "./refreshGroqModels";
+import type { EmptyRequest } from "@shared/proto/ab-code/common"
+import { OpenRouterCompatibleModelInfo } from "@shared/proto/ab-code/models"
+import { toProtobufModels } from "../../../shared/proto-conversions/models/typeConversion"
+import type { Controller } from ".."
+import { refreshGroqModels } from "./refreshGroqModels"
 
 /**
  * Handles protobuf conversion for gRPC service
@@ -14,8 +14,8 @@ export async function refreshGroqModelsRpc(
 	controller: Controller,
 	_request: EmptyRequest,
 ): Promise<OpenRouterCompatibleModelInfo> {
-	const models = await refreshGroqModels(controller);
+	const models = await refreshGroqModels(controller)
 	return OpenRouterCompatibleModelInfo.create({
 		models: toProtobufModels(models),
-	});
+	})
 }

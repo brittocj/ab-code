@@ -1,5 +1,5 @@
-import { Empty, type EmptyRequest } from "@shared/proto/ab-code/common";
-import type { Controller } from "..";
+import { Empty, type EmptyRequest } from "@shared/proto/ab-code/common"
+import type { Controller } from ".."
 
 /**
  * fetches the remote config
@@ -7,11 +7,8 @@ import type { Controller } from "..";
  * @param request Empty request
  * @returns Empty response
  */
-export async function refreshRemoteConfig(
-	controller: Controller,
-	_: EmptyRequest,
-): Promise<Empty> {
-	await controller.refreshRemoteConfig();
+export async function refreshRemoteConfig(controller: Controller, _: EmptyRequest): Promise<Empty> {
+	await controller.refreshRemoteConfig()
 
-	return Empty.create();
+	return Empty.create()
 }

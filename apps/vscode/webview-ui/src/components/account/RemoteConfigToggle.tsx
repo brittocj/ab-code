@@ -1,7 +1,7 @@
 import {
 	UpdateSettingsRequest,
 	type UserOrganization,
-} from "@shared/proto/index.ab-code";
+} from "@shared/proto/index.ab_code";
 import { VSCodeCheckbox } from "@vscode/webview-ui-toolkit/react";
 import { useExtensionState } from "@/context/ExtensionStateContext";
 import { StateServiceClient } from "@/services/grpc-client";

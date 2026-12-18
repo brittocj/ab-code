@@ -177,7 +177,7 @@ describe("loadAuthTuiRuntime", () => {
 		const cliRoot = fileURLToPath(new URL("../..", import.meta.url));
 		const script = `
 import { ProviderSettingsManager, ensureCustomProvidersLoaded, listLocalProviders } from "@ab-code/core";
-import { loadAuthTuiRuntime } from "./src/commands/auth.ts";
+import { loadAuthTuiRuntime } from "./src/commands/auth";
 const manager = new ProviderSettingsManager();
 await ensureCustomProvidersLoaded(manager);
 await listLocalProviders(manager);

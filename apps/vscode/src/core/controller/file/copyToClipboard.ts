@@ -1,7 +1,7 @@
-import { Empty, type StringRequest } from "@shared/proto/ab-code/common";
-import { Logger } from "@/shared/services/Logger";
-import { writeTextToClipboard } from "@/utils/env";
-import type { Controller } from "..";
+import { Empty, type StringRequest } from "@shared/proto/ab-code/common"
+import { Logger } from "@/shared/services/Logger"
+import { writeTextToClipboard } from "@/utils/env"
+import type { Controller } from ".."
 
 /**
  * Copies text to the system clipboard
@@ -9,16 +9,13 @@ import type { Controller } from "..";
  * @param request The request containing the text to copy
  * @returns Empty response
  */
-export async function copyToClipboard(
-	_controller: Controller,
-	request: StringRequest,
-): Promise<Empty> {
+export async function copyToClipboard(_controller: Controller, request: StringRequest): Promise<Empty> {
 	try {
 		if (request.value) {
-			await writeTextToClipboard(request.value);
+			await writeTextToClipboard(request.value)
 		}
 	} catch (error) {
-		Logger.error("Error copying to clipboard:", error);
+		Logger.error("Error copying to clipboard:", error)
 	}
-	return Empty.create();
+	return Empty.create()
 }

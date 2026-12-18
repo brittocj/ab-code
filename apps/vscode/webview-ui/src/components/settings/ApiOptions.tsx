@@ -1,6 +1,6 @@
-import { clineProviderStageTitle } from "@shared/ab-code-provider-stage"
+import { clineProviderStageTitle } from "@shared/cline-provider-stage"
 import type { Mode } from "@shared/storage/types"
-import { isClineManagedProvider } from "@shared/utils/ab-code"
+import { isClineManagedProvider } from "@shared/utils/cline"
 import { VSCodeTextField } from "@vscode/webview-ui-toolkit/react"
 import Fuse from "fuse.js"
 import { type KeyboardEvent, useEffect, useMemo, useRef, useState } from "react"

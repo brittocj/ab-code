@@ -45,7 +45,7 @@ import type {
 } from "@shared/ExtensionMessage"
 import { Logger } from "@shared/services/Logger"
 import * as path from "path"
-import { isClineManagedProvider } from "@/shared/utils/ab-code"
+import { isClineManagedProvider } from "@/shared/utils/cline"
 import { arePathsEqual, getDesktopDir } from "@/utils/path"
 import {
 	CLINE_FREE_PROMOTION_ENDED_ERROR_CODE,

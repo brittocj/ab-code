@@ -1,16 +1,13 @@
-import { Empty } from "@shared/proto/ab-code/common";
-import type { EditMessageAndRegenerateRequest } from "@shared/proto/ab-code/task";
-import { Logger } from "@/shared/services/Logger";
-import type { Controller } from "..";
+import { Empty } from "@shared/proto/ab-code/common"
+import type { EditMessageAndRegenerateRequest } from "@shared/proto/ab-code/task"
+import { Logger } from "@/shared/services/Logger"
+import type { Controller } from ".."
 
 /**
  * Edits a previous user message, truncates the conversation after that point,
  * and starts a fresh turn from the edited message.
  */
-export async function editMessageAndRegenerate(
-	controller: Controller,
-	request: EditMessageAndRegenerateRequest,
-): Promise<Empty> {
+export async function editMessageAndRegenerate(controller: Controller, request: EditMessageAndRegenerateRequest): Promise<Empty> {
 	try {
 		await controller.editMessageAndRegenerate({
 			messageTs: request.messageTs,
@@ -18,10 +15,10 @@ export async function editMessageAndRegenerate(
 			images: request.images,
 			files: request.files,
 			restoreWorkspace: request.restoreWorkspace,
-		});
-		return Empty.create({});
+		})
+		return Empty.create({})
 	} catch (error) {
-		Logger.error("Error in editMessageAndRegenerate handler:", error);
-		throw error;
+		Logger.error("Error in editMessageAndRegenerate handler:", error)
+		throw error
 	}
 }

@@ -151,27 +151,3 @@ export const TabButton = ({
 );
 
 export default McpConfigurationView;
-export const TabButton = ({
-	children,
-	isActive,
-	onClick,
-	disabled,
-	style,
-}: {
-	children: React.ReactNode;
-	isActive: boolean;
-	onClick: () => void;
-	disabled?: boolean;
-	style?: React.CSSProperties;
-}) => (
-	<StyledTabButton
-		disabled={disabled}
-		isActive={isActive}
-		onClick={onClick}
-		style={style}
-	>
-		{children}
-	</StyledTabButton>
-);
-
-export default McpConfigurationView;

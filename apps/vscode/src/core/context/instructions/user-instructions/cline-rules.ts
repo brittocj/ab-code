@@ -10,7 +10,7 @@ import {
 	ensureRulesDirectoryExists,
 	GlobalFileNames,
 } from "@core/storage/disk";
-import type { ClineRulesToggles } from "@shared/ab-code-rules";
+import type { ClineRulesToggles } from "@shared/cline-rules";
 import { getCwd, getDesktopDir } from "@utils/path";
 import * as fs from "fs/promises";
 import path from "path";

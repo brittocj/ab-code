@@ -10,7 +10,7 @@ export const CLOUD_COMPUTER_USE_ENV = "CLINE_CLOUD_COMPUTER_USE";
  * model whose `read_files` would reject images.
  */
 export function cloudModelSupportsImages(modelId: string): boolean {
-	const info = MODEL_COLLECTIONS_BY_PROVIDER_ID.ab-code?.models?.[modelId];
+	const info = MODEL_COLLECTIONS_BY_PROVIDER_ID["ab-code"]?.models?.[modelId];
 	return info ? modelSupportsImageInput(info) : false;
 }
 

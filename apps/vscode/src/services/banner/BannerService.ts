@@ -1,4 +1,4 @@
-import { BannerActionType, type BannerCardData } from "@shared/ab-code/banner";
+import { BannerActionType, type BannerCardData } from "@shared/cline/banner";
 import type {
 	Banner,
 	BannerAction,

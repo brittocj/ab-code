@@ -1,7 +1,7 @@
-import { Empty, type StringRequest } from "@shared/proto/ab-code/common";
-import { openExternal } from "@utils/env";
-import { Logger } from "@/shared/services/Logger";
-import type { Controller } from "..";
+import { Empty, type StringRequest } from "@shared/proto/ab-code/common"
+import { openExternal } from "@utils/env"
+import { Logger } from "@/shared/services/Logger"
+import type { Controller } from ".."
 
 /**
  * Opens a URL in the user's default browser
@@ -9,17 +9,14 @@ import type { Controller } from "..";
  * @param request The URL to open
  * @returns Empty response since the client doesn't need a return value
  */
-export async function openInBrowser(
-	_controller: Controller,
-	request: StringRequest,
-): Promise<Empty> {
+export async function openInBrowser(_controller: Controller, request: StringRequest): Promise<Empty> {
 	try {
 		if (request.value) {
-			await openExternal(request.value);
+			await openExternal(request.value)
 		}
-		return Empty.create();
+		return Empty.create()
 	} catch (error) {
-		Logger.error("Error opening URL in browser:", error);
-		return Empty.create();
+		Logger.error("Error opening URL in browser:", error)
+		return Empty.create()
 	}
 }

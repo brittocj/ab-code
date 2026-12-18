@@ -29,7 +29,7 @@ import type { ClineCompactionInfo, ClineMessage } from "@shared/ExtensionMessage
 import type { Mode } from "@shared/storage/types"
 import type { StateManager } from "@/core/storage/StateManager"
 import { Logger } from "@/shared/services/Logger"
-import { assertClineProviderAvailable, ClineProviderRemovedError } from "cline-provider-gate.ts"
+import { assertClineProviderAvailable, ClineProviderRemovedError } from "@/sdk/cline-provider-gate"
 import { buildCompactionMessage, parseCompactionNoticeMetadata } from "./message-translator"
 import { compactSessionMessages } from "./sdk-compaction"
 import type { SdkMessageCoordinator } from "./sdk-message-coordinator"

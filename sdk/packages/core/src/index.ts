@@ -121,7 +121,7 @@ export {
 	stripUtf8Bom,
 } from "@ab-code/shared";
 export * from "@ab-code/shared/storage";
-export { toClineCoreStartInput } from "cline-core/start-input.ts";
+export { toClineCoreStartInput } from "./cline-core/start-input";
 export type {
 	ClineAutomationEventIngressResult,
 	ClineAutomationEventLog,
@@ -145,7 +145,7 @@ export type {
 	RestoreInput,
 	RestoreOptions,
 	RestoreResult,
-} from "cline-core/types.ts";
+} from "./cline-core/types";
 export {
 	type ClineAccountBalance,
 	type ClineAccountOperations,
@@ -177,7 +177,7 @@ export {
 	loginClineOAuth,
 	refreshClineToken,
 	startClineDeviceAuth,
-} from "auth/cline.ts";
+} from "./auth/cline";
 export {
 	createOAuthClientCallbacks,
 	type OAuthClientCallbacksOptions,
@@ -1077,7 +1077,7 @@ export {
 	isClineAccountFeatureEnabled,
 	isClineConnectorsEnabled,
 	isClineConnectorsRemoved,
-} from "services/feature-flags/cline-account-feature-flags.ts";
+} from "./services/feature-flags/cline-account-feature-flags";
 export {
 	applyClineFeaturedModels,
 	type ClineRecommendedModel,
@@ -1089,7 +1089,7 @@ export {
 	peekClineRecommendedModels,
 	resetClineRecommendedModelsCacheForTests,
 	resolveClineDefaultModelId,
-} from "services/llms/cline-recommended-models.ts";
+} from "./services/llms/cline-recommended-models";
 export {
 	clearLiveModelsCatalogCache,
 	clearPrivateModelsCatalogCache,

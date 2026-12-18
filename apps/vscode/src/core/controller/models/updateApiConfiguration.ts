@@ -1,7 +1,7 @@
 import { Empty } from "@shared/proto/ab-code/common";
 import { convertProtoToApiProvider } from "@shared/proto-conversions/models/api-configuration-conversion";
 import type { ApiHandlerOptions, ApiProvider } from "@/shared/api";
-import type { UpdateApiConfigurationRequestNew } from "@/shared/proto/index.ab-code";
+import type { UpdateApiConfigurationRequestNew } from "@/shared/proto/index.ab_code";
 import { Logger } from "@/shared/services/Logger";
 import type { Secrets } from "@/shared/storage/state-keys";
 import type { Controller } from "../index";

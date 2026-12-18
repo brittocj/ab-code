@@ -1,8 +1,8 @@
-import { Empty, type StringArrayRequest } from "@shared/proto/ab-code/common";
-import { HostProvider } from "@/hosts/host-provider";
-import { ShowMessageType } from "@/shared/proto/host/window";
-import { Logger } from "@/shared/services/Logger";
-import type { Controller } from "..";
+import { Empty, type StringArrayRequest } from "@shared/proto/ab-code/common"
+import { HostProvider } from "@/hosts/host-provider"
+import { ShowMessageType } from "@/shared/proto/host/window"
+import { Logger } from "@/shared/services/Logger"
+import type { Controller } from ".."
 
 /**
  * Deletes tasks with the specified IDs
@@ -11,35 +11,32 @@ import type { Controller } from "..";
  * @returns Empty response
  * @throws Error if operation fails
  */
-export async function deleteTasksWithIds(
-	controller: Controller,
-	request: StringArrayRequest,
-): Promise<Empty> {
+export async function deleteTasksWithIds(controller: Controller, request: StringArrayRequest): Promise<Empty> {
 	if (!request.value || request.value.length === 0) {
-		throw new Error("Missing task IDs");
+		throw new Error("Missing task IDs")
 	}
 
-	const taskCount = request.value.length;
+	const taskCount = request.value.length
 	const message =
 		taskCount === 1
 			? "Are you sure you want to delete this task? This action cannot be undone."
-			: `Are you sure you want to delete these ${taskCount} tasks? This action cannot be undone.`;
+			: `Are you sure you want to delete these ${taskCount} tasks? This action cannot be undone.`
 
 	const userChoice = await HostProvider.window.showMessage({
 		type: ShowMessageType.WARNING,
 		message,
 		options: { modal: true, items: ["Delete"] },
-	});
+	})
 
 	if (userChoice.selectedOption !== "Delete") {
-		return Empty.create();
+		return Empty.create()
 	}
 
 	for (const id of request.value) {
-		await deleteTaskWithId(controller, id);
+		await deleteTaskWithId(controller, id)
 	}
 
-	return Empty.create();
+	return Empty.create()
 }
 
 /**
@@ -47,20 +44,17 @@ export async function deleteTasksWithIds(
  * @param controller The controller instance
  * @param id The task ID to delete
  */
-async function deleteTaskWithId(
-	controller: Controller,
-	id: string,
-): Promise<void> {
+async function deleteTaskWithId(controller: Controller, id: string): Promise<void> {
 	// Clear current task if it matches the ID being deleted
 	if (id === controller.task?.taskId) {
-		await controller.clearTask();
-		Logger.debug("cleared task");
+		await controller.clearTask()
+		Logger.debug("cleared task")
 	}
 
 	// Remove task from state FIRST — this updates the in-memory cache
 	// immediately so the next postStateToWebview() sends the updated list.
-	await controller.deleteTaskFromState(id);
+	await controller.deleteTaskFromState(id)
 
 	// Always update webview state so the history list and recents refresh
-	await controller.postStateToWebview();
+	await controller.postStateToWebview()
 }

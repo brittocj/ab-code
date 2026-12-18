@@ -1,5 +1,5 @@
-import { Empty, type StringRequest } from "@shared/proto/ab-code/common";
-import type { Controller } from "..";
+import { Empty, type StringRequest } from "@shared/proto/ab-code/common"
+import type { Controller } from ".."
 
 /**
  * Condense / compact slash command logic.
@@ -10,10 +10,7 @@ import type { Controller } from "..";
  * `/compact` as a command, so the old behavior produced an improvised fake
  * summary without actually compacting the context (CLINE-2503).
  */
-export async function condense(
-	controller: Controller,
-	_request: StringRequest,
-): Promise<Empty> {
-	await controller.compactTask();
-	return Empty.create();
+export async function condense(controller: Controller, _request: StringRequest): Promise<Empty> {
+	await controller.compactTask()
+	return Empty.create()
 }

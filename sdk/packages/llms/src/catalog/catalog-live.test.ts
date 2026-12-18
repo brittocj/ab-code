@@ -3,7 +3,7 @@ import {
 	getGeneratedModelsForProvider,
 	getGeneratedProviderModels,
 } from "./catalog.generated-access";
-import { normalizeClineRecommendedProviderModels } from "catalog-cline-recommended.ts";
+import { normalizeClineRecommendedProviderModels } from "./catalog-cline-recommended";
 import {
 	fetchLiveProviderModels,
 	fetchModelsDevProviderModels,

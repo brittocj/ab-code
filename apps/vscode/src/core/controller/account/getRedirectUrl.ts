@@ -1,14 +1,11 @@
-import type { EmptyRequest, String } from "@shared/proto/ab-code/common";
-import { HostProvider } from "@/hosts/host-provider";
-import type { Controller } from "../index";
+import type { EmptyRequest, String } from "@shared/proto/ab-code/common"
+import { HostProvider } from "@/hosts/host-provider"
+import type { Controller } from "../index"
 
 /**
  * Constructs and returns a URL that will redirect to the user's IDE.
  */
-export async function getRedirectUrl(
-	_controller: Controller,
-	_: EmptyRequest,
-): Promise<String> {
-	const url = (await HostProvider.env.getIdeRedirectUri({})).value;
-	return { value: url };
+export async function getRedirectUrl(_controller: Controller, _: EmptyRequest): Promise<String> {
+	const url = (await HostProvider.env.getIdeRedirectUri({})).value
+	return { value: url }
 }
