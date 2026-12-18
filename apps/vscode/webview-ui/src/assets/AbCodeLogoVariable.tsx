@@ -22,7 +22,7 @@ const AbCodeLogoVariable = (
 	// Determine fill color based on environment
 	const fillColor = environment
 		? getEnvironmentColor(environment)
-		: "var(--vscode-icon-foreground)";
+		: "var(--vscode-foreground)";
 
 	return (
 		<svg
