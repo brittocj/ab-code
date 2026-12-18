@@ -1,6 +1,6 @@
 import type { OcaModelInfo } from "@shared/api";
-import type { OcaAuthState, OcaUserInfo } from "@shared/proto/index.ab-code";
-import { EmptyRequest, StringRequest } from "@shared/proto/index.ab-code";
+import type { OcaAuthState, OcaUserInfo } from "@shared/proto/index.ab_code";
+import { EmptyRequest, StringRequest } from "@shared/proto/index.ab_code";
 import type { Mode } from "@shared/storage/types";
 import {
 	VSCodeButton,

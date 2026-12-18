@@ -10,7 +10,7 @@ import {
 	resolveAbCodePassModelInfo,
 } from "@shared/api";
 import { StringRequest } from "@shared/proto/ab-code/common";
-import type { OpenRouterModelInfo } from "@shared/proto/index.ab-code";
+import type { OpenRouterModelInfo } from "@shared/proto/index.ab_code";
 import { VSCodeLink } from "@vscode/webview-ui-toolkit/react";
 import {
 	AlertCircleIcon,
