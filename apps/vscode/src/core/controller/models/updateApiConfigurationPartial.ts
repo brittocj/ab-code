@@ -1,14 +1,11 @@
-import { Empty } from "@shared/proto/ab-code/common";
-import type { UpdateApiConfigurationPartialRequest } from "@shared/proto/ab-code/models";
-import { convertProtoToApiConfiguration } from "@shared/proto-conversions/models/api-configuration-conversion";
-import { Logger } from "@/shared/services/Logger";
-import type { Controller } from "../index";
-import { clearOrganizationForClinePassProviderSelection } from "./handleAbCodePassProviderSelection";
-import { normalizeProviderSwitchModel } from "./providerSwitchNormalization";
-import {
-	createTaskApiModelShim,
-	resolveActiveModelIdFromApiConfiguration,
-} from "./taskApiModel";
+import { Empty } from "@shared/proto/ab-code/common"
+import type { UpdateApiConfigurationPartialRequest } from "@shared/proto/ab-code/models"
+import { convertProtoToApiConfiguration } from "@shared/proto-conversions/models/api-configuration-conversion"
+import { Logger } from "@/shared/services/Logger"
+import type { Controller } from "../index"
+import { clearOrganizationForClinePassProviderSelection } from "./handleAbCodePassProviderSelection"
+import { normalizeProviderSwitchModel } from "./providerSwitchNormalization"
+import { createTaskApiModelShim, resolveActiveModelIdFromApiConfiguration } from "./taskApiModel"
 
 /**
  * Updates API configuration with partial values using FieldMask
@@ -28,56 +25,40 @@ export async function updateApiConfigurationPartial(
 	try {
 		// Validate request
 		if (!request.updateMask || request.updateMask.length === 0) {
-			throw new Error(
-				"update_mask is required and must contain at least one field",
-			);
+			throw new Error("update_mask is required and must contain at least one field")
 		}
 
 		if (!request.apiConfiguration) {
-			throw new Error("api_configuration is required");
+			throw new Error("api_configuration is required")
 		}
 
 		// Get current config and convert new values from proto format
-		const currentConfig = controller.stateManager.getApiConfiguration();
-		const newConfigValues = convertProtoToApiConfiguration(
-			request.apiConfiguration,
-		);
+		const currentConfig = controller.stateManager.getApiConfiguration()
+		const newConfigValues = convertProtoToApiConfiguration(request.apiConfiguration)
 
 		// Apply only the fields specified in the mask
-		const updatedConfig = { ...currentConfig };
+		const updatedConfig = { ...currentConfig }
 		for (const field of request.updateMask) {
-			(updatedConfig as Record<string, any>)[field] = (
-				newConfigValues as Record<string, any>
-			)[field];
+			;(updatedConfig as Record<string, any>)[field] = (newConfigValues as Record<string, any>)[field]
 		}
-		const normalizedConfig = normalizeProviderSwitchModel(
-			controller.getProviderConfigStore(),
-			currentConfig,
-			updatedConfig,
-		);
+		const normalizedConfig = normalizeProviderSwitchModel(controller.getProviderConfigStore(), currentConfig, updatedConfig)
 
 		// Update storage and task API model shim
-		controller.stateManager.setApiConfiguration(normalizedConfig);
-		clearOrganizationForClinePassProviderSelection(
-			controller,
-			normalizedConfig,
-		);
+		controller.stateManager.setApiConfiguration(normalizedConfig)
+		clearOrganizationForClinePassProviderSelection(controller, normalizedConfig)
 		if (controller.task) {
-			const currentMode = controller.stateManager.getGlobalSettingsKey("mode");
-			const modelId = resolveActiveModelIdFromApiConfiguration(
-				normalizedConfig,
-				currentMode,
-			);
-			controller.task.api = createTaskApiModelShim(modelId);
+			const currentMode = controller.stateManager.getGlobalSettingsKey("mode")
+			const modelId = resolveActiveModelIdFromApiConfiguration(normalizedConfig, currentMode)
+			controller.task.api = createTaskApiModelShim(modelId)
 		}
-		controller.handleApiConfigurationChanged(currentConfig, normalizedConfig);
+		controller.handleApiConfigurationChanged(currentConfig, normalizedConfig)
 
 		// Notify webview
-		await controller.postStateToWebview();
+		await controller.postStateToWebview()
 
-		return Empty.create();
+		return Empty.create()
 	} catch (error) {
-		Logger.error(`Failed to update API configuration (partial): ${error}`);
-		throw error;
+		Logger.error(`Failed to update API configuration (partial): ${error}`)
+		throw error
 	}
 }

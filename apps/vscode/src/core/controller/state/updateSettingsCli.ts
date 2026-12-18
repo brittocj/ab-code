@@ -1,22 +1,16 @@
-import { Empty } from "@shared/proto/ab-code/common";
-import {
-	PlanActMode,
-	type UpdateSettingsRequestCli,
-} from "@shared/proto/ab-code/state";
-import { convertProtoToApiProvider } from "@shared/proto-conversions/models/api-configuration-conversion";
-import type { Settings } from "@shared/storage/state-keys";
-import type { TelemetrySetting } from "@shared/TelemetrySetting";
-import { ClineEnv } from "@/config";
-import { Logger } from "@/shared/services/Logger";
-import type { Mode } from "@/shared/storage/types";
-import { telemetryService } from "../../../services/telemetry";
-import type { Controller } from "..";
-import { accountLogoutClicked } from "../account/accountLogoutClicked";
-import {
-	createTaskApiModelShim,
-	resolveActiveModelIdFromApiConfiguration,
-} from "../models/taskApiModel";
-import { normalizeOpenaiReasoningEffort } from "./reasoningEffort";
+import { Empty } from "@shared/proto/ab-code/common"
+import { PlanActMode, type UpdateSettingsRequestCli } from "@shared/proto/ab-code/state"
+import { convertProtoToApiProvider } from "@shared/proto-conversions/models/api-configuration-conversion"
+import type { Settings } from "@shared/storage/state-keys"
+import type { TelemetrySetting } from "@shared/TelemetrySetting"
+import { ClineEnv } from "@/config"
+import { Logger } from "@/shared/services/Logger"
+import type { Mode } from "@/shared/storage/types"
+import { telemetryService } from "../../../services/telemetry"
+import type { Controller } from ".."
+import { accountLogoutClicked } from "../account/accountLogoutClicked"
+import { createTaskApiModelShim, resolveActiveModelIdFromApiConfiguration } from "../models/taskApiModel"
+import { normalizeOpenaiReasoningEffort } from "./reasoningEffort"
 
 /**
  * Updates multiple extension settings in a single request
@@ -24,17 +18,14 @@ import { normalizeOpenaiReasoningEffort } from "./reasoningEffort";
  * @param request The request containing the settings to update
  * @returns An empty response
  */
-export async function updateSettingsCli(
-	controller: Controller,
-	request: UpdateSettingsRequestCli,
-): Promise<Empty> {
+export async function updateSettingsCli(controller: Controller, request: UpdateSettingsRequestCli): Promise<Empty> {
 	const convertPlanActMode = (mode: PlanActMode): Mode => {
-		return mode === PlanActMode.PLAN ? "plan" : "act";
-	};
+		return mode === PlanActMode.PLAN ? "plan" : "act"
+	}
 
 	if (request.environment !== undefined) {
-		ClineEnv.setEnvironment(request.environment);
-		await accountLogoutClicked(controller, Empty.create());
+		ClineEnv.setEnvironment(request.environment)
+		await accountLogoutClicked(controller, Empty.create())
 	}
 
 	if (request.settings) {
@@ -56,28 +47,21 @@ export async function updateSettingsCli(
 			browserSettings,
 			defaultTerminalProfile,
 			...simpleSettings
-		} = request.settings;
+		} = request.settings
 
 		// Batch update for simple pass-through fields
 		const filteredSettings: Partial<Settings> = Object.fromEntries(
-			Object.entries(simpleSettings).filter(
-				([key, value]) =>
-					key !== "openaiReasoningEffort" && value !== undefined,
-			),
-		);
+			Object.entries(simpleSettings).filter(([key, value]) => key !== "openaiReasoningEffort" && value !== undefined),
+		)
 
-		controller.stateManager.setGlobalStateBatch(filteredSettings);
+		controller.stateManager.setGlobalStateBatch(filteredSettings)
 
-		Logger.log(
-			"autoApprovalSettings",
-			controller.stateManager.getGlobalSettingsKey("autoApprovalSettings"),
-		);
+		Logger.log("autoApprovalSettings", controller.stateManager.getGlobalSettingsKey("autoApprovalSettings"))
 
 		// Handle fields requiring type conversion from generated protobuf types to application types
 		if (autoApprovalSettings) {
 			// Merge with current settings to preserve unspecified fields
-			const currentAutoApprovalSettings =
-				controller.stateManager.getGlobalSettingsKey("autoApprovalSettings");
+			const currentAutoApprovalSettings = controller.stateManager.getGlobalSettingsKey("autoApprovalSettings")
 			const mergedSettings = {
 				...currentAutoApprovalSettings,
 				...(autoApprovalSettings.version !== undefined && {
@@ -89,66 +73,48 @@ export async function updateSettingsCli(
 				actions: {
 					...currentAutoApprovalSettings.actions,
 					...(autoApprovalSettings.actions
-						? Object.fromEntries(
-								Object.entries(autoApprovalSettings.actions).filter(
-									([_, v]) => v !== undefined,
-								),
-							)
+						? Object.fromEntries(Object.entries(autoApprovalSettings.actions).filter(([_, v]) => v !== undefined))
 						: {}),
 				},
-			};
+			}
 
-			controller.stateManager.setGlobalState(
-				"autoApprovalSettings",
-				mergedSettings,
-			);
+			controller.stateManager.setGlobalState("autoApprovalSettings", mergedSettings)
 		}
 
 		if (planModeReasoningEffort !== undefined) {
-			const converted = normalizeOpenaiReasoningEffort(planModeReasoningEffort);
-			controller.stateManager.setGlobalState(
-				"planModeReasoningEffort",
-				converted,
-			);
+			const converted = normalizeOpenaiReasoningEffort(planModeReasoningEffort)
+			controller.stateManager.setGlobalState("planModeReasoningEffort", converted)
 		}
 
 		if (actModeReasoningEffort !== undefined) {
-			const converted = normalizeOpenaiReasoningEffort(actModeReasoningEffort);
-			controller.stateManager.setGlobalState(
-				"actModeReasoningEffort",
-				converted,
-			);
+			const converted = normalizeOpenaiReasoningEffort(actModeReasoningEffort)
+			controller.stateManager.setGlobalState("actModeReasoningEffort", converted)
 		}
 
 		if (mode !== undefined) {
-			const converted = convertPlanActMode(mode);
-			controller.stateManager.setGlobalState("mode", converted);
+			const converted = convertPlanActMode(mode)
+			controller.stateManager.setGlobalState("mode", converted)
 		}
 
 		if (planModeApiProvider !== undefined) {
-			const converted = convertProtoToApiProvider(planModeApiProvider);
-			controller.stateManager.setGlobalState("planModeApiProvider", converted);
+			const converted = convertProtoToApiProvider(planModeApiProvider)
+			controller.stateManager.setGlobalState("planModeApiProvider", converted)
 		}
 
 		if (actModeApiProvider !== undefined) {
-			const converted = convertProtoToApiProvider(actModeApiProvider);
-			controller.stateManager.setGlobalState("actModeApiProvider", converted);
+			const converted = convertProtoToApiProvider(actModeApiProvider)
+			controller.stateManager.setGlobalState("actModeApiProvider", converted)
 		}
 
 		if (controller.task) {
-			const currentMode = controller.stateManager.getGlobalSettingsKey("mode");
-			const modelId = resolveActiveModelIdFromApiConfiguration(
-				controller.stateManager.getApiConfiguration(),
-				currentMode,
-			);
-			controller.task.api = createTaskApiModelShim(modelId);
+			const currentMode = controller.stateManager.getGlobalSettingsKey("mode")
+			const modelId = resolveActiveModelIdFromApiConfiguration(controller.stateManager.getApiConfiguration(), currentMode)
+			controller.task.api = createTaskApiModelShim(modelId)
 		}
 
 		// Update telemetry setting
 		if (telemetrySetting) {
-			await controller.updateTelemetrySetting(
-				telemetrySetting as TelemetrySetting,
-			);
+			await controller.updateTelemetrySetting(telemetrySetting as TelemetrySetting)
 		}
 
 		// Update auto-condense setting (requires telemetry)
@@ -158,47 +124,36 @@ export async function updateSettingsCli(
 					controller.task.ulid,
 					useAutoCondense,
 					controller.task.api.getModel().id,
-				);
+				)
 			}
-			controller.stateManager.setGlobalState(
-				"useAutoCondense",
-				useAutoCondense,
-			);
+			controller.stateManager.setGlobalState("useAutoCondense", useAutoCondense)
 		}
 
 		// Update worktrees setting
 		if (worktreesEnabled !== undefined) {
-			controller.stateManager.setGlobalState(
-				"worktreesEnabled",
-				worktreesEnabled,
-			);
+			controller.stateManager.setGlobalState("worktreesEnabled", worktreesEnabled)
 		}
 
 		// Update subagents setting (requires telemetry on state change)
 		if (subagentsEnabled !== undefined) {
-			const wasEnabled =
-				controller.stateManager.getGlobalSettingsKey("subagentsEnabled") ??
-				false;
-			const isEnabled = !!subagentsEnabled;
-			controller.stateManager.setGlobalState("subagentsEnabled", isEnabled);
+			const wasEnabled = controller.stateManager.getGlobalSettingsKey("subagentsEnabled") ?? false
+			const isEnabled = !!subagentsEnabled
+			controller.stateManager.setGlobalState("subagentsEnabled", isEnabled)
 
 			if (wasEnabled !== isEnabled) {
-				telemetryService.captureSubagentToggle(isEnabled);
+				telemetryService.captureSubagentToggle(isEnabled)
 			}
 		}
 
 		// Update browser settings (requires careful merging to avoid protobuf defaults)
 		if (browserSettings !== undefined) {
-			const currentSettings =
-				controller.stateManager.getGlobalSettingsKey("browserSettings");
+			const currentSettings = controller.stateManager.getGlobalSettingsKey("browserSettings")
 
 			const newBrowserSettings = {
 				...currentSettings,
 				viewport: {
-					width:
-						browserSettings.viewport?.width || currentSettings.viewport.width,
-					height:
-						browserSettings.viewport?.height || currentSettings.viewport.height,
+					width: browserSettings.viewport?.width || currentSettings.viewport.width,
+					height: browserSettings.viewport?.height || currentSettings.viewport.height,
 				},
 				...(browserSettings.remoteBrowserEnabled !== undefined && {
 					remoteBrowserEnabled: browserSettings.remoteBrowserEnabled,
@@ -215,45 +170,33 @@ export async function updateSettingsCli(
 				...(browserSettings.customArgs !== undefined && {
 					customArgs: browserSettings.customArgs,
 				}),
-			};
+			}
 
-			controller.stateManager.setGlobalState(
-				"browserSettings",
-				newBrowserSettings,
-			);
+			controller.stateManager.setGlobalState("browserSettings", newBrowserSettings)
 		}
 
 		// Update default terminal profile
 		if (defaultTerminalProfile !== undefined && defaultTerminalProfile !== "") {
-			controller.stateManager.setGlobalState(
-				"defaultTerminalProfile",
-				defaultTerminalProfile,
-			);
+			controller.stateManager.setGlobalState("defaultTerminalProfile", defaultTerminalProfile)
 			// Update the live terminal manager so new terminals use the new profile.
 			// Existing terminals are left open — they're keyed by effective shell
 			// and reused when compatible, or skipped when not. No session rebuild
 			// is needed: the run_commands tool re-reads the profile each time a
 			// model request is built, so the description and execution both pick
 			// up the new shell at the next request boundary.
-			controller.terminalManager?.setDefaultTerminalProfile(
-				defaultTerminalProfile,
-			);
+			controller.terminalManager?.setDefaultTerminalProfile(defaultTerminalProfile)
 		}
 	}
 
 	// Handle secrets updates
 	if (request.secrets) {
-		const filteredSecrets = Object.fromEntries(
-			Object.entries(request.secrets).filter(
-				([_, value]) => value !== undefined,
-			),
-		);
+		const filteredSecrets = Object.fromEntries(Object.entries(request.secrets).filter(([_, value]) => value !== undefined))
 
-		controller.stateManager.setSecretsBatch(filteredSecrets);
+		controller.stateManager.setSecretsBatch(filteredSecrets)
 	}
 
 	// Post updated state to webview
-	await controller.postStateToWebview();
+	await controller.postStateToWebview()
 
-	return Empty.create();
+	return Empty.create()
 }

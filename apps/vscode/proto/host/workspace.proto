@@ -28,7 +28,7 @@ service WorkspaceService {
   rpc openInFileExplorerPanel(OpenInFileExplorerPanelRequest) returns (OpenInFileExplorerPanelResponse);
 
   // Opens and focuses the AB Code sidebar panel in the host IDE.
-  rpc openClineSidebarPanel(OpenClineSidebarPanelRequest) returns (OpenClineSidebarPanelResponse);
+  rpc openAbCodeSidebarPanel(OpenAbCodeSidebarPanelRequest) returns (OpenAbCodeSidebarPanelResponse);
 
   // Opens and focuses the terminal panel.
   rpc openTerminalPanel(OpenTerminalRequest) returns (OpenTerminalResponse);
@@ -107,8 +107,8 @@ message OpenInFileExplorerPanelRequest {
   string path = 1;
 }
 message OpenInFileExplorerPanelResponse {}
-message OpenClineSidebarPanelRequest {}
-message OpenClineSidebarPanelResponse {}
+message OpenAbCodeSidebarPanelRequest {}
+message OpenAbCodeSidebarPanelResponse {}
 message OpenTerminalRequest {}
 message OpenTerminalResponse {}
 

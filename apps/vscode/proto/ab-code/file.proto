@@ -41,16 +41,16 @@ service FileService {
   rpc searchFiles(FileSearchRequest) returns (FileSearchResults);
 
   // Toggle a AB Code rule (enable or disable)
-  rpc toggleClineRule(ToggleClineRuleRequest) returns (ToggleClineRules);
+  rpc toggleAbCodeRule(ToggleAbCodeRuleRequest) returns (ToggleAbCodeRules);
 
   // Toggle a Cursor rule (enable or disable)
-  rpc toggleCursorRule(ToggleCursorRuleRequest) returns (ClineRulesToggles);
+  rpc toggleCursorRule(ToggleCursorRuleRequest) returns (AbCodeRulesToggles);
 
   // Toggle a Windsurf rule (enable or disable)
-  rpc toggleWindsurfRule(ToggleWindsurfRuleRequest) returns (ClineRulesToggles);
+  rpc toggleWindsurfRule(ToggleWindsurfRuleRequest) returns (AbCodeRulesToggles);
 
   // Toggle an Agents rule (enable or disable)
-  rpc toggleAgentsRule(ToggleAgentsRuleRequest) returns (ClineRulesToggles);
+  rpc toggleAgentsRule(ToggleAgentsRuleRequest) returns (AbCodeRulesToggles);
 
   // Refreshes all rule toggles (AB Code, External, and Workflows)
   rpc refreshRules(EmptyRequest) returns (RefreshedRules);
@@ -62,7 +62,7 @@ service FileService {
   rpc openThirdPartyNotices(EmptyRequest) returns (Empty);
 
   // Toggles a workflow on or off
-  rpc toggleWorkflow(ToggleWorkflowRequest) returns (ClineRulesToggles);
+  rpc toggleWorkflow(ToggleWorkflowRequest) returns (AbCodeRulesToggles);
 
   // Check if file exists in the project
   rpc ifFileExistsRelativePath(StringRequest) returns (BooleanResponse);
@@ -97,13 +97,13 @@ service FileService {
 
 // Response for refreshRules operation
 message RefreshedRules {
-  ClineRulesToggles global_cline_rules_toggles = 1;
-  ClineRulesToggles local_cline_rules_toggles = 2;
-  ClineRulesToggles local_cursor_rules_toggles = 3;
-  ClineRulesToggles local_windsurf_rules_toggles = 4;
-  ClineRulesToggles local_agents_rules_toggles = 5;
-  ClineRulesToggles local_workflow_toggles = 6;
-  ClineRulesToggles global_workflow_toggles = 7;
+  AbCodeRulesToggles global_ab_code_rules_toggles = 1;
+  AbCodeRulesToggles local_ab_code_rules_toggles = 2;
+  AbCodeRulesToggles local_cursor_rules_toggles = 3;
+  AbCodeRulesToggles local_windsurf_rules_toggles = 4;
+  AbCodeRulesToggles local_agents_rules_toggles = 5;
+  AbCodeRulesToggles local_workflow_toggles = 6;
+  AbCodeRulesToggles global_workflow_toggles = 7;
 }
 
 // Request to toggle a Windsurf rule
@@ -209,23 +209,23 @@ enum RuleScope {
 }
 
 // Request to toggle a AB Code rule
-message ToggleClineRuleRequest {
+message ToggleAbCodeRuleRequest {
   Metadata metadata = 1;
   RuleScope scope = 2; // Scope of the rule (local, global, or remote)
   string rule_path = 3; // Path to the rule file
   bool enabled = 4; // Whether to enable or disable the rule
 }
 
-// Maps from filepath to enabled/disabled status, matching app's ClineRulesToggles type
-message ClineRulesToggles {
+// Maps from filepath to enabled/disabled status, matching app's AbCodeRulesToggles type
+message AbCodeRulesToggles {
   map<string, bool> toggles = 1;
 }
 
-// Response for toggleClineRule operation
-message ToggleClineRules {
-  ClineRulesToggles global_cline_rules_toggles = 1;
-  ClineRulesToggles local_cline_rules_toggles = 2;
-  ClineRulesToggles remote_rules_toggles = 3;
+// Response for toggleAbCodeRule operation
+message ToggleAbCodeRules {
+  AbCodeRulesToggles global_ab_code_rules_toggles = 1;
+  AbCodeRulesToggles local_ab_code_rules_toggles = 2;
+  AbCodeRulesToggles remote_rules_toggles = 3;
 }
 
 // Request to toggle a Cursor rule

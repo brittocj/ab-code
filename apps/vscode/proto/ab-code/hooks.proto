@@ -8,7 +8,7 @@ option java_package = "bot.ab_code.proto";
 
 // Input message for all hooks
 message HookInput {
-  string cline_version = 1;
+  string ab_code_version = 1;
   string hook_name = 2;
   string timestamp = 3;
   string task_id = 4;
@@ -114,7 +114,7 @@ message PreCompactData {
   string compaction_strategy = 4;
 
   // API request tracking
-  int64 previous_api_req_index = 5; // Index of last API request in clineMessages
+  int64 previous_api_req_index = 5; // Index of last API request in ab_codeMessages
 
   // Token usage data from last API request
   int64 tokens_in = 6;

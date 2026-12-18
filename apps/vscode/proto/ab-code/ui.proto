@@ -8,14 +8,14 @@ option go_package = "github.com/ab-code/grpc-go/ab-code";
 option java_multiple_files = true;
 option java_package = "bot.ab_code.proto";
 
-// Enum for ClineMessage type
-enum ClineMessageType {
+// Enum for AbCodeMessage type
+enum AbCodeMessageType {
   ASK = 0;
   SAY = 1;
 }
 
-// Enum for ClineAsk types
-enum ClineAsk {
+// Enum for AbCodeAsk types
+enum AbCodeAsk {
   FOLLOWUP = 0;
   PLAN_MODE_RESPOND = 1;
   COMMAND = 2;
@@ -36,8 +36,8 @@ enum ClineAsk {
   USE_SUBAGENTS = 17;
 }
 
-// Enum for ClineSay types
-enum ClineSay {
+// Enum for AbCodeSay types
+enum AbCodeSay {
   TASK = 0;
   ERROR = 1;
   API_REQ_STARTED = 2;
@@ -80,8 +80,8 @@ enum ClineSay {
   CLOUD_PROVISIONING = 39;
 }
 
-// Enum for ClineSayTool tool types
-enum ClineSayToolType {
+// Enum for AbCodeSayTool tool types
+enum AbCodeSayToolType {
   EDITED_EXISTING_FILE = 0;
   NEW_FILE_CREATED = 1;
   READ_FILE = 2;
@@ -110,7 +110,7 @@ enum McpServerRequestType {
 }
 
 // Enum for API request cancel reasons
-enum ClineApiReqCancelReason {
+enum AbCodeApiReqCancelReason {
   STREAMING_FAILED = 0;
   USER_CANCELLED = 1;
   RETRIES_EXHAUSTED = 2;
@@ -122,9 +122,9 @@ message ConversationHistoryDeletedRange {
   int32 end_index = 2;
 }
 
-// Message for ClineSayTool
-message ClineSayTool {
-  ClineSayToolType tool = 1;
+// Message for AbCodeSayTool
+message AbCodeSayTool {
+  AbCodeSayToolType tool = 1;
   string path = 2;
   string diff = 3;
   string content = 4;
@@ -133,8 +133,8 @@ message ClineSayTool {
   bool operation_is_located_in_workspace = 7;
 }
 
-// Message for ClineSayBrowserAction
-message ClineSayBrowserAction {
+// Message for AbCodeSayBrowserAction
+message AbCodeSayBrowserAction {
   BrowserAction action = 1;
   string coordinate = 2;
   string text = 3;
@@ -148,8 +148,8 @@ message BrowserActionResult {
   string current_mouse_position = 4;
 }
 
-// Message for ClineAskUseMcpServer
-message ClineAskUseMcpServer {
+// Message for AbCodeAskUseMcpServer
+message AbCodeAskUseMcpServer {
   string server_name = 1;
   McpServerRequestType type = 2;
   string tool_name = 3;
@@ -157,22 +157,22 @@ message ClineAskUseMcpServer {
   string uri = 5;
 }
 
-// Message for ClinePlanModeResponse
-message ClinePlanModeResponse {
+// Message for AbCodePlanModeResponse
+message AbCodePlanModeResponse {
   string response = 1;
   repeated string options = 2;
   string selected = 3;
 }
 
-// Message for ClineAskQuestion
-message ClineAskQuestion {
+// Message for AbCodeAskQuestion
+message AbCodeAskQuestion {
   string question = 1;
   repeated string options = 2;
   string selected = 3;
 }
 
-// Message for ClineAskNewTask
-message ClineAskNewTask {
+// Message for AbCodeAskNewTask
+message AbCodeAskNewTask {
   string context = 1;
 }
 
@@ -184,30 +184,30 @@ message ApiReqRetryStatus {
   string error_snippet = 4;
 }
 
-// Message for ClineApiReqInfo
-message ClineApiReqInfo {
+// Message for AbCodeApiReqInfo
+message AbCodeApiReqInfo {
   string request = 1;
   int32 tokens_in = 2;
   int32 tokens_out = 3;
   int32 cache_writes = 4;
   int32 cache_reads = 5;
   double cost = 6;
-  ClineApiReqCancelReason cancel_reason = 7;
+  AbCodeApiReqCancelReason cancel_reason = 7;
   string streaming_failed_message = 8;
   ApiReqRetryStatus retry_status = 9;
 }
 
-message ClineModelInfo {
+message AbCodeModelInfo {
   string provider_id = 1;
   string model_id = 2;
 }
 
-// Main ClineMessage type
-message ClineMessage {
+// Main AbCodeMessage type
+message AbCodeMessage {
   int64 ts = 1;
-  ClineMessageType type = 2;
-  ClineAsk ask = 3;
-  ClineSay say = 4;
+  AbCodeMessageType type = 2;
+  AbCodeAsk ask = 3;
+  AbCodeSay say = 4;
   string text = 5;
   string reasoning = 6;
   repeated string images = 7;
@@ -220,15 +220,15 @@ message ClineMessage {
   ConversationHistoryDeletedRange conversation_history_deleted_range = 14;
 
   // Additional fields for specific ask/say types
-  ClineSayTool say_tool = 15;
-  ClineSayBrowserAction say_browser_action = 16;
+  AbCodeSayTool say_tool = 15;
+  AbCodeSayBrowserAction say_browser_action = 16;
   BrowserActionResult browser_action_result = 17;
-  ClineAskUseMcpServer ask_use_mcp_server = 18;
-  ClinePlanModeResponse plan_mode_response = 19;
-  ClineAskQuestion ask_question = 20;
-  ClineAskNewTask ask_new_task = 21;
-  ClineApiReqInfo api_req_info = 22;
-  ClineModelInfo model_info = 23;
+  AbCodeAskUseMcpServer ask_use_mcp_server = 18;
+  AbCodePlanModeResponse plan_mode_response = 19;
+  AbCodeAskQuestion ask_question = 20;
+  AbCodeAskNewTask ask_new_task = 21;
+  AbCodeApiReqInfo api_req_info = 22;
+  AbCodeModelInfo model_info = 23;
 
   // Convergent-replica fields (see webview-message-state-design.md):
   // seq = monotonic freshness (higher seq wins for the same ts/identity)
@@ -287,7 +287,7 @@ service UiService {
   rpc subscribeToWorktreesButtonClicked(EmptyRequest) returns (stream Empty);
 
   // Subscribe to partial message updates (streaming AB Code messages as they're built)
-  rpc subscribeToPartialMessage(EmptyRequest) returns (stream ClineMessage);
+  rpc subscribeToPartialMessage(EmptyRequest) returns (stream AbCodeMessage);
 
   // Initialize webview when it launches
   rpc initializeWebview(EmptyRequest) returns (Empty);

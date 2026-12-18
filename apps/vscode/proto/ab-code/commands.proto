@@ -14,10 +14,10 @@ option java_package = "bot.ab_code.proto";
 // intended to be called by the IDE directly instead of through the webview,
 // because they are triggered by interactions in the IDE.
 service CommandsService {
-  rpc addToCline(CommandContext) returns (Empty);
-  rpc fixWithCline(CommandContext) returns (Empty);
-  rpc explainWithCline(CommandContext) returns (Empty);
-  rpc improveWithCline(CommandContext) returns (Empty);
+  rpc addToAbCode(CommandContext) returns (Empty);
+  rpc fixWithAbCode(CommandContext) returns (Empty);
+  rpc explainWithAbCode(CommandContext) returns (Empty);
+  rpc improveWithAbCode(CommandContext) returns (Empty);
 }
 
 message CommandContext {
