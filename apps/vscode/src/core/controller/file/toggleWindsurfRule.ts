@@ -9,7 +9,10 @@ import type { Controller } from "../index"
  * @param request The toggle request
  * @returns The updated Windsurf rule toggles
  */
-export async function toggleWindsurfRule(controller: Controller, request: ToggleWindsurfRuleRequest): Promise<AbCodeRulesToggles> {
+export async function toggleWindsurfRule(
+	controller: Controller,
+	request: ToggleWindsurfRuleRequest,
+): Promise<AbCodeRulesToggles> {
 	const { rulePath, enabled } = request
 
 	if (!rulePath || typeof enabled !== "boolean") {
