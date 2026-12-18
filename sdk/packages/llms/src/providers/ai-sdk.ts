@@ -1977,7 +1977,7 @@ async function createProviderModule(
 ): Promise<ProviderFactoryResult> {
 	switch (kind) {
 		case "ab-code": {
-			const { createClineProviderModule } = await import("./vendors/cline");
+			const { createClineProviderModule } = await import("./vendors/ab-code");
 			return createClineProviderModule(config, context);
 		}
 		case "openai": {

@@ -5,7 +5,7 @@ import type { UpdateApiConfigurationRequestNew } from "@/shared/proto/index.ab_c
 import { Logger } from "@/shared/services/Logger";
 import type { Secrets } from "@/shared/storage/state-keys";
 import type { Controller } from "../index";
-import { clearOrganizationForClinePassProviderSelection } from "./handleClinePassProviderSelection";
+import { clearOrganizationForClinePassProviderSelection } from "./handleAbCodePassProviderSelection";
 import { normalizeProviderSwitchModel } from "./providerSwitchNormalization";
 import {
 	createTaskApiModelShim,

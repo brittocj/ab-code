@@ -22,7 +22,7 @@ import {
 } from "../../runtime/orchestration/runtime-oauth-token-manager";
 import { normalizeGitHubRemoteUrl } from "../../services/cloud-handoff/git-preflight";
 import { publishCloudHandoff } from "../../services/cloud-handoff/publication";
-import { isClineAccountFeatureEnabled } from "../../services/feature-flags/cline-account-feature-flags";
+import { isClineAccountFeatureEnabled } from "../../services/feature-flags/ab-code-account-feature-flags";
 import { ProviderSettingsManager } from "../../services/storage/provider-settings-manager";
 import { captureAuthRefreshSoftFailure } from "../../services/telemetry/core-events";
 

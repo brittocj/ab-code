@@ -14,7 +14,7 @@ import {
 	readRemoteConfigSessionBlobUploadMetadata,
 	registerRemoteConfigSessionBlobUpload,
 } from "@ab-code/shared";
-import type { ClineCoreStartInput } from "../cline-core/types";
+import type { ClineCoreStartInput } from "../ab-code-core/types";
 import { createConfiguredTelemetryService } from "../services/telemetry";
 import type { CreateOpenTelemetryTelemetryServiceOptions } from "../services/telemetry/OpenTelemetryProvider";
 import type { SessionMessagesArtifactUploader } from "../types/session";

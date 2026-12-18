@@ -1,5 +1,5 @@
 import { captureSdkError } from "@ab-code/shared";
-import type { ClineCoreOptions } from "../../cline-core/types";
+import type { ClineCoreOptions } from "../../ab-code-core/types";
 import {
 	ensureCompatibleLocalHubUrl,
 	resolveCompatibleLocalHubUrl,

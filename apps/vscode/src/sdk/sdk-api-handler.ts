@@ -25,7 +25,7 @@ import {
 	resolveOllamaProviderConfig,
 	resolveProviderFetch,
 	resolveVertexProviderConfig,
-} from "./cline-session-factory"
+} from "./ab-code-session-factory"
 import { toSdkProviderId } from "./model-catalog/sdk-provider-id"
 import { getProviderSettingsManager } from "./provider-migration"
 

@@ -11,7 +11,7 @@ import { CloudServiceClient, StateServiceClient } from "@/services/grpc-client";
 import { TargetButton } from "../../cloud/TaskTargetPanel";
 import { TabButton } from "../../mcp/configuration/McpConfigurationView";
 import ApiOptions from "../ApiOptions";
-import ClineModelPicker from "../ClineModelPicker";
+import ClineModelPicker from "../AbCodeModelPicker";
 import Section from "../Section";
 import { syncModeConfigurations } from "../utils/providerUtils";
 import { useApiConfigurationHandlers } from "../utils/useApiConfigurationHandlers";

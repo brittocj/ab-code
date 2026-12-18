@@ -6,7 +6,7 @@ import type { HubReplyEnvelope } from "@ab-code/shared";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import WebSocket from "ws";
 import { LocalRuntimeHost } from "../../runtime/host/local-runtime-host";
-import { resetClineRecommendedModelsCacheForTests } from "../../services/llms/cline-recommended-models";
+import { resetClineRecommendedModelsCacheForTests } from "../../services/llms/ab-code-recommended-models";
 import { clearLiveModelsCatalogCache } from "../../services/llms/provider-defaults";
 import * as ProviderRegistry from "../../services/providers/local-provider-registry";
 import { ProviderSettingsManager } from "../../services/storage/provider-settings-manager";

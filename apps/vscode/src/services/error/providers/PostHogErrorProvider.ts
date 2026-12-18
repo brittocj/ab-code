@@ -9,7 +9,7 @@ import { Logger } from "@/shared/services/Logger"
 import * as pkg from "../../../../package.json"
 import type { PostHogClientValidConfig } from "../../../shared/services/config/posthog-config"
 import { getErrorLevelFromString } from ".."
-import { ClineError } from "../ClineError"
+import { ClineError } from "../AbCodeError"
 import type { ErrorSettings, IErrorProvider } from "./IErrorProvider"
 
 const isDev = process.env.IS_DEV === "true"

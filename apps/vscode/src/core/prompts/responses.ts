@@ -3,7 +3,7 @@ import { TOOL_REJECTION_SUFFIX, USER_REJECTED_TOOL_REASON } from "@ab-code/share
 import * as diff from "diff"
 import * as path from "path"
 import { Mode } from "@/shared/storage/types"
-import { ClineIgnoreController, LOCK_TEXT_SYMBOL } from "../ignore/ClineIgnoreController"
+import { ClineIgnoreController, LOCK_TEXT_SYMBOL } from "../ignore/AbCodeIgnoreController"
 
 const CONTEXT_WINDOW_WARNING_THRESHOLD_PERCENT = 50
 

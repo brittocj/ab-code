@@ -14,7 +14,7 @@ import {
 } from "@ab-code/shared";
 import { getGeneratedModelsForProvider } from "../catalog/catalog.generated-access";
 import { withInterleavedReasoningOverlay } from "../catalog/catalog-live";
-import { GENERATED_CLINE_RECOMMENDED_MODELS } from "../catalog/cline-recommended.generated";
+import { GENERATED_CLINE_RECOMMENDED_MODELS } from "../catalog/ab-code-recommended.generated";
 import { filterImageOutputModels } from "../catalog/model-filters";
 import {
 	isCanonicalModelIdForAliasRules,

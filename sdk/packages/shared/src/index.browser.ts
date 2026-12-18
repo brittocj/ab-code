@@ -10,7 +10,7 @@ export {
 	clineProviderStageNotice,
 	clineProviderStageTitle,
 	resolveClineProviderStage,
-} from "./cline-provider-stage";
+} from "./ab-code-provider-stage";
 export * from "./agent";
 export * from "./agents";
 export type {
@@ -309,13 +309,13 @@ export {
 } from "./parse/string";
 export { formatHumanReadableDate, formatUptime } from "./parse/time";
 export { validateWithZod, zodToJsonSchema } from "./parse/zod";
-export type { ClineSystemPromptOptions } from "./prompt/cline";
+export type { ClineSystemPromptOptions } from "./prompt/ab-code";
 export {
 	buildClineSystemPrompt,
 	MODE_TAG_INSTRUCTIONS,
 	PLAN_MODE_INSTRUCTIONS,
 	PLAN_MODE_INSTRUCTIONS_MANUAL_SWITCH,
-} from "./prompt/cline";
+} from "./prompt/ab-code";
 export type {
 	ModeSwitchNotice,
 	ModeSwitchNoticeTracker,
@@ -456,16 +456,16 @@ export {
 	TEAM_LIFECYCLE_EVENT_TYPE,
 	TEAM_PROGRESS_EVENT_TYPE,
 } from "./rpc/team-progress";
-export type { ClineClientIdentity } from "./runtime/cline-client-identity";
+export type { ClineClientIdentity } from "./runtime/ab-code-client-identity";
 export {
 	getClineClientIdentity,
 	setClineClientIdentity,
-} from "./runtime/cline-client-identity";
+} from "./runtime/ab-code-client-identity";
 export type {
 	ClineEnvironment,
 	ClineEnvironmentConfig,
 	ResolveClineEnvironmentOptions,
-} from "./runtime/cline-environment";
+} from "./runtime/ab-code-environment";
 export {
 	CLINE_ENVIRONMENT_ENV,
 	CLINE_ENVIRONMENT_OVERRIDE_ENV,
@@ -474,7 +474,7 @@ export {
 	getClineEnvironmentConfig,
 	resolveClineAppUrl,
 	resolveClineEnvironment,
-} from "./runtime/cline-environment";
+} from "./runtime/ab-code-environment";
 export type {
 	CaptureAgentUnexpectedReasoningTokensInput,
 	CaptureSdkErrorInput,

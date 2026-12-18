@@ -110,7 +110,7 @@ export {
 	resolveGatewayProviderRegistrationSync,
 	resolveProviderApiLineBaseUrl,
 } from "./providers";
-export { buildClineClientHeaders } from "./providers/cline-client-headers";
+export { buildClineClientHeaders } from "./providers/ab-code-client-headers";
 export {
 	type ProviderUsageCostDisplay,
 	resolveProviderUsageCostDisplay,
@@ -147,7 +147,7 @@ export {
 	type ClineWebSearchOptions,
 	type ClineWebSearchResult,
 	createCline,
-} from "./providers/vendors/cline";
+} from "./providers/vendors/ab-code";
 export {
 	type AudioTranscriptionRequest,
 	type AudioTranscriptionResult,

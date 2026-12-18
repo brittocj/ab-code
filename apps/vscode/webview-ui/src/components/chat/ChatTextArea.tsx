@@ -62,7 +62,7 @@ import {
 	slashCommandRegexGlobal,
 	validateSlashCommand,
 } from "@/utils/slash-commands";
-import ClineRulesToggleModal from "../cline-rules/ClineRulesToggleModal.tsx";
+import ClineRulesToggleModal from "../ab-code-rules/AbCodeRulesToggleModal.tsx";
 import { getModeToggleDraftAction } from "./chat-textarea-mode-toggle";
 import ServersToggleModal from "./ServersToggleModal";
 

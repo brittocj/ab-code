@@ -1,7 +1,7 @@
 import { CLOUD_CREATION_UNCONFIRMED_ERROR_CODE } from "@shared/cloud/cloud-sessions"
 import type { ClineMessage, ClineSayTool, TurnState } from "@shared/ExtensionMessage"
 import type { Mode } from "@shared/storage/types"
-import { ClineError } from "../../../../../../src/services/error/ClineError"
+import { ClineError } from "../../../../../../src/services/error/AbCodeError"
 
 /**
  * Button action types that determine the behavior

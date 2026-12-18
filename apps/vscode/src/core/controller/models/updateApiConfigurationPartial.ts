@@ -3,7 +3,7 @@ import type { UpdateApiConfigurationPartialRequest } from "@shared/proto/ab-code
 import { convertProtoToApiConfiguration } from "@shared/proto-conversions/models/api-configuration-conversion";
 import { Logger } from "@/shared/services/Logger";
 import type { Controller } from "../index";
-import { clearOrganizationForClinePassProviderSelection } from "./handleClinePassProviderSelection";
+import { clearOrganizationForClinePassProviderSelection } from "./handleAbCodePassProviderSelection";
 import { normalizeProviderSwitchModel } from "./providerSwitchNormalization";
 import {
 	createTaskApiModelShim,

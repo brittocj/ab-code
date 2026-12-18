@@ -38,7 +38,7 @@ export {
 	unregisterProvider,
 	VERCEL_OPENROUTER_MODEL_ID_ALIAS_RULES,
 } from "./models";
-export { buildClineClientHeaders } from "./providers/cline-client-headers";
+export { buildClineClientHeaders } from "./providers/ab-code-client-headers";
 export {
 	type ProviderUsageCostDisplay,
 	resolveProviderUsageCostDisplay,

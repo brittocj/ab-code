@@ -82,7 +82,7 @@ for (const name of readRealClineCoreExportNames()) {
 }
 mock.module("@cline/core", () => clineCoreNamespace)
 
-const clineCoreStub = await import("./cline-core-vitest-stub")
+const clineCoreStub = await import("./ab-code-core-vitest-stub")
 Object.assign(clineCoreNamespace, clineCoreStub)
 const LlmsModels = await import("@ab-code/llms")
 

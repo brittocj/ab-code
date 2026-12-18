@@ -9,7 +9,7 @@ import {
 	getCachedClineRecommendedModels,
 	idSlug,
 	resetClineRecommendedModelsCacheForTests,
-} from "../llms/cline-recommended-models";
+} from "../llms/ab-code-recommended-models";
 import {
 	clearLiveModelsCatalogCache,
 	clearPrivateModelsCatalogCache,

@@ -51,7 +51,7 @@ import {
 	CLINE_FREE_PROMOTION_ENDED_ERROR_CODE,
 	isClineFreePromotionEndedMessage,
 	MODEL_NOT_FOUND_GUIDANCE,
-} from "../services/error/ClineError"
+} from "../services/error/AbCodeError"
 import { MessageIdMinter } from "./message-id-minter"
 import { describeCredentialRejectedError, describeMissingCredentialError } from "./provider-credential-error"
 import { extractPersistedHookContextChips, isSyntheticSdkUserMessage, isSyntheticUserPrompt } from "./sdk-user-message-mapping"

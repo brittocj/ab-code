@@ -4,7 +4,7 @@ import { useClineSignIn } from "@/context/ClineAuthContext"
 import { useExtensionState } from "@/context/ExtensionStateContext"
 import { useClineProviderCapabilities } from "@/hooks/useClineProviderCapabilities"
 import AbCodeLogoVariable from "../../assets/AbCodeLogoVariable"
-import { ClinePassWelcomeCallout } from "./ClinePassCard"
+import { ClinePassWelcomeCallout } from "./AbCodePassCard"
 
 // export const AccountWelcomeView = () => (
 // 	<div className="flex flex-col items-center pr-3 gap-2.5">

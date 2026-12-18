@@ -1,4 +1,4 @@
-export { GENERATED_CLINE_RECOMMENDED_MODELS } from "./catalog/cline-recommended.generated";
+export { GENERATED_CLINE_RECOMMENDED_MODELS } from "./catalog/ab-code-recommended.generated";
 export {
 	getGeneratedModelsForProvider,
 	getGeneratedProviderModels,

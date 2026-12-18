@@ -5,7 +5,7 @@ import type {
 	PaymentTransaction,
 	UsageTransaction,
 	UserResponse,
-} from "../../../../shared/ClineAccount"
+} from "../../../../shared/AbCodeAccount"
 
 const organizations = [
 	{

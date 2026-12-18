@@ -20,8 +20,8 @@ export type {
 	ClineCoreStartInput,
 	HubOptions,
 	RemoteOptions,
-} from "./cline-core/types";
-export { ClineCore } from "./ClineCore";
+} from "./ab-code-core/types";
+export { ClineCore } from "./AbCodeCore";
 export type {
 	AgentPluginPackageDiagnostic,
 	AgentPluginPackageDiagnosticScope,

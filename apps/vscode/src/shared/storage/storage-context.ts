@@ -1,8 +1,8 @@
 import fsSync from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { ClineFileStorage } from "./ClineFileStorage";
-import type { ClineMemento } from "./ClineStorage";
+import { ClineFileStorage } from "./AbCodeFileStorage";
+import type { ClineMemento } from "./AbCodeStorage";
 
 /**
  * The storage backend context object used by StateManager and other components.

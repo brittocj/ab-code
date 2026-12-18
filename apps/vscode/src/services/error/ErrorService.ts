@@ -1,5 +1,5 @@
 import { Logger } from "@/shared/services/Logger";
-import { ClineError } from "./ClineError";
+import { ClineError } from "./AbCodeError";
 import { ErrorProviderFactory } from "./ErrorProviderFactory";
 import type { IErrorProvider } from "./providers/IErrorProvider";
 

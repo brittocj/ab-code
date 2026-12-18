@@ -121,7 +121,7 @@ export {
 	stripUtf8Bom,
 } from "@ab-code/shared";
 export * from "@ab-code/shared/storage";
-export { toClineCoreStartInput } from "./cline-core/start-input";
+export { toClineCoreStartInput } from "./ab-code-core/start-input";
 export type {
 	ClineAutomationEventIngressResult,
 	ClineAutomationEventLog,
@@ -145,7 +145,7 @@ export type {
 	RestoreInput,
 	RestoreOptions,
 	RestoreResult,
-} from "./cline-core/types";
+} from "./ab-code-core/types";
 export {
 	type ClineAccountBalance,
 	type ClineAccountOperations,
@@ -177,7 +177,7 @@ export {
 	loginClineOAuth,
 	refreshClineToken,
 	startClineDeviceAuth,
-} from "./auth/cline";
+} from "./auth/ab-code";
 export {
 	createOAuthClientCallbacks,
 	type OAuthClientCallbacksOptions,
@@ -228,7 +228,7 @@ export type {
 	OcaOAuthProviderOptions,
 	OcaTokenResolution,
 } from "./auth/types";
-export { ClineCore } from "./ClineCore";
+export { ClineCore } from "./AbCodeCore";
 export type {
 	AgentPluginPackageDiagnostic,
 	AgentPluginPackageDiagnosticScope,
@@ -1077,7 +1077,7 @@ export {
 	isClineAccountFeatureEnabled,
 	isClineConnectorsEnabled,
 	isClineConnectorsRemoved,
-} from "./services/feature-flags/cline-account-feature-flags";
+} from "./services/feature-flags/ab-code-account-feature-flags";
 export {
 	applyClineFeaturedModels,
 	type ClineRecommendedModel,
@@ -1089,7 +1089,7 @@ export {
 	peekClineRecommendedModels,
 	resetClineRecommendedModelsCacheForTests,
 	resolveClineDefaultModelId,
-} from "./services/llms/cline-recommended-models";
+} from "./services/llms/ab-code-recommended-models";
 export {
 	clearLiveModelsCatalogCache,
 	clearPrivateModelsCatalogCache,

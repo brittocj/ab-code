@@ -10,7 +10,7 @@ import {
 import type { OpenaiReasoningEffort } from "@shared/storage/types";
 import { Logger } from "@/shared/services/Logger";
 import type { Controller } from "../index";
-import { clearOrganizationForClinePassProviderSelection } from "./handleClinePassProviderSelection";
+import { clearOrganizationForClinePassProviderSelection } from "./handleAbCodePassProviderSelection";
 import { normalizeProviderSwitchModel } from "./providerSwitchNormalization";
 import {
 	createTaskApiModelShim,

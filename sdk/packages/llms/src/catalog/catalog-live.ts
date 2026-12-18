@@ -11,7 +11,7 @@ import {
 import {
 	fetchClineRecommendedModelsPayload,
 	normalizeClineRecommendedProviderModels,
-} from "./catalog-cline-recommended";
+} from "./catalog-ab-code-recommended";
 import {
 	resolveCatalogModelOperation,
 	resolveCatalogModelOperationModes,

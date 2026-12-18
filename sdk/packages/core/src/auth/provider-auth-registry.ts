@@ -9,7 +9,7 @@ import {
 	type ClineOAuthCredentials,
 	getValidClineCredentials,
 	loginClineOAuth,
-} from "./cline";
+} from "./ab-code";
 import { getValidOpenAICodexCredentials, loginOpenAICodex } from "./codex";
 import { getValidOcaCredentials, loginOcaOAuth } from "./oca";
 import type { OAuthCredentials, OAuthLoginCallbacks } from "./types";
