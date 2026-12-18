@@ -159,3 +159,189 @@ const FeatureRow = memo(
 interface FeatureSettingsSectionProps {
 	renderSectionHeader: (tabId: string) => JSX.Element | null;
 }
+
+const FeatureSettingsSection = ({
+	renderSectionHeader,
+}: FeatureSettingsSectionProps) => {
+	const {
+		enableCheckpointsSetting,
+		hooksEnabled,
+		mcpDisplayMode,
+		useAutoCondense,
+		compactionStrategy,
+		webSearchEnabled,
+		subagentsEnabled,
+		worktreesEnabled,
+		backgroundEditEnabled,
+		showFeatureTips,
+		cloudSessionsAvailable,
+		cloudSessionsEnabled,
+	} = useExtensionState();
+
+	// State lookup for mapped features
+	const featureState: Record<string, boolean | undefined> = {
+		showFeatureTips,
+		enableCheckpointsSetting,
+		hooksEnabled,
+		useAutoCondense,
+		subagentsEnabled,
+		worktreesEnabled: worktreesEnabled?.user,
+		backgroundEditEnabled,
+	};
+
+	// Visibility lookup for features with feature flags
+	const featureVisibility: Record<string, boolean | undefined> = {
+		worktreesEnabled: worktreesEnabled?.featureFlag,
+	};
+
+	return (
+		<div className="mb-2">
+			{renderSectionHeader("features")}
+			<Section>
+				<div className="mb-5 flex flex-col gap-3">
+					{/* Core features */}
+					<div>
+						<div className="text-xs font-medium text-foreground/80 uppercase tracking-wider mb-3">
+							Agent
+						</div>
+						<div
+							className="relative p-3 pt-0 my-3 rounded-md border border-editor-widget-border/50"
+							id="agent-features"
+						>
+							{agentFeatures.map((feature) => (
+								<FeatureRow
+									checked={featureState[feature.stateKey]}
+									description={feature.description}
+									id={feature.id}
+									isVisible={featureVisibility[feature.stateKey] ?? true}
+									key={feature.id}
+									label={feature.label}
+									onChange={(checked) =>
+										updateSetting(feature.settingKey, checked)
+									}
+								/>
+							))}
+							<div className="space-y-2 py-3">
+								<Label className="text-sm font-medium text-foreground">
+									Auto Compact Strategy
+								</Label>
+								<p className="text-xs text-muted-foreground">
+									Controls how auto compaction rewrites context.
+								</p>
+								<Select
+									disabled={!useAutoCondense}
+									onValueChange={(value) =>
+										updateSetting("compactionStrategy", value)
+									}
+									value={compactionStrategy ?? "agentic"}
+								>
+									<SelectTrigger className="w-full">
+										<SelectValue />
+									</SelectTrigger>
+									<SelectContent>
+										<SelectItem value="basic">Basic</SelectItem>
+										<SelectItem value="agentic">Agentic</SelectItem>
+									</SelectContent>
+								</Select>
+							</div>
+							<FeatureRow
+								checked={webSearchEnabled}
+								description="Let the model search the web when the selected provider and model support it. Applies to new tasks."
+								label="Web Search"
+								onChange={(checked) =>
+									updateSetting("webSearchEnabled", checked)
+								}
+							/>
+							<FeatureRow
+								checked={cloudSessionsEnabled}
+								description="Run AB Code on your GitHub repositories in secure cloud sandboxes. Adds a Cloud option to the new task composer. Requires a AB Code account with GitHub connected."
+								id="cloud-sessions"
+								isVisible={!!cloudSessionsAvailable}
+								label="Cloud"
+								onChange={(checked) =>
+									updateSetting("cloudSessionsEnabled", checked)
+								}
+							/>
+						</div>
+					</div>
+
+					{/* Editor features */}
+					<div>
+						<div className="text-xs font-medium text-foreground/80 uppercase tracking-wider mb-3">
+							Editor
+						</div>
+						<div
+							className="relative p-3 pt-0 my-3 rounded-md border border-editor-widget-border/50"
+							id="optional-features"
+						>
+							{editorFeatures.map((feature) => (
+								<FeatureRow
+									checked={featureState[feature.stateKey]}
+									description={feature.description}
+									id={feature.id}
+									isVisible={featureVisibility[feature.stateKey] ?? true}
+									key={feature.id}
+									label={feature.label}
+									onChange={(checked) =>
+										updateSetting(feature.settingKey, checked)
+									}
+								/>
+							))}
+						</div>
+					</div>
+				</div>
+
+				{/* Advanced */}
+				<div>
+					<div className="text-xs font-medium text-foreground/80 uppercase tracking-wider mb-3">
+						Advanced
+					</div>
+					<div
+						className="relative p-3 my-3 rounded-md border border-editor-widget-border/50"
+						id="advanced-features"
+					>
+						<div className="space-y-3">
+							{advancedFeatures.map((feature) => (
+								<FeatureRow
+									checked={featureState[feature.stateKey]}
+									description={feature.description}
+									id={feature.id}
+									isVisible={featureVisibility[feature.stateKey] ?? true}
+									key={feature.id}
+									label={feature.label}
+									onChange={(checked) =>
+										updateSetting(feature.settingKey, checked)
+									}
+								/>
+							))}
+
+							{/* MCP Display Mode */}
+							<div className="space-y-2">
+								<Label className="text-sm font-medium text-foreground">
+									MCP Display Mode
+								</Label>
+								<p className="text-xs text-muted-foreground">
+									Controls how MCP responses are displayed
+								</p>
+								<Select
+									onValueChange={(v) => updateSetting("mcpDisplayMode", v)}
+									value={mcpDisplayMode}
+								>
+									<SelectTrigger className="w-full">
+										<SelectValue />
+									</SelectTrigger>
+									<SelectContent>
+										<SelectItem value="plain">Plain Text</SelectItem>
+										<SelectItem value="rich">Rich Display</SelectItem>
+										<SelectItem value="markdown">Markdown</SelectItem>
+									</SelectContent>
+								</Select>
+							</div>
+						</div>
+					</div>
+				</div>
+			</Section>
+		</div>
+	);
+};
+export default memo(FeatureSettingsSection);
